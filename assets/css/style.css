@@ -1862,6 +1862,7 @@ main .wrapper .grid + h2.projects-section-heading {
 .newsbot-card { --system-card-gradient: linear-gradient(135deg, #1f0b12 0%, #4a1522 50%, #8a2b2b 100%); }
 .wxbot-card { --system-card-gradient: linear-gradient(135deg, #0b1530 0%, #1d3b7a 50%, #3b6fb6 100%); }
 .wowii-card { --system-card-gradient: linear-gradient(135deg, #160b2b 0%, #3a1d6e 50%, #6b46b8 100%); }
+.escape-card { --system-card-gradient: linear-gradient(135deg, #111827 0%, #1f3a5f 50%, #2f6f8f 100%); }
 
 .project-card-link.system-card,
 .project-card-link.system-card:hover {
@@ -2222,3 +2223,13 @@ main .wrapper .home-hero-actions .btn-primary:hover {
     border-color: #1d4ed8;
   }
 }
+
+/* ---- Escape Communications section on the Projects page ---- */
+.page-content .wrapper h3.escape-group-heading,
+main .wrapper h3.escape-group-heading {
+  margin: 22px 0 8px;
+  font-size: 1.1rem;
+  opacity: 0.85;
+}
+.escape-intro { max-width: 60rem; }
+.escape-in-progress { margin-bottom: 36px; }

@@ -9,6 +9,220 @@ description: "Portfolio of data analysis projects including SQL query analysis, 
 
 <h1 style="text-align: center;">Projects</h1>
 
+<h2 class="projects-section-heading" id="escape-communications">Escape Communications – Professional Work</h2>
+
+<p class="escape-intro">Internal tools I've built since July 2026 as Data Analyst &amp; Application Developer at Escape Communications, a defense and telecom electronics manufacturer in Torrance. Each one started from a real request, was planned in Claude and built with Claude Code from written work orders, tested against answer keys worked out before the code ran, and shipped as an offline Windows tool with a user guide. Data stays local; tools for controlled programs were built and tested on synthetic data only.</p>
+
+<h3 class="escape-group-heading">ERP, Operations &amp; Reporting</h3>
+
+<div class="grid">
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/pedyn-dashboard/" aria-label="Open Escape Communications project: Operations Dashboard over a 20-Year-Old ERP">
+      <div class="project-card-content">
+        <h2>Python · pandas · HTML/JS</h2>
+        <h3>Operations Dashboard over a 20-Year-Old ERP</h3>
+        <p>A read-only, offline, 11-page operations dashboard over the company's Access-based ERP: open orders, shipments, shortages and changes in one place. Nine releases in under two weeks; 1,053 automated tests.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/erp-health-report/" aria-label="Open Escape Communications project: ERP Health & Insight Report">
+      <div class="project-card-content">
+        <h2>Python · SQL (ODBC) · Excel</h2>
+        <h3>ERP Health &amp; Insight Report</h3>
+        <p>Audits a copy of the ERP database and writes a 10-sheet Excel report of 76 data-quality and operational checks across 11 domains. 1,179 tests; verified cell by cell.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/shortage-report-to-excel/" aria-label="Open Escape Communications project: Shortage Report to Excel">
+      <div class="project-card-content">
+        <h2>Python · pdfplumber · openpyxl</h2>
+        <h3>Shortage Report to Excel</h3>
+        <p>Turns the ERP's material-shortage PDF into a checked Excel workbook, now with PO numbers and promised dates pulled from the database. Replaced about 600 hand-typed values per report.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/iso-9001-data-capture/" aria-label="Open Escape Communications project: ISO 9001 Management Review Data Capture">
+      <div class="project-card-content">
+        <h2>Python · SQL (ODBC) · Excel</h2>
+        <h3>ISO 9001 Management Review Data Capture</h3>
+        <p>Rebuilds the six ISO 9001 management-review workbooks straight from the ERP database, matching four years of historical reports and highlighting every cell that needs human judgment.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/audit-log-tool/" aria-label="Open Escape Communications project: Inventory Audit Log Tool">
+      <div class="project-card-content">
+        <h2>Python · openpyxl · tkinter</h2>
+        <h3>Inventory Audit Log Tool</h3>
+        <p>Merges each physical-inventory count workbook into one running audit log with a column per count, written atomically so the quality record is never half-written or silently overwritten.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+</div>
+<h3 class="escape-group-heading">BOM, Parts &amp; Purchasing</h3>
+
+<div class="grid">
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/bom-checker/" aria-label="Open Escape Communications project: BOM Checker">
+      <div class="project-card-content">
+        <h2>Python · openpyxl · pytest</h2>
+        <h3>BOM Checker</h3>
+        <p>Flags 12 kinds of defects in schematic bill-of-materials exports (duplicates, missing fields, quantity and designator mismatches, part-number spec checks) without ever changing the BOM. 436 tests.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/bom-sourcing-tool/" aria-label="Open Escape Communications project: BOM Sourcing Tool">
+      <div class="project-card-content">
+        <h2>Python · REST APIs · Excel</h2>
+        <h3>BOM Sourcing Tool</h3>
+        <p>Looks up every BOM part live at DigiKey and Mouser and answers three questions: redesign risk, estimated build cost and restock timing. 1,210 tests; prices verified exact on a same-day check.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/eol-finder/" aria-label="Open Escape Communications project: End-of-Life Parts Finder & Impact Analyzer">
+      <div class="project-card-content">
+        <h2>Python · REST APIs · SQLite</h2>
+        <h3>End-of-Life Parts Finder &amp; Impact Analyzer</h3>
+        <p>Checks every purchased part's lifecycle status at Mouser and DigiKey and lists the ones going end-of-life, with what they affect. Scanned 1,265 parts and flagged 112.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/bom-inventory-check/" aria-label="Open Escape Communications project: BOM to ERP Inventory Check">
+      <div class="project-card-content">
+        <h2>Python · SQL · Excel</h2>
+        <h3>BOM to ERP Inventory Check</h3>
+        <p>Matches each BOM line to the ERP and reports stock two independent ways, side by side, so disagreements in the inventory records are visible instead of hidden.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/bom-common-parts-finder/" aria-label="Open Escape Communications project: BOM Common Parts Finder">
+      <div class="project-card-content">
+        <h2>Python · openpyxl</h2>
+        <h3>BOM Common Parts Finder</h3>
+        <p>Finds the parts shared across two or more boards' BOMs, in the requester's exact template. Built in one day: 530 of 845 parts shared across 10 BOMs.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/temp-range-checker/" aria-label="Open Escape Communications project: BOM Operating Temperature Range Checker">
+      <div class="project-card-content">
+        <h2>Python · REST APIs · pdfplumber</h2>
+        <h3>BOM Operating Temperature Range Checker</h3>
+        <p>Checks every part on a BOM against a required temperature range using distributor APIs and the manufacturer's own datasheet, with the basis and source of every answer.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+</div>
+<h3 class="escape-group-heading">Engineering, Test &amp; Lab Tools</h3>
+
+<div class="grid">
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/failure-analysis-search/" aria-label="Open Escape Communications project: Failure Analysis Search Tool">
+      <div class="project-card-content">
+        <h2>Python · Streamlit · TF-IDF</h2>
+        <h3>Failure Analysis Search Tool</h3>
+        <p>Makes about 19 years of hardware failure and rework records searchable, including by component reference designator, which before only existed as free text. In use since July 2026.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/test-log-report-tool/" aria-label="Open Escape Communications project: Production Test Log Report Tool">
+      <div class="project-card-content">
+        <h2>Python · Word/Excel output</h2>
+        <h3>Production Test Log Report Tool</h3>
+        <p>Turns about 19 years of messy production test-station logs into Word or Excel reports for any board or date range. 359,910 records reconciled; largest report cut from about 150 s to 14 s.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/protocol-doc-generator/" aria-label="Open Escape Communications project: Protocol Command Documentation Generator">
+      <div class="project-card-content">
+        <h2>Python · python-docx · HTML</h2>
+        <h3>Protocol Command Documentation Generator</h3>
+        <p>Generates the Word (and HTML) interface documentation for internal protocol commands from the same JSON that generates the C++ code, so the docs can't drift from the code. In use.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/register-doc-generator/" aria-label="Open Escape Communications project: FPGA Register Map Documentation Generator">
+      <div class="project-card-content">
+        <h2>Python · python-docx · HTML</h2>
+        <h3>FPGA Register Map Documentation Generator</h3>
+        <p>Turns a folder of FPGA control-register JSON descriptions into one Word document (and an HTML page) of generics, registers and interrupts tables, matching the engineer's hand-made format.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/vivado-report-reader/" aria-label="Open Escape Communications project: FPGA Build Report Reader">
+      <div class="project-card-content">
+        <h2>Python · tkinter</h2>
+        <h3>FPGA Build Report Reader</h3>
+        <p>Reads a whole Vivado FPGA build folder (timing, DRC, logs, routing, utilization) and returns one page with a verdict: CLEAN, NEEDS ATTENTION, FAILED or INCOMPLETE.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/testbench-regression-runner/" aria-label="Open Escape Communications project: Testbench Regression Runner">
+      <div class="project-card-content">
+        <h2>Python · GHDL · ModelSim · XSim</h2>
+        <h3>Testbench Regression Runner</h3>
+        <p>Runs every VHDL testbench in a project in one batch and returns one results table with a plain-English explanation of each result and what changed since the last run.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/ila-waveform-checker/" aria-label="Open Escape Communications project: FPGA Logic Analyzer Capture Checker">
+      <div class="project-card-content">
+        <h2>Python (standard library)</h2>
+        <h3>FPGA Logic Analyzer Capture Checker</h3>
+        <p>Reads an on-chip logic analyzer capture of an FPGA message loopback, rebuilds the message stream, runs 13 named checks and returns PASS, FAIL or INCONCLUSIVE instead of reading the waveform by eye.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6">
+    <a class="project-card-link system-card escape-card" href="/projects/escape/message-schema-toolkit/" aria-label="Open Escape Communications project: Embedded Message Schema Toolkit">
+      <div class="project-card-content">
+        <h2>Python · C/C++ headers · Wireshark</h2>
+        <h3>Embedded Message Schema Toolkit</h3>
+        <p>Reads the C/C++ headers that define an embedded system's messages and uses them to decode, encode, generate test cases, send and receive, and generate a Wireshark dissector. 732 tests, built on a fictional protocol.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<h3 class="escape-group-heading">In progress</h3>
+<ul class="escape-in-progress">
+  <li><strong>ERP front-end redesign:</strong> Editing the VBA code and form layouts of the company's Access ERP front end from a change list written by two daily users, then compiling a new front end over the existing database.</li>
+  <li><strong>HDL Translator:</strong> Translates synthesizable VHDL to Verilog and proves each translation by simulation plus a structural check. 293 tests; beat the best-known free translator on verified translations in benchmarking.</li>
+  <li><strong>Company website redesign:</strong> Stage 1 design previews for the company's public site.</li>
+</ul>
+
 <h2 class="projects-section-heading">Automated Systems</h2>
 
 <div class="grid">
