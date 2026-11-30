@@ -33,6 +33,7 @@ description: "Jonathan Nadeau — Data analyst specializing in SQL, Excel, Table
 - Health and wellness data
 - Federal labor-market and education data
 - Federal jobs listings
+- College Scorecard and occupation-level AI exposure and usage data
 - Car listings
 - Cohort and user retention data
 - Retail FP&A financials
@@ -43,8 +44,8 @@ description: "Jonathan Nadeau — Data analyst specializing in SQL, Excel, Table
 - Power BI
 - Tableau
 - SQL (BigQuery, MySQL)
-- Python (pandas, NumPy, statsmodels, scikit-learn, yfinance, SHAP, Streamlit)
-- R
+- Python (pandas, NumPy, SciPy, statsmodels, scikit-learn, XGBoost, PyTorch, yfinance, SHAP, Streamlit)
+- R (dplyr, ggplot2)
 - Looker Studio
 - Oracle
 - Claude + Claude Code + Claude Cowork
@@ -58,7 +59,7 @@ description: "Jonathan Nadeau — Data analyst specializing in SQL, Excel, Table
 ### Data Analytics (October 2025 – Present)
 - Google Data Analytics Professional Certificate (October 2025 – January 2026)
 - Building GitHub Pages Analytics Portfolio (January 2026 – Present)
-- UCLA Extension Data Science Certificate (June 2026 – December 2026)
+- [UCLA Extension Data Science Certificate](/projects/ucla-data-science/) (June 2026 – December 2026)
 - Data Analyst Intern at Escape Communications (July 2026 - Present)
 
 ### Teaching and Credentialing (September 2023 – October 2025)
@@ -101,7 +102,7 @@ description: "Jonathan Nadeau — Data analyst specializing in SQL, Excel, Table
 - **Minor: Secondary Mathematics & Science Education** -- UCSB
 - **Single Subject Teaching Credential Coursework (Mathematics)** -- CSULB (4.0 GPA)
 - **Google Data Analytics Professional Certificate** -- Coursera (100% across all nine courses)
-- **Data Science Certificate** -- UCLA Extension (In-Progress)
+- **Data Science Certificate** -- UCLA Extension (In-Progress, completing December 2026) · [Coursework &amp; projects](/projects/ucla-data-science/)
 
 ---
 

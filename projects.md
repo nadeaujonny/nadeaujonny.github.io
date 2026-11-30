@@ -279,6 +279,58 @@ description: "Portfolio of data analysis projects including SQL query analysis, 
 
 </div>
 
+<h2 class="projects-section-heading" id="ucla-data-science">UCLA Extension Data Science Certificate</h2>
+
+<p class="escape-intro">Five-course certificate program (June – December 2026) covering Excel, Python, SQL, R, big data and machine learning. Course projects below; the full course list, homework topics and the in-progress machine learning final project are on the certificate page.</p>
+
+<div class="grid">
+
+  <div class="col-6">
+    <a class="project-card-link system-card ucla-card" href="/projects/ucla-data-science/" aria-label="Open UCLA Extension Data Science Certificate coursework overview">
+      <div class="project-card-content">
+        <h2>Python · R · SQL · Excel · ML</h2>
+        <h3>Certificate Coursework Overview</h3>
+        <p>All five courses: data science fundamentals, intro to data science, big data management (Hadoop, Spark, NoSQL), EDA and visualization in R, and machine learning in Python through XGBoost, PyTorch and CNNs.</p>
+        <div class="project-card-cta">Open overview →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card ucla-card" href="/projects/ucla-superstore-discount-threshold/" aria-label="Open UCLA project: Where Discounting Stops Paying – Superstore Discount Threshold">
+      <div class="project-card-content">
+        <h2>Python · Excel · ANOVA</h2>
+        <h3>Where Discounting Stops Paying</h3>
+        <p>Profit threshold analysis of 9,994 retail order lines: average profit turns negative above a 20% discount, and the 13.9% of lines past it give back −$135K of $286K total profit. Verified in Python and Excel.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card ucla-card" href="/projects/ucla-college-scorecard/" aria-label="Open UCLA project: Do Expensive Colleges Pay Off? – College Scorecard EDA">
+      <div class="project-card-content">
+        <h2>R · Regression</h2>
+        <h3>Do Expensive Colleges Pay Off?</h3>
+        <p>College Scorecard EDA of 1,546 four-year colleges: sticker vs. net price, a curved cost–earnings relationship fixed with a squared term, and why who a college enrolls matters as much as what it charges.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card ucla-card" href="/projects/ucla-ai-and-jobs/" aria-label="Open UCLA project: AI and Jobs – Who's Exposed, Who's Paid, and Who's Using It">
+      <div class="project-card-content">
+        <h2>R · Logistic regression · k-means</h2>
+        <h3>AI and Jobs: Who's Exposed, Who's Paid, and Who's Using It</h3>
+        <p>Group project I led on data and analysis: AI exposure, BLS wages, Anthropic Economic Index usage and O*NET education merged for 750 occupations. Exposed jobs pay more because they need degrees; over half show no AI use yet.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+</div>
+
 <h2 class="projects-section-heading">Analytics Projects</h2>
 
 <div class="grid">

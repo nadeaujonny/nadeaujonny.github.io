@@ -2233,3 +2233,6 @@ main .wrapper h3.escape-group-heading {
 }
 .escape-intro { max-width: 60rem; }
 .escape-in-progress { margin-bottom: 36px; }
+
+/* ---- UCLA Extension Data Science section ---- */
+.ucla-card { --system-card-gradient: linear-gradient(135deg, #0b1f3a 0%, #2774ae 55%, #5b9bd5 100%); }
