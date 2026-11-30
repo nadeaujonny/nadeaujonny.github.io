@@ -48,6 +48,23 @@ description: "Portfolio of data analysis projects including SQL query analysis, 
 
 </div>
 
+<h2 class="projects-section-heading">Mathematical Research</h2>
+
+<div class="grid">
+
+  <div class="col-6">
+    <a class="project-card-link system-card wowii-card" href="/projects/wowii-graph-conjectures/" aria-label="Open Mathematical Research project: Counterexample Search – Open Graph Conjectures">
+      <div class="project-card-content">
+        <h2>C · Python · Lean 4</h2>
+        <h3>Counterexample Search – Open Graph Conjectures</h3>
+        <p>Exhaustive and heuristic search on six "open" conjectures from Written on the Wall II. Found a 17-vertex counterexample to Conjecture 72, smaller than the published 31-vertex one, confirmed by three independent programs and a Lean 4 proof file.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+</div>
+
 <h2 class="projects-section-heading">Analytics Projects</h2>
 
 <div class="grid">

@@ -1,0 +1,140 @@
+---
+layout: default
+title: Counterexample Search – Open Graph Conjectures (Written on the Wall II)
+description: "An exhaustive and heuristic computer search on six 'open' graph-theory conjectures. It found a 17-vertex counterexample to WOWII Conjecture 72, smaller than the published 31-vertex one, verified by independent programs and a Lean 4 proof file."
+stack:
+  - C
+  - Python
+  - networkx
+  - Lean 4
+  - Git
+  - Claude
+---
+
+<a href="/projects/" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
+
+<h1>Counterexample Search – Open Graph Conjectures (Written on the Wall II)</h1>
+
+<blockquote>
+  <p>A computer search on six graph-theory conjectures listed as open in Google DeepMind's Formal Conjectures repository. It found a 17-vertex counterexample to Conjecture 72, about half the size of the only published one (31 vertices). The result was confirmed by three independent programs and a Lean 4 proof file. The other five conjectures survived exhaustive checks on millions of graphs.</p>
+</blockquote>
+
+<div>
+{% include tech-badges.html %}
+{% include project-callout.html label="Source" text="Code, counterexamples and the Lean file: <a href='https://github.com/nadeaujonny/wowii-search'>github.com/nadeaujonny/wowii-search</a>" %}
+</div>
+
+
+<details open>
+  <summary><strong>The Question</strong></summary>
+
+  <div>
+
+  <h3>Can a systematic search break a conjecture that is still listed as open?</h3>
+  <ul>
+    <li><strong>Written on the Wall II</strong> is a list of conjectures produced around 2004 by Graffiti, a computer program that guesses inequalities between graph measurements. Many have never been settled.</li>
+    <li><strong>Google DeepMind's Formal Conjectures repository</strong> states hundreds of open problems in Lean, a language in which proofs are checked by a computer. Six WOWII graph conjectures there were tagged "research open" on 2026-11-29: numbers 40, 72, 84, 133, 189 and 199.</li>
+    <li><strong>A counterexample is a clean, checkable deliverable.</strong> One explicit graph settles the question. Anyone can verify it, and a proof checker can certify it.</li>
+  </ul>
+
+  </div>
+</details>
+<details>
+  <summary><strong>Method</strong></summary>
+
+  <div>
+
+  <h3>1. Exhaustive search on small graphs</h3>
+  <ul>
+    <li>Wrote a generator that lists every connected graph exactly once (no duplicates up to relabelling). Validated it against the known counts: 1, 1, 2, 6, 21, 112, 853, 11,117, 261,080.</li>
+    <li>Checked all six conjectures on every connected graph up to 10 vertices: 11,716,571 graphs at 10 vertices alone.</li>
+    <li>For Conjecture 133, proved that only graphs without 4-cycles can fail. That cut the search enough to cover all graphs up to 15 vertices (246 million candidate extensions).</li>
+  </ul>
+
+  <h3>2. Heuristic search on larger graphs</h3>
+  <ul>
+    <li>Simulated annealing on 11–14 vertices, minimizing each conjecture's <em>slack</em>: how far a graph is from breaking it.</li>
+    <li>For Conjecture 72, it found a 13-vertex near-miss with slack 3/13, lower than anything seen up to 9 vertices.</li>
+  </ul>
+
+  <h3>3. From a near-miss to a family</h3>
+  <ul>
+    <li>Read the near-miss by hand: two cliques joined through a small gadget.</li>
+    <li>Wrote the slack as a formula in the clique sizes. That gave a 19-vertex counterexample, then, with one more layer, a 17-vertex one.</li>
+    <li>Generalized this into a "blow-up" scan: replacing a vertex by a clique of copies tests an infinite family at once. Ran it over every skeleton graph up to 10 vertices. Nothing smaller than 17 appeared.</li>
+  </ul>
+
+  </div>
+</details>
+<details>
+  <summary><strong>Results</strong></summary>
+
+  <div>
+
+  <table style="table-layout: fixed; overflow-wrap: anywhere;">
+    <thead>
+      <tr><th scope="col">Conjecture</th><th scope="col">Result</th><th scope="col">Status elsewhere</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>72</strong></td><td><strong>False: counterexamples on 17 and 19 vertices</strong></td><td>Disproved by others in Oct 2026 with a 31-vertex graph</td></tr>
+      <tr><td>84</td><td>Holds for all graphs up to 11 vertices; reduced to graphs with a pendant vertex</td><td>Proved in a preprint by another author</td></tr>
+      <tr><td>133</td><td>Holds for all graphs up to 15 vertices</td><td>No resolution found</td></tr>
+      <tr><td>40</td><td>Holds for all graphs up to 10 vertices</td><td>No resolution found</td></tr>
+      <tr><td>189</td><td>Holds up to 10 vertices, plus 400M blow-up patterns</td><td>No resolution found</td></tr>
+      <tr><td>199</td><td>Holds up to 10 vertices, plus 133M blow-up patterns</td><td>No resolution found</td></tr>
+    </tbody>
+  </table>
+
+  <h3>The Conjecture 72 counterexample</h3>
+  <p>The conjecture says the largest induced tree in a connected graph has at least ⌈average eccentricity + (largest induced star) / 3⌉ vertices. The 17-vertex graph has a largest induced tree of 6, a largest star of 5 leaves, and eccentricities summing to 74. So the bound is ⌈74/17 + 5/3⌉ = ⌈6.02⌉ = 7, and 6 &lt; 7.</p>
+
+  <h3>Honest framing</h3>
+  <ul>
+    <li><strong>Not the first disproof.</strong> I found the counterexample independently, then learned the conjecture had been refuted weeks earlier. What's new is the size: 17 vertices versus 31.</li>
+    <li><strong>Minimality is open.</strong> No counterexample exists up to 10 vertices, and none comes from blowing up a skeleton of 10 or fewer vertices. Sizes 11–16 are not ruled out.</li>
+    <li><strong>"No resolution found"</strong> means a literature search came up empty, not that none exists.</li>
+  </ul>
+
+  </div>
+</details>
+<details>
+  <summary><strong>Verification</strong></summary>
+
+  <div>
+
+  <ul>
+    <li><strong>Three independent programs</strong> agree on both counterexamples: a networkx brute-force checker, a bitmask Python checker, and the C checker. The C checker was itself cross-checked against Python on every graph up to 7 vertices.</li>
+    <li><strong>Lean 4 proof file.</strong> A self-contained Lean file proves the graph's three key numbers and the final inequality. The heavy step, checking all 131,072 vertex subsets for induced trees, uses compiled evaluation. Everything else is checked by Lean's kernel. There are no unproved steps (<code>sorry</code>).</li>
+    <li><strong>Limit:</strong> the Lean file uses its own graph definitions. Linking it to the exact Mathlib statement in Formal Conjectures is the next step.</li>
+    <li><strong>Statement audit:</strong> compared each Lean statement with the original 2004 list. That resolved an ambiguous bracket in Conjecture 72 and an inequality sign lost in Conjecture 189's web page.</li>
+  </ul>
+
+  </div>
+</details>
+<details>
+  <summary><strong>Tech Stack &amp; Status</strong></summary>
+
+  <div>
+
+  <h3>Project Facts</h3>
+  <table>
+    <tbody>
+      <tr><th scope="row">My role</th><td>Chose targets, directed the search, reviewed results and statements; code and Lean written with Claude (Anthropic).</td></tr>
+      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30. Open: Mathlib-linked certificate; minimum counterexample size.</td></tr>
+      <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
+      <tr><th scope="row">Budget</th><td>$0</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Skills Demonstrated</h3>
+  <ul>
+    <li><strong>Search at scale:</strong> enumerating hundreds of millions of cases, with validation against known counts</li>
+    <li><strong>Pruning by reasoning:</strong> using theory to cut a search space before spending compute</li>
+    <li><strong>Verification discipline:</strong> independent re-implementation, cross-checks, and formal proof</li>
+    <li><strong>Checking prior work:</strong> literature and repository review before claiming novelty</li>
+  </ul>
+
+  <p>Source: <a href="https://github.com/nadeaujonny/wowii-search">github.com/nadeaujonny/wowii-search</a></p>
+
+  </div>
+</details>
