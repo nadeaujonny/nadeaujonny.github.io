@@ -1,6 +1,6 @@
 ---
 layout: default
-description: "Jonathan Nadeau — Data analyst specializing in SQL, Excel, Tableau, and Power BI. Portfolio of end-to-end data analysis projects with actionable business insights."
+description: "Jonathan Nadeau — Data analyst and application developer. 41 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
 ---
 
 <section class="home-hero">
@@ -23,34 +23,30 @@ description: "Jonathan Nadeau — Data analyst specializing in SQL, Excel, Table
 
 ## Portfolio Overview
 
+41 projects across five areas, from internal tools used daily at a manufacturer to course projects and independent research.
+
+- **[Escape Communications – Professional Work](/projects/#escape-communications)** — 19 internal tools built for a defense and telecom electronics manufacturer: ERP dashboards and data-quality reports, BOM checking and live part sourcing, and engineering test and FPGA automation. Three more in progress.
+- **[Analytics Projects](/projects/#analytics-projects)** — 15 end-to-end projects in SQL, Excel, Tableau, Power BI, Python, R, Looker Studio and machine learning, covering sales, healthcare, supply chain, finance, retention, churn and experimentation.
+- **[UCLA Extension Data Science Certificate](/projects/#ucla-data-science)** — three course projects (discount profitability, college cost vs. earnings, AI exposure and jobs) plus a coursework overview.
+- **[Automated Systems](/projects/#automated-systems)** — three self-running pipelines: a paper-trading bot, a news-intelligence pipeline and a weather data pipeline.
+- **[Mathematical Research](/projects/#mathematical-research)** — found a 17-vertex counterexample to an open graph conjecture, smaller than the published one, confirmed by three programs and a Lean 4 proof.
+
 **Data I've worked with**
-- Retail and sales transaction data (Superstore, Olist e-commerce orders)
-- Healthcare records
-- Nashville property records
-- Ten years of daily market and asset price data
-- A/B test experiment data
-- Telecom customer churn data
-- Health and wellness data
-- Federal labor-market and education data
-- Federal jobs listings
-- College Scorecard and occupation-level AI exposure and usage data
-- Car listings
-- Cohort and user retention data
-- Retail FP&A financials
-- Supply chain and procurement data
+- **Business and operations:** ERP orders, shipments, shortages and inventory; bills of materials and live DigiKey/Mouser part data; supply chain and procurement; retail and e-commerce sales (Superstore, Olist, 181K+ orders); financial statements from SEC 10-K filings
+- **Engineering and manufacturing:** about 19 years of failure, rework and production test records; FPGA build reports, VHDL testbench results and logic analyzer captures; embedded message definitions
+- **Public and government:** College Scorecard; BLS wages, O*NET, AI exposure and Anthropic Economic Index usage; USAJobs listings; CDC chronic disease indicators; NWS weather observations; Nashville property records; healthcare records
+- **Markets and media:** ten years of daily market prices; news sentiment; 59 RSS feeds from 42 outlets
+- **Customers and experiments:** telecom churn, cohort retention and A/B test data
+- **Other:** a 1,492-trim vehicle catalog; graph-theory conjectures
 
 **Tools I've used**
-- Excel (Power Query, pivot tables, dashboards)
-- Power BI
-- Tableau
-- SQL (BigQuery, MySQL)
-- Python (pandas, NumPy, SciPy, statsmodels, scikit-learn, XGBoost, PyTorch, yfinance, SHAP, Streamlit)
-- R (dplyr, ggplot2)
-- Looker Studio
-- Oracle
-- Claude + Claude Code + Claude Cowork
-- ChatGPT + Codex
-- Julius AI
+- **Python:** pandas, NumPy, SciPy, statsmodels, scikit-learn, XGBoost, PyTorch, SHAP, FinBERT, Streamlit, openpyxl, pdfplumber, python-docx, tkinter, pytest
+- **SQL and databases:** BigQuery, MySQL, Oracle, SQLite, Microsoft Access (ODBC)
+- **BI and spreadsheets:** Excel (Power Query, pivot tables, dashboards, financial modeling), Power BI (DAX), Tableau, Looker Studio
+- **R:** dplyr, ggplot2, regression, k-means
+- **Engineering:** Vivado, GHDL, ModelSim, XSim, Wireshark
+- **Other:** REST APIs, JavaScript, C, VBA, Lean 4, Hadoop/Spark, Ubuntu, Git and GitHub Pages
+- **AI:** Claude, Claude Code, Claude Cowork, ChatGPT, Codex, Julius AI
 
 ---
 
@@ -60,7 +56,7 @@ description: "Jonathan Nadeau — Data analyst specializing in SQL, Excel, Table
 - Google Data Analytics Professional Certificate (October 2025 – January 2026)
 - Building GitHub Pages Analytics Portfolio (January 2026 – Present)
 - [UCLA Extension Data Science Certificate](/projects/ucla-data-science/) (June 2026 – December 2026)
-- Data Analyst Intern at Escape Communications (July 2026 - Present)
+- Data Analyst &amp; Application Developer at Escape Communications (July 2026 – Present)
 
 ### Teaching and Credentialing (September 2023 – October 2025)
 - Mr. J's Academy Private School Teaching Assistant (September 2023 – June 2025)

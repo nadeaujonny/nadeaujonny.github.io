@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "Portfolio of data analysis projects including SQL query analysis, Excel dashboards, and Tableau visualizations with detailed methodologies and insights."
+description: "41 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math research and analytics in SQL, Python, R, Excel, Tableau and Power BI."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -223,7 +223,7 @@ description: "Portfolio of data analysis projects including SQL query analysis, 
   <li><strong>Company website redesign:</strong> Stage 1 design previews for the company's public site.</li>
 </ul>
 
-<h2 class="projects-section-heading">Automated Systems</h2>
+<h2 class="projects-section-heading" id="automated-systems">Automated Systems</h2>
 
 <div class="grid">
 
@@ -262,7 +262,7 @@ description: "Portfolio of data analysis projects including SQL query analysis, 
 
 </div>
 
-<h2 class="projects-section-heading">Mathematical Research</h2>
+<h2 class="projects-section-heading" id="mathematical-research">Mathematical Research</h2>
 
 <div class="grid">
 
@@ -331,7 +331,7 @@ description: "Portfolio of data analysis projects including SQL query analysis, 
 
 </div>
 
-<h2 class="projects-section-heading">Analytics Projects</h2>
+<h2 class="projects-section-heading" id="analytics-projects">Analytics Projects</h2>
 
 <div class="grid">
 
