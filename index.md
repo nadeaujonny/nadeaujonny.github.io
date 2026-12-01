@@ -27,7 +27,7 @@ description: "Jonathan Nadeau — Data analyst and application developer. 41 pro
 
 - **[Escape Communications – Professional Work](/projects/#escape-communications)** — 19 internal tools built for a defense and telecom electronics manufacturer: ERP dashboards and data-quality reports, BOM checking and live part sourcing, and engineering test and FPGA automation. Three more in progress.
 - **[Analytics Projects](/projects/#analytics-projects)** — 15 end-to-end projects in SQL, Excel, Tableau, Power BI, Python, R, Looker Studio and machine learning, covering sales, healthcare, supply chain, finance, retention, churn and experimentation.
-- **[UCLA Extension Data Science Certificate](/projects/#ucla-data-science)** — three course projects (discount profitability, college cost vs. earnings, AI exposure and jobs) plus a coursework overview.
+- **[UCLA Extension Data Science](/projects/#ucla-data-science)** — three course projects (discount profitability, college cost vs. earnings, AI exposure and jobs) plus a coursework overview.
 - **[Automated Systems](/projects/#automated-systems)** — three self-running pipelines: a paper-trading bot, a news-intelligence pipeline and a weather data pipeline.
 - **[Mathematical Research](/projects/#mathematical-research)** — found a 17-vertex counterexample to an open graph conjecture, smaller than the published one, confirmed by three programs and a Lean 4 proof.
 
@@ -53,9 +53,9 @@ description: "Jonathan Nadeau — Data analyst and application developer. 41 pro
 ## My Timeline
 
 ### Data Analytics (October 2025 – Present)
-- Google Data Analytics Professional Certificate (October 2025 – January 2026)
+- Google Data Analytics (October 2025 – January 2026)
 - Building GitHub Pages Analytics Portfolio (January 2026 – Present)
-- [UCLA Extension Data Science Certificate](/projects/ucla-data-science/) (June 2026 – December 2026)
+- [UCLA Extension Data Science](/projects/ucla-data-science/) (June 2026 – December 2026)
 - Data Analyst &amp; Application Developer at Escape Communications (July 2026 – Present)
 
 ### Math Instruction (September 2023 – October 2025)

@@ -279,17 +279,17 @@ description: "41 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 </div>
 
-<h2 class="projects-section-heading" id="ucla-data-science">UCLA Extension Data Science Certificate</h2>
+<h2 class="projects-section-heading" id="ucla-data-science">UCLA Extension Data Science</h2>
 
-<p class="escape-intro">Five-course certificate program (June – December 2026) covering Excel, Python, SQL, R, big data and machine learning. Course projects below; the full course list, homework topics and the in-progress machine learning final project are on the certificate page.</p>
+<p class="escape-intro">Five-course program (June – December 2026) covering Excel, Python, SQL, R, big data and machine learning. Course projects below; the full course list, homework topics and the in-progress machine learning final project are on the program page.</p>
 
 <div class="grid">
 
   <div class="col-6">
-    <a class="project-card-link system-card ucla-card" href="/projects/ucla-data-science/" aria-label="Open UCLA Extension Data Science Certificate coursework overview">
+    <a class="project-card-link system-card ucla-card" href="/projects/ucla-data-science/" aria-label="Open UCLA Extension Data Science coursework overview">
       <div class="project-card-content">
         <h2>Python · R · SQL · Excel · ML</h2>
-        <h3>Certificate Coursework Overview</h3>
+        <h3>Coursework Overview</h3>
         <p>All five courses: data science fundamentals, intro to data science, big data management (Hadoop, Spark, NoSQL), EDA and visualization in R, and machine learning in Python through XGBoost, PyTorch and CNNs.</p>
         <div class="project-card-cta">Open overview →</div>
       </div>

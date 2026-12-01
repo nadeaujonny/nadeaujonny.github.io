@@ -23,7 +23,7 @@ stack:
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="Course" text="Final project, COM SCI X 450.00 Data Science Fundamentals, UCLA Extension (Summer 2026). Part of the <a href='/projects/ucla-data-science/'>UCLA Extension Data Science Certificate</a>." %}
+{% include project-callout.html label="Course" text="Final project, COM SCI X 450.00 Data Science Fundamentals, UCLA Extension (Summer 2026). Part of the <a href='/projects/ucla-data-science/'>UCLA Extension Data Science</a>." %}
 </div>
 
 <details open>

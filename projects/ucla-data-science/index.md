@@ -1,7 +1,7 @@
 ---
 layout: default
-title: "UCLA Extension Data Science Certificate – Coursework & Projects"
-description: "Jonathan Nadeau's UCLA Extension Data Science Certificate (June – December 2026): five courses covering Excel, Python, SQL, R, big data and machine learning, with three published projects."
+title: "UCLA Extension Data Science – Coursework & Projects"
+description: "Jonathan Nadeau's UCLA Extension Data Science (June – December 2026): five courses covering Excel, Python, SQL, R, big data and machine learning, with three published projects."
 stack:
   - Python
   - R
@@ -15,10 +15,10 @@ stack:
 
 <a href="/projects/#ucla-data-science" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
 
-<h1>UCLA Extension Data Science Certificate</h1>
+<h1>UCLA Extension Data Science</h1>
 
 <blockquote>
-  <p>A five-course certificate program (COM SCI X 450 series) taken June – December 2026, alongside my work at Escape Communications. Three courses are complete; the last two run through December 15, 2026.</p>
+  <p>A five-course program (COM SCI X 450 series) taken June – December 2026, alongside my work at Escape Communications. Three courses are complete; the last two run through December 15, 2026.</p>
 </blockquote>
 
 <div>

@@ -21,7 +21,7 @@ stack:
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="Course" text="Final group project (team of four), COM SCI X 450.2 Exploratory Data Analysis and Visualization, UCLA Extension (Fall 2026). My part: pulling, cleaning and merging all four datasets, the annotated R analysis and every chart, the slide deck and each member's script, presenting the data section, and editing the recordings into the final video. Part of the <a href='/projects/ucla-data-science/'>UCLA Extension Data Science Certificate</a>." %}
+{% include project-callout.html label="Course" text="Final group project (team of four), COM SCI X 450.2 Exploratory Data Analysis and Visualization, UCLA Extension (Fall 2026). My part: pulling, cleaning and merging all four datasets, the annotated R analysis and every chart, the slide deck and each member's script, presenting the data section, and editing the recordings into the final video. Part of the <a href='/projects/ucla-data-science/'>UCLA Extension Data Science</a>." %}
 </div>
 
 <details open>
