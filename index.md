@@ -58,14 +58,14 @@ description: "Jonathan Nadeau — Data analyst and application developer. 41 pro
 - [UCLA Extension Data Science Certificate](/projects/ucla-data-science/) (June 2026 – December 2026)
 - Data Analyst &amp; Application Developer at Escape Communications (July 2026 – Present)
 
-### Teaching and Credentialing (September 2023 – October 2025)
-- Mr. J's Academy Private School Teaching Assistant (September 2023 – June 2025)
+### Math Instruction (September 2023 – October 2025)
+- Mr. J's Academy Private School Instructor (September 2023 – June 2025)
 - Blue Train College Prep Mathematics Tutor and SAT Prep Specialist (June 2023 – February 2025)
 - Torrance Unified School District Substitute Teacher (January 2024 – June 2024)
 - Wyzant Mathematics Tutor (February 2024 – May 2025)
-- CSULB Single Subject Teaching Credential in Mathematics Coursework (August 2024 – May 2025)
+- CSULB Single Subject Teaching Credential in Mathematics Coursework 4.0 GPA (August 2024 – May 2025)
 - Lab Technician at Escape Communications (Summer 2025)
-- Student Teaching, Single Subject Credential in Mathematics, South Torrance High School (August 2025 – October 2025)
+- Student Teaching High School Math (August 2025 – October 2025)
 
 ### University of California, Santa Barbara (September 2018 – March 2023)
 - Computer Engineering (September 2018 – March 2021)
@@ -97,7 +97,7 @@ description: "Jonathan Nadeau — Data analyst and application developer. 41 pro
 - **Bachelor's Degree in Mathematics** -- UCSB  
 - **Minor: Secondary Mathematics & Science Education** -- UCSB
 - **Single Subject Teaching Credential Coursework (Mathematics)** -- CSULB (4.0 GPA)
-- **Google Data Analytics Professional Certificate** -- Coursera (100% across all nine courses)
+- **Google Data Analytics Professional Certificate** -- Coursera (100% scores)
 - **Data Science Certificate** -- UCLA Extension (In-Progress, completing December 2026) · [Coursework &amp; projects](/projects/ucla-data-science/)
 
 ---
