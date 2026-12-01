@@ -93,12 +93,12 @@ description: "Jonathan Nadeau — Data analyst and application developer. 41 pro
 
 ---
 
-## Education & Certifications
+## Education
 - **Bachelor's Degree in Mathematics** -- UCSB  
 - **Minor: Secondary Mathematics & Science Education** -- UCSB
 - **Single Subject Teaching Credential Coursework (Mathematics)** -- CSULB (4.0 GPA)
-- **Google Data Analytics Professional Certificate** -- Coursera (100% scores)
-- **Data Science Certificate** -- UCLA Extension (In-Progress, completing December 2026) · [Coursework &amp; projects](/projects/ucla-data-science/)
+- **Google Data Analytics** -- Coursera
+- **Data Science** -- UCLA Extension (In-Progress, completing December 2026) · [Coursework &amp; projects](/projects/ucla-data-science/)
 
 ---
 
