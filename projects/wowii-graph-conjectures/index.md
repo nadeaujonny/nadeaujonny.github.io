@@ -16,7 +16,7 @@ stack:
 <h1>Counterexample Search – Open Graph Conjectures (Written on the Wall II)</h1>
 
 <blockquote>
-  <p>A computer search on six graph-theory conjectures listed as open in Google DeepMind's Formal Conjectures repository. It found a 17-vertex counterexample to Conjecture 72, about half the size of the only published one (31 vertices), and a computer-assisted proof that no counterexample has fewer than 17 vertices. The counterexample was confirmed by three independent programs and a Lean 4 proof file. The other five conjectures survived exhaustive checks on millions of graphs.</p>
+  <p>A computer search on six graph-theory conjectures listed as open in Google DeepMind's Formal Conjectures repository. It found a 17-vertex counterexample to Conjecture 72, about half the size of the only published one (31 vertices), and a computer-assisted proof that no counterexample has fewer than 17 vertices. The counterexample was confirmed by three independent programs and by a Lean 4 + Mathlib proof against the official Formal Conjectures statement. The other five conjectures survived exhaustive checks on millions of graphs.</p>
 </blockquote>
 
 <div>
@@ -111,8 +111,7 @@ stack:
 
   <ul>
     <li><strong>Three independent programs</strong> agree on both counterexamples: a networkx brute-force checker, a bitmask Python checker, and the C checker. The C checker was itself cross-checked against Python on every graph up to 7 vertices.</li>
-    <li><strong>Lean 4 proof file.</strong> A self-contained Lean file proves the graph's three key numbers and the final inequality. The heavy step, checking all 131,072 vertex subsets for induced trees, uses compiled evaluation. Everything else is checked by Lean's kernel. There are no unproved steps (<code>sorry</code>).</li>
-    <li><strong>Limit:</strong> the Lean file uses its own graph definitions. Linking it to the exact Mathlib statement in Formal Conjectures is the next step.</li>
+    <li><strong>Lean 4 + Mathlib certificate.</strong> <code>CE72M.lean</code> proves the negation of the exact statement in Formal Conjectures, using that repository's own definitions. The key step projects any induced tree onto a 9-vertex skeleton, where Lean's kernel checks every case. No unproved steps (<code>sorry</code>) and no compiled shortcuts (<code>native_decide</code>); only Lean's three standard axioms. It adapts the method of the certificate for the 31-vertex graph.</li>
     <li><strong>Statement audit:</strong> compared each Lean statement with the original 2004 list. That resolved an ambiguous bracket in Conjecture 72 and an inequality sign lost in Conjecture 189's web page.</li>
   </ul>
 
@@ -127,7 +126,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose targets, directed the search, reviewed results and statements; code and Lean written with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30; minimum order 17 proved the same night. Open: Mathlib-linked certificate.</td></tr>
+      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30; minimum order 17 proved the same night; Mathlib-checked certificate 2026-12-01.</td></tr>
       <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
