@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Counterexample Search – Open Graph Conjectures (Written on the Wall II)
-description: "An exhaustive and heuristic computer search on six 'open' graph-theory conjectures. It found a 17-vertex counterexample to WOWII Conjecture 72, smaller than the published 31-vertex one, verified by independent programs and a Lean 4 proof file."
+description: "An exhaustive and heuristic computer search on six 'open' graph-theory conjectures. It found a 17-vertex counterexample to WOWII Conjecture 72, smaller than the published 31-vertex one, and proved by computer that no smaller counterexample exists."
 stack:
   - C
   - Python
@@ -16,7 +16,7 @@ stack:
 <h1>Counterexample Search – Open Graph Conjectures (Written on the Wall II)</h1>
 
 <blockquote>
-  <p>A computer search on six graph-theory conjectures listed as open in Google DeepMind's Formal Conjectures repository. It found a 17-vertex counterexample to Conjecture 72, about half the size of the only published one (31 vertices). The result was confirmed by three independent programs and a Lean 4 proof file. The other five conjectures survived exhaustive checks on millions of graphs.</p>
+  <p>A computer search on six graph-theory conjectures listed as open in Google DeepMind's Formal Conjectures repository. It found a 17-vertex counterexample to Conjecture 72, about half the size of the only published one (31 vertices), and a computer-assisted proof that no counterexample has fewer than 17 vertices. The counterexample was confirmed by three independent programs and a Lean 4 proof file. The other five conjectures survived exhaustive checks on millions of graphs.</p>
 </blockquote>
 
 <div>
@@ -64,6 +64,13 @@ stack:
     <li>Generalized this into a "blow-up" scan: replacing a vertex by a clique of copies tests an infinite family at once. Ran it over every skeleton graph up to 10 vertices. Nothing smaller than 17 appeared.</li>
   </ul>
 
+  <h3>4. Proving 17 is the minimum</h3>
+  <ul>
+    <li>Turned the conjecture's inequality into two necessary conditions that any counterexample on at most 16 vertices must meet: 2·tree &lt; 3·diameter − 1, plus a second inequality that uses the 16-vertex limit directly.</li>
+    <li>Showed both conditions survive deleting a carefully chosen vertex, so every possible counterexample can be grown from a 5-vertex path one vertex at a time without leaving the class.</li>
+    <li>That shrank the search space at 13 vertices from about 50 trillion connected graphs to 50,855. Generated the whole class up to 16 vertices (1.24 million graphs at the last level) in about 1.5 hours on 2 cores. None is a counterexample.</li>
+  </ul>
+
   </div>
 </details>
 <details>
@@ -76,7 +83,7 @@ stack:
       <tr><th scope="col">Conjecture</th><th scope="col">Result</th><th scope="col">Status elsewhere</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>72</strong></td><td><strong>False: counterexamples on 17 and 19 vertices</strong></td><td>Disproved by others in Oct 2026 with a 31-vertex graph</td></tr>
+      <tr><td><strong>72</strong></td><td><strong>False: counterexamples on 17 and 19 vertices; 17 is the minimum (computer proof)</strong></td><td>Disproved by others in Oct 2026 with a 31-vertex graph; no minimum claimed</td></tr>
       <tr><td>84</td><td>Holds for all graphs up to 11 vertices; reduced to graphs with a pendant vertex</td><td>Proved in a preprint by another author</td></tr>
       <tr><td>133</td><td>Holds for all graphs up to 15 vertices</td><td>No resolution found</td></tr>
       <tr><td>40</td><td>Holds for all graphs up to 10 vertices</td><td>No resolution found</td></tr>
@@ -91,7 +98,7 @@ stack:
   <h3>Honest framing</h3>
   <ul>
     <li><strong>Not the first disproof.</strong> I found the counterexample independently, then learned the conjecture had been refuted weeks earlier. What's new is the size: 17 vertices versus 31.</li>
-    <li><strong>Minimality is open.</strong> No counterexample exists up to 10 vertices, and none comes from blowing up a skeleton of 10 or fewer vertices. Sizes 11–16 are not ruled out.</li>
+    <li><strong>The minimality proof is computer-assisted.</strong> The argument is short, but the last step is an exhaustive search by my own code. It is cross-checked against known graph counts, an older independent checker and a brute force, but it has not been re-implemented by someone else.</li>
     <li><strong>"No resolution found"</strong> means a literature search came up empty, not that none exists.</li>
   </ul>
 
@@ -120,7 +127,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose targets, directed the search, reviewed results and statements; code and Lean written with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30. Open: Mathlib-linked certificate; minimum counterexample size.</td></tr>
+      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30; minimum order 17 proved the same night. Open: Mathlib-linked certificate.</td></tr>
       <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
@@ -129,7 +136,7 @@ stack:
   <h3>Skills Demonstrated</h3>
   <ul>
     <li><strong>Search at scale:</strong> enumerating hundreds of millions of cases, with validation against known counts</li>
-    <li><strong>Pruning by reasoning:</strong> using theory to cut a search space before spending compute</li>
+    <li><strong>Pruning by reasoning:</strong> using theory to cut a search space before spending compute (a 13-vertex search went from about 50 trillion graphs to 50,855)</li>
     <li><strong>Verification discipline:</strong> independent re-implementation, cross-checks, and formal proof</li>
     <li><strong>Checking prior work:</strong> literature and repository review before claiming novelty</li>
   </ul>

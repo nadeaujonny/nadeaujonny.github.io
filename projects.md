@@ -271,7 +271,7 @@ description: "41 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>C · Python · Lean 4</h2>
         <h3>Counterexample Search – Open Graph Conjectures</h3>
-        <p>Exhaustive and heuristic search on six "open" conjectures from Written on the Wall II. Found a 17-vertex counterexample to Conjecture 72, smaller than the published 31-vertex one, confirmed by three independent programs and a Lean 4 proof file.</p>
+        <p>Exhaustive and heuristic search on six "open" conjectures from Written on the Wall II. Found a 17-vertex counterexample to Conjecture 72, smaller than the published 31-vertex one, and proved by computer that no smaller one exists.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
