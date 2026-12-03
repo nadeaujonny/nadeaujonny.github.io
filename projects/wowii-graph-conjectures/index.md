@@ -16,7 +16,7 @@ stack:
 <h1>Counterexample Search – Open Graph Conjectures (Written on the Wall II)</h1>
 
 <blockquote>
-  <p>A computer search on six graph-theory conjectures listed as open in Google DeepMind's Formal Conjectures repository. It found a 17-vertex counterexample to Conjecture 72, about half the size of the only published one (31 vertices), and a computer-assisted proof that no counterexample has fewer than 17 vertices. The counterexample was confirmed by three independent programs and by a Lean 4 + Mathlib proof against the official Formal Conjectures statement. The other five conjectures survived exhaustive checks on millions of graphs.</p>
+  <p>A computer search on six graph-theory conjectures listed as open in Google DeepMind's Formal Conjectures repository. It found a 17-vertex counterexample to Conjecture 72, about half the size of the only published one (31 vertices), and a computer-assisted proof that no counterexample has fewer than 17 vertices. The counterexample was confirmed by three independent programs and by a Lean 4 + Mathlib proof against the official Formal Conjectures statement. The other five conjectures survived exhaustive checks on millions of graphs, and follow-up proofs rule out the most natural constructions for Conjectures 189 and 199.</p>
 </blockquote>
 
 <div>
@@ -71,6 +71,14 @@ stack:
     <li>That shrank the search space at 13 vertices from about 50 trillion connected graphs to 50,855. Generated the whole class up to 16 vertices (1.24 million graphs at the last level) in about 1.5 hours on 2 cores. None is a counterexample.</li>
   </ul>
 
+  <h3>5. Follow-up: Conjectures 189 and 199 (December 2026)</h3>
+  <ul>
+    <li>Both say that a graph meeting a numerical condition has a Hamiltonian path (a route visiting every vertex once). Another researcher had already checked every graph up to 11 vertices, so more brute force would add little.</li>
+    <li>Instead I asked why the blow-up searches never came close, and turned the pruning rules into proofs. <strong>For 189:</strong> any graph built from large cliques of identical vertices separated by a small cut set fails the condition. The counting argument fits in a paragraph. A computer search covers the remaining case, where some cut vertices only connect to other cut vertices, for cut sets up to 10.</li>
+    <li><strong>For 199:</strong> in a split graph (a clique plus an independent set), having at least two more independent vertices than clique vertices forces a large induced tree, which breaks the condition. That is the simplest way a graph can lack a Hamiltonian path. Brute-force checks on about 40,000 split graphs agree.</li>
+    <li>Also extended 199 to 12 vertices for graphs whose largest induced tree has at most 4 vertices (2.5 million graphs), using the same grow-one-vertex-at-a-time trick as the 72 proof.</li>
+  </ul>
+
   </div>
 </details>
 <details>
@@ -85,10 +93,10 @@ stack:
     <tbody>
       <tr><td><strong>72</strong></td><td><strong>False: counterexamples on 17 and 19 vertices; 17 is the minimum (computer proof)</strong></td><td>Disproved by others in Oct 2026 with a 31-vertex graph; no minimum claimed</td></tr>
       <tr><td>84</td><td>Holds for all graphs up to 11 vertices; reduced to graphs with a pendant vertex</td><td>Proved in a preprint by another author</td></tr>
-      <tr><td>133</td><td>Holds for all graphs up to 15 vertices</td><td>No resolution found</td></tr>
-      <tr><td>40</td><td>Holds for all graphs up to 10 vertices</td><td>No resolution found</td></tr>
-      <tr><td>189</td><td>Holds up to 10 vertices, plus 400M blow-up patterns</td><td>No resolution found</td></tr>
-      <tr><td>199</td><td>Holds up to 10 vertices, plus 133M blow-up patterns</td><td>No resolution found</td></tr>
+      <tr><td>133</td><td>Holds for all graphs up to 15 vertices</td><td>Open; special cases proved by others</td></tr>
+      <tr><td>40</td><td>Holds for all graphs up to 10 vertices</td><td>Open</td></tr>
+      <tr><td>189</td><td>Holds up to 10 vertices; <strong>proof that the clique blow-up construction (the one that broke 72) can never work</strong></td><td>Open; checked to 11 vertices by another author</td></tr>
+      <tr><td>199</td><td>Holds up to 10 vertices, and up to 12 for graphs whose induced trees have at most 4 vertices; <strong>split-graph lemma</strong> ruling out the simplest non-traceable construction</td><td>Open; checked to 11 vertices by another author, one case proved in Lean</td></tr>
     </tbody>
   </table>
 
@@ -99,7 +107,7 @@ stack:
   <ul>
     <li><strong>Not the first disproof.</strong> I found the counterexample independently, then learned the conjecture had been refuted weeks earlier. What's new is the size: 17 vertices versus 31.</li>
     <li><strong>The minimality proof is computer-assisted.</strong> The argument is short, but the last step is an exhaustive search by my own code. It is cross-checked against known graph counts, an older independent checker and a brute force, but it has not been re-implemented by someone else.</li>
-    <li><strong>"No resolution found"</strong> means a literature search came up empty, not that none exists.</li>
+    <li><strong>"Open"</strong> means still listed as open in Formal Conjectures on 2026-12-03. The repository is busy: by then other people had public work on all four remaining conjectures, so the 189/199 results are partial progress, not resolutions.</li>
   </ul>
 
   </div>
@@ -126,7 +134,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose targets, directed the search, reviewed results and statements; code and Lean written with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30; minimum order 17 proved the same night; Mathlib-checked certificate 2026-12-01.</td></tr>
+      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30; minimum order 17 proved the same night; Mathlib-checked certificate 2026-12-01; lemmas on 189 and 199 2026-12-03.</td></tr>
       <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
@@ -138,6 +146,7 @@ stack:
     <li><strong>Pruning by reasoning:</strong> using theory to cut a search space before spending compute (a 13-vertex search went from about 50 trillion graphs to 50,855)</li>
     <li><strong>Verification discipline:</strong> independent re-implementation, cross-checks, and formal proof</li>
     <li><strong>Checking prior work:</strong> literature and repository review before claiming novelty</li>
+    <li><strong>Turning data into proofs:</strong> when a family kept failing in searches, proving why it must fail</li>
   </ul>
 
   <p>Source: <a href="https://github.com/nadeaujonny/wowii-search">github.com/nadeaujonny/wowii-search</a></p>
