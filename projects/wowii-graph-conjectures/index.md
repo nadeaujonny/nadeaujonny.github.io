@@ -92,7 +92,7 @@ stack:
       <tr><th scope="col">Conjecture</th><th scope="col">Result</th><th scope="col">Status elsewhere</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>72</strong></td><td><strong>False: counterexamples on 17 and 19 vertices; 17 is the minimum (computer proof)</strong></td><td>Disproved by others in Oct 2026 with a 31-vertex graph; no minimum claimed</td></tr>
+      <tr><td><strong>72</strong></td><td><strong>False: counterexamples on 17 and 19 vertices; 17 is the minimum (computer proof)</strong></td><td>Disproved by others in Oct 2026 with a 31-vertex graph; no minimum claimed. The 17-vertex result is now noted on the <a href="https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/index.html">official Written on the Wall II page</a> (Dec 2026)</td></tr>
       <tr><td>84</td><td>Holds for all graphs up to 11 vertices; reduced to graphs with a pendant vertex</td><td>Proved in a preprint by another author</td></tr>
       <tr><td>133</td><td>Holds for all graphs up to 15 vertices</td><td>Open; special cases proved by others</td></tr>
       <tr><td>40</td><td>Holds for all graphs up to 10 vertices</td><td>Open</td></tr>
@@ -135,7 +135,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose targets, directed the search, reviewed results and statements; code and Lean written with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30; minimum order 17 proved the same night; Mathlib-checked certificate 2026-12-01; lemmas on 189 and 199 and a Lean proof of the 199 lemma 2026-12-03.</td></tr>
+      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30; minimum order 17 proved the same night; Mathlib-checked certificate 2026-12-01; lemmas on 189 and 199 and a Lean proof of the 199 lemma 2026-12-03; the 17-vertex result was added to the official Written on the Wall II page by its maintainer, Dec 2026.</td></tr>
       <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
