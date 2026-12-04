@@ -282,7 +282,7 @@ description: "43 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>Python · NumPy · SciPy · Numba</h2>
         <h3>Thomson Problem in a Disk – Lower-Energy Charge Arrangements</h3>
-        <p>How do N equal charges arrange themselves in a disk to minimize their energy? Matched every published record tried and found slightly lower arrangements at eight sizes. Also showed three of four improvements claimed in a 2026 paper were precision artifacts. Every energy re-checked in 40-digit arithmetic.</p>
+        <p>How do N equal charges arrange themselves in a disk to minimize their energy? Matched every published record tried and found slightly lower arrangements at 18 sizes. Also showed three of four improvements claimed in a 2026 paper were precision artifacts. Every energy re-checked in 40-digit arithmetic.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Thomson Problem in a Disk – Searching for Lower-Energy Charge Arrangements
-description: "A search for the lowest-energy arrangements of N equal charges in a disk, checked against the published record table. It matched every record tried, found slightly lower arrangements at eight sizes, and showed that three of four improvements claimed in a 2026 paper were the same arrangements relaxed more precisely."
+description: "A search for the lowest-energy arrangements of N equal charges in a disk, checked against the published record table. It matched every record tried, found slightly lower arrangements at 18 sizes, and showed that three of four improvements claimed in a 2026 paper were the same arrangements relaxed more precisely."
 stack:
   - Python
   - NumPy
@@ -16,7 +16,7 @@ stack:
 <h1>Thomson Problem in a Disk – Searching for Lower-Energy Charge Arrangements</h1>
 
 <blockquote>
-  <p>Where should N equal charges sit inside a disk so that their total repulsion energy is as small as possible? A 2023 paper published the best-known arrangements for every N up to 330. My search matched every record it tried (N = 15–69, 92 and 99) and found slightly lower arrangements at eight sizes. It also showed that three of the four improvements claimed in a 2026 follow-up paper are the 2023 arrangements relaxed more precisely, not new ones. Every energy is checked by a separate program in 40-digit arithmetic, and anyone can re-check them in one command.</p>
+  <p>Where should N equal charges sit inside a disk so that their total repulsion energy is as small as possible? A 2023 paper published the best-known arrangements for every N up to 330. My search matched every record it tried (N = 15–100) and found slightly lower arrangements at 18 sizes. It also showed that three of the four improvements claimed in a 2026 follow-up paper are the 2023 arrangements relaxed more precisely, not new ones. Every energy is checked by a separate program in 40-digit arithmetic, and anyone can re-check them in one command.</p>
 </blockquote>
 
 <div>
@@ -78,11 +78,21 @@ stack:
       <tr><td>64</td><td>41</td><td>2478.9809738249</td><td>2.6 × 10⁻⁹</td></tr>
       <tr><td>65</td><td>42</td><td>2562.5684588530</td><td>2.1 × 10⁻⁹</td></tr>
       <tr><td>66</td><td>42</td><td>2647.4780506138</td><td>5.2 × 10⁻⁹</td></tr>
+      <tr><td>71</td><td>44</td><td>3093.5795974017</td><td>2.1 × 10⁻⁸</td></tr>
+      <tr><td>72</td><td>45</td><td>3187.0853661997</td><td>5.7 × 10⁻⁸</td></tr>
+      <tr><td>76</td><td>47</td><td>3575.2077399575</td><td>1.3 × 10⁻⁸</td></tr>
+      <tr><td>77</td><td>47</td><td>3675.7938152291</td><td>1.9 × 10⁻⁹</td></tr>
+      <tr><td>82</td><td>49</td><td>4200.5465154753</td><td>4.5 × 10⁻⁸</td></tr>
+      <tr><td>83</td><td>49</td><td>4309.8590222549</td><td>1.1 × 10⁻⁸</td></tr>
+      <tr><td>85</td><td>50</td><td>4532.7613222110</td><td>1.2 × 10⁻⁷</td></tr>
+      <tr><td>86</td><td>51</td><td>4646.3750800598</td><td>2.0 × 10⁻⁹</td></tr>
+      <tr><td>89</td><td>52</td><td>4995.9138751611</td><td>9.6 × 10⁻⁹</td></tr>
+      <tr><td>93</td><td>54</td><td>5482.1252667876</td><td>7.3 × 10⁻⁹</td></tr>
     </tbody>
   </table>
 
   <ul>
-    <li><strong>Every record tried was matched</strong> (57 sizes), never worse by more than 6 × 10⁻¹².</li>
+    <li><strong>Every record tried was matched</strong> (86 sizes), never worse by more than 2 × 10⁻¹¹, which is rounding level.</li>
     <li><strong>Checking the 2026 follow-up.</strong> Its lower energies at N = 60, 61 and 92 equal what you get by relaxing the 2023 coordinates more tightly. The published file is slightly under-converged, by up to 3 × 10⁻⁷ at N = 92. Its N = 99 arrangement is genuinely new and lower, and my search found it independently.</li>
   </ul>
 
@@ -90,7 +100,7 @@ stack:
   <ul>
     <li><strong>The gains are tiny.</strong> They are a relative change of about 10⁻¹² to 4 × 10⁻¹¹: the energy landscape has many nearly equal minima, and these are slightly deeper neighbours of the published ones. They are the same size as the improvements published in 2026, but nobody's physics changes because of them.</li>
     <li><strong>"Best known" is not "proved optimal".</strong> Like the published table, these are the lowest arrangements found by search.</li>
-    <li><strong>Work in progress.</strong> N = 70–200 is still being searched. This page and the repository will be updated.</li>
+    <li><strong>Work in progress.</strong> N = 101–200 is still being searched. This page and the repository will be updated.</li>
   </ul>
 
   </div>
@@ -103,7 +113,7 @@ stack:
   <ul>
     <li><strong>A separate checker</strong>, standard-library Python only, recomputes every energy in 40-digit decimal arithmetic from the coordinates exactly as written. It places rim charges exactly on the circle and confirms every other charge is strictly inside the disk. All numbers on this page come from it.</li>
     <li><strong>Calibration:</strong> the search reproduces the published energies to about 10 decimal places at every small N, and reproduces the 2026 paper's N = 99 value (6254.83029083).</li>
-    <li><strong>Distinct arrangements:</strong> for each new minimum, the sorted distances of inner charges from the centre differ from the record's by 5 × 10⁻⁵ to 2.5 × 10⁻³, far above numerical noise.</li>
+    <li><strong>Distinct arrangements:</strong> for each new minimum, the sorted distances of inner charges from the centre differ from the record's by 4 × 10⁻⁵ to 2.5 × 10⁻³, far above numerical noise.</li>
   </ul>
 
   </div>
@@ -117,7 +127,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose the problem from a survey of checkable physics targets, directed the search and the comparison, reviewed the results; code written with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Started 2026-12-03. N = 15–69, 92 and 99 done; N = 70–200 running.</td></tr>
+      <tr><th scope="row">Status</th><td>Started 2026-12-03. N = 15–100 done; N = 101–200 running.</td></tr>
       <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
