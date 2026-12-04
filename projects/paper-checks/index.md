@@ -7,6 +7,7 @@ stack:
   - pandas
   - SciPy
   - lxml
+  - R (lme4)
   - NCBI E-utilities
   - Claude
 ---
@@ -61,7 +62,7 @@ stack:
   <p>A flag is a result reported as significant (p ≤ .05) that recomputes to p ≥ .10. Each one was read in context and checked against the paper's other numbers: effect sizes, confidence intervals and power.</p>
 
   <h3>6. Reproduce from the authors' data</h3>
-  <p>For flags that touch a headline claim, re-run the analysis from the posted data.</p>
+  <p>For flags that touch a reported finding, re-run the analysis from the posted data, in Python or with the authors' own R code.</p>
 
   </div>
 </details>
@@ -99,7 +100,10 @@ stack:
     <li><strong>They also miss the paper's own bar.</strong> The Methods set α = .007 for these exploratory tests, so two of them would fail even at the printed p-values.</li>
     <li><strong>The abstract relies on them:</strong> "higher trait-anxiety was associated with lower task performance."</li>
   </ul>
-  <p>The posted data doesn't include anxiety scores, so only the authors can say which printed number is wrong. The full note is <a href="https://github.com/nadeaujonny/paper-checks/blob/main/startle-fnirs-2025/NOTES.md">on GitHub</a>.</p>
+  <p>The posted data doesn't include anxiety scores, so only the authors can say which printed number is wrong; I emailed them the questions. The full note is <a href="https://github.com/nadeaujonny/paper-checks/blob/main/startle-fnirs-2025/NOTES.md">on GitHub</a>.</p>
+
+  <h3>A flag that turned out fine: infant brain rhythms (Scientific Reports, 2024)</h3>
+  <p>One flagged result in a study of 6-month-olds printed an F-value that couldn't give its p-value. The authors posted their data and R script, so I re-ran their models: every statistic matches, and the odd F-value had been copied from the next row of the output table. The finding stands. <a href="https://github.com/nadeaujonny/paper-checks/blob/main/infant-paf-2024/NOTES.md">Full note</a>.</p>
 
   <h3>Honest framing</h3>
   <p>Nothing here suggests misconduct. A 10.9% inconsistency rate matches the roughly 10% that the statcheck project found across about 258,000 p-values in psychology journals (Nuijten et al., 2016), and nearly all of it is typos. The point of the project is the funnel: cheap automated screening, then careful human checking, so that the rare result that matters gets found without accusing anyone over a typo. The per-paper flag list is not published for that reason.</p>
@@ -129,7 +133,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose the approach and targets, reviewed flags and write-ups; code written with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Two screening rounds and one reproduction on 2026-12-03. Authors to be contacted; checks of reported means (GRIM) planned next.</td></tr>
+      <tr><th scope="row">Status</th><td>Two screening rounds and two reproductions on 2026-12-03; authors of the two unresolved papers emailed the same night.</td></tr>
       <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
