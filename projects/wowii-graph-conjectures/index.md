@@ -75,7 +75,7 @@ stack:
   <ul>
     <li>Both say that a graph meeting a numerical condition has a Hamiltonian path (a route visiting every vertex once). Another researcher had already checked every graph up to 11 vertices, so more brute force would add little.</li>
     <li>Instead I asked why the blow-up searches never came close, and turned the pruning rules into proofs. <strong>For 189:</strong> any graph built from large cliques of identical vertices separated by a small cut set fails the condition. The counting argument fits in a paragraph. A computer search covers the remaining case, where some cut vertices only connect to other cut vertices, for cut sets up to 10.</li>
-    <li><strong>For 199:</strong> in a split graph (a clique plus an independent set), having at least two more independent vertices than clique vertices forces a large induced tree, which breaks the condition. That is the simplest way a graph can lack a Hamiltonian path. Brute-force checks on about 40,000 split graphs agree.</li>
+    <li><strong>For 199:</strong> in a split graph (a clique plus an independent set), having at least two more independent vertices than clique vertices forces a large induced tree, which breaks the condition. That is the simplest way a graph can lack a Hamiltonian path. Brute-force checks on about 40,000 split graphs agree. I then <strong>proved it formally in Lean 4 + Mathlib</strong>, using the exact definitions from Formal Conjectures. The proof has no gaps and uses only Lean's standard axioms. It passes the repository's own strict build and has been submitted to the Palomar registry of Lean-verified results (<a href='https://github.com/nadeaujonny/wowii-199-split-graphs'>code</a>).</li>
     <li>Also extended 199 to 12 vertices for graphs whose largest induced tree has at most 4 vertices (2.5 million graphs), using the same grow-one-vertex-at-a-time trick as the 72 proof.</li>
   </ul>
 
@@ -96,7 +96,7 @@ stack:
       <tr><td>133</td><td>Holds for all graphs up to 15 vertices</td><td>Open; special cases proved by others</td></tr>
       <tr><td>40</td><td>Holds for all graphs up to 10 vertices</td><td>Open</td></tr>
       <tr><td>189</td><td>Holds up to 10 vertices; <strong>proof that the clique blow-up construction (the one that broke 72) can never work</strong></td><td>Open; checked to 11 vertices by another author</td></tr>
-      <tr><td>199</td><td>Holds up to 10 vertices, and up to 12 for graphs whose induced trees have at most 4 vertices; <strong>split-graph lemma</strong> ruling out the simplest non-traceable construction</td><td>Open; checked to 11 vertices by another author, one case proved in Lean</td></tr>
+      <tr><td>199</td><td>Holds up to 10 vertices, and up to 12 for graphs whose induced trees have at most 4 vertices; <strong>split-graph lemma, proved in Lean</strong>, ruling out the simplest non-traceable construction</td><td>Open; checked to 11 vertices by another author, one case proved in Lean</td></tr>
     </tbody>
   </table>
 
@@ -134,7 +134,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose targets, directed the search, reviewed results and statements; code and Lean written with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30; minimum order 17 proved the same night; Mathlib-checked certificate 2026-12-01; lemmas on 189 and 199 2026-12-03.</td></tr>
+      <tr><th scope="row">Status</th><td>Conjecture 72 counterexample found and verified 2026-11-30; minimum order 17 proved the same night; Mathlib-checked certificate 2026-12-01; lemmas on 189 and 199 and a Lean proof of the 199 lemma 2026-12-03.</td></tr>
       <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
