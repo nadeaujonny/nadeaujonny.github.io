@@ -22,9 +22,18 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ page.url | replace:'index.html','' | absolute_url }}">
   <meta property="og:site_name" content="{{ site.title | escape }}">
+  {% assign og_image = page.image | default: '/assets/og-image.png' | absolute_url %}
+  <meta property="og:image" content="{{ og_image }}">
+  <meta property="og:image:secure_url" content="{{ og_image }}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Jonathan Nadeau, Data Analyst and Application Developer portfolio">
+  <meta name="author" content="Jonathan Nadeau">
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ og_image }}">
   <meta name="twitter:title" content="{% if page.url == '/' %}{{ site.title | escape }}{% else %}{{ page.title | escape }} | {{ site.title | escape }}{% endif %}">
   <meta name="twitter:description" content="{{ page.description | default: site.description | escape }}">
 
