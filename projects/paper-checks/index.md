@@ -105,6 +105,9 @@ stack:
   <h3>A flag that turned out fine: infant brain rhythms (Scientific Reports, 2024)</h3>
   <p>One flagged result in a study of 6-month-olds printed an F-value that couldn't give its p-value. The authors posted their data and R script, so I re-ran their models: every statistic matches, and the odd F-value had been copied from the next row of the output table. The finding stands. <a href="https://github.com/nadeaujonny/paper-checks/blob/main/infant-paf-2024/NOTES.md">Full note</a>.</p>
 
+  <h3>A second field: sports and exercise science</h3>
+  <p>The same screen on 6,943 open-access sports-science papers (2024–26) found the same 11.0% inconsistency rate, but a bigger problem: only 13.7% of these papers report even one full test statistic, against 45.7% in the psychology pool. Most results in the field can't be checked from the paper at all. (The psychology pool was limited to papers that share data, so it likely overstates the gap, but not by a factor of three.)</p>
+
   <h3>Honest framing</h3>
   <p>Nothing here suggests misconduct. A 10.9% inconsistency rate matches the roughly 10% that the statcheck project found across about 258,000 p-values in psychology journals (Nuijten et al., 2016), and nearly all of it is typos. The point of the project is the funnel: cheap automated screening, then careful human checking, so that the rare result that matters gets found without accusing anyone over a typo. The per-paper flag list is not published for that reason.</p>
 
@@ -133,7 +136,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose the approach and targets, reviewed flags and write-ups; code written with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Two screening rounds and two reproductions on 2026-12-03; authors of the two unresolved papers emailed the same night.</td></tr>
+      <tr><th scope="row">Status</th><td>Three screening rounds (13,281 papers) and two reproductions on 2026-12-03; authors of unresolved papers contacted.</td></tr>
       <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
