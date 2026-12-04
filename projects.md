@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "42 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
+description: "43 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -262,7 +262,7 @@ description: "42 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 </div>
 
-<h2 class="projects-section-heading" id="mathematical-research">Mathematical Research</h2>
+<h2 class="projects-section-heading" id="mathematical-research">Math &amp; Physics Research</h2>
 
 <div class="grid">
 
@@ -272,6 +272,17 @@ description: "42 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <h2>C · Python · Lean 4</h2>
         <h3>Counterexample Search – Open Graph Conjectures</h3>
         <p>Exhaustive and heuristic search on six "open" conjectures from Written on the Wall II. Found a 17-vertex counterexample to Conjecture 72, smaller than the published 31-vertex one, and proved by computer that no smaller one exists. Follow-up lemmas on Conjectures 189 and 199.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card thomson-card" href="/projects/disk-thomson/" aria-label="Open Math and Physics Research project: Thomson Problem in a Disk">
+      <div class="project-card-content">
+        <h2>Python · NumPy · SciPy · Numba</h2>
+        <h3>Thomson Problem in a Disk – Lower-Energy Charge Arrangements</h3>
+        <p>How do N equal charges arrange themselves in a disk to minimize their energy? Matched every published record tried and found slightly lower arrangements at eight sizes. Also showed three of four improvements claimed in a 2026 paper were precision artifacts. Every energy re-checked in 40-digit arithmetic.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

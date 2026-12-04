@@ -1,6 +1,6 @@
 ---
 layout: default
-description: "Jonathan Nadeau — Data analyst and application developer. 42 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
+description: "Jonathan Nadeau — Data analyst and application developer. 43 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
 ---
 
 <section class="home-hero">
@@ -22,13 +22,13 @@ description: "Jonathan Nadeau — Data analyst and application developer. 42 pro
 
 ## Portfolio Overview
 
-42 projects across six areas, from internal tools used daily at a manufacturer to course projects and independent research.
+43 projects across six areas, from internal tools used daily at a manufacturer to course projects and independent research.
 
 - **[Escape Communications – Professional Work](/projects/#escape-communications)** — 19 internal tools built for a defense and telecom electronics manufacturer: ERP dashboards and data-quality reports, BOM checking and live part sourcing, and engineering test and FPGA automation. Three more in progress.
 - **[Analytics Projects](/projects/#analytics-projects)** — 15 end-to-end projects in SQL, Excel, Tableau, Power BI, Python, R, Looker Studio and machine learning, covering sales, healthcare, supply chain, finance, retention, churn and experimentation.
 - **[UCLA Extension Data Science](/projects/#ucla-data-science)** — three course projects (discount profitability, college cost vs. earnings, AI exposure and jobs) plus a coursework overview.
 - **[Automated Systems](/projects/#automated-systems)** — three self-running pipelines: a paper-trading bot, a news-intelligence pipeline and a weather data pipeline.
-- **[Mathematical Research](/projects/#mathematical-research)** — found a 17-vertex counterexample to an open graph conjecture, smaller than the published one, confirmed by three programs and a Lean 4 proof.
+- **[Math & Physics Research](/projects/#mathematical-research)** — found a 17-vertex counterexample to an open graph conjecture, smaller than the published one, confirmed by three programs and a Lean 4 proof; found lower-energy charge arrangements than the published records for the Thomson problem in a disk.
 - **[Research Checks](/projects/#research-checks)** — recomputed 19,060 test results from 3,216 published psychology papers; 11% disagree with their own p-value, and one flagged paper's headline anxiety claim does not hold up on its own numbers.
 
 **Data I've worked with**
@@ -37,7 +37,7 @@ description: "Jonathan Nadeau — Data analyst and application developer. 42 pro
 - **Public and government:** College Scorecard; BLS wages, O*NET, AI exposure and Anthropic Economic Index usage; USAJobs listings; CDC chronic disease indicators; NWS weather observations; Nashville property records; healthcare records
 - **Markets and media:** ten years of daily market prices; news sentiment; 59 RSS feeds from 42 outlets
 - **Customers and experiments:** telecom churn, cohort retention and A/B test data
-- **Other:** a 1,492-trim vehicle catalog; graph-theory conjectures; full texts of 3,216 published research papers
+- **Other:** a 1,492-trim vehicle catalog; graph-theory conjectures; published Thomson-problem charge configurations; full texts of 3,216 published research papers
 
 **Tools I've used**
 - **Python:** pandas, NumPy, SciPy, statsmodels, scikit-learn, XGBoost, PyTorch, SHAP, FinBERT, Streamlit, openpyxl, pdfplumber, python-docx, tkinter, pytest
