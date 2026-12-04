@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "41 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math research and analytics in SQL, Python, R, Excel, Tableau and Power BI."
+description: "42 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -272,6 +272,23 @@ description: "41 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <h2>C · Python · Lean 4</h2>
         <h3>Counterexample Search – Open Graph Conjectures</h3>
         <p>Exhaustive and heuristic search on six "open" conjectures from Written on the Wall II. Found a 17-vertex counterexample to Conjecture 72, smaller than the published 31-vertex one, and proved by computer that no smaller one exists. Follow-up lemmas on Conjectures 189 and 199.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+</div>
+
+<h2 class="projects-section-heading" id="research-checks">Research Checks</h2>
+
+<div class="grid">
+
+  <div class="col-6">
+    <a class="project-card-link system-card wowii-card" href="/projects/paper-checks/" aria-label="Open Research Checks project: Paper Checks – Do Published Results Match Their Own Numbers?">
+      <div class="project-card-content">
+        <h2>Python · SciPy · NCBI API</h2>
+        <h3>Paper Checks – Do Published Results Match Their Own Numbers?</h3>
+        <p>Recomputed 19,060 reported test results from 3,216 open-access psychology papers: 11% disagree with their own p-value. Hand review cut 64 serious flags to one real finding, then reproduced that paper from the authors' data.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
