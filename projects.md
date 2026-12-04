@@ -299,7 +299,7 @@ description: "43 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>Python · SciPy · NCBI API</h2>
         <h3>Paper Checks – Do Published Results Match Their Own Numbers?</h3>
-        <p>Recomputed 39,206 reported test results from 6,338 open-access psychology papers: 10.9% disagree with their own p-value. Hand review cut 108 serious flags to one real finding, then reproduced that paper from the authors' data.</p>
+        <p>Recomputed 39,206 reported test results from 6,338 open-access psychology papers: 10.9% disagree with their own p-value. Hand review cut the flags to a handful of real findings; one has already led authors to confirm an error and request a correction.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
