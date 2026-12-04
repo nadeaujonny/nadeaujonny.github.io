@@ -29,7 +29,7 @@ description: "Jonathan Nadeau — Data analyst and application developer. 43 pro
 - **[UCLA Extension Data Science](/projects/#ucla-data-science)** — three course projects (discount profitability, college cost vs. earnings, AI exposure and jobs) plus a coursework overview.
 - **[Automated Systems](/projects/#automated-systems)** — three self-running pipelines: a paper-trading bot, a news-intelligence pipeline and a weather data pipeline.
 - **[Math & Physics Research](/projects/#mathematical-research)** — found a 17-vertex counterexample to an open graph conjecture, smaller than the published one, confirmed by three programs and a Lean 4 proof; found lower-energy charge arrangements than the published records for the Thomson problem in a disk.
-- **[Research Checks](/projects/#research-checks)** — recomputed 19,060 test results from 3,216 published psychology papers; 11% disagree with their own p-value, and one flagged paper's headline anxiety claim does not hold up on its own numbers.
+- **[Research Checks](/projects/#research-checks)** — recomputed 39,206 test results from 6,338 published psychology papers; 10.9% disagree with their own p-value, and one flagged paper's headline anxiety claim does not hold up on its own numbers.
 
 **Data I've worked with**
 - **Business and operations:** ERP orders, shipments, shortages and inventory; bills of materials and live DigiKey/Mouser part data; supply chain and procurement; retail and e-commerce sales (Superstore, Olist, 181K+ orders); financial statements from SEC 10-K filings
@@ -37,7 +37,7 @@ description: "Jonathan Nadeau — Data analyst and application developer. 43 pro
 - **Public and government:** College Scorecard; BLS wages, O*NET, AI exposure and Anthropic Economic Index usage; USAJobs listings; CDC chronic disease indicators; NWS weather observations; Nashville property records; healthcare records
 - **Markets and media:** ten years of daily market prices; news sentiment; 59 RSS feeds from 42 outlets
 - **Customers and experiments:** telecom churn, cohort retention and A/B test data
-- **Other:** a 1,492-trim vehicle catalog; graph-theory conjectures; published Thomson-problem charge configurations; full texts of 3,216 published research papers
+- **Other:** a 1,492-trim vehicle catalog; graph-theory conjectures; published Thomson-problem charge configurations; full texts of 6,338 published research papers
 
 **Tools I've used**
 - **Python:** pandas, NumPy, SciPy, statsmodels, scikit-learn, XGBoost, PyTorch, SHAP, FinBERT, Streamlit, openpyxl, pdfplumber, python-docx, tkinter, pytest
