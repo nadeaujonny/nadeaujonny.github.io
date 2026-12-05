@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "45 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
+description: "46 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -294,6 +294,17 @@ description: "45 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <p>A 14-page note proving two partition inequalities a 2026 paper lists as open, known before only for unspecified large n, now for every n ≥ 5. Also an explicit injection for one of the paper's conjectures and the asymptotics its authors asked for. Every step checked by computer.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card wowii-card" href="/projects/min-modulus/" aria-label="Open Math and Physics Research project: Minimum Modulus Conjecture">
+      <div class="project-card-content">
+        <h2>C · Python</h2>
+        <h3>Minimum Modulus Conjecture – Exhaustive Check for n = 8</h3>
+        <p>Exhaustive search settling a 2026 number-theory conjecture for n = 8, one step past what the paper certified, and showing the extremal set is unique up to affine maps for every n ≤ 8.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
     </a>
   </div>
     </a>

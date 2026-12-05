@@ -1,6 +1,6 @@
 ---
 layout: default
-description: "Jonathan Nadeau — Data analyst and application developer. 45 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
+description: "Jonathan Nadeau — Data analyst and application developer. 46 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
 ---
 
 <section class="home-hero">
@@ -22,7 +22,7 @@ description: "Jonathan Nadeau — Data analyst and application developer. 45 pro
 
 ## Portfolio Overview
 
-45 projects across six areas, from internal tools used daily at a manufacturer to course projects and independent research.
+46 projects across six areas, from internal tools used daily at a manufacturer to course projects and independent research.
 
 - **[Escape Communications – Professional Work](/projects/#escape-communications)** — 19 internal tools built for a defense and telecom electronics manufacturer: ERP dashboards and data-quality reports, BOM checking and live part sourcing, and engineering test and FPGA automation. Three more in progress.
 - **[Analytics Projects](/projects/#analytics-projects)** — 15 end-to-end projects in SQL, Excel, Tableau, Power BI, Python, R, Looker Studio and machine learning, covering sales, healthcare, supply chain, finance, retention, churn and experimentation.
