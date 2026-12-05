@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets
-description: "An audit of five public physics benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench): 72 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and an estimated 4–12% key-error rate. Reported to all three maintainers."
+description: "An audit of five public physics benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench): 85 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and an estimated 4–12% key-error rate. Reported to all three maintainers."
 stack:
   - Python
   - SymPy
@@ -16,7 +16,7 @@ stack:
 <h1>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h1>
 
 <blockquote>
-  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened five public physics benchmarks (about 9,800 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>72 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All five maintainers have been notified.</p>
+  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened five public physics benchmarks (about 9,800 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>85 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All five maintainers have been notified.</p>
 </blockquote>
 
 <div>
@@ -51,6 +51,7 @@ stack:
     <li><strong>Duplicate solutions:</strong> group problems by identical solution text.</li>
     <li><strong>Units:</strong> assign each symbol its plausible dimensions and flag formula keys that can't be dimensionally consistent, or can't have the units of the quantity asked for. Reading the 182 UGPhysics flags of the second kind by hand found 13 more wrong keys. Checking that both sides of equation-form keys have the same units found 9 more, and the same check on PRISM-Physics' final equations found 2 more. Several were an intermediate step of the solution handed in as the answer.</li>
     <li><strong>Cross-benchmark:</strong> the three sets share source books, so I matched the same problem across benchmarks (357 PRISM pairs, then 648 UGPhysics–PHYSICS pairs) and compared answers. Disagreements point to errors, and agreements confirm corrections independently.</li>
+    <li><strong>Key vs. its own solution, symbolically:</strong> evaluate each formula key and the last formulas of its worked solution at random values of the symbols. Where they disagree, the key has usually dropped a constant the solution keeps (μ₀, ħ, ε, 1/V). This found 11 more UGPhysics errors and 1 in PHYSICS.</li>
     <li><strong>Random samples</strong> (48 and 40 problems) worked by hand, to estimate error rates the screens can't see.</li>
     <li><strong>Every reported item was re-derived by hand.</strong> Most automatic flags are false alarms (unit conversions, natural units, constants the problem defines); only items that survived review are listed.</li>
   </ul>
@@ -65,8 +66,8 @@ stack:
   <table>
     <thead><tr><th>Benchmark</th><th>Problems</th><th>Wrong keys</th><th>Other findings</th><th>Key-error rate (random sample)</th></tr></thead>
     <tbody>
-      <tr><td>UGPhysics (Xu et al. 2025), English</td><td>5,520</td><td>45</td><td>175 problems carry another problem's solution; 33 rely on a missing figure</td><td>2 of 46 (≈4%)</td></tr>
-      <tr><td>PHYSICS (Zheng et al. 2025), English test set</td><td>1,000</td><td>15</td><td>16 unusable questions or keys</td><td>5 of 40 (12.5%, 95% CI 4–27%)</td></tr>
+      <tr><td>UGPhysics (Xu et al. 2025), English</td><td>5,520</td><td>57</td><td>175 problems carry another problem's solution; 33 rely on a missing figure</td><td>2 of 46 (≈4%)</td></tr>
+      <tr><td>PHYSICS (Zheng et al. 2025), English test set</td><td>1,000</td><td>16</td><td>16 unusable questions or keys</td><td>5 of 40 (12.5%, 95% CI 4–27%)</td></tr>
       <tr><td>PRISM-Physics (Zhao et al., ICLR 2026)</td><td>1,401</td><td>7</td><td>cause of 1 known error found</td><td>not sampled</td></tr>
       <tr><td>PhysReason (Zhang et al. 2025)</td><td>1,200</td><td>3</td><td>16 answers are leftover translation-prompt text ("You are a good translator."); 13 answers still in Chinese</td><td>0 of 18</td></tr>
       <tr><td>OlympiadBench, physics (He et al. 2024), English text-only and with images</td><td>692</td><td>2</td><td>1 wrong unit field; the rest agree with the official solutions</td><td>—</td></tr>
@@ -86,6 +87,7 @@ stack:
   <ul>
     <li>On PHYSICS, the sample suggests roughly one key in eight is wrong, which matters when leaderboard gaps between models are a few points.</li>
     <li>None of the UGPhysics and PRISM errors overlaps the Yale audit's labels, so the two lists add up rather than repeat.</li>
+    <li>UGPhysics' Chinese split carries exactly the same wrong keys, so each fix applies twice.</li>
   </ul>
 
   </div>
