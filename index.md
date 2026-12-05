@@ -29,7 +29,7 @@ description: "Jonathan Nadeau — Data analyst and application developer. 43 pro
 - **[UCLA Extension Data Science](/projects/#ucla-data-science)** — three course projects (discount profitability, college cost vs. earnings, AI exposure and jobs) plus a coursework overview.
 - **[Automated Systems](/projects/#automated-systems)** — three self-running pipelines: a paper-trading bot, a news-intelligence pipeline and a weather data pipeline.
 - **[Math & Physics Research](/projects/#mathematical-research)** — found a 17-vertex counterexample to an open graph conjecture, smaller than the published one, confirmed by three programs and a Lean 4 proof; found lower-energy charge arrangements than the published records for the Thomson problem in a disk.
-- **[Research Checks](/projects/#research-checks)** — recomputed 39,206 test results from 6,338 published psychology papers; 10.9% disagree with their own p-value, plus a confidence-interval check across 22,857 papers; one flagged error has already been confirmed by its authors, with a journal correction requested.
+- **[Research Checks](/projects/#research-checks)** — recomputed 39,206 test results from 6,338 published psychology papers; 10.9% disagree with their own p-value, plus a confidence-interval check across 36,161 papers; one flagged error has already been confirmed by its authors, with a journal correction requested.
 
 **Data I've worked with**
 - **Business and operations:** ERP orders, shipments, shortages and inventory; bills of materials and live DigiKey/Mouser part data; supply chain and procurement; retail and e-commerce sales (Superstore, Olist, 181K+ orders); financial statements from SEC 10-K filings

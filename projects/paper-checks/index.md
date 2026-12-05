@@ -109,7 +109,7 @@ stack:
   <p>The parenting-intervention trial flagged in round 1 printed a stress result whose F-value couldn't produce its p-value. I emailed the authors; the next day they checked their raw data, confirmed the F-value was a typo (the correct F gives p ≈ .04, so the finding stands), made their data public the same day, and are requesting a correction from the journal. I then re-ran their analysis from the raw data four ways (complete cases, their imputation procedure over 20 seeds, standard D2 pooling over 50 imputations, and a mixed model): the stress effect is significant every time (p = .003 to .013). A reporting error, fixed; a finding that holds. <a href="https://github.com/nadeaujonny/paper-checks/blob/main/parenting-rct-2026/NOTES.md">Full note</a>.</p>
 
   <h3>A sharper check: p-values versus confidence intervals</h3>
-  <p>A 95% confidence interval that includes "no effect" can't come with p &lt; .05. A second checker compares the two for every "estimate, 95% CI, p" it finds, allowing for rounding. Across 22,857 papers, including 9,576 new ones from JAMA Network Open, PLOS Medicine and BMJ Open, it read 10,210 estimates and flagged just 8. Hand review found typos and false alarms in most of them and two real conflicts, one in a JAMA Network Open paper and one in a sports-science paper; both sets of authors have been asked.</p>
+  <p>A 95% confidence interval that includes "no effect" can't come with p &lt; .05. A second checker compares the two for every "estimate, 95% CI, p" it finds, allowing for rounding. Across 36,161 papers, including 22,880 medical papers from JAMA Network Open, BMJ Open, PLOS Medicine, BMC Medicine, eClinicalMedicine and Lancet Regional Health – Americas, it read 20,295 estimates and flagged 21, about 1 in 1,000. Hand review found typos and false alarms in most of them and four real conflicts, where a paper calls a result significant although its own interval includes "no effect". The authors are being asked about each one before it is named here.</p>
 
   <h3>A second field: sports and exercise science</h3>
   <p>The same screen on 6,943 open-access sports-science papers (2024–26) found the same 11.0% inconsistency rate, but a bigger problem: only 13.7% of these papers report even one full test statistic, against 45.7% in the psychology pool. Most results in the field can't be checked from the paper at all. (The psychology pool was limited to papers that share data, so it likely overstates the gap, but not by a factor of three.)</p>
@@ -142,7 +142,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose the approach and targets, reviewed flags and write-ups; code written with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Four screening rounds (22,857 papers), two checks, two reproductions and one author-confirmed correction (December 2026).</td></tr>
+      <tr><th scope="row">Status</th><td>Five screening rounds (36,161 papers), two checks, two reproductions and one author-confirmed correction (December 2026).</td></tr>
       <tr><th scope="row">Compute</th><td>A laptop and a 2-core cloud workspace</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
