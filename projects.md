@@ -281,8 +281,8 @@ description: "43 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
     <a class="project-card-link system-card thomson-card" href="/projects/disk-thomson/" aria-label="Open Math and Physics Research project: Thomson Problem in a Disk">
       <div class="project-card-content">
         <h2>Python · NumPy · SciPy · Numba</h2>
-        <h3>Thomson Problem in a Disk – Lower-Energy Charge Arrangements</h3>
-        <p>How do N equal charges arrange themselves in a disk to minimize their energy? Matched every published record tried and found slightly lower arrangements at 18 sizes. Also showed three of four improvements claimed in a 2026 paper were precision artifacts. Every energy re-checked in 40-digit arithmetic.</p>
+        <h3>Thomson Problem in a Disk – Checking Published Records</h3>
+        <p>How do N equal charges arrange themselves in a disk to minimize their energy? Independently reproduced every published record from N = 15 to 100 and showed all four improvements claimed in a 2026 paper were precision artifacts. Caught and retracted a false positive of my own. Every energy re-checked in 40-digit arithmetic.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
