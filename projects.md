@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "43 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
+description: "45 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -285,6 +285,17 @@ description: "43 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <p>How do N equal charges arrange themselves in a disk to minimize their energy? Independently reproduced every published record from N = 15 to 100 and showed all four improvements claimed in a 2026 paper were precision artifacts. Caught and retracted a false positive of my own. Every energy re-checked in 40-digit arithmetic.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card wowii-card" href="/projects/partitions-parity-bias/" aria-label="Open Math and Physics Research project: Partition Inequalities">
+      <div class="project-card-content">
+        <h2>Python · SymPy · LaTeX</h2>
+        <h3>Partition Inequalities – Proofs for Partitions Separated by Parity</h3>
+        <p>A 14-page note proving two partition inequalities a 2026 paper lists as open, known before only for unspecified large n, now for every n ≥ 5. Also an explicit injection for one of the paper's conjectures and the asymptotics its authors asked for. Every step checked by computer.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
     </a>
   </div>
 
@@ -302,6 +313,17 @@ description: "43 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <p>Recomputed 39,206 reported test results from 6,338 open-access psychology papers: 10.9% disagree with their own p-value. Hand review cut the flags to a handful of real findings; one has already led authors to confirm an error and request a correction.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card thomson-card" href="/projects/physics-benchmark-audit/" aria-label="Open Research Checks project: Physics Benchmark Audit">
+      <div class="project-card-content">
+        <h2>Python · SymPy · pandas</h2>
+        <h3>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h3>
+        <p>Screened three physics benchmarks used to grade AI models (about 7,900 problems) and confirmed 41 wrong answer keys, each corrected by hand, plus 175 problems carrying another problem's solution. About 1 in 8 keys looks wrong in one benchmark. Reported to all three maintainers.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
     </a>
   </div>
 

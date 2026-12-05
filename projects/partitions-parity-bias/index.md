@@ -1,0 +1,101 @@
+---
+layout: default
+title: Partition Inequalities – Proofs for Partitions Separated by Parity
+description: "A 14-page note proving two inequalities about integer partitions that a 2026 paper lists as open (known before only for unspecified large n), plus an explicit injection for one of its conjectures and the asymptotics its authors asked for. Every step checked by computer."
+stack:
+  - Python
+  - SymPy
+  - LaTeX
+  - Git
+  - Claude
+---
+
+<a href="/projects/" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
+
+<h1>Partition Inequalities – Proofs for Partitions Separated by Parity</h1>
+
+<blockquote>
+  <p>A November 2026 paper on integer partitions listed open problems: inequalities known only "for large n" with no explicit range, and conjectures checked by computer but not proved. I wrote a 14-page note that proves two of the open inequalities for every n ≥ 5, gives an explicit injection for one conjecture where the authors' own combinatorial attempts had stalled, and works out the asymptotics they asked for. Three of the conjectured statements were also proved a few days earlier by automated AI pipelines on GitHub. The note says so plainly, and the two inequalities are, as far as I can find, new.</p>
+</blockquote>
+
+<div>
+{% include tech-badges.html %}
+{% include project-callout.html label="Source" text="Note (PDF) and verification code: <a href='https://github.com/nadeaujonny/partitions-parity-bias'>github.com/nadeaujonny/partitions-parity-bias</a>" %}
+</div>
+
+
+<details open>
+  <summary><strong>The Question</strong></summary>
+
+  <div>
+
+  <h3>Which kind of partition is more common?</h3>
+  <ul>
+    <li>A <strong>partition</strong> of n writes n as a sum of positive whole numbers, ignoring order: 5 = 3 + 1 + 1.</li>
+    <li>George Andrews studied partitions where all the even parts sit below all the odd parts, or the other way round, with the parts on each side either distinct or unrestricted. That gives eight families.</li>
+    <li>Analysts (Bringmann, Craig and Nazaroglu, 2025) ranked the eight families by size for <em>large enough</em> n, but their method gives no explicit starting point. Combinatorialists have been proving the inequalities one by one for explicit n.</li>
+    <li>Alanazi, Kalita, Mahanta and Saikia (arXiv:2611.38934) listed two of these inequalities as still open, and stated several new conjectures.</li>
+  </ul>
+
+  </div>
+</details>
+<details>
+  <summary><strong>Results</strong></summary>
+
+  <div>
+
+  <table>
+    <thead><tr><th>Statement</th><th>Result</th><th>Method</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>p<sup>od</sup><sub>eu</sub>(n) &lt; p<sup>ou</sup><sub>ed</sub>(n), listed as open</td><td><strong>Proved for all n ≥ 5</strong></td><td>Andrews' formula (a sum over squares) against Gauss's identity (a sum over triangular numbers): triangular numbers are denser</td><td>Not found elsewhere</td></tr>
+      <tr><td>p<sup>ou</sup><sub>eu</sub>(n) &lt; p<sup>ed</sup><sub>ou</sub>(n), listed as open</td><td><strong>Proved for all n ≥ 5</strong></td><td>Same idea, with the numbers T<sub>a</sub> + 2T<sub>b</sub> and a lattice-point count</td><td>Not found elsewhere</td></tr>
+      <tr><td>Conjecture 10.1 (even n)</td><td>Proved</td><td>An explicit injection in five cases, handling the case the authors' Remark 8.1 says they couldn't</td><td>Also proved by generating functions in an AI pipeline, 2 days earlier</td></tr>
+      <tr><td>Conjecture 10.3 (both parts)</td><td>Proved, with the exact stated ranges</td><td>Counting bounds + log-concavity of p(n) and q(n) + a finite computation</td><td>Also proved in AI pipelines, a few days earlier</td></tr>
+      <tr><td>Remark 10.6 (asymptotics)</td><td>Done</td><td>Ingham's Tauberian theorem + expansions of Ramanujan's σ(q)</td><td>Second ratio also done by an AI pipeline</td></tr>
+    </tbody>
+  </table>
+  <p>With the two new proofs, every inequality in the Bringmann–Craig–Nazaroglu chain is now proved for explicit n.</p>
+
+  </div>
+</details>
+<details>
+  <summary><strong>Verification</strong></summary>
+
+  <div>
+
+  <ul>
+    <li><strong>Exact counts</strong> of every family for n ≤ 10,000, computed by a recurrence and validated against brute-force enumeration of all partitions for n ≤ 34.</li>
+    <li><strong>The injection</strong> tested on every input for even n ≤ 92 (50,932 inputs at n = 92), and again straight from the definitions.</li>
+    <li><strong>Each lemma</strong> of the two new proofs checked numerically to n = 4,000, plus a line-by-line self-audit with independent recounting code.</li>
+    <li><strong>Asymptotic constants</strong> match exact values to 4–5 digits at n = 40,000; series expansions checked to 400 digits.</li>
+    <li><strong>Not yet refereed.</strong> The note has been sent to the paper's corresponding author for comments.</li>
+  </ul>
+
+  </div>
+</details>
+<details>
+  <summary><strong>Tech Stack &amp; Status</strong></summary>
+
+  <div>
+
+  <h3>Project Facts</h3>
+  <table>
+    <tbody>
+      <tr><th scope="row">My role</th><td>Picked the target, directed the work and reviewed the note; proofs, code and write-up produced with Claude (Anthropic), as the note states.</td></tr>
+      <tr><th scope="row">Status</th><td>Note posted 2026-12-05 and sent to the authors. Next step: arXiv (math.CO) if it holds up.</td></tr>
+      <tr><th scope="row">Budget</th><td>$0</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Skills Demonstrated</h3>
+  <ul>
+    <li><strong>Combinatorics:</strong> bijections and injections between partition families, q-series identities</li>
+    <li><strong>Analysis:</strong> making "for large n" effective with explicit bounds, log-concavity and Tauberian asymptotics</li>
+    <li><strong>Computer verification:</strong> exact arithmetic, brute-force cross-checks, high-precision numerics</li>
+    <li><strong>Research integrity:</strong> searching beyond arXiv (GitHub issue trackers) for prior work and crediting it</li>
+  </ul>
+
+  <p>Source: <a href="https://github.com/nadeaujonny/partitions-parity-bias">github.com/nadeaujonny/partitions-parity-bias</a></p>
+
+  </div>
+</details>
