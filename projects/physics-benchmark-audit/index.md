@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets
-description: "An audit of three public physics benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics): 42 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and an estimated 4–12% key-error rate. Reported to all three maintainers."
+description: "An audit of four public physics benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason): 45 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and an estimated 4–12% key-error rate. Reported to all three maintainers."
 stack:
   - Python
   - SymPy
@@ -16,7 +16,7 @@ stack:
 <h1>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h1>
 
 <blockquote>
-  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened three public physics benchmarks (about 7,900 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>42 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All three maintainers have been notified.</p>
+  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened four public physics benchmarks (about 9,100 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>45 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All four maintainers have been notified.</p>
 </blockquote>
 
 <div>
@@ -68,6 +68,7 @@ stack:
       <tr><td>UGPhysics (Xu et al. 2025), English</td><td>5,520</td><td>23</td><td>175 problems carry another problem's solution; 33 rely on a missing figure</td><td>2 of 46 (≈4%)</td></tr>
       <tr><td>PHYSICS (Zheng et al. 2025), English test set</td><td>1,000</td><td>14</td><td>16 unusable questions or keys</td><td>5 of 40 (12.5%, 95% CI 4–27%)</td></tr>
       <tr><td>PRISM-Physics (Zhao et al., ICLR 2026)</td><td>1,401</td><td>5</td><td>cause of 1 known error found</td><td>not sampled</td></tr>
+      <tr><td>PhysReason (Zhang et al. 2025)</td><td>1,200</td><td>3</td><td>16 answers are leftover translation-prompt text ("You are a good translator."); 13 answers still in Chinese</td><td>0 of 18</td></tr>
     </tbody>
   </table>
 
@@ -76,13 +77,14 @@ stack:
     <li><strong>Exponent slips:</strong> a magnetic moment of 8.64 × 10⁻²⁶ instead of 8.64 × 10²² A·m²; a radiated-energy ratio off by a factor of 10¹⁰.</li>
     <li><strong>Answering a different question:</strong> the hinge's acceleration given when the center of mass was asked; a total energy given for a minimum kinetic energy.</li>
     <li><strong>Lost physics:</strong> Stefan–Boltzmann with T¹ instead of T⁴; a dipole field falling off as 1/r² instead of 1/r³; electrostatic pressure doubled.</li>
+    <li><strong>Pipeline leftovers:</strong> in PhysReason, 16 "answers" are the instruction given to the translation model, such as "You are a good translator.", so no model can match them.</li>
     <li><strong>Copied solutions:</strong> 87 UGPhysics wave-optics problems all carry the same Brewster-angle solution. UGPhysics' own grading model is shown the reference solution, so this reaches the grader.</li>
   </ul>
 
   <h3>What it means</h3>
   <ul>
     <li>On PHYSICS, the sample suggests roughly one key in eight is wrong, which matters when leaderboard gaps between models are a few points.</li>
-    <li>None of the 42 overlaps the Yale audit's labels, so the two lists add up rather than repeat.</li>
+    <li>None of the UGPhysics and PRISM errors overlaps the Yale audit's labels, so the two lists add up rather than repeat.</li>
   </ul>
 
   </div>
@@ -93,7 +95,7 @@ stack:
   <div>
 
   <ul>
-    <li>Issues with every correction and its derivation, posted 2026-12-05: <a href="https://github.com/YangLabHKUST/UGPhysics/issues/6">UGPhysics #6</a>, <a href="https://github.com/Zhengsh123/PHYSICS/issues/3">PHYSICS #3</a>, <a href="https://github.com/Open-PRISM/PRISM-Physics-Code/issues/1">PRISM-Physics #1</a>.</li>
+    <li>Issues with every correction and its derivation, posted 2026-12-05: <a href="https://github.com/YangLabHKUST/UGPhysics/issues/6">UGPhysics #6</a>, <a href="https://github.com/Zhengsh123/PHYSICS/issues/3">PHYSICS #3</a>, <a href="https://github.com/Open-PRISM/PRISM-Physics-Code/issues/1">PRISM-Physics #1</a>, <a href="https://github.com/zhang-xinyu-1204/PhysReason/issues/5">PhysReason #5</a>.</li>
     <li>The issues were posted before this page and the repository were announced, so the maintainers heard first.</li>
   </ul>
 
@@ -108,7 +110,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose the target from a survey of checkable physics problems, directed the screens, reviewed the findings and the reports; code and re-derivations done with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Started 2026-12-04. Reported to all three maintainers 2026-12-05, with a follow-up the same day (UGPhysics–PHYSICS cross-check); awaiting replies.</td></tr>
+      <tr><th scope="row">Status</th><td>Started 2026-12-04. Reported to all four maintainers 2026-12-05 (PhysReason added the same day), with a follow-up on the UGPhysics–PHYSICS cross-check; awaiting replies.</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
   </table>
