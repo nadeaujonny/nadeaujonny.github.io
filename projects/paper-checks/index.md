@@ -7,7 +7,7 @@ stack:
   - pandas
   - SciPy
   - lxml
-  - R (lme4)
+  - R (lme4, mice)
   - NCBI E-utilities
   - Claude
 ---
@@ -106,7 +106,7 @@ stack:
   <p>One flagged result in a study of 6-month-olds printed an F-value that couldn't give its p-value. The authors posted their data and R script, so I re-ran their models: every statistic matches, and the odd F-value had been copied from the next row of the output table. The finding stands. <a href="https://github.com/nadeaujonny/paper-checks/blob/main/infant-paf-2024/NOTES.md">Full note</a>.</p>
 
   <h3>First confirmed correction</h3>
-  <p>The parenting-intervention trial flagged in round 1 printed a stress result whose F-value couldn't produce its p-value. I emailed the authors; the next day they checked their raw data, confirmed the F-value was a typo (the correct F gives p ≈ .04, so the finding stands), and said they would publish their data and request a correction from the journal. <a href="https://github.com/nadeaujonny/paper-checks/blob/main/parenting-rct-2026/NOTES.md">Full note</a>.</p>
+  <p>The parenting-intervention trial flagged in round 1 printed a stress result whose F-value couldn't produce its p-value. I emailed the authors; the next day they checked their raw data, confirmed the F-value was a typo (the correct F gives p ≈ .04, so the finding stands), made their data public the same day, and are requesting a correction from the journal. I then re-ran their analysis from the raw data four ways (complete cases, their imputation procedure over 20 seeds, standard D2 pooling over 50 imputations, and a mixed model): the stress effect is significant every time (p = .003 to .013). A reporting error, fixed; a finding that holds. <a href="https://github.com/nadeaujonny/paper-checks/blob/main/parenting-rct-2026/NOTES.md">Full note</a>.</p>
 
   <h3>A sharper check: p-values versus confidence intervals</h3>
   <p>A 95% confidence interval that includes "no effect" can't come with p &lt; .05. A second checker compares the two for every "estimate, 95% CI, p" it finds, allowing for rounding. Across 22,857 papers, including 9,576 new ones from JAMA Network Open, PLOS Medicine and BMJ Open, it read 10,210 estimates and flagged just 8. Hand review found typos and false alarms in most of them and two real conflicts, one in a JAMA Network Open paper and one in a sports-science paper; both sets of authors have been asked.</p>
