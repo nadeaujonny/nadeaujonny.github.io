@@ -319,7 +319,7 @@ description: "45 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>Python · SymPy · pandas</h2>
         <h3>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h3>
-        <p>Screened four physics benchmarks used to grade AI models (about 9,100 problems) and confirmed 45 wrong answer keys, each corrected by hand, plus 175 problems carrying another problem's solution. About 1 in 8 keys looks wrong in one benchmark. Reported to all four maintainers.</p>
+        <p>Screened five physics benchmarks used to grade AI models (about 9,400 problems) and confirmed 46 wrong answer keys, each corrected by hand, plus 175 problems carrying another problem's solution. About 1 in 8 keys looks wrong in one benchmark. Reported to all five maintainers.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
