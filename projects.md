@@ -285,6 +285,8 @@ description: "46 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <p>How do N equal charges arrange themselves in a disk to minimize their energy? Independently reproduced every published record from N = 15 to 100 and showed all four improvements claimed in a 2026 paper were precision artifacts. Caught and retracted a false positive of my own. Every energy re-checked in 40-digit arithmetic.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
+    </a>
+  </div>
 
   <div class="col-6">
     <a class="project-card-link system-card wowii-card" href="/projects/partitions-parity-bias/" aria-label="Open Math and Physics Research project: Partition Inequalities">
@@ -294,6 +296,8 @@ description: "46 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <p>A 14-page note proving two partition inequalities a 2026 paper lists as open, known before only for unspecified large n, now for every n ≥ 5. Also an explicit injection for one of the paper's conjectures and the asymptotics its authors asked for. Every step checked by computer.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
+    </a>
+  </div>
 
   <div class="col-6">
     <a class="project-card-link system-card wowii-card" href="/projects/min-modulus/" aria-label="Open Math and Physics Research project: Minimum Modulus Conjecture">
@@ -303,10 +307,6 @@ description: "46 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <p>Exhaustive search settling a 2026 number-theory conjecture for n = 8, one step past what the paper certified, and showing the extremal set is unique up to affine maps for every n ≤ 8.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
-    </a>
-  </div>
-    </a>
-  </div>
     </a>
   </div>
 
@@ -324,6 +324,8 @@ description: "46 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <p>Recomputed 39,206 reported test results from 6,338 open-access psychology papers: 10.9% disagree with their own p-value. Hand review cut the flags to a handful of real findings; one has already led authors to confirm an error and request a correction.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
+    </a>
+  </div>
 
   <div class="col-6">
     <a class="project-card-link system-card thomson-card" href="/projects/physics-benchmark-audit/" aria-label="Open Research Checks project: Physics Benchmark Audit">
@@ -333,8 +335,6 @@ description: "46 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <p>Screened five physics benchmarks used to grade AI models (about 9,400 problems) and confirmed 46 wrong answer keys, each corrected by hand, plus 175 problems carrying another problem's solution. About 1 in 8 keys looks wrong in one benchmark. Reported to all five maintainers.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
-    </a>
-  </div>
     </a>
   </div>
 
