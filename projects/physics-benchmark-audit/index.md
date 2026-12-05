@@ -91,12 +91,26 @@ stack:
   </div>
 </details>
 <details>
+  <summary><strong>Math Follow-Up: UGMathBench</strong></summary>
+
+  <div>
+
+  <h3>Same checks on the lab's math benchmark (5,061 problems, 3 versions each)</h3>
+  <ul>
+    <li><strong>The keys hold up.</strong> The WeBWorK engine computed them, and 20 of 20 in a random sample were correct when recomputed.</li>
+    <li><strong>The conversion does not.</strong> 42 problems can't be scored as correct by the benchmark's own rule-based grader. In 24 the key expects an answer the text no longer asks for: the blank was replaced by stray text such as <code>-3*R1+R3-3*R1+R3</code>, or a sub-question was dropped. 2 are Sage code with no question. In 5 a multiple-choice answer was dropped from the key. In 11 the multiple-choice key isn't one of the options shown to the model (key "SYMBIOSIS", options Competition / Predator-prey).</li>
+    <li>Reported as <a href="https://github.com/YangLabHKUST/UGMathBench/issues/1">UGMathBench #1</a>. Lists and code are in the repository's <a href="https://github.com/nadeaujonny/physics-benchmark-audit/tree/main/ugmathbench"><code>ugmathbench/</code></a> folder.</li>
+  </ul>
+
+  </div>
+</details>
+<details>
   <summary><strong>Reporting</strong></summary>
 
   <div>
 
   <ul>
-    <li>Issues with every correction and its derivation, posted 2026-12-05: <a href="https://github.com/YangLabHKUST/UGPhysics/issues/6">UGPhysics #6</a>, <a href="https://github.com/Zhengsh123/PHYSICS/issues/3">PHYSICS #3</a>, <a href="https://github.com/Open-PRISM/PRISM-Physics-Code/issues/1">PRISM-Physics #1</a>, <a href="https://github.com/zhang-xinyu-1204/PhysReason/issues/5">PhysReason #5</a>, <a href="https://github.com/OpenBMB/OlympiadBench/issues/22">OlympiadBench #22</a>.</li>
+    <li>Issues with every correction and its derivation, posted 2026-12-05: <a href="https://github.com/YangLabHKUST/UGPhysics/issues/6">UGPhysics #6</a>, <a href="https://github.com/Zhengsh123/PHYSICS/issues/3">PHYSICS #3</a>, <a href="https://github.com/Open-PRISM/PRISM-Physics-Code/issues/1">PRISM-Physics #1</a>, <a href="https://github.com/zhang-xinyu-1204/PhysReason/issues/5">PhysReason #5</a>, <a href="https://github.com/OpenBMB/OlympiadBench/issues/22">OlympiadBench #22</a>; math: <a href="https://github.com/YangLabHKUST/UGMathBench/issues/1">UGMathBench #1</a>.</li>
     <li>The issues were posted before this page and the repository were announced, so the maintainers heard first.</li>
   </ul>
 
@@ -111,7 +125,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose the target from a survey of checkable physics problems, directed the screens, reviewed the findings and the reports; code and re-derivations done with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Started 2026-12-04. Reported to all five maintainers 2026-12-05 (PhysReason and OlympiadBench added the same day), with a follow-up on the UGPhysics–PHYSICS cross-check; awaiting replies.</td></tr>
+      <tr><th scope="row">Status</th><td>Started 2026-12-04. Reported to all five maintainers 2026-12-05 (PhysReason and OlympiadBench added the same day), with a follow-up on the UGPhysics–PHYSICS cross-check; UGMathBench (math) added and reported the same day; awaiting replies.</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
   </table>
