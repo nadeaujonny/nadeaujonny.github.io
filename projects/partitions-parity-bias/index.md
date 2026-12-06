@@ -47,7 +47,7 @@ stack:
   <table>
     <thead><tr><th>Statement</th><th>Result</th><th>Method</th><th>Priority</th></tr></thead>
     <tbody>
-      <tr><td>p<sup>od</sup><sub>eu</sub>(n) &lt; p<sup>ou</sup><sub>ed</sub>(n), listed as open</td><td><strong>Proved for all n ≥ 5</strong></td><td>Andrews' formula (a sum over squares) against Gauss's identity (a sum over triangular numbers): triangular numbers are denser</td><td>Not found elsewhere</td></tr>
+      <tr><td>p<sup>od</sup><sub>eu</sub>(n) &lt; p<sup>ou</sup><sub>ed</sub>(n), listed as open</td><td><strong>Proved for all n ≥ 5</strong></td><td>Andrews' formula (a sum over squares) against Gauss's identity (a sum over triangular numbers): triangular numbers are denser. Combinatorial throughout (Gauss's identity via the Vandervelde–Fu–Tang bijection) except for one inequality between four values of p, which answers Ballantine and Welch's request for a combinatorial proof</td><td>Not found elsewhere</td></tr>
       <tr><td>p<sup>ou</sup><sub>eu</sub>(n) &lt; p<sup>ed</sup><sub>ou</sub>(n), listed as open</td><td><strong>Proved for all n ≥ 5</strong></td><td>Same idea, with the numbers T<sub>a</sub> + 2T<sub>b</sub> and a lattice-point count</td><td>Not found elsewhere</td></tr>
       <tr><td>Conjecture 10.1 (even n)</td><td>Proved</td><td>An explicit injection in five cases, handling the case the authors' Remark 8.1 says they couldn't</td><td>Also proved by generating functions in an AI pipeline, 2 days earlier</td></tr>
       <tr><td>Conjecture 10.3 (both parts)</td><td>Proved, with the exact stated ranges</td><td>Counting bounds + log-concavity of p(n) and q(n) + a finite computation</td><td>Also proved in AI pipelines, a few days earlier</td></tr>
