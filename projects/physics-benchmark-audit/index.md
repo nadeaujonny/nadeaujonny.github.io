@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets
-description: "An audit of seven public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench, TheoremQA): 96 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and an estimated 4–12% key-error rate. Reported to all maintainers."
+description: "An audit of seven public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench, TheoremQA): 97 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and an estimated 4–12% key-error rate. Reported to all maintainers."
 stack:
   - Python
   - SymPy
@@ -16,7 +16,7 @@ stack:
 <h1>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h1>
 
 <blockquote>
-  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened seven public physics and science benchmarks (about 10,500 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>96 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All seven maintainers have been notified.</p>
+  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened seven public physics and science benchmarks (about 10,500 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>97 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All seven maintainers have been notified.</p>
 </blockquote>
 
 <div>
@@ -72,7 +72,7 @@ stack:
       <tr><td>PhysReason (Zhang et al. 2025)</td><td>1,200</td><td>3</td><td>16 answers are leftover translation-prompt text ("You are a good translator."); 13 answers still in Chinese</td><td>0 of 18</td></tr>
       <tr><td>OlympiadBench, physics (He et al. 2024), English text-only and with images</td><td>692</td><td>2</td><td>1 wrong unit field; the rest agree with the official solutions</td><td>—</td></tr>
       <tr><td>SciBench (Wang et al., ICML 2024), college physics, chemistry and math</td><td>580</td><td>5</td><td>4 keys the grader can never match (a thousands comma or a Unicode minus sign); in 3 of the 5 wrong keys the LaTeX answer is right but the scored number is not</td><td>1 of 13</td></tr>
-      <tr><td>TheoremQA (Chen et al., EMNLP 2023), physics questions plus every text solution</td><td>131</td><td>6</td><td>5 physics and 1 finance; 4 of the 6 contradict the dataset's own solution (e.g. a convex mirror keyed as magnifying 1.8×); 3 questions can't be scored as written</td><td>5 of 131 (all checked)</td></tr>
+      <tr><td>TheoremQA (Chen et al., EMNLP 2023), physics and finance questions plus every text solution</td><td>212</td><td>7</td><td>5 physics and 2 finance (one asks for a monthly loan payment and is keyed with the annual one); 4 of the 7 contradict the dataset's own solution (e.g. a convex mirror keyed as magnifying 1.8×); 3 questions can't be scored as written</td><td>5 of 131 (all checked)</td></tr>
     </tbody>
   </table>
 
