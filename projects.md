@@ -332,7 +332,7 @@ description: "46 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>Python · SymPy · pandas</h2>
         <h3>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h3>
-        <p>Screened eight physics and science benchmarks used to grade AI models (about 11,000 problems) and confirmed 198 wrong answer keys, each corrected by hand, plus 175 problems carrying another problem's solution. In one benchmark about 1 in 4 sampled keys is wrong. Math follow-ups found 42 UGMathBench problems its grader can't score, 16 wrong labels in AGIEval's AQuA-RAT set, 12 wrong keys in MathOdyssey and 8 in TAL-SCQ5K. All reported to the maintainers.</p>
+        <p>Screened eight physics and science benchmarks used to grade AI models (about 11,000 problems) and confirmed 198 wrong answer keys, each corrected by hand, plus 175 problems carrying another problem's solution. In one of them (ABench-Physics) nearly a quarter of all keys are wrong. Math follow-ups found 42 UGMathBench problems its grader can't score, 16 wrong labels in AGIEval's AQuA-RAT set, 12 wrong keys in MathOdyssey and 8 in TAL-SCQ5K. All reported to the maintainers.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
