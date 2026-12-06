@@ -95,7 +95,7 @@ stack:
   </div>
 </details>
 <details>
-  <summary><strong>Math Follow-Up: UGMathBench and OlympiadBench Math</strong></summary>
+  <summary><strong>Math Follow-Up: UGMathBench, OlympiadBench Math and AGIEval</strong></summary>
 
   <div>
 
@@ -104,6 +104,7 @@ stack:
     <li><strong>The keys hold up.</strong> The WeBWorK engine computed them, and 20 of 20 in a random sample were correct when recomputed.</li>
     <li><strong>The conversion does not.</strong> 42 problems can't be scored as correct by the benchmark's own rule-based grader. In 24 the key expects an answer the text no longer asks for: the blank was replaced by stray text such as <code>-3*R1+R3-3*R1+R3</code>, or a sub-question was dropped. 2 are Sage code with no question. In 5 a multiple-choice answer was dropped from the key. In 11 the multiple-choice key isn't one of the options shown to the model (key "SYMBIOSIS", options Competition / Predator-prey).</li>
     <li><strong>OlympiadBench math</strong> (1,914 text-only problems) came out nearly clean: every numeric key matches its own official solution, and 19 of 20 sampled keys re-solved correctly. It has one key broken by a lost exponent brace (<code>2^n +1 - 2</code> for 2<sup>n+1</sup> − 2), two questions that refer to a missing part (a), and four malformed keys. These were added to <a href="https://github.com/OpenBMB/OlympiadBench/issues/22">OlympiadBench #22</a>.</li>
+    <li><strong>AGIEval AQuA-RAT</strong> (254 multiple-choice word problems, re-solved by hand): <strong>16 wrong labels</strong>, about 6%, and 4 of 30 in a random sample. In 12 of them the right answer is not among the five options at all, so no model can be marked correct. Most follow an arithmetic slip in the item's own rationale (e.g. 5265526 − 4169516 keyed as 1096061). Reported as <a href="https://github.com/ruixiangcui/AGIEval/issues/31">AGIEval #31</a>.</li>
     <li>Reported as <a href="https://github.com/YangLabHKUST/UGMathBench/issues/1">UGMathBench #1</a>. Lists and code are in the repository's <a href="https://github.com/nadeaujonny/physics-benchmark-audit/tree/main/ugmathbench"><code>ugmathbench/</code></a> folder.</li>
   </ul>
 
