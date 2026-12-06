@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets
-description: "An audit of seven public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench, TheoremQA): 120 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and an estimated 4–12% key-error rate. Reported to all maintainers."
+description: "An audit of eight public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench, TheoremQA, ABench-Physics): 132 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and estimated key-error rates from 4% to 21%. Reported to all maintainers."
 stack:
   - Python
   - SymPy
@@ -16,7 +16,7 @@ stack:
 <h1>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h1>
 
 <blockquote>
-  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened seven public physics and science benchmarks (about 11,000 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>120 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All seven maintainers have been notified.</p>
+  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened eight public physics and science benchmarks (about 11,000 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>132 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All eight maintainers have been notified.</p>
 </blockquote>
 
 <div>
@@ -73,6 +73,7 @@ stack:
       <tr><td>OlympiadBench, physics (He et al. 2024), English text-only and with images</td><td>692</td><td>2</td><td>1 wrong unit field; the rest agree with the official solutions</td><td>—</td></tr>
       <tr><td>SciBench (Wang et al., ICML 2024), college physics, chemistry and math</td><td>580</td><td>13</td><td>4 keys the grader can never match (a thousands comma or a Unicode minus sign); 1 answer in km with a unit field of m; swapped C<sub>V</sub>/C<sub>p</sub> keys; a 0.205 K temperature rise keyed as 205 K; in 3 wrong keys the LaTeX answer is right but the scored number is not</td><td>13 of 580 (≈2%), every set checked</td></tr>
       <tr><td>TheoremQA (Chen et al., EMNLP 2023), every physics, finance and math question without a figure, plus every text solution</td><td>636</td><td>22</td><td>5 physics, 2 finance, 15 math (e.g. a convex mirror keyed as magnifying 1.8×, a monthly loan payment keyed with the annual one, det of [[1,2,3],[4,5,6],[7,8,9]] keyed as −3); 4 contradict the dataset's own solution</td><td>5 of 131 physics; 15 of 424 math</td></tr>
+      <tr><td>ABench-Physics (inclusionAI 2025), hard problems rewritten by DeepSeek-R1; best model 43%</td><td>400 (70 sampled)</td><td>12</td><td>8 ill-posed (missing data, a dropped "van der Waals", duplicates with different keys); many errors come from the rewrite changing the problem but not the answer, e.g. "5 km below" keyed with the value 5 km above</td><td>12 of 58 judged (21%, 95% CI 11–33%)</td></tr>
     </tbody>
   </table>
 
@@ -118,7 +119,7 @@ stack:
   <div>
 
   <ul>
-    <li>Issues with every correction and its derivation, posted 2026-12-05: <a href="https://github.com/YangLabHKUST/UGPhysics/issues/6">UGPhysics #6</a>, <a href="https://github.com/Zhengsh123/PHYSICS/issues/3">PHYSICS #3</a>, <a href="https://github.com/Open-PRISM/PRISM-Physics-Code/issues/1">PRISM-Physics #1</a>, <a href="https://github.com/zhang-xinyu-1204/PhysReason/issues/5">PhysReason #5</a>, <a href="https://github.com/OpenBMB/OlympiadBench/issues/22">OlympiadBench #22</a>, <a href="https://github.com/mandyyyyii/scibench/issues/10">SciBench #10</a>, <a href="https://github.com/wenhuchen/TheoremQA/issues/6">TheoremQA #6</a>; math: <a href="https://github.com/YangLabHKUST/UGMathBench/issues/1">UGMathBench #1</a>.</li>
+    <li>Issues with every correction and its derivation, posted 2026-12-05: <a href="https://github.com/YangLabHKUST/UGPhysics/issues/6">UGPhysics #6</a>, <a href="https://github.com/Zhengsh123/PHYSICS/issues/3">PHYSICS #3</a>, <a href="https://github.com/Open-PRISM/PRISM-Physics-Code/issues/1">PRISM-Physics #1</a>, <a href="https://github.com/zhang-xinyu-1204/PhysReason/issues/5">PhysReason #5</a>, <a href="https://github.com/OpenBMB/OlympiadBench/issues/22">OlympiadBench #22</a>, <a href="https://github.com/mandyyyyii/scibench/issues/10">SciBench #10</a>, <a href="https://github.com/wenhuchen/TheoremQA/issues/6">TheoremQA #6</a>, <a href="https://github.com/inclusionAI/ABench/issues/2">ABench #2</a>; math: <a href="https://github.com/YangLabHKUST/UGMathBench/issues/1">UGMathBench #1</a>, <a href="https://github.com/ruixiangcui/AGIEval/issues/31">AGIEval #31</a>, <a href="https://github.com/protagolabs/odyssey-math/issues/6">odyssey-math #6</a>, <a href="https://github.com/math-eval/TAL-SCQ5K/issues/1">TAL-SCQ5K #1</a>.</li>
     <li>The issues were posted before this page and the repository were announced, so the maintainers heard first.</li>
   </ul>
 
