@@ -96,7 +96,7 @@ stack:
   </div>
 </details>
 <details>
-  <summary><strong>Follow-Ups: UGMathBench, OlympiadBench Math, AGIEval, MathOdyssey, TAL-SCQ5K and CMMLU Sciences</strong></summary>
+  <summary><strong>Follow-Ups: UGMathBench, OlympiadBench Math, AGIEval, MathOdyssey, TAL-SCQ5K and CMMLU</strong></summary>
 
   <div>
 
