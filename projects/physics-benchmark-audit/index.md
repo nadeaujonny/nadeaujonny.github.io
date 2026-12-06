@@ -95,7 +95,7 @@ stack:
   </div>
 </details>
 <details>
-  <summary><strong>Math Follow-Up: UGMathBench, OlympiadBench Math, AGIEval and MathOdyssey</strong></summary>
+  <summary><strong>Math Follow-Up: UGMathBench, OlympiadBench Math, AGIEval, MathOdyssey and TAL-SCQ5K</strong></summary>
 
   <div>
 
@@ -106,6 +106,7 @@ stack:
     <li><strong>OlympiadBench math</strong> (1,914 text-only problems) came out nearly clean: every numeric key matches its own official solution, and 19 of 20 sampled keys re-solved correctly. It has one key broken by a lost exponent brace (<code>2^n +1 - 2</code> for 2<sup>n+1</sup> − 2), two questions that refer to a missing part (a), and four malformed keys. These were added to <a href="https://github.com/OpenBMB/OlympiadBench/issues/22">OlympiadBench #22</a>.</li>
     <li><strong>AGIEval AQuA-RAT</strong> (254 multiple-choice word problems, re-solved by hand): <strong>16 wrong labels</strong>, about 6%, and 4 of 30 in a random sample. In 12 of them the right answer is not among the five options at all, so no model can be marked correct. Most follow an arithmetic slip in the item's own rationale (e.g. 5265526 − 4169516 keyed as 1096061). Reported as <a href="https://github.com/ruixiangcui/AGIEval/issues/31">AGIEval #31</a>.</li>
     <li><strong>MathOdyssey</strong> (387 competition, high-school and college problems): every problem where the shipped model answers disagree with the key (228) was read and recomputed where needed. <strong>12 wrong keys</strong>, about 3%: e.g. a remainder mod 48 keyed as 48 (its own reasoning says 4), a continuous-compounding answer computed with annual compounding, and an ODE with x<sup>3</sup> solved as if it were x<sup>2</sup>. 15 more statements were garbled in conversion, mostly lost exponents (1991<sup>1992</sup> printed as 19911992), so the problem as written has a different answer or none. Reported as <a href="https://github.com/protagolabs/odyssey-math/issues/6">odyssey-math #6</a>.</li>
+    <li><strong>TAL-SCQ5K</strong> (10,000 single-choice competition problems, English and Chinese): checking each key against the item's own worked analysis found <strong>8 wrong keys</strong> in the train splits, 7 of which contradict their own analysis (e.g. ducks and chickens totaling 30, keyed 39), plus the famously flawed 2005 Fujian gaokao item whose true answer (7) isn't among the options. Reported as <a href="https://github.com/math-eval/TAL-SCQ5K/issues/1">TAL-SCQ5K #1</a>.</li>
     <li>Reported as <a href="https://github.com/YangLabHKUST/UGMathBench/issues/1">UGMathBench #1</a>. Lists and code are in the repository's <a href="https://github.com/nadeaujonny/physics-benchmark-audit/tree/main/ugmathbench"><code>ugmathbench/</code></a> folder.</li>
   </ul>
 
