@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets
-description: "An audit of eight public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench, TheoremQA, ABench-Physics): 204 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and estimated key-error rates from 4% to 23%. Reported to all maintainers."
+description: "An audit of eight public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench, TheoremQA, ABench-Physics): 205 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and estimated key-error rates from 4% to 23%. Reported to all maintainers."
 stack:
   - Python
   - SymPy
@@ -16,7 +16,7 @@ stack:
 <h1>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h1>
 
 <blockquote>
-  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened eight public physics and science benchmarks (about 11,000 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>204 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All eight maintainers have been notified.</p>
+  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened eight public physics and science benchmarks (about 11,000 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>205 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All eight maintainers have been notified.</p>
 </blockquote>
 
 <div>
@@ -73,7 +73,7 @@ stack:
       <tr><td>OlympiadBench, physics (He et al. 2024), English text-only and with images</td><td>692</td><td>2</td><td>1 wrong unit field; the rest agree with the official solutions</td><td>—</td></tr>
       <tr><td>SciBench (Wang et al., ICML 2024), college physics, chemistry and math</td><td>580</td><td>13</td><td>4 keys the grader can never match (a thousands comma or a Unicode minus sign); 1 answer in km with a unit field of m; swapped C<sub>V</sub>/C<sub>p</sub> keys; a 0.205 K temperature rise keyed as 205 K; in 3 wrong keys the LaTeX answer is right but the scored number is not</td><td>13 of 580 (≈2%), every set checked</td></tr>
       <tr><td>TheoremQA (Chen et al., EMNLP 2023), every physics, finance and math question without a figure, plus every text solution</td><td>636</td><td>22</td><td>5 physics, 2 finance, 15 math (e.g. a convex mirror keyed as magnifying 1.8×, a monthly loan payment keyed with the annual one, det of [[1,2,3],[4,5,6],[7,8,9]] keyed as −3); 4 contradict the dataset's own solution</td><td>5 of 131 physics; 15 of 424 math</td></tr>
-      <tr><td>ABench-Physics (inclusionAI 2025), hard problems rewritten by DeepSeek-R1; best model 43%</td><td>400 (all checked)</td><td>84</td><td>54 ill-posed (missing or garbled data, inconsistent numbers, spliced questions); 15 groups of duplicates, 5 with conflicting keys; many errors come from the rewrite changing the problem but not the answer, e.g. "5 km below" keyed with the value 5 km above; in the dynamic set (a model must get all 4 number variants right), 39 of 100 problems have a wrong or ill-posed variant</td><td>84 of 389 judged (22%, 95% CI 18–26%)</td></tr>
+      <tr><td>ABench-Physics (inclusionAI 2025), hard problems rewritten by DeepSeek-R1; best model 43%</td><td>400 (all checked)</td><td>85</td><td>54 ill-posed (missing or garbled data, inconsistent numbers, spliced questions); 15 groups of duplicates, 5 with conflicting keys; many errors come from the rewrite changing the problem but not the answer, e.g. "5 km below" keyed with the value 5 km above; in the dynamic set (a model must get all 4 number variants right), 39 of 100 problems have a wrong or ill-posed variant</td><td>85 of 390 judged (22%, 95% CI 18–26%)</td></tr>
     </tbody>
   </table>
 
