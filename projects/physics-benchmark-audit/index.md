@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets
-description: "An audit of eight public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench, TheoremQA, ABench-Physics): 205 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and estimated key-error rates from 4% to 23%. Reported to all maintainers."
+description: "An audit of eight public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench, TheoremQA, ABench-Physics): 205 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and estimated key-error rates from 4% to 22%. Reported to all maintainers."
 stack:
   - Python
   - SymPy
