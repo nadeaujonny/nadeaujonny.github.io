@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets
-description: "An audit of six public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench): 90 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and an estimated 4–12% key-error rate. Reported to all maintainers."
+description: "An audit of seven public physics and science benchmarks used to grade AI models (UGPhysics, PHYSICS, PRISM-Physics, PhysReason, OlympiadBench, SciBench, TheoremQA): 96 answer keys confirmed wrong and corrected, 175 UGPhysics problems that carry another problem's worked solution, and an estimated 4–12% key-error rate. Reported to all maintainers."
 stack:
   - Python
   - SymPy
@@ -16,7 +16,7 @@ stack:
 <h1>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h1>
 
 <blockquote>
-  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened six public physics and science benchmarks (about 10,400 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>90 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All six maintainers have been notified.</p>
+  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened seven public physics and science benchmarks (about 10,500 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>96 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All seven maintainers have been notified.</p>
 </blockquote>
 
 <div>
@@ -72,6 +72,7 @@ stack:
       <tr><td>PhysReason (Zhang et al. 2025)</td><td>1,200</td><td>3</td><td>16 answers are leftover translation-prompt text ("You are a good translator."); 13 answers still in Chinese</td><td>0 of 18</td></tr>
       <tr><td>OlympiadBench, physics (He et al. 2024), English text-only and with images</td><td>692</td><td>2</td><td>1 wrong unit field; the rest agree with the official solutions</td><td>—</td></tr>
       <tr><td>SciBench (Wang et al., ICML 2024), college physics, chemistry and math</td><td>580</td><td>5</td><td>4 keys the grader can never match (a thousands comma or a Unicode minus sign); in 3 of the 5 wrong keys the LaTeX answer is right but the scored number is not</td><td>1 of 13</td></tr>
+      <tr><td>TheoremQA (Chen et al., EMNLP 2023), physics questions plus every text solution</td><td>131</td><td>6</td><td>5 physics and 1 finance; 4 of the 6 contradict the dataset's own solution (e.g. a convex mirror keyed as magnifying 1.8×); 3 questions can't be scored as written</td><td>5 of 131 (all checked)</td></tr>
     </tbody>
   </table>
 
@@ -114,7 +115,7 @@ stack:
   <div>
 
   <ul>
-    <li>Issues with every correction and its derivation, posted 2026-12-05: <a href="https://github.com/YangLabHKUST/UGPhysics/issues/6">UGPhysics #6</a>, <a href="https://github.com/Zhengsh123/PHYSICS/issues/3">PHYSICS #3</a>, <a href="https://github.com/Open-PRISM/PRISM-Physics-Code/issues/1">PRISM-Physics #1</a>, <a href="https://github.com/zhang-xinyu-1204/PhysReason/issues/5">PhysReason #5</a>, <a href="https://github.com/OpenBMB/OlympiadBench/issues/22">OlympiadBench #22</a>, <a href="https://github.com/mandyyyyii/scibench/issues/10">SciBench #10</a>; math: <a href="https://github.com/YangLabHKUST/UGMathBench/issues/1">UGMathBench #1</a>.</li>
+    <li>Issues with every correction and its derivation, posted 2026-12-05: <a href="https://github.com/YangLabHKUST/UGPhysics/issues/6">UGPhysics #6</a>, <a href="https://github.com/Zhengsh123/PHYSICS/issues/3">PHYSICS #3</a>, <a href="https://github.com/Open-PRISM/PRISM-Physics-Code/issues/1">PRISM-Physics #1</a>, <a href="https://github.com/zhang-xinyu-1204/PhysReason/issues/5">PhysReason #5</a>, <a href="https://github.com/OpenBMB/OlympiadBench/issues/22">OlympiadBench #22</a>, <a href="https://github.com/mandyyyyii/scibench/issues/10">SciBench #10</a>, <a href="https://github.com/wenhuchen/TheoremQA/issues/6">TheoremQA #6</a>; math: <a href="https://github.com/YangLabHKUST/UGMathBench/issues/1">UGMathBench #1</a>.</li>
     <li>The issues were posted before this page and the repository were announced, so the maintainers heard first.</li>
   </ul>
 
@@ -129,7 +130,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose the target from a survey of checkable physics problems, directed the screens, reviewed the findings and the reports; code and re-derivations done with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Started 2026-12-04. Reported to all five maintainers 2026-12-05 (PhysReason and OlympiadBench added the same day), with a follow-up on the UGPhysics–PHYSICS cross-check; UGMathBench (math) and SciBench added and reported the same day; awaiting replies.</td></tr>
+      <tr><th scope="row">Status</th><td>Started 2026-12-04. Reported to all five maintainers 2026-12-05 (PhysReason and OlympiadBench added the same day), with a follow-up on the UGPhysics–PHYSICS cross-check; UGMathBench (math), SciBench and TheoremQA added and reported the same day; awaiting replies.</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
   </table>
