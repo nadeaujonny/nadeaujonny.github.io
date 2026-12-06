@@ -16,7 +16,7 @@ stack:
 <h1>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h1>
 
 <blockquote>
-  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened seven public physics and science benchmarks (about 10,500 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>97 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All seven maintainers have been notified.</p>
+  <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened seven public physics and science benchmarks (about 10,600 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>97 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All seven maintainers have been notified.</p>
 </blockquote>
 
 <div>
