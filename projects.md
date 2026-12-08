@@ -343,7 +343,7 @@ description: "47 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>Python · pandas · Hugging Face</h2>
         <h3>Benchmark Errata – 2,928 Hand-Checked Errors in 24 AI Benchmarks</h3>
-        <p>Merged every finding of the benchmark audits into one published dataset: 2,928 problems in 24 AI evaluation benchmarks, 2,061 of which change how a model is scored. Error rates by section (most 1–9%, three above 20%), and how the errors carry into translated benchmarks such as OpenAI's MMMLU and Cohere's Global-MMLU.</p>
+        <p>Merged every finding of the benchmark audits into one published dataset: 2,928 problems in 24 AI evaluation benchmarks, 2,058 of which change how a model is scored. Error rates by section (most 1–9%, three above 20%), and how the errors carry into translated benchmarks such as OpenAI's MMMLU and Cohere's Global-MMLU.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

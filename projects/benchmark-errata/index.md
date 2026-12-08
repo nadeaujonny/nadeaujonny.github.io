@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Benchmark Errata – 2,928 Hand-Checked Errors in 24 AI Benchmarks
-description: "A published dataset of every answer-key problem found in an audit of 24 public LLM evaluation benchmarks (MMLU, MMLU-Pro, CMMLU, ArabicMMLU, IndoMMLU, EXAMS and others): 2,928 problems, 2,061 of which change how a model is scored, with error rates by benchmark section and how the errors spread into translated and derived benchmarks."
+description: "A published dataset of every answer-key problem found in an audit of 24 public LLM evaluation benchmarks (MMLU, MMLU-Pro, CMMLU, ArabicMMLU, IndoMMLU, EXAMS and others): 2,928 problems, 2,058 of which change how a model is scored, with error rates by benchmark section and how the errors spread into translated and derived benchmarks."
 stack:
   - Python
   - pandas
@@ -16,7 +16,7 @@ stack:
 <h1>Benchmark Errata – 2,928 Hand-Checked Errors in 24 AI Benchmarks</h1>
 
 <blockquote>
-  <p>AI models are ranked on multiple-choice benchmarks, and a model that gives the right answer to a question with a wrong key is marked wrong. Over two weeks I audited 24 public benchmarks question by question, reported each set of findings to its maintainers, and then merged everything into one clean table: <strong>2,928 problems, 2,061 of which change how a model is scored</strong>. The table is published as a dataset so that anyone can drop or re-key those items.</p>
+  <p>AI models are ranked on multiple-choice benchmarks, and a model that gives the right answer to a question with a wrong key is marked wrong. Over two weeks I audited 24 public benchmarks question by question, reported each set of findings to its maintainers, and then merged everything into one clean table: <strong>2,928 problems, 2,058 of which change how a model is scored</strong>. The table is published as a dataset so that anyone can drop or re-key those items.</p>
 </blockquote>
 
 <div>
