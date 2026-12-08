@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "46 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
+description: "47 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -333,6 +333,17 @@ description: "46 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <h2>Python · SymPy · pandas</h2>
         <h3>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h3>
         <p>Screened eight physics and science benchmarks used to grade AI models (about 11,000 problems) and confirmed 205 wrong answer keys, each corrected by hand, plus 175 problems carrying another problem's solution. In one of them (ABench-Physics) more than a fifth of all keys are wrong. Math follow-ups found 42 UGMathBench problems its grader can't score, 16 wrong labels in AGIEval's AQuA-RAT set, 12 wrong keys in MathOdyssey and 8 in TAL-SCQ5K; All 67 CMMLU files (11,582 questions, all read by hand) had 194 more. In MMLU-Pro, a widely used benchmark built partly from two of the audited sets, 29 of those wrong keys survive and its conversion added 8 new errors; its 29-language translation, MMLU-ProX, still has 87 of the 89 problems reported. All reported to the maintainers.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card wowii-card" href="/projects/benchmark-errata/" aria-label="Open Research Checks project: Benchmark Errata">
+      <div class="project-card-content">
+        <h2>Python · pandas · Hugging Face</h2>
+        <h3>Benchmark Errata – 2,928 Hand-Checked Errors in 24 AI Benchmarks</h3>
+        <p>Merged every finding of the benchmark audits into one published dataset: 2,928 problems in 24 AI evaluation benchmarks, 2,061 of which change how a model is scored. Error rates by section (most 1–9%, three above 20%), and how the errors carry into translated benchmarks such as OpenAI's MMMLU and Cohere's Global-MMLU.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
