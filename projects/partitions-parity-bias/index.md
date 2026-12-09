@@ -52,6 +52,7 @@ stack:
       <tr><td>Conjecture 10.1 (odd n, Convention A)</td><td><strong>Proved for all odd n ≥ 17</strong> (added 2026-12-09)</td><td>The authors' own injection fails only on an explicit set of partitions; these are sent injectively into partitions it misses, via a conjugate-partition model. The authors' Remark 8.1 says they couldn't prove this case combinatorially</td><td>Statement proved by generating functions in an AI pipeline on 2026-12-01; this combinatorial proof is new as far as I know</td></tr>
       <tr><td>Conjecture 10.1 (even n)</td><td>Proved</td><td>An explicit injection in five cases, handling the case the authors' Remark 8.1 says they couldn't</td><td>Also proved by generating functions in an AI pipeline, 2 days earlier</td></tr>
       <tr><td>Conjecture 10.3 (both parts)</td><td>Proved, with the exact stated ranges</td><td>Counting bounds + log-concavity of p(n) and q(n) + a finite computation</td><td>Also proved in AI pipelines, a few days earlier</td></tr>
+      <tr><td>Remark 10.6 (odd n analogue of 10.3(i), numerical in the paper)</td><td>Proved: holds exactly for odd n ≥ 61</td><td>Same method: a new counting bound + log-concavity of p(n) + exact values for odd n ≤ 8100</td><td>Not claimed elsewhere as far as we found</td></tr>
       <tr><td>Remark 10.6 (asymptotics)</td><td>Done</td><td>Ingham's Tauberian theorem + expansions of Ramanujan's σ(q)</td><td>Second ratio also done by an AI pipeline</td></tr>
     </tbody>
   </table>
