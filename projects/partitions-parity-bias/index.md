@@ -47,7 +47,7 @@ stack:
   <table>
     <thead><tr><th>Statement</th><th>Result</th><th>Method</th><th>Priority</th></tr></thead>
     <tbody>
-      <tr><td>p<sup>od</sup><sub>eu</sub>(n) &lt; p<sup>ou</sup><sub>ed</sub>(n), listed as open</td><td><strong>Proved for all n ≥ 5</strong></td><td>Andrews' formula (a sum over squares) against Gauss's identity (a sum over triangular numbers): triangular numbers are denser. Combinatorial throughout (Gauss's identity via the Vandervelde–Fu–Tang bijection) except for one inequality between four values of p, which answers Ballantine and Welch's request for a combinatorial proof</td><td>Not found elsewhere</td></tr>
+      <tr><td>p<sup>od</sup><sub>eu</sub>(n) &lt; p<sup>ou</sup><sub>ed</sub>(n), listed as open</td><td><strong>Proved for all n ≥ 5</strong></td><td>Andrews' formula (a sum over squares) against Gauss's identity (a sum over triangular numbers): triangular numbers are denser. Fully combinatorial: Gauss's identity via the Vandervelde–Fu–Tang bijection, and the one inequality between four values of p via an explicit injection added 2026-12-09 (partitions with no part 1 into partitions with no part 3). This answers Ballantine and Welch's request for a combinatorial proof</td><td>Not found elsewhere</td></tr>
       <tr><td>p<sup>ou</sup><sub>eu</sub>(n) &lt; p<sup>ed</sup><sub>ou</sub>(n), listed as open</td><td><strong>Proved for all n ≥ 5</strong></td><td>Same idea, with the numbers T<sub>a</sub> + 2T<sub>b</sub> and a lattice-point count</td><td>Not found elsewhere</td></tr>
       <tr><td>Conjecture 10.1 (even n)</td><td>Proved</td><td>An explicit injection in five cases, handling the case the authors' Remark 8.1 says they couldn't</td><td>Also proved by generating functions in an AI pipeline, 2 days earlier</td></tr>
       <tr><td>Conjecture 10.3 (both parts)</td><td>Proved, with the exact stated ranges</td><td>Counting bounds + log-concavity of p(n) and q(n) + a finite computation</td><td>Also proved in AI pipelines, a few days earlier</td></tr>
@@ -96,7 +96,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Picked the target, directed the work and reviewed the note; proofs, code and write-up produced with Claude (Anthropic), as the note states.</td></tr>
-      <tr><th scope="row">Status</th><td>Note posted 2026-12-05 and sent to the authors. Keith–Sagan follow-up posted 2026-12-09. Next step: arXiv (math.CO) if it holds up.</td></tr>
+      <tr><th scope="row">Status</th><td>Note posted 2026-12-05 and sent to the authors. Keith–Sagan follow-up and the injective proof of the four-term lemma posted 2026-12-09. Next step: arXiv (math.CO) if it holds up.</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
   </table>
