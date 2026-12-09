@@ -11,7 +11,7 @@ description: "Jonathan Nadeau — Data analyst and software developer. 47 projec
   <div class="home-hero-text">
     <h1>Jonathan Nadeau</h1>
     <p class="home-hero-role">Data Analyst &amp; Software Developer</p>
-    <p class="home-hero-tagline">I build tools that turn messy operational data into answers people use.</p>
+    <p class="home-hero-tagline">I build AI-assisted tools that turn messy operational data into answers people use.</p>
     <div class="home-hero-actions">
       <a href="projects" class="btn btn-primary">View My Projects</a>
       <a href="#contact" class="btn">Contact Me</a>
@@ -48,6 +48,16 @@ description: "Jonathan Nadeau — Data analyst and software developer. 47 projec
 - **Engineering:** Vivado, GHDL, ModelSim, XSim, Wireshark
 - **Other:** REST APIs, JavaScript, C, VBA, Lean 4, Hadoop/Spark, Ubuntu, Git and GitHub Pages
 - **AI:** Claude, Claude Code, Claude Cowork, ChatGPT, Codex, Julius AI
+
+## How I Build with AI
+
+I build most of my tools with Claude Code, held to the same standard as any other engineering work:
+
+- **Spec first:** every tool starts as a written spec of what its users asked for, its inputs, and what a correct result looks like.
+- **Tests before trust:** automated tests ship with every tool (1,000+ on the ERP operations dashboard, 331 on the VHDL testbench runner), so AI-written code has to pass the same checks as anything else.
+- **Verify against the source:** I check output against the source data and the real system, not just against what the code claims to do.
+- **Sensitive data stays local:** export-controlled company data never goes to an AI service; the tools run on local machines.
+- **Documented hand-off:** each tool ships with a plain-language user guide for the people who use it.
 
 ---
 
