@@ -59,6 +59,20 @@ stack:
   </div>
 </details>
 <details>
+  <summary><strong>Follow-up: Keith–Sagan open problems (Dec 2026)</strong></summary>
+
+  <div>
+
+  <p>Keith and Sagan's July 2026 paper on bijective proofs for parity-restricted partitions (arXiv:2607.03293) ends with open problems that ask for bijections.</p>
+  <ul>
+    <li><strong>§9.2 and Theorem 9.3: answered by existing work.</strong> A 2018 bijection of Li and Yang (arXiv:1802.00959), which the paper doesn't cite, already proves their Theorem 9.2. Reading Li and Yang's odd Ferrers graphs by rows and by columns gives the two maps Keith and Sagan ask for (D(n) → DO(n) and D(n) → A(n)). Explicit formulas, checked to be bijections for every n ≤ 70 (26,863 partitions); the code reproduces Li and Yang's own worked table.</li>
+    <li><strong>Theorem 8.5 (Hemmer–Straub–Westrem): partial results.</strong> The third row of the standard Motzkin-path-to-tableau map is k − max(#U − #H) over prefixes (short proof). That reduces the problem to one bijection on lattice paths, solved here for k ≤ 2 and for paths with at most two flat steps, with an obstruction showing why larger k needs a different kind of map.</li>
+  </ul>
+  <p>Notes and code: <a href="https://github.com/nadeaujonny/partitions-parity-bias/tree/main/keith-sagan-9.3">keith-sagan-9.3</a>, <a href="https://github.com/nadeaujonny/partitions-parity-bias/tree/main/keith-sagan-thm8.5">keith-sagan-thm8.5</a>.</p>
+
+  </div>
+</details>
+<details>
   <summary><strong>Verification</strong></summary>
 
   <div>
@@ -82,7 +96,7 @@ stack:
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Picked the target, directed the work and reviewed the note; proofs, code and write-up produced with Claude (Anthropic), as the note states.</td></tr>
-      <tr><th scope="row">Status</th><td>Note posted 2026-12-05 and sent to the authors. Next step: arXiv (math.CO) if it holds up.</td></tr>
+      <tr><th scope="row">Status</th><td>Note posted 2026-12-05 and sent to the authors. Keith–Sagan follow-up posted 2026-12-09. Next step: arXiv (math.CO) if it holds up.</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
   </table>

@@ -293,7 +293,7 @@ description: "47 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>Python · SymPy · LaTeX</h2>
         <h3>Partition Inequalities – Proofs for Partitions Separated by Parity</h3>
-        <p>A 14-page note proving two partition inequalities a 2026 paper lists as open, known before only for unspecified large n, now for every n ≥ 5. Also an explicit injection for one of the paper's conjectures and the asymptotics its authors asked for. Every step checked by computer.</p>
+        <p>A 14-page note proving two partition inequalities a 2026 paper lists as open, known before only for unspecified large n, now for every n ≥ 5. Also an explicit injection for one of the paper's conjectures and the asymptotics its authors asked for. Every step checked by computer. Follow-up: two open questions in a July 2026 paper turn out to be answered by a 2018 bijection, now made explicit and verified to n = 70.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
