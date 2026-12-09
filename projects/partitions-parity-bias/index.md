@@ -71,6 +71,7 @@ stack:
     <li><strong>Theorem 8.5 (Hemmer–Straub–Westrem): partial results.</strong> The third row of the standard Motzkin-path-to-tableau map is k − max(#U − #H) over prefixes (short proof). That reduces the problem to one bijection on lattice paths, solved here for k ≤ 2 and for paths with at most two flat steps, with an obstruction showing why larger k needs a different kind of map.</li>
   </ul>
   <p>Notes and code: <a href="https://github.com/nadeaujonny/partitions-parity-bias/tree/main/keith-sagan-9.3">keith-sagan-9.3</a>, <a href="https://github.com/nadeaujonny/partitions-parity-bias/tree/main/keith-sagan-thm8.5">keith-sagan-thm8.5</a>.</p>
+  <p><strong>Keith's double partitions (arXiv:2612.09320, Dec 6, 2026): open question answered.</strong> Keith compares double partitions (multisets of partitions) whose rough parts are distinct with those whose rough parts are odd. He observed that the first family is larger up to n = 1126, where the sign flips, and left open whether it ever flips back. It doesn't: the odd family is larger for every n ≥ 1126. The proof is computer-assisted: exact counts for n ≤ 12,000, then explicit generating-function bounds plus monotonicity over 26 ranges up to 2·10<sup>17</sup>, and a closed-form comparison beyond. No earlier answer found on GitHub (code and issue search, Dec 9). Code and proof: <a href="https://github.com/nadeaujonny/partitions-parity-bias/tree/main/keith-double-partitions">keith-double-partitions</a>.</p>
 
   </div>
 </details>
