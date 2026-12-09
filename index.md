@@ -1,6 +1,6 @@
 ---
 layout: default
-description: "Jonathan Nadeau — Data analyst and application developer. 47 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
+description: "Jonathan Nadeau — Data analyst and software developer. 47 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
 ---
 
 <section class="home-hero">
@@ -10,7 +10,8 @@ description: "Jonathan Nadeau — Data analyst and application developer. 47 pro
        width="180" height="180">
   <div class="home-hero-text">
     <h1>Jonathan Nadeau</h1>
-    <p class="home-hero-role">Data Analyst and Application Developer</p>
+    <p class="home-hero-role">Data Analyst &amp; Software Developer</p>
+    <p class="home-hero-tagline">I build tools that turn messy operational data into answers people use.</p>
     <div class="home-hero-actions">
       <a href="projects" class="btn btn-primary">View My Projects</a>
       <a href="#contact" class="btn">Contact Me</a>

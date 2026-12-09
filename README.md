@@ -1,2 +1,2 @@
 # nadeaujonny.github.io
-Personal data analyst portfolio showcasing projects in SQL, Excel, Tableau, Power BI, Python, and R.
+Data analyst and software developer portfolio showcasing projects in SQL, Excel, Tableau, Power BI, Python, and R.
