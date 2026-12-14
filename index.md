@@ -41,7 +41,7 @@ description: "Jonathan Nadeau — Data analyst and AI automation developer. 47 p
 - **Other:** a 1,492-trim vehicle catalog; graph-theory conjectures; published Thomson-problem charge configurations; full texts of 6,338 published research papers
 
 **Tools I've used**
-- **Python:** pandas, NumPy, SciPy, statsmodels, scikit-learn, XGBoost, PyTorch, SHAP, FinBERT, Streamlit, openpyxl, pdfplumber, python-docx, tkinter, pytest
+- **Python:** pandas, NumPy, SciPy, statsmodels, scikit-learn, XGBoost, PyTorch, SHAP, FinBERT, Streamlit, openpyxl, pdfplumber, python-docx, tkinter
 - **SQL and databases:** BigQuery, MySQL, Oracle, SQLite, Microsoft Access (ODBC)
 - **BI and spreadsheets:** Excel (Power Query, pivot tables, dashboards, financial modeling), Power BI (DAX), Tableau, Looker Studio
 - **R:** dplyr, ggplot2, regression, k-means
