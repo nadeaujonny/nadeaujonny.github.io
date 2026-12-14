@@ -22,7 +22,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ page.url | replace:'index.html','' | absolute_url }}">
   <meta property="og:site_name" content="{{ site.title | escape }}">
-  {% assign og_image = page.image | default: '/assets/og-image.png' | absolute_url %}
+  {% assign og_image = page.image | default: '/assets/og-image.png?v=20261214' | absolute_url %}
   <meta property="og:image" content="{{ og_image }}">
   <meta property="og:image:secure_url" content="{{ og_image }}">
   <meta property="og:image:type" content="image/png">
