@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "UCLA Extension Data Science – Coursework & Projects"
-description: "Jonathan Nadeau's UCLA Extension Data Science (June – December 2026): five courses covering Excel, Python, SQL, R, big data and machine learning, with three published projects."
+description: "Jonathan Nadeau's UCLA Extension Data Science (June – December 2026): five courses covering Excel, Python, SQL, R, big data and machine learning, completed with 100% in every course, with three published projects."
 stack:
   - Python
   - R
@@ -18,7 +18,7 @@ stack:
 <h1>UCLA Extension Data Science</h1>
 
 <blockquote>
-  <p>A five-course program (COM SCI X 450 series) taken June – December 2026, alongside my work at Escape Communications. Three courses are complete; the last two run through December 15, 2026.</p>
+  <p>A five-course program (COM SCI X 450 series) taken June – December 2026, alongside my work at Escape Communications. Completed December 2026 with 100% in all five courses. Earlier, I completed Google Data Analytics (Coursera) with 100% across all nine courses.</p>
 </blockquote>
 
 <div>
@@ -63,7 +63,7 @@ stack:
 <h2>Courses</h2>
 
 <details open>
-  <summary><strong>COM SCI X 450.00 – Data Science Fundamentals</strong> (Summer 2026 · Complete)</summary>
+  <summary><strong>COM SCI X 450.00 – Data Science Fundamentals</strong> (Summer 2026 · Complete, 100%)</summary>
   <div>
   <p>Analytical questions and hypotheses, data preparation, basic statistics and introductory modeling in Excel and Python, and communicating results.</p>
   <ul>
@@ -74,7 +74,7 @@ stack:
 </details>
 
 <details>
-  <summary><strong>COM SCI X 450.1 – Introduction to Data Science</strong> (Summer 2026 · Complete)</summary>
+  <summary><strong>COM SCI X 450.1 – Introduction to Data Science</strong> (Summer 2026 · Complete, 100%)</summary>
   <div>
   <p>The data science process end to end: project goals, acquiring and cleaning data in Python, SQL and R, exploratory analysis, and introductory supervised and unsupervised learning.</p>
   <ul>
@@ -86,7 +86,7 @@ stack:
 </details>
 
 <details>
-  <summary><strong>COM SCI X 450.3 – Big Data Management</strong> (Summer 2026 · Complete)</summary>
+  <summary><strong>COM SCI X 450.3 – Big Data Management</strong> (Summer 2026 · Complete, 100%)</summary>
   <div>
   <p>Storage and processing when data outgrows one machine.</p>
   <ul>
@@ -98,7 +98,7 @@ stack:
 </details>
 
 <details>
-  <summary><strong>COM SCI X 450.2 – Exploratory Data Analysis and Visualization</strong> (Fall 2026 · In progress)</summary>
+  <summary><strong>COM SCI X 450.2 – Exploratory Data Analysis and Visualization</strong> (Fall 2026 · Complete, 100%)</summary>
   <div>
   <p>The iterative EDA process in R: cleaning raw data, summary statistics, distributions, regression diagnostics and visualization for presentations.</p>
   <ul>
@@ -111,7 +111,7 @@ stack:
 </details>
 
 <details>
-  <summary><strong>COM SCI X 450.4 – Machine Learning Using Python</strong> (Fall 2026 · In progress)</summary>
+  <summary><strong>COM SCI X 450.4 – Machine Learning Using Python</strong> (Fall 2026 · Complete, 100%)</summary>
   <div>
   <p>Training, evaluating and improving models in Python, from linear models to neural networks. Nine homework notebooks, each built from the math up and checked against expected results:</p>
   <table>
@@ -128,6 +128,6 @@ stack:
       <tr><td>8</td><td>Convolutional neural networks for image classification</td></tr>
     </tbody>
   </table>
-  <p><strong>Final project (in progress):</strong> which corporate occupations in Los Angeles offer the best mix of pay, growth, job security, AI resilience and hours for someone with my background, and whether a master's degree changes that. Plan: merge BLS wage and projection data, O*NET skills and AI exposure on occupation code; cluster occupations by skill profile with PCA and k-means; and model earnings from Census ACS microdata with gradient boosting.</p>
+  <p><strong>Optional final project:</strong> which corporate occupations in Los Angeles offer the best mix of pay, growth, job security, AI resilience and hours for someone with my background, and whether a master's degree changes that. Plan: merge BLS wage and projection data, O*NET skills and AI exposure on occupation code; cluster occupations by skill profile with PCA and k-means; and model earnings from Census ACS microdata with gradient boosting.</p>
   </div>
 </details>

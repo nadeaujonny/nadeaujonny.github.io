@@ -64,9 +64,9 @@ I build most of my tools with Claude Code, held to the same standard as any othe
 ## My Timeline
 
 ### Data Analytics (October 2025 – Present)
-- Google Data Analytics (October 2025 – January 2026)
+- Google Data Analytics (October 2025 – January 2026) · 100% across all 9 courses
 - Building GitHub Pages Analytics Portfolio (January 2026 – Present)
-- [UCLA Extension Data Science](/projects/ucla-data-science/) (June 2026 – December 2026)
+- [UCLA Extension Data Science](/projects/ucla-data-science/) (June 2026 – December 2026) · completed, 100% in all 5 courses
 - Data Analyst &amp; Application Developer at Escape Communications (July 2026 – Present)
 
 ### Math Instruction (September 2023 – October 2025)
@@ -108,8 +108,8 @@ I build most of my tools with Claude Code, held to the same standard as any othe
 - **Bachelor's Degree in Mathematics** -- UCSB  
 - **Minor: Secondary Mathematics & Science Education** -- UCSB
 - **Single Subject Teaching Credential Coursework (Mathematics)** -- CSULB (4.0 GPA)
-- **Google Data Analytics** -- Coursera
-- **Data Science** -- UCLA Extension (In-Progress, completing December 2026) · [Coursework &amp; projects](/projects/ucla-data-science/)
+- **Data Science** -- UCLA Extension (completed December 2026, 100% in all 5 courses) · [Coursework &amp; projects](/projects/ucla-data-science/)
+- **Google Data Analytics** -- Coursera (completed January 2026, 100% in all 9 courses)
 
 ---
 

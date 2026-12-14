@@ -353,7 +353,7 @@ description: "47 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 <h2 class="projects-section-heading" id="ucla-data-science">UCLA Extension Data Science</h2>
 
-<p class="escape-intro">Five-course program (June – December 2026) covering Excel, Python, SQL, R, big data and machine learning. Course projects below; the full course list, homework topics and the in-progress machine learning final project are on the program page.</p>
+<p class="escape-intro">Five-course program (June – December 2026) covering Excel, Python, SQL, R, big data and machine learning, completed with 100% in all five courses. Course projects below; the full course list, homework topics and the optional machine learning final project are on the program page.</p>
 
 <div class="grid">
 
