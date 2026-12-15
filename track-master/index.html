@@ -38,18 +38,18 @@ button:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
   padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
 #score{position:absolute;left:0;right:0;top:max(8px,env(safe-area-inset-top));text-align:center;
   font:800 clamp(46px,10vw,88px)/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-#score.pop{animation:pop .14s ease-out}
-@keyframes pop{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+#score{contain:layout paint style;will-change:transform}
+#meta,#bestLabel{contain:layout paint style}
 #meta{position:absolute;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + clamp(48px,10vw,90px));text-align:center;
   font-size:12px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
 #bestLabel{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));
   font-size:12px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;text-align:right}
 #bestLabel b{display:block;color:var(--paper);font:800 22px/1.1 var(--display);letter-spacing:-.01em}
-#progress{position:absolute;left:0;top:0;width:100%;height:3px;background:var(--paper);transform-origin:0 50%;transform:scaleX(0)}
+#progress{position:absolute;left:0;top:0;width:100%;height:3px;will-change:transform;background:var(--paper);transform-origin:0 50%;transform:scaleX(0)}
 #pauseBtn{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));pointer-events:auto;
   width:44px;height:44px;border:1px solid var(--line);border-radius:4px;background:rgba(9,12,20,.6);
   font:500 14px var(--mono);letter-spacing:.1em}
-#banner{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;opacity:0}
+#banner{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;opacity:0;contain:layout paint style;will-change:opacity,transform}
 #banner.show{animation:banner 1.9s ease-out}
 #banner strong{display:block;font:800 clamp(30px,7vw,56px)/1 var(--display);letter-spacing:-.02em}
 #banner span{display:block;margin-top:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -139,7 +139,7 @@ button:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
         <button id="syncUp" type="button" aria-label="Raise audio sync by 10 milliseconds">+</button>
       </span>
     </div>
-    <p class="note">Tiles landing late on Bluetooth? Raise audio sync. <button type="button" class="link" id="creditsBtn">Music credits</button></p>
+    <p class="note">Tiles landing late on Bluetooth? Raise audio sync. <button type="button" class="link" id="creditsBtn">Music credits</button> · <button type="button" class="link" id="fxBtn">Effects: full</button></p>
     <div class="credits" id="credits" hidden>
       <p class="note">The Originals and Classics in Track Master were composed and recorded for this game, with no outside licenses.</p>
       <p class="note">Classics, remixed: new arrangements of public-domain compositions: Ode to Joy and F&uuml;r Elise by Ludwig van Beethoven, In the Hall of the Mountain King and Morning Mood by Edvard Grieg, Can-Can (Infernal Galop) by Jacques Offenbach, The Blue Danube by Johann Strauss II, The Entertainer by Scott Joplin, Toccata in D minor (BWV 565, attributed to J. S. Bach), Flight of the Bumblebee by Nikolai Rimsky-Korsakov, and the Turkish March (Rondo alla Turca) by Wolfgang Amadeus Mozart.</p>
@@ -176,6 +176,9 @@ const cv = $('stage'); let g = cv.getContext('2d', { alpha: false });
 const AUTO = /[?&]auto\b/.test(location.search);          // dev flag: a bot plays, scores are not saved
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches;
+// Light effects: on by default on phones and tablets. Fewer sparks, no glow, gloss or reflections, cached sky, no buzz on every hit.
+let LITE = (() => { const q = /[?&]fx=(lite|full)\b/.exec(location.search); if (q) return q[1] === 'lite';
+  try { const v = localStorage.getItem('trackmaster.fx.v1'); if (v) return v === '"lite"'; } catch (e) {} return COARSE; })();
 
 /* ------------------------------------------------------------------ song */
 const LEAD = 4, LOOK = 5; let LOOP = 64;                    // count-in beats, beats visible ahead, beats per lap
@@ -473,9 +476,10 @@ const K = 3.4;
 const sAt = d => 1 / Math.max(0.12, 1 + K * d);
 const yAt = (d, lift = 0) => { const s = sAt(d); return vanY + (hitY - vanY) * s - lift * s; };
 const SCALES = COARSE ? [1.5, 1.25, 1, 0.85] : [2, 1.5, 1.25, 1];
+const scaleCap = () => LITE ? Math.min(SCALES[scaleIx], 1.25) : SCALES[scaleIx];
 let scaleIx = 0, slowFor = 0, frameEma = 16.7;
 function layout() {
-  dpr = Math.min(window.devicePixelRatio || 1, SCALES[scaleIx]);
+  dpr = Math.min(window.devicePixelRatio || 1, scaleCap());
   W = window.innerWidth; H = window.innerHeight;
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   cx = W / 2; hitY = H * 0.8; vanY = H * 0.26;
@@ -486,7 +490,8 @@ function layout() {
 function watchFrames(dt) {                                  // drop resolution if frames keep taking longer than ~22 ms
   frameEma += (dt * 1000 - frameEma) * 0.05;
   if (frameEma > 22 && scaleIx < SCALES.length - 1 && Math.min(window.devicePixelRatio || 1, SCALES[scaleIx]) > SCALES[scaleIx + 1]) {
-    slowFor += dt; if (slowFor > 1.2) { scaleIx++; slowFor = 0; frameEma = 16.7; layout(); }
+    // A resize mid-run is a visible hitch, so during a run it happens at most once.
+    slowFor += dt; if (slowFor > 1.2 && !(state === 'playing' && S && S.resized)) { scaleIx++; slowFor = 0; frameEma = 16.7; if (state === 'playing' && S) S.resized = true; layout(); }
   } else slowFor = Math.max(0, slowFor - dt * 0.5);
 }
 function rquad(uL, uR, dFar, dNear, lift, r) {              // same four corners as quad, rounded; the radius shrinks with distance
@@ -515,11 +520,18 @@ function buildRoad() {
   c.globalAlpha = 1; g = keep;
 }
 const REFL = COLORS.map(col => { const gr = g.createLinearGradient(0, 0, 0, 1); gr.addColorStop(0, col + '44'); gr.addColorStop(1, col + '00'); return gr; });
+let skyKey = '', skyVal = null;
+function skyCache(h) { const k = h + '|' + W + '|' + H; if (k === skyKey) return skyVal;
+  const a = g.createLinearGradient(0, 0, 0, vanY); a.addColorStop(0, `hsl(${h},45%,5%)`); a.addColorStop(1, `hsl(${h + 18},62%,20%)`);
+  const b = g.createLinearGradient(0, vanY, 0, vanY + (hitY - vanY) * 0.45); b.addColorStop(0, `hsl(${h + 18},46%,12%)`); b.addColorStop(1, `hsl(${h},32%,4%)`);
+  skyKey = k; return (skyVal = [a, b]); }
 const stars = Array.from({ length: 70 }, () => ({ a: Math.PI + Math.random() * Math.PI, r: Math.random(), sp: 0.3 + Math.random() * 0.9 }));
 let hue = HUES[0];
 
+function compact(a, keep) { let j = 0; for (let i = 0; i < a.length; i++) if (keep(a[i])) a[j++] = a[i]; a.length = j; }
+const vis = [];
 function burst(lane, big) {
-  const x = cx + (lane - 1.5) * laneW, n = big ? 14 : 9;
+  const x = cx + (lane - 1.5) * laneW, n = LITE ? (big ? 5 : 3) : big ? 14 : 9;
   for (let i = 0; i < n; i++) S.parts.push({ x: x + (Math.random() - 0.5) * laneW * 0.5, y: hitY - 8, vx: (Math.random() - 0.5) * 340,
     vy: -140 - Math.random() * 330, life: 0.5, max: 0.5, size: 3 + Math.random() * 4, c: i % 4 === 0 ? '#f3efe4' : COLORS[lane] });
   S.rings.push({ lane, t: 0 });
@@ -537,14 +549,18 @@ function render(now, perfMs, dt) {
   if (S.dead && !REDUCED) { const k = Math.max(0, 1 - (perfMs - S.failAt) / 400) * 9; shX = (Math.random() - 0.5) * k; shY = (Math.random() - 0.5) * k; g.translate(shX, shY); }
 
   // sky, ground
-  let gr = g.createLinearGradient(0, 0, 0, vanY);
+  let gr;
+  if (LITE) { const sk = skyCache(Math.round(h)); g.fillStyle = sk[0]; g.fillRect(-20, -20, W + 40, vanY + 20); g.fillStyle = sk[1]; g.fillRect(-20, vanY, W + 40, H - vanY + 40); }
+  else {
+  gr = g.createLinearGradient(0, 0, 0, vanY);
   gr.addColorStop(0, `hsl(${h},45%,5%)`); gr.addColorStop(1, `hsl(${h + 18},62%,${17 + 7 * pulse}%)`);
   g.fillStyle = gr; g.fillRect(-20, -20, W + 40, vanY + 20);
   gr = g.createLinearGradient(0, vanY, 0, vanY + (hitY - vanY) * 0.45);
   gr.addColorStop(0, `hsl(${h + 18},46%,${10 + 4 * pulse}%)`); gr.addColorStop(1, `hsl(${h},32%,4%)`);
   g.fillStyle = gr; g.fillRect(-20, vanY, W + 40, H - vanY + 40);
+  }
 
-  if (!REDUCED) for (const st of stars) {
+  if (!REDUCED && !LITE) for (const st of stars) {
     const r = (st.r + beat * 0.012 * st.sp + 100) % 1, R = Math.max(W, H) * 0.75;
     const x = cx + Math.cos(st.a) * r * R, y = vanY + Math.sin(st.a) * r * R * 0.55;
     g.globalAlpha = Math.min(1, r * 2.2) * 0.8; g.fillStyle = '#f3efe4'; g.fillRect(x, y, 1 + r * 1.8, 1 + r * 1.8);
@@ -553,11 +569,11 @@ function render(now, perfMs, dt) {
 
   // moon on the horizon, then a skyline made of the music's spectrum
   const R = Math.min(W, H) * 0.1 * (1 + 0.05 * pulse);
-  gr = g.createRadialGradient(cx, vanY, R * 0.6, cx, vanY, R * 3);
+  if (!LITE) { gr = g.createRadialGradient(cx, vanY, R * 0.6, cx, vanY, R * 3);
   gr.addColorStop(0, `hsla(${h + 34},90%,66%,${0.34 + 0.16 * pulse})`); gr.addColorStop(1, `hsla(${h + 34},90%,60%,0)`);
-  g.fillStyle = gr; g.fillRect(cx - R * 3, vanY - R * 3, R * 6, R * 3);
+  g.fillStyle = gr; g.fillRect(cx - R * 3, vanY - R * 3, R * 6, R * 3); }
   g.fillStyle = '#f3efe4'; g.beginPath(); g.arc(cx, vanY, R, Math.PI, 0); g.fill();
-  const nb = Math.max(14, Math.round(W / 30)), bw = W / nb, bodyCol = `hsl(${h},36%,8%)`, edgeCol = `hsl(${h + 34},85%,66%)`;
+  const nb = LITE ? 12 : Math.max(14, Math.round(W / 30)), bw = W / nb, bodyCol = `hsl(${h},36%,8%)`, edgeCol = `hsl(${h + 34},85%,66%)`;
   for (let i = 0; i < nb; i++) {
     const off = Math.abs(i - (nb - 1) / 2) / (nb / 2);
     const v = live ? freqData[2 + Math.floor(off * 26)] / 255
@@ -604,7 +620,7 @@ function render(now, perfMs, dt) {
 
   // tiles, far to near
   const hl = 0.03, lift = laneW * 0.16;
-  const vis = [];
+  vis.length = 0;
   for (const n of S.notes) { if (n.beat - beat > LOOK * 1.3) break; if (n.state !== 1) vis.push(n); }
   for (let i = vis.length - 1; i >= 0; i--) {
     const n = vis[i];
@@ -620,7 +636,7 @@ function render(now, perfMs, dt) {
       quad(mid - tw * 0.22, mid + tw * 0.22, dE, d); g.globalAlpha = a * 0.9; g.fillStyle = '#f3efe4'; g.fill(); g.globalAlpha = a;
     }
     const sn = sAt(d - hl), yTop = yAt(d - hl, lift), yBase = yAt(d - hl), x0 = cx + uL * sn, wN = (uR - uL) * sn;
-    if (!failed && !gone) {                                                                          // reflection on the lacquer
+    if (!LITE && !failed && !gone) {                                                                          // reflection on the lacquer
       g.save(); g.translate(x0 + laneW * 0.12 * sn, yBase); g.scale(wN - laneW * 0.24 * sn, laneW * 0.34 * sn); g.fillStyle = REFL[n.lane]; g.fillRect(0, 0, 1, 1); g.restore(); }
     const rad = laneW * 0.17, gap = laneW * 0.06, rn = Math.min(rad * sn, (yBase - yAt(d + hl)) / 2);
     g.fillStyle = failed ? '#c9c9c9' : gone ? '#343846' : DARK[n.lane];                              // sides: the base shape plus the band up to the top
@@ -628,7 +644,7 @@ function render(now, perfMs, dt) {
     const xL = cx + uL * (sn + (sf - sn) * fr), xR = cx + uR * (sn + (sf - sn) * fr);
     rquad(uL, uR, d + hl, d - hl, 0, rad); g.fill(); g.fillRect(xL, yTop - rn, xR - xL, yBase - yTop);
     rquad(uL, uR, d + hl, d - hl, lift, rad); g.fillStyle = col; g.fill();                           // top face
-    rquad(uL + gap, uR - gap, d + hl * 0.82, d + hl * 0.28, lift, rad * 0.6); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill();   // gloss
+    if (!LITE) { rquad(uL + gap, uR - gap, d + hl * 0.82, d + hl * 0.28, lift, rad * 0.6); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill(); }   // gloss
   }
   g.globalAlpha = 1;
 
@@ -636,14 +652,14 @@ function render(now, perfMs, dt) {
   for (const r of S.rings) { r.t += dt; const p = r.t / 0.32, x = cx + (r.lane - 1.5) * laneW, rad = laneW * (0.25 + 0.75 * p);
     g.globalAlpha = Math.max(0, 1 - p); g.strokeStyle = COLORS[r.lane]; g.lineWidth = 4 * (1 - p) + 1;
     g.beginPath(); g.ellipse(x, hitY - lift * 0.5, rad, rad * 0.34, 0, 0, Math.PI * 2); g.stroke(); }
-  S.rings = S.rings.filter(r => r.t < 0.32);
+  compact(S.rings, r => r.t < 0.32);
   for (const p of S.parts) { p.life -= dt; p.vy += 1100 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
     g.globalAlpha = Math.max(0, p.life / p.max); g.fillStyle = p.c; g.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
-  S.parts = S.parts.filter(p => p.life > 0);
+  compact(S.parts, p => p.life > 0);
   g.font = `500 12px "DM Mono",ui-monospace,monospace`; g.textAlign = 'center';
   for (const t of S.texts) { t.life -= dt; g.globalAlpha = Math.max(0, Math.min(1, t.life / 0.25)); g.fillStyle = t.bad ? '#ff4d6d' : '#f3efe4';
     g.fillText(t.s, cx + (t.lane - 1.5) * laneW, hitY - 44 - (0.5 - t.life) * 40); }
-  S.texts = S.texts.filter(t => t.life > 0);
+  compact(S.texts, t => t.life > 0);
   g.globalAlpha = 1;
   for (let l = 0; l < 4; l++) S.flash[l] *= Math.exp(-dt * 9);
 
@@ -661,7 +677,7 @@ function hitNote(n, delta) {
   else S.texts.push({ lane: n.lane, life: 0.5, s: a < 0.045 ? 'PERFECT' : a < 0.09 ? 'GOOD' : 'OK' });
   if (S.mode === 'play') { hud(true);
     if (S.kind === 'perf' && multOf(S.streak) > before) banner('\u00d7' + multOf(S.streak), S.streak + ' in a row');
-    if (!S.bot && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} } }
+    if (!S.bot && !LITE && navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} } }
 }
 function dropStreak(lane, label) {                          // performance mode: a mistake costs the streak, not the run
   S.streak = 0; if (label) S.texts.push({ lane, life: 0.6, s: label, bad: true });
@@ -670,13 +686,16 @@ function dropStreak(lane, label) {                          // performance mode:
   hud(false);
 }
 function finish(now) { if (S.done) return; S.done = true; S.frozen = now; state = 'dying'; clearInterval(sched); setTimeout(showOver, 500); }
+const setText = (id, v) => { const e = $(id); v = String(v); if (e.textContent !== v) e.textContent = v; };
+let popAnim = null;
 function hud(pop) {
   const el = $('score'), perf = S.kind === 'perf';
-  el.textContent = perf ? S.points.toLocaleString('en-US') : S.score;
-  if (pop) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  setText('score', perf ? S.points.toLocaleString('en-US') : S.score);
+  // The pop runs on the compositor; restarting it never forces a page layout.
+  if (pop && !REDUCED && el.animate) { if (popAnim) popAnim.cancel(); popAnim = el.animate([{ transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 140, easing: 'ease-out' }); }
   if (perf) { const judged = S.score + S.misses;
-    $('meta').textContent = '\u00d7' + multOf(S.streak) + ' \u00b7 streak ' + S.streak;
-    $('cornerLabel').textContent = 'Accuracy'; $('cornerVal').textContent = (judged ? Math.round(100 * S.score / judged) : 100) + '%'; }
+    setText('meta', '\u00d7' + multOf(S.streak) + ' \u00b7 streak ' + S.streak);
+    setText('cornerLabel', 'Accuracy'); setText('cornerVal', (judged ? Math.round(100 * S.score / judged) : 100) + '%'); }
 }
 function fail(cause, note, now) {
   if (S.mode !== 'play' || S.dead) return;
@@ -691,7 +710,8 @@ function update(now) {
   const beat = beatOf(now), perf = S.kind === 'perf';
   while (!S.endBeat && LEAD + S.laps * LOOP < beat + LOOK * 1.4 + 2) buildLap(S, S.laps++);
   if (perf && beat >= S.endBeat + 3) return finish(now);
-  if (perf) $('progress').style.transform = `scaleX(${Math.max(0, Math.min(1, (beat - LEAD) / (S.endBeat - LEAD)))})`;
+  if (perf) { const pr = Math.round(400 * Math.max(0, Math.min(1, (beat - LEAD) / (S.endBeat - LEAD)))) / 400;
+    if (pr !== S.prog) { S.prog = pr; $('progress').style.transform = `scaleX(${pr})`; } }
   const lap = Math.min(perf ? perfLaps() - 1 : 1e9, Math.max(0, Math.floor((beat - LEAD) / LOOP)));
   if (lap !== S.lap) { S.lap = lap; if (S.mode === 'play') onLap(lap); else if (lap >= 3) { S = newSession('demo'); return; } }
   for (const n of S.notes) {
@@ -704,7 +724,7 @@ function update(now) {
         if (perf) { S.points += 50 * multOf(S.streak); hud(false); } };
       if (now >= n.endTime - (S.bot ? 0 : 0.03)) done();
       else if (!S.bot && !held(n.lane)) { if (now >= n.endTime - RELEASE_GRACE) done(); else if (!perf) return fail('release', n, now); else { n.state = 1; dropStreak(n.lane, 'DROPPED'); } }
-      else if (Math.random() < 0.35) S.parts.push({ x: cx + (n.lane - 1.5) * laneW + (Math.random() - 0.5) * laneW * 0.4, y: hitY - 10,
+      else if (!LITE && Math.random() < 0.35) S.parts.push({ x: cx + (n.lane - 1.5) * laneW + (Math.random() - 0.5) * laneW * 0.4, y: hitY - 10,
         vx: (Math.random() - 0.5) * 120, vy: -200 - Math.random() * 160, life: 0.35, max: 0.35, size: 3, c: COLORS[n.lane] });
     }
   }
@@ -842,6 +862,9 @@ function resume() {
 }
 const guarded = fn => () => { if (performance.now() - overShownAt > 350) fn(); };
 $('startBtn').addEventListener('click', startRun);
+const fxLabel = () => { $('fxBtn').textContent = 'Effects: ' + (LITE ? 'light' : 'full'); };
+fxLabel();
+$('fxBtn').addEventListener('click', () => { LITE = !LITE; store.set('trackmaster.fx.v1', LITE ? 'lite' : 'full'); fxLabel(); layout(); });
 $('creditsBtn').addEventListener('click', () => { const c = $('credits'); c.hidden = !c.hidden; });
 $('againBtn').addEventListener('click', guarded(startRun));
 $('menuBtn').addEventListener('click', guarded(toMenu));
