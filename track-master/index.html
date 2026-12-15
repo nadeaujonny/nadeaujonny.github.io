@@ -89,6 +89,8 @@ button:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
 .songs button[aria-pressed="true"]{color:var(--paper);border-color:var(--paper);box-shadow:inset 3px 0 0 var(--paper)}
 .go:disabled{opacity:.6;cursor:default}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes.diff{grid-template-columns:1fr 1fr 1fr}
+.modes.diff button{height:34px;font-size:14px}
 .modes button{height:42px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--muted);font:800 16px var(--display)}
 .modes button[aria-pressed="true"]{color:var(--paper);border-color:var(--paper);box-shadow:inset 0 -3px 0 var(--paper)}
 .touch-only{display:none}
@@ -120,6 +122,11 @@ button:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
       <button type="button" id="modeSurvival" aria-pressed="true">Survival</button>
       <button type="button" id="modePerf" aria-pressed="false">Performance</button>
     </div>
+    <div class="modes diff" role="group" aria-label="Difficulty">
+      <button type="button" id="diffEasy" aria-pressed="false">Easy</button>
+      <button type="button" id="diffNormal" aria-pressed="true">Normal</button>
+      <button type="button" id="diffHard" aria-pressed="false">Hard</button>
+    </div>
     <p class="blurb" id="modeNote">One miss ends the run. More tiles every 16 bars, and every lap is faster. Score is tiles hit.</p>
     <div class="keys" aria-hidden="true"><span>F</span><span>G</span><span>H</span><span>J</span></div>
     <p class="note"><span class="key-only">Keys F G H J, one per lane. Mouse clicks on the lanes work too.</span><span class="touch-only">Tap the four lanes. Two thumbs work best.</span></p>
@@ -135,7 +142,8 @@ button:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
     <p class="note">Tiles landing late on Bluetooth? Raise audio sync. <button type="button" class="link" id="creditsBtn">Music credits</button></p>
     <div class="credits" id="credits" hidden>
       <p class="note">The Originals and Classics in Track Master were composed and recorded for this game, with no outside licenses.</p>
-      <p class="note">Classics, remixed: new arrangements of public-domain compositions: Ode to Joy and F\u00fcr Elise by Ludwig van Beethoven, In the Hall of the Mountain King by Edvard Grieg, Can-Can (Infernal Galop) by Jacques Offenbach, and The Blue Danube by Johann Strauss II.</p>
+      <p class="note">Classics, remixed: new arrangements of public-domain compositions: Ode to Joy and F&uuml;r Elise by Ludwig van Beethoven, In the Hall of the Mountain King and Morning Mood by Edvard Grieg, Can-Can (Infernal Galop) by Jacques Offenbach, The Blue Danube by Johann Strauss II, The Entertainer by Scott Joplin, Toccata in D minor (BWV 565, attributed to J. S. Bach), Flight of the Bumblebee by Nikolai Rimsky-Korsakov, and the Turkish March (Rondo alla Turca) by Wolfgang Amadeus Mozart.</p>
+      <p class="note">Holiday: new arrangements of Carol of the Bells (Shchedryk) by Mykola Leontovych and Jingle Bells by James Lord Pierpont, both in the public domain.</p>
     </div>
   </section>
 
@@ -241,20 +249,38 @@ const SONGS = [
   track('glassbells', 'Glass Bells', 'Bells, swing \u00b7 Easy', 'Originals', 190),
   track('heroesmarch', "Hero's March", 'Orchestral \u00b7 Easy', 'Originals', 38),
   track('blockparty', 'Block Party', 'Boom-bap \u00b7 Easy', 'Originals', 28),
+  track('islandbreeze', 'Island Breeze', 'Reggae \u00b7 Easy', 'Originals', 135),
+  track('bossasunset', 'Bossa Sunset', 'Bossa nova \u00b7 Easy', 'Originals', 30),
+  track('deltashuffle', 'Delta Shuffle', 'Blues \u00b7 Easy', 'Originals', 222),
   track('neonrun', 'Neon Run', 'Synthwave \u00b7 Medium', 'Originals', 205),
   track('nightshift', 'Night Shift', 'House \u00b7 Medium', 'Originals', 300),
   track('drumline', 'Drum Line', 'Drums \u00b7 Medium', 'Originals', 44),
   track('overdrive', 'Overdrive', 'Rock \u00b7 Medium', 'Originals', 344),
+  track('mirrorball', 'Mirror Ball', 'Disco \u00b7 Medium', 'Originals', 320),
+  track('festivaldrop', 'Festival Drop', 'EDM \u00b7 Medium', 'Originals', 185),
+  track('calleocho', 'Calle Ocho', 'Salsa \u00b7 Medium', 'Originals', 12),
+  track('wobblecore', 'Wobble Core', 'Dubstep \u00b7 Medium', 'Originals', 95),
   track('traprush', 'Trap Rush', 'Trap \u00b7 Hard', 'Originals', 275),
   track('bluenote', 'Blue Note Walk', 'Jazz \u00b7 Hard', 'Originals', 215),
   track('stringfire', 'String Fire', 'Flamenco guitar \u00b7 Hard', 'Originals', 14),
   track('sprint', '8-Bit Sprint', 'Chiptune \u00b7 Hard', 'Originals', 160),
+  track('highlandjig', 'Highland Jig', 'Celtic, speeds up \u00b7 Hard', 'Originals', 145),
+  track('bassrunner', 'Bass Runner', 'Drum and bass \u00b7 Hard', 'Originals', 170),
+  track('ironhorizon', 'Iron Horizon', 'Metal \u00b7 Hard', 'Originals', 0),
+  track('banjobreakdown', 'Banjo Breakdown', 'Bluegrass, speeds up \u00b7 Hard', 'Originals', 48),
   track('bluedanube', 'Blue Danube', 'Strauss waltz \u00b7 Easy', 'Classics, remixed', 196),
+  track('morningmood', 'Morning Mood', 'Grieg \u00b7 Easy', 'Classics, remixed', 52),
   track('odetojoy', 'Ode to Joy', 'Beethoven \u00b7 Medium', 'Classics, remixed', 50),
+  track('entertainer', 'The Entertainer', 'Joplin ragtime \u00b7 Medium', 'Classics, remixed', 40),
+  track('toccata', 'Toccata', 'Bach, organ rock \u00b7 Medium', 'Classics, remixed', 268),
   track('mountainking', 'Mountain King', 'Grieg, speeds up \u00b7 Hard', 'Classics, remixed', 286),
   track('cancan', 'Can-Can', 'Offenbach \u00b7 Hard', 'Classics, remixed', 352),
   track('furelise', 'F\u00fcr Elise', 'Beethoven \u00b7 Hard', 'Classics, remixed', 330),
+  track('turkishmarch', 'Turkish March', 'Mozart \u00b7 Hard', 'Classics, remixed', 2),
+  track('bumblebee', 'Bumblebee', 'Rimsky-Korsakov \u00b7 Insane', 'Classics, remixed', 54),
   { id: 'demo', title: 'Neon Demo', sub: 'Live synth \u00b7 Endless', group: 'Classics, remixed', kind: 'synth' },
+  track('jinglebells', 'Jingle Bells', 'Pop-punk \u00b7 Medium', 'Holiday', 120),
+  track('carolbells', 'Carol of the Bells', 'Trap \u00b7 Hard', 'Holiday', 210),
   { id: 'falling', title: 'Falling in Time', sub: 'Suno \u00b7 3:02', group: 'Suno tests (private)', kind: 'audio', private: true, file: 'songs/falling-in-time.mp3', chartUrl: 'songs/falling-in-time.json' },
   { id: 'tilerun', title: 'Tile Run', sub: 'Suno \u00b7 3:04', group: 'Suno tests (private)', kind: 'audio', private: true, file: 'songs/tile-run.mp3', chartUrl: 'songs/tile-run.json' },
 ].filter(s => !(PUBLIC_BUILD && s.private));
@@ -272,13 +298,15 @@ function buildLap(S, k) {
   const mk = (beat, lane, hold) => ({ beat, lane, hold, time: timeOf(beat), endBeat: beat + hold, endTime: timeOf(beat + hold), state: 0 });
   // Audio songs: tier 1 is the backbone, tier 2 adds quicker notes, tier 3 adds doubles and fast runs. Performance plays tiers 1 and 2.
   // Survival adds a tier every 16 bars (64 beats) of the run, on top of each lap being faster.
-  const top = b => S.kind === 'perf' ? 2 : Math.min(3, 1 + Math.floor((k * LOOP + b) / 64));
+  // Difficulty: Easy keeps only the backbone, Hard starts with quick notes and adds doubles sooner.
+  const top = b => S.kind === 'perf' ? (diff === 'easy' ? 1 : diff === 'hard' ? 3 : 2)
+    : diff === 'easy' ? 1 : Math.min(3, (diff === 'hard' ? 2 : 1) + Math.floor((k * LOOP + b) / 64));
   if (CHART) for (const [b, lane, hold, tier] of CHART) { if (tier <= top(b)) add.push(mk(base + b, lane, hold)); }
-  else for (const m of MEL) {
-    if (m.tier > 1 && k < 1) continue;
+  else for (const m0 of MEL) { const m = m0, kk = diff === 'hard' ? k + 1 : diff === 'easy' ? -9 : k;
+    if (m.tier > 1 && kk < 1) continue;
     add.push(mk(base + m.beat, m.lane, m.hold ? m.dur - 0.5 : 0));
     // Doubles: bar starts from lap 3, every half bar from lap 4. Never on top of a hold.
-    const dbl = !m.hold && m.tier === 1 && ((k >= 2 && m.beat % 4 === 0) || (k >= 3 && m.beat % 2 === 0));
+    const dbl = !m.hold && m.tier === 1 && ((kk >= 2 && m.beat % 4 === 0) || (kk >= 3 && m.beat % 2 === 0));
     if (dbl) { const L = 3 - m.lane;
       if (!HOLDS.some(h => h.lane === L && m.beat >= h.beat && m.beat <= h.beat + h.dur)) add.push(mk(base + m.beat, L, 0)); }
   }
@@ -716,7 +744,10 @@ let bestPerf = { acc: 0, points: 0 };
 let songId = store.get('trackmaster.song.v1', 'neonrun'); if (!SONGS.some(x => x.id === songId)) songId = 'neonrun';
 const picked = () => SONGS.find(x => x.id === songId);
 // The built-in song keeps its original storage keys so earlier bests still load.
-const bestKey = kind => songId === 'demo' ? (kind === 'perf' ? 'pulsefall.perf.v1' : 'pulsefall.best.v1') : 'trackmaster.' + kind + '.' + songId + '.v1';
+let diff = store.get('trackmaster.diff.v1', 'normal'); if (!['easy', 'normal', 'hard'].includes(diff)) diff = 'normal';
+{ const q = /[?&]diff=(easy|normal|hard)\b/.exec(location.search); if (q) diff = q[1]; }
+// Normal keeps the original keys so earlier bests still load; Easy and Hard keep their own bests.
+const bestKey = kind => (songId === 'demo' ? (kind === 'perf' ? 'pulsefall.perf.v1' : 'pulsefall.best.v1') : 'trackmaster.' + kind + '.' + songId + '.v1') + (diff === 'normal' ? '' : '.' + diff);
 function loadBests() { best = store.get(bestKey('survival'), 0) | 0; bestPerf = Object.assign({ acc: 0, points: 0 }, store.get(bestKey('perf'), {})); }
 function drawSongs() {
   const box = $('songList'), keep = box.scrollTop; box.textContent = ''; let group = null, sel = null;
@@ -735,6 +766,7 @@ function refreshLabels() {
   const perf = mode === 'perf';
   $('bestMenu').textContent = perf ? (bestPerf.points ? bestPerf.acc + '% accuracy' : 'no run yet') : best + ' tiles';
   $('cornerLabel').textContent = 'Best'; $('cornerVal').textContent = best;
+  for (const d of ['easy', 'normal', 'hard']) $('diff' + d[0].toUpperCase() + d.slice(1)).setAttribute('aria-pressed', String(diff === d));
   $('modeSurvival').setAttribute('aria-pressed', String(!perf)); $('modePerf').setAttribute('aria-pressed', String(perf));
   $('modeNote').textContent = perf ? 'The full track at one speed. A miss costs your streak, not the run. Streaks multiply points up to \u00d74.'
                                    : 'One miss ends the run. More tiles every 16 bars, and every lap is faster. Score is tiles hit.';
@@ -818,6 +850,8 @@ $('resumeBtn').addEventListener('click', resume);
 $('quitBtn').addEventListener('click', toMenu);
 const nudge = d => { syncMs = Math.max(-100, Math.min(300, syncMs + d)); store.set('pulsefall.sync.v1', syncMs); refreshLabels(); };
 const pick = m => () => { mode = m; store.set('pulsefall.mode.v1', m); refreshLabels(); };
+const pickDiff = d => () => { diff = d; store.set('trackmaster.diff.v1', d); loadBests(); refreshLabels(); };
+$('diffEasy').addEventListener('click', pickDiff('easy')); $('diffNormal').addEventListener('click', pickDiff('normal')); $('diffHard').addEventListener('click', pickDiff('hard'));
 $('modeSurvival').addEventListener('click', pick('survival')); $('modePerf').addEventListener('click', pick('perf'));
 $('syncDown').addEventListener('click', () => nudge(-10));
 $('syncUp').addEventListener('click', () => nudge(10));
@@ -857,7 +891,7 @@ window.__sync = () => { const s = picked(), buf = s.buffer; if (!buf) return nul
   return { shift: +s.shift.toFixed(4), sampleRate: sr, rise: out, maps: [timeOf(LEAD), timeOf(LEAD + LOOP), timeOf(LEAD + 2 * LOOP), beatOf(timeOf(LEAD + 37.25)), beatOf(timeOf(LEAD + LOOP + 100.5)) - LOOP] }; };
 window.__gfx = () => ({ scale: SCALES[scaleIx], dpr, canvas: [cv.width, cv.height], frameMs: +frameEma.toFixed(1) });
 window.__step = (t, dt) => { filming = true; S.frozen = t; update(t); render(t, t * 1000, dt); };   // dev: draw one exact frame
-window.__pulsefall = () => ({ t0s: [timeOf(LEAD), WARP ? WARP[0] : 0], song: SONG.id, sources: S && S.sources.length, state, score: S && S.score, lap: S && S.lap, mode: S && S.mode, kind: S && S.kind, points: S && S.points, streak: S && S.streak, misses: S && S.misses, total: S && S.total });
+window.__pulsefall = () => ({ t0s: [timeOf(LEAD), WARP ? WARP[0] : 0], song: SONG.id, sources: S && S.sources.length, state, score: S && S.score, lap: S && S.lap, mode: S && S.mode, kind: S && S.kind, points: S && S.points, streak: S && S.streak, misses: S && S.misses, total: S && S.total, notes: S && S.notes.length, diff });
 layout(); loadBests(); drawSongs(); refreshLabels(); prefetch(picked()); S = newSession('demo'); requestAnimationFrame(frame);
 })();
 </script>
