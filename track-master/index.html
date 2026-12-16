@@ -189,7 +189,9 @@ const LEAD = 4, LOOK = 5; let LOOP = 64;                    // count-in beats, b
 let WARP = null, CHART = null;                              // audio songs: file time of every beat, and notes as [beat, lane, holdBeats, tier]
 const MAX_BPM = 200; let BASE_BPM = 108, GROW = 1.07;      // survival: 7% faster each lap. performance: one fixed tempo
 const PERF_BPM = 118, PERF_LAPS = +(/[?&]laps=(\d)/.exec(location.search) || [0, 3])[1];
-const HIT = 0.14, RELEASE_GRACE = 0.16;                    // seconds
+const HIT = 0.14, HIT_MAX = 0.22, RELEASE_GRACE = 0.16;     // seconds
+// A note counts as hit whenever any part of it is over the target box: about 0.42 beats wide, kept between 0.16 and 0.22 s.
+const winOf = n => n.win || (n.win = Math.min(HIT_MAX, Math.max(0.16, 0.42 * (timeOf(n.beat + 0.5) - timeOf(n.beat - 0.5)))));
 const COLORS = ['#19d3a2', '#ff4d6d', '#ffb703', '#4d8dff'];
 const DARK   = ['#0a7659', '#a31d38', '#a07100', '#1f4ba6'];
 const KEYCODES = ['KeyF', 'KeyG', 'KeyH', 'KeyJ'], KEYNAMES = ['F', 'G', 'H', 'J'];
@@ -723,8 +725,8 @@ function update(now) {
   for (const n of S.notes) {
     if (n.state === 0) {
       if (S.bot) { if (now >= n.time) hitNote(n, 0); else break; }
-      else if (now > n.time + HIT) { if (!perf) return fail('miss', n, now); n.state = 3; S.misses++; dropStreak(n.lane, 'MISS'); }
-      else if (n.time - now > HIT) break;
+      else if (now > n.time + winOf(n)) { if (!perf) return fail('miss', n, now); n.state = 3; S.misses++; dropStreak(n.lane, 'MISS'); }
+      else if (n.time - now > HIT_MAX) break;
     } else if (n.state === 2) {
       const done = () => { n.state = 1; burst(n.lane, true); S.flash[n.lane] = 1; if (S.bot) S.botHeld[n.lane] = false;
         if (perf) { S.points += 50 * multOf(S.streak); hud(false); } };
@@ -743,8 +745,8 @@ function press(lane, perfMs) {
   const t = songNow(perfMs);
   for (const n of S.notes) {
     if (n.lane !== lane || n.state !== 0) continue;
-    if (n.time - t > HIT) break;
-    if (Math.abs(n.time - t) <= HIT) return hitNote(n, n.time - t);
+    if (n.time - t > HIT_MAX) break;
+    if (Math.abs(n.time - t) <= winOf(n)) return hitNote(n, n.time - t);
   }
   if (beatOf(t) <= LEAD - 1) return;
   if (S.kind === 'perf') { if (S.streak) dropStreak(lane, ''); }   // performance: a stray tap only costs the streak
