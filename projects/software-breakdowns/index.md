@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 52 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 53 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 52 episodes so far, from what a computer is up to Facebook, part 1.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 53 episodes so far, from what a computer is up to Facebook, part 2.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 52 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 53 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -852,6 +852,22 @@ stack:
     <li><span>Your friends have more friends than you</span><audio controls preload="none" src="clips/ep52-clip1-your-friends-have-more-friends-than-you.mp3"></audio></li>
     <li><span>Why adding one server moves almost everything</span><audio controls preload="none" src="clips/ep52-clip2-why-adding-one-server-moves-almost-everything.mp3"></audio></li>
     <li><span>Four and a half handshakes</span><audio controls preload="none" src="clips/ep52-clip3-four-and-a-half-handshakes.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 53: Facebook, part 2</strong> · 26 min</summary>
+
+  <div>
+  <p>You open Facebook, and in about a second it picks a few dozen posts out of thousands. Maya and Theo follow that request through News Feed ranking and then look at how Facebook changes this software without breaking it. From EdgeRank&#x27;s three ingredients to today&#x27;s machine-learned predictions: inventory, signals, predicted likes, comments, shares, hides and reports, one relevance score, fast and slow passes, and a final pass that spreads out repeats. Then the release tiers Facebook described in 2017 (employees, then 2% of users, then everyone), feature flags and the Gatekeeper system, and Meta&#x27;s own account of the October 2021 outage. Discoveries include why yesterday&#x27;s posts almost never appear, why about 97% of your inventory is never shown, how changing one weight flips your feed, why a 99% accurate filter can be wrong nine times out of ten, why a little randomness makes recommendations better, why 2% of users is still sixty million people, and how every safety net failed together on October 4.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep53-facebook-part-2.mp3"></audio>
+  <p><a href="episodes/ep53-facebook-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>One weight flips your feed</span><audio controls preload="none" src="clips/ep53-clip1-one-weight-flips-your-feed.mp3"></audio></li>
+    <li><span>Why 99 percent accurate isn&#x27;t enough</span><audio controls preload="none" src="clips/ep53-clip2-why-99-percent-accurate-isnt-enough.mp3"></audio></li>
+    <li><span>The day Facebook vanished</span><audio controls preload="none" src="clips/ep53-clip3-the-day-facebook-vanished.mp3"></audio></li>
   </ul>
   </div>
 </details>
