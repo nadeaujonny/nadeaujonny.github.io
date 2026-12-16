@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 53 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 54 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 53 episodes so far, from what a computer is up to Facebook, part 2.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 54 episodes so far, from what a computer is up to TikTok.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 53 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 54 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -868,6 +868,22 @@ stack:
     <li><span>One weight flips your feed</span><audio controls preload="none" src="clips/ep53-clip1-one-weight-flips-your-feed.mp3"></audio></li>
     <li><span>Why 99 percent accurate isn&#x27;t enough</span><audio controls preload="none" src="clips/ep53-clip2-why-99-percent-accurate-isnt-enough.mp3"></audio></li>
     <li><span>The day Facebook vanished</span><audio controls preload="none" src="clips/ep53-clip3-the-day-facebook-vanished.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 54: TikTok</strong> · 36 min</summary>
+
+  <div>
+  <p>You open TikTok with no friends and no follows, and ten minutes later it seems to know you. Maya and Theo follow one swipe from your thumb to a model that changes because of it. Why one full-screen video at a time gives the app about a hundred honest answers every half hour, the three kinds of signals TikTok says it uses, and why finishing a longer video counts for so much. Then the machinery: the retrieval, ranking and re-ranking funnel, embeddings explained with three numbers, and ByteDance&#x27;s Monolith system, with its collisionless cuckoo hash table, rows that expire, Kafka and Flink joining actions to features, and embeddings pushed to servers every minute. Discoveries include why hashing makes strangers share an identity, why finishing a video isn&#x27;t fair to long videos, how 400 megabytes a minute keeps your feed fresh, why fresher models score better, why a little randomness helps, and the scoring formula the New York Times reported in 2021.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep54-tiktok.mp3"></audio>
+  <p><a href="episodes/ep54-tiktok.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>why-tiktok-learns-you-so-fast</span><audio controls preload="none" src="clips/ep54-clip1-why-tiktok-learns-you-so-fast.mp3"></audio></li>
+    <li><span>cuckoo-hashing-in-a-minute</span><audio controls preload="none" src="clips/ep54-clip2-cuckoo-hashing-in-a-minute.mp3"></audio></li>
+    <li><span>why-finishing-a-video-isnt-fair</span><audio controls preload="none" src="clips/ep54-clip3-why-finishing-a-video-isnt-fair.mp3"></audio></li>
   </ul>
   </div>
 </details>
