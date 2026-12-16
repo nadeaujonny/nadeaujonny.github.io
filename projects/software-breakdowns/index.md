@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 50 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 51 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 50 episodes so far, from what a computer is up to Twitter and X.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 51 episodes so far, from what a computer is up to Instagram.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 50 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 51 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -820,6 +820,22 @@ stack:
     <li><span>How X tells trending from just big</span><audio controls preload="none" src="clips/ep50-clip1-how-x-tells-trending-from-just-big.mp3"></audio></li>
     <li><span>What a like is worth to the For You feed</span><audio controls preload="none" src="clips/ep50-clip2-what-a-like-is-worth-to-the-for-you-feed.mp3"></audio></li>
     <li><span>Why a two times boost isn&#x27;t two times the reach</span><audio controls preload="none" src="clips/ep50-clip3-why-a-two-times-boost-isnt-two-times-the-reach.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 51: Instagram</strong> · 44 min</summary>
+
+  <div>
+  <p>You share a photo of your dinner, and hours later a friend scrolls past it. Maya and Theo follow that photo through Instagram. In 2011, fourteen million people used an app run by three engineers on rented Amazon servers, with Django, sharded PostgreSQL, Redis feeds and a Gearman queue copying each post into followers&#x27; feeds. Then the clever 64-bit photo number that Instagram&#x27;s database makes for itself: 41 bits of time, 13 bits of shard and 10 bits of sequence. Then Facebook&#x27;s Haystack paper, which packs photos into 100 GB files so a read takes one disk operation. Then Adam Mosseri&#x27;s 2021 explainer on how Feed, Stories, Explore and Reels each rank posts. Discoveries include why the uploaded photo keeps under a tenth of your pixels, why extra small copies are almost free, why &quot;41 years&quot; of IDs is really about 70, a worked example in Instagram&#x27;s own post that&#x27;s off by more than ten times, how Haystack&#x27;s memory trick saves over 50× in RAM, why missing most of your feed is about time rather than software, why a raw &quot;watched to the end&quot; score favors very short reels, and why a small account will often see a post do half as well as usual purely by chance.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep51-instagram.mp3"></audio>
+  <p><a href="episodes/ep51-instagram.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Forty one years is really seventy</span><audio controls preload="none" src="clips/ep51-clip1-forty-one-years-is-really-seventy.mp3"></audio></li>
+    <li><span>&quot;Is it a shadowban, or is it chance?&quot;</span><audio controls preload="none" src="clips/ep51-clip2-is-it-a-shadowban-or-is-it-chance.mp3"></audio></li>
+    <li><span>Why short reels win</span><audio controls preload="none" src="clips/ep51-clip3-why-short-reels-win.mp3"></audio></li>
   </ul>
   </div>
 </details>
