@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "47 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks and analytics in SQL, Python, R, Excel, Tableau and Power BI."
+description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -310,6 +310,39 @@ description: "47 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
     </a>
   </div>
 
+  <div class="col-6">
+    <a class="project-card-link system-card wowii-card" href="/projects/excedance-parity/" aria-label="Open Math and Physics Research project: Excedance Parity of Partitions">
+      <div class="project-card-content">
+        <h2>Python · q-series · LaTeX</h2>
+        <h3>Excedance Parity of Partitions – A Published Remark Disproved</h3>
+        <p>A 2026 Andrews–Hopkins paper suggested an even-minus-odd partition count stays positive from n = 12. It turns negative at n = 28, and a 9-page note proves it changes sign infinitely often, with an exact asymptotic formula (circle method) that locates every sign change.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card thomson-card" href="/projects/gk-least-period/" aria-label="Open Math and Physics Research project: Least Period of the Andrews–El Bachraoui Functions">
+      <div class="project-card-content">
+        <h2>Python · q-series · LaTeX</h2>
+        <h3>Least Period of Two-Color Partition Functions</h3>
+        <p>A December 2026 paper proved these partition functions are periodic but left their least period open. A 6-page note finds it exactly and proves it for every k, using a new q-series identity (for k = 11: 1,385,670 instead of 29,099,070).</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card wowii-card" href="/projects/triangle-regular-graphs/" aria-label="Open Math and Physics Research project: Triangle-Regular Graphs">
+      <div class="project-card-content">
+        <h2>C · Python · LaTeX</h2>
+        <h3>Triangle-Regular Graphs – Settling the (8, 17) Case</h3>
+        <p>A 2026 paper listed (8, 17) among the smallest unknown cases. A 4-page note gives a 15-vertex graph where every vertex has degree 8 and lies in exactly 17 triangles, proved smallest and unique, and shows any (9, 23) example needs at least 24 vertices.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
 </div>
 
 <h2 class="projects-section-heading" id="research-checks">Research Checks</h2>
@@ -567,6 +600,34 @@ description: "47 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <h2>JavaScript · JSON</h2>
         <h3>Car Catalog</h3>
         <p>Structured dataset of 1,492 vehicle trims across ~40 fields per row, every value individually sourced and cited under a manufacturer-only policy.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+</div>
+
+<h2 class="projects-section-heading" id="games-media">Games &amp; Media</h2>
+
+<div class="grid">
+
+  <div class="col-6">
+    <a class="project-card-link system-card trackmaster-card" href="/projects/track-master/" aria-label="Open Games and Media project: Track Master rhythm game">
+      <div class="project-card-content">
+        <h2>JavaScript · Web Audio · Canvas</h2>
+        <h3>Track Master – Browser Rhythm Game</h3>
+        <p>A four-lane rhythm game for phone and PC with 36 songs composed for it or arranged from public-domain classics, Easy, Normal and Hard charts generated from the music, and Survival and Performance modes. Live and playable.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card podcast-card" href="/projects/software-breakdowns/" aria-label="Open Games and Media project: Software Breakdowns podcast">
+      <div class="project-card-content">
+        <h2>Research · Scriptwriting · Python</h2>
+        <h3>Software Breakdowns – Podcast</h3>
+        <p>Ten hour-long episodes on how software really works, from what a computer is to the internet, operating systems, cloud back ends, databases and Linux, each tracing one everyday action end to end. Full episodes and 30 short clips.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
