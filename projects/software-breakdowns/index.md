@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 56 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 57 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 56 episodes so far, from what a computer is up to Barcodes and scanners.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 57 episodes so far, from what a computer is up to the grocery checkout.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 56 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 57 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -916,6 +916,22 @@ stack:
     <li><span>the-barcodes-mistake-detector</span><audio controls preload="none" src="clips/ep56-clip1-the-barcodes-mistake-detector.mp3"></audio></li>
     <li><span>reading-a-barcode-upside-down</span><audio controls preload="none" src="clips/ep56-clip2-reading-a-barcode-upside-down.mp3"></audio></li>
     <li><span>why-a-qr-code-survives-a-logo</span><audio controls preload="none" src="clips/ep56-clip3-why-a-qr-code-survives-a-logo.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 57: The grocery checkout</strong> · 15 min</summary>
+
+  <div>
+  <p>The scanner sends the store a twelve digit number, and nothing else. Maya and Theo follow it into the checkout software: the item file that turns it into a name, a price and a tax category, why the shelf tag and the register sometimes disagree, the produce code 4011, the deli sticker that carries its own price, why the order of discounts changes your total, why self checkout weighs everything, and what still works when the store&#x27;s internet goes down.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep57-the-grocery-checkout.mp3"></audio>
+  <p><a href="episodes/ep57-the-grocery-checkout.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;Same box, two prices&quot;</span><audio controls preload="none" src="clips/ep57-clip1-same-box-two-prices.mp3"></audio></li>
+    <li><span>Unexpected item in the bagging area</span><audio controls preload="none" src="clips/ep57-clip2-unexpected-item-in-the-bagging-area.mp3"></audio></li>
+    <li><span>The deli sticker hides the price</span><audio controls preload="none" src="clips/ep57-clip3-the-deli-sticker-hides-the-price.mp3"></audio></li>
   </ul>
   </div>
 </details>
