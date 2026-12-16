@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 55 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 56 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 55 episodes so far, from what a computer is up to Snapchat.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 56 episodes so far, from what a computer is up to Barcodes and scanners.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 55 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 56 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -900,6 +900,22 @@ stack:
     <li><span>where-does-a-disappearing-photo-go</span><audio controls preload="none" src="clips/ep55-clip1-where-does-a-disappearing-photo-go.mp3"></audio></li>
     <li><span>dog-ears-in-33-milliseconds</span><audio controls preload="none" src="clips/ep55-clip2-dog-ears-in-33-milliseconds.mp3"></audio></li>
     <li><span>detecting-isnt-recognizing</span><audio controls preload="none" src="clips/ep55-clip3-detecting-isnt-recognizing.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 56: Barcodes and scanners</strong> · 19 min</summary>
+
+  <div>
+  <p>You slide a box of cereal across the checkout, and it beeps. Maya and Theo start a new stretch of the series, on stores, restaurants and money, with the stripes on almost everything you buy. From the first scan in 1974 to what the twelve digits actually say (a number, not a price), how a check digit catches every single wrong digit, how ninety-five thin columns encode a code, and how laser and camera scanners turn light into widths. Then QR codes: finder squares, versions, masks, and Reed-Solomon error correction. Discoveries include working out a check digit with a pencil, how a scanner reads a barcode upside down, how the European code hides a thirteenth digit, why the beep waits for a second read, and why a QR code with a logo in the middle still scans.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep56-barcodes-and-scanners.mp3"></audio>
+  <p><a href="episodes/ep56-barcodes-and-scanners.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>the-barcodes-mistake-detector</span><audio controls preload="none" src="clips/ep56-clip1-the-barcodes-mistake-detector.mp3"></audio></li>
+    <li><span>reading-a-barcode-upside-down</span><audio controls preload="none" src="clips/ep56-clip2-reading-a-barcode-upside-down.mp3"></audio></li>
+    <li><span>why-a-qr-code-survives-a-logo</span><audio controls preload="none" src="clips/ep56-clip3-why-a-qr-code-survives-a-logo.mp3"></audio></li>
   </ul>
   </div>
 </details>
