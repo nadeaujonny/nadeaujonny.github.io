@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: ten hour-long episodes explaining how computers, the internet, operating systems, cloud back ends, databases and Linux actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 50 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. Ten episodes so far, from what a computer is up to Linux.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 50 episodes so far, from what a computer is up to Twitter and X.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 10 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 50 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -180,6 +180,646 @@ stack:
     <li><span>Just a hobby</span><audio controls preload="none" src="clips/ep10-clip1-just-a-hobby.mp3"></audio></li>
     <li><span>Ten days</span><audio controls preload="none" src="clips/ep10-clip2-ten-days.mp3"></audio></li>
     <li><span>Hypocrite commits</span><audio controls preload="none" src="clips/ep10-clip3-hypocrite-commits.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 11: Linux, part 2</strong> · 66 min</summary>
+
+  <div>
+  <p>In March 2024 an engineer noticed that SSH logins on a test machine were half a second slow, and uncovered a back door planted in xz, a small compression library, by someone who spent years earning the role of maintainer. It had reached the test versions of Linux distributions but not the stable ones. Maya and Theo use that story to explain what a Linux distribution really is: packages, dependencies, dpkg and APT, signed archives that let any mirror serve files safely, and Debian&#x27;s unstable, testing and stable branches. Then the people and businesses: Debian&#x27;s constitution and social contract, Red Hat&#x27;s red hat and its billion-dollar subscription model, the CentOS saga and its successors, Ubuntu&#x27;s bug number one, Arch and the Steam Deck. Then where Linux actually runs: more than 60% of Azure&#x27;s customer cores, KVM, containers, all 500 of the fastest supercomputers, thousands of Starlink satellites, and a helicopter on Mars. Finally Android, the biggest Linux of all, and why phones used to wait up to 18 months for kernel fixes. The traced action follows one &quot;sudo apt update&quot; and &quot;sudo apt upgrade&quot; on an Ubuntu server from the mirror to the reboot.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep11-linux-part-2.mp3"></audio>
+  <p><a href="episodes/ep11-linux-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Episode 11 clip: Half a second</span><audio controls preload="none" src="clips/ep11-clip1-half-a-second.mp3"></audio></li>
+    <li><span>Episode 11 clip: Linux on Mars</span><audio controls preload="none" src="clips/ep11-clip2-linux-on-mars.mp3"></audio></li>
+    <li><span>Episode 11 clip: Bug number one</span><audio controls preload="none" src="clips/ep11-clip3-bug-number-one.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 12: Windows, part 1</strong> · 51 min</summary>
+
+  <div>
+  <p>Why does a work computer make you press Control, Alt, Delete before you can sign in? The answer starts with an IBM engineer&#x27;s restart shortcut in 1981 and ends inside the Windows kernel, where only trusted code can catch those three keys. Maya and Theo open up Windows NT, the system behind Windows 10 and 11: how a team led by Dave Cutler built a brand new kernel after leaving Digital Equipment Corporation, how kernel mode and user mode keep programs apart, why Windows keeps its system call numbers secret while Linux promises never to change them, and how everything in Windows is an object behind a handle. Then a tour of Task Manager, the NTFS file system and its hidden download tags, drivers and the blue screen, what really happened inside the CrowdStrike outage, and how Microsoft is now moving security software out of the kernel. Finally, the registry: hives, keys, and why the files are named after bees. The traced action follows a game controller from the moment you plug it into a USB port until it works in your game.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep12-windows-part-1.mp3"></audio>
+  <p><a href="episodes/ep12-windows-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Episode 12 clip: Three keys</span><audio controls preload="none" src="clips/ep12-clip1-three-keys.mp3"></audio></li>
+    <li><span>Episode 12 clip: Why hives</span><audio controls preload="none" src="clips/ep12-clip2-why-hives.mp3"></audio></li>
+    <li><span>Episode 12 clip: The door that moves</span><audio controls preload="none" src="clips/ep12-clip3-the-door-that-moves.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 13: Windows, part 2</strong> · 50 min</summary>
+
+  <div>
+  <p>On June 24, 2026, a certificate made in 2011 and stored in the firmware of a huge number of Windows PCs expired, and nothing visible happened, because of years of quiet work. Maya and Theo use that day to open up everything around the Windows kernel: Secure Boot&#x27;s chain of trust and its four firmware lists, the BlackLotus bootkit, the TPM chip and how measured boot lets BitLocker unlock your disk only if nothing was tampered with, and why Windows 11 refused to install on so many computers. Then Patch Tuesday: why it started in 2003, Exploit Wednesday, where 1,130 bugs a year come from, what is actually inside a cumulative update, why updates need a restart, and how hotpatching can skip most of them. Finally, the compatibility promise: the special code Windows 95 ran just for SimCity, shims and version lies, a Windows 95 memory manager still inside Windows 11, and why the 64-bit system files live in a folder called System32. The traced action follows one Patch Tuesday update on one laptop, from Microsoft&#x27;s release to your desktop.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep13-windows-part-2.mp3"></audio>
+  <p><a href="episodes/ep13-windows-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The day nothing happened</span><audio controls preload="none" src="clips/ep13-clip1-the-day-nothing-happened.mp3"></audio></li>
+    <li><span>The SimCity special case</span><audio controls preload="none" src="clips/ep13-clip2-the-simcity-special-case.mp3"></audio></li>
+    <li><span>System32 is 64-bit</span><audio controls preload="none" src="clips/ep13-clip3-system32-is-64-bit.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 14: iOS, part 1</strong> · 45 min</summary>
+
+  <div>
+  <p>Raise a locked iPhone and it opens in under a second, after a tiny projector maps your face with invisible dots and a separate computer inside the chip decides whether it&#x27;s you. Maya and Theo follow the iPhone&#x27;s walls from the bottom up. The boot chain: a Boot ROM that can never be changed, every stage checking Apple&#x27;s signature on the next, why you can&#x27;t reinstall old iOS versions, and checkm8, the 2019 bug in that unchangeable code that could never be patched. The Secure Enclave: its own processor and tiny L4-based operating system, a key that even Apple doesn&#x27;t know, the math behind &quot;more than five and a half years&quot; to guess a passcode, the escalating delays, and why the 2016 San Bernardino case turned on a phone that didn&#x27;t have one. Data Protection: a fresh key for every file and four classes that decide what can be read while the phone is locked. Then the sandbox and code signing, and the zero-click attack that built a tiny computer out of logic gates inside an image, plus Apple&#x27;s answers, from BlastDoor and Lockdown Mode to Memory Integrity Enforcement on iPhone 17. The traced action follows one Face ID unlock and one tap on Notes, from the infrared camera to the flash chip.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep14-ios-part-1.mp3"></audio>
+  <p><a href="episodes/ep14-ios-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Your face never leaves the phone</span><audio controls preload="none" src="clips/ep14-clip1-your-face-never-leaves-the-phone.mp3"></audio></li>
+    <li><span>Five and a half years</span><audio controls preload="none" src="clips/ep14-clip2-five-and-a-half-years.mp3"></audio></li>
+    <li><span>A computer made of an image</span><audio controls preload="none" src="clips/ep14-clip3-a-computer-made-of-an-image.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 15: iOS, part 2</strong> · 47 min</summary>
+
+  <div>
+  <p>It&#x27;s two in the morning, your phone is face down, and the messaging app hasn&#x27;t run for hours. So how does a message still light up your lock screen? Maya and Theo follow an iPhone app&#x27;s whole life. First the pipeline: what&#x27;s actually inside an app, Xcode and Swift compiling to ARM, code signing, TestFlight&#x27;s ten thousand testers, and App Review, where Apple says almost one submission in four was rejected in 2025, most often for crashes and placeholder text. Then privacy labels, the tracking pop-up that shook the ad industry, in-app purchases, and how an update rolls out to one percent of people on day one. Part two is memory: why apps get frozen, how iOS compresses what&#x27;s idle, and jetsam, the system that throws apps overboard when memory runs out, plus why swiping apps away usually doesn&#x27;t save battery. Part three is the battery and heat budget: the strict rules for background work, performance and efficiency cores, the radio&#x27;s tail, thermal states, and the 2017 battery throttling story. Part four is the Apple Push Notification service: one connection for the whole phone, device tokens, priorities, the 4 KB limit, and the tiny extension that decrypts your message before the banner appears. The traced action follows that 2 AM message from a server to your screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep15-ios-part-2.mp3"></audio>
+  <p><a href="episodes/ep15-ios-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The message that wakes a sleeping app</span><audio controls preload="none" src="clips/ep15-clip1-the-message-that-wakes-a-sleeping-app.mp3"></audio></li>
+    <li><span>Swiping apps away</span><audio controls preload="none" src="clips/ep15-clip2-swiping-apps-away.mp3"></audio></li>
+    <li><span>One percent on day one</span><audio controls preload="none" src="clips/ep15-clip3-one-percent-on-day-one.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 16: Android</strong> · 46 min</summary>
+
+  <div>
+  <p>Tap an app icon on an Android phone and a new program is running in a fraction of a second, because it was copied from a process that has been waiting since boot. Maya and Theo take apart the operating system on more than three billion devices. Who builds what: the Linux kernel, the hardware layer, the open source project and Google&#x27;s own services on top, and the chip makers, phone makers and carriers in between. How apps run: APKs and app bundles, DEX bytecode, the journey from Dalvik to ART, profile-guided compiling while your phone charges, the Zygote and copy-on-write memory, Binder, the kernel-backed messaging system that carries every permission check, and the low memory killer that measures stalls instead of free space. The walls: one Linux user per app, SELinux, seccomp, verified boot&#x27;s green, yellow, orange and red states, Play Protect, and the new developer verification rules. Then the update problem, and the three projects that attack it: Treble, Mainline and the Generic Kernel Image, plus Google&#x27;s own number that phone makers&#x27; changes could be half of a phone&#x27;s kernel. The traced action follows one tap from the glass to a drawn map.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep16-android.mp3"></audio>
+  <p><a href="episodes/ep16-android.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Every app is a clone</span><audio controls preload="none" src="clips/ep16-clip1-every-app-is-a-clone.mp3"></audio></li>
+    <li><span>Half the kernel</span><audio controls preload="none" src="clips/ep16-clip2-half-the-kernel.mp3"></audio></li>
+    <li><span>Measuring the pain</span><audio controls preload="none" src="clips/ep16-clip3-measuring-the-pain.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 17: Macs and macOS</strong> · 46 min</summary>
+
+  <div>
+  <p>Double-click an old Intel app on a new Mac and it pauses for a moment the first time, while the Mac rewrites the program for a different processor. Maya and Theo take apart macOS: its family tree from NeXT, Mach and BSD to Mac OS X in 2001, and the XNU kernel underneath. How a Mac boots and keeps working: launchd, apps split into helper processes with XPC, the APFS file system with clones and snapshots, compressed memory and memory pressure, WindowServer, AppKit and Metal, and the Unix command line with its switch to zsh. The walls: Gatekeeper, quarantine, Developer ID and notarization, XProtect, System Integrity Protection, the sealed system volume, privacy prompts, and drivers moving out of the kernel. Then the three processor transitions, how Apple prepared each one, how Rosetta 2 translates Intel code ahead of time, what Apple silicon changed, and Apple&#x27;s own notice that macOS 27 is the last release with full Rosetta. The traced action follows one double-click on an Intel app all the way to a running window.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep17-macs-and-macos.mp3"></audio>
+  <p><a href="episodes/ep17-macs-and-macos.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Rewriting a program on the fly</span><audio controls preload="none" src="clips/ep17-clip1-rewriting-a-program-on-the-fly.mp3"></audio></li>
+    <li><span>Even root can&#x27;t touch it</span><audio controls preload="none" src="clips/ep17-clip2-even-root-cant-touch-it.mp3"></audio></li>
+    <li><span>The company inside every Mac</span><audio controls preload="none" src="clips/ep17-clip3-the-company-inside-every-mac.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 18: PCs and laptops</strong> · 51 min</summary>
+
+  <div>
+  <p>Lift the lid of a sleeping laptop and the screen is on before the lid is fully open. The first thing that noticed was a magnet and a sensor. Maya and Theo go underneath the operating system, to the machine itself. Where the PC came from, and how clean-room BIOS code let dozens of companies build compatible computers. The many small computers inside one laptop, starting with the embedded controller that never fully sleeps. What runs when you press the power button: power sequencing, UEFI firmware, memory training, ACPI tables written by the laptop maker, Secure Boot&#x27;s keys and lists, the 2011 Secure Boot certificates that began expiring in June 2026, and the TPM that records every stage of boot. Then power: P-states, C-states, big and little cores, the two kinds of laptop sleep (S3 and Modern Standby), hibernation, and how a USB-C charger negotiates up to 240 watts. Then the things you touch: keyboard matrices and ghosting, scan codes, Precision Touchpads, and lid sensors whose firmware doesn&#x27;t always tell the truth. The traced action follows one lid opening from the magnet to the sign-in screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep18-pcs-and-laptops.mp3"></audio>
+  <p><a href="episodes/ep18-pcs-and-laptops.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The tiny computer that wakes the big one</span><audio controls preload="none" src="clips/ep18-clip1-the-tiny-computer-that-wakes-the-big-one.mp3"></audio></li>
+    <li><span>The certificate that quietly expired</span><audio controls preload="none" src="clips/ep18-clip2-the-certificate-that-quietly-expired.mp3"></audio></li>
+    <li><span>Why your laptop gets hot in your bag</span><audio controls preload="none" src="clips/ep18-clip3-why-your-laptop-gets-hot-in-your-bag.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 19: Algorithms, part 1</strong> · 44 min</summary>
+
+  <div>
+  <p>Pick a number from one to a million, and twenty yes-or-no questions are always enough to find it. Maya and Theo start the computer science toolkit with the ideas underneath almost every program: what an algorithm is, and how big O notation tells you whether code will be instant or hopeless. Searching: linear search, binary search and the proof of its speed, and the overflow bug that sat in Programming Pearls and in Java&#x27;s library for years. Sorting: insertion sort, merge sort, quicksort, heaps and introsort, and a full proof that no comparison sort can beat about n log n comparisons, plus counting and radix sorts that get around it. Then the sorts your devices really run: Timsort, the crash found when researchers tried to prove it correct, Python&#x27;s switch to powersort, Rust&#x27;s new sorts that catch inconsistent comparisons, and DeepMind&#x27;s AlphaDev finding shorter instruction sequences for tiny sorts in LLVM&#x27;s C++ library. The traced action follows one tap that sorts a playlist of two thousand songs.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep19-algorithms-part-1.mp3"></audio>
+  <p><a href="episodes/ep19-algorithms-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The bug in the textbook</span><audio controls preload="none" src="clips/ep19-clip1-the-bug-in-the-textbook.mp3"></audio></li>
+    <li><span>Why no sort can be faster</span><audio controls preload="none" src="clips/ep19-clip2-why-no-sort-can-be-faster.mp3"></audio></li>
+    <li><span>A proof that found a crash</span><audio controls preload="none" src="clips/ep19-clip3-a-proof-that-found-a-crash.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 20: Algorithms, part 2</strong> · 51 min</summary>
+
+  <div>
+  <p>Tap directions in a maps app and a route appears in well under a second, across a road network with millions of intersections. Maya and Theo finish the computer science toolkit with graphs, shortest paths, hashing and dynamic programming. Breadth first search and degrees of separation, depth first search and build orders. Dijkstra&#x27;s algorithm, designed in about twenty minutes over coffee in 1956, with a full proof that it&#x27;s correct, the 2024 proof that it&#x27;s universally optimal, and the 2025 algorithm that broke the sorting barrier anyway. How map apps answer in microseconds with contraction hierarchies, hub labels and fast traffic updates. Hash tables, the 2011 hash flooding attack that froze web servers, SipHash, and the undergraduate who overturned a forty year old conjecture about hash tables. Dynamic programming, from a grid of city streets to spell check and DNA, and the proof that edit distance probably can&#x27;t beat n squared. The traced action follows one tap on directions, all the way to the blue line.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep20-algorithms-part-2.mp3"></audio>
+  <p><a href="episodes/ep20-algorithms-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why Dijkstra&#x27;s algorithm is right</span><audio controls preload="none" src="clips/ep20-clip1-why-dijkstras-algorithm-is-right.mp3"></audio></li>
+    <li><span>One request that froze a server</span><audio controls preload="none" src="clips/ep20-clip2-one-request-that-froze-a-server.mp3"></audio></li>
+    <li><span>The forty year old conjecture</span><audio controls preload="none" src="clips/ep20-clip3-the-forty-year-old-conjecture.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 21: Programming languages and compilers</strong> · 47 min</summary>
+
+  <div>
+  <p>Type 2 + 3 × 4 into a calculator and you get 14, not 20. That tiny act of parsing is the first step of every compiler on Earth. Maya and Theo open up programming languages and compilers: what a language really is, from Grace Hopper&#x27;s A-0 and FORTRAN to Rust and TypeScript; how a compiler lexes, parses, type checks, lowers to SSA form, optimizes and colors a graph to fit values into registers; and how undefined behavior lets a C compiler delete your safety check. Then the code that compiles itself while it runs: V8&#x27;s four tiers, Ignition, Sparkplug, Maglev and TurboFan, speculation, guards and deoptimization, and Python&#x27;s new copy and patch JIT. Finally, trust: the random program generator that found more than 325 bugs in GCC and LLVM, the proven compiler CompCert that had none in its proven part, Alive2&#x27;s solver that checks each optimization, and Ken Thompson&#x27;s 1984 lecture on a back door that lives in no source code at all. The traced action follows one shopping cart total from JavaScript text to tuned machine code.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep21-programming-languages-and-compilers.mp3"></audio>
+  <p><a href="episodes/ep21-programming-languages-and-compilers.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A back door in no source code</span><audio controls preload="none" src="clips/ep21-clip1-a-back-door-in-no-source-code.mp3"></audio></li>
+    <li><span>Who checks the compiler</span><audio controls preload="none" src="clips/ep21-clip2-who-checks-the-compiler.mp3"></audio></li>
+    <li><span>Fast code is a bet</span><audio controls preload="none" src="clips/ep21-clip3-fast-code-is-a-bet.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 22: How software gets built and shipped</strong> · 46 min</summary>
+
+  <div>
+  <p>Your phone updated some apps overnight and you never noticed. On July 19, 2024, one small update crashed about 8.5 million Windows machines and stopped airports. Maya and Theo follow software from a developer&#x27;s keyboard to a billion devices: how Git stores every version as objects named by their own fingerprints, why a branch is almost nothing, and how a three way merge works; Google&#x27;s single repository of about two billion lines; code review, unit tests, continuous integration, build graphs and caches; why almost 16% of Google&#x27;s tests were flaky and what three failures in a row really proves; git bisect as binary search over history. Then shipping: signing, app review, Apple&#x27;s 1, 2, 5, 10, 20, 50, 100% phased release and the napkin math of how small a canary can be; canaries, blue green deploys and feature flags; Knight Capital&#x27;s $460 million in forty five minutes from one reused flag and one missed server; and the CrowdStrike outage, read from the company&#x27;s own root cause report: twenty one fields expected, twenty supplied, and a wildcard that hid it for months. The traced action follows one bus app time zone fix all the way to your phone.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep22-how-software-gets-built-and-shipped.mp3"></audio>
+  <p><a href="episodes/ep22-how-software-gets-built-and-shipped.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Forty five minutes at Knight Capital</span><audio controls preload="none" src="clips/ep22-clip1-forty-five-minutes-at-knight-capital.mp3"></audio></li>
+    <li><span>&quot;Twenty one fields, twenty inputs&quot;</span><audio controls preload="none" src="clips/ep22-clip2-twenty-one-fields-twenty-inputs.mp3"></audio></li>
+    <li><span>How small can a canary be</span><audio controls preload="none" src="clips/ep22-clip3-how-small-can-a-canary-be.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 23: Touch screens</strong> · 52 min</summary>
+
+  <div>
+  <p>You flick a recipe up the screen with flour on your thumb and a drop of water on the glass, and only the thumb counts. Maya and Theo trace that one flick from the electric field above the glass to the page coasting to a stop. How a grounded finger changes capacitance through glass; self capacitance versus mutual capacitance, ghost points, and rows plus columns versus rows times columns; how a centroid finds your thumb to a fraction of a millimeter; the history from E. A. Johnson&#x27;s 1965 article and CERN&#x27;s 1970s control room screens to PLATO IV&#x27;s light beams, Elographics&#x27; resistive screens, Toronto&#x27;s multi-touch work and FingerWorks. Inside the touch controller: baselines, charger noise and frequency hopping, why floating water drops vanish in self capacitance mode, palm rejection, two thresholds, and matching fingers frame to frame. Then the operating system: Linux multi-touch events, Android&#x27;s exact numbers (8 dp of touch slop, 100 ms tap timeout, 500 ms long press in the source we read), gesture recognizers, velocity fitting, and the iPhone fling law: a flick coasts about half a second of its release speed. Finally latency and accuracy: people can notice a few milliseconds when dragging while 2014 tablets ran 65 to 120 ms, predicted touches and their error, Fitts&#x27;s law, and research showing the fat finger problem is mostly a consistent offset.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep23-touch-screens.mp3"></audio>
+  <p><a href="episodes/ep23-touch-screens.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A few milliseconds you can feel</span><audio controls preload="none" src="clips/ep23-clip1-a-few-milliseconds-you-can-feel.mp3"></audio></li>
+    <li><span>The fat finger myth</span><audio controls preload="none" src="clips/ep23-clip2-the-fat-finger-myth.mp3"></audio></li>
+    <li><span>A flick glides half a second</span><audio controls preload="none" src="clips/ep23-clip3-a-flick-glides-half-a-second.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 24: Classroom boards</strong> · 44 min</summary>
+
+  <div>
+  <p>A student drags a fraction tile across a 75 inch classroom board, and the tile lives in an app on the teacher&#x27;s laptop across the room. Maya and Theo trace that one drag. From Xerox PARC&#x27;s LiveBoard and the 1991 SMART Board to projector calibration (a homography solved from four touched points) and why flat panels replaced projectors. Inside the infrared touch frame: LEDs pulsed one at a time, a patent&#x27;s 100 microsecond steps, telling pen from finger from fist by size, ghost points, angled beams, and Rényi&#x27;s 1952 theorem that n points are pinned down by n + 1 directions, which makes the frame a tiny CT scanner. The computer inside: Android on Arm chips, the OPS slot with its single 80 pin connector, touch as a USB HID digitizer with contact IDs and scan times, ink stored as strokes, and fleet management. Then wireless sharing: Miracast, AirPlay, Google Cast and Clear Touch&#x27;s Collage, why touch back needs permission to control your laptop, and the full round trip that makes a shared screen lag. Discovery: perimeter versus area, why the back row can&#x27;t see 4K, and how much screen sharing compresses.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep24-classroom-boards.mp3"></audio>
+  <p><a href="episodes/ep24-classroom-boards.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;Two fingers, four answers&quot;</span><audio controls preload="none" src="clips/ep24-clip1-two-fingers-four-answers.mp3"></audio></li>
+    <li><span>Why the shared screen lags</span><audio controls preload="none" src="clips/ep24-clip2-why-the-shared-screen-lags.mp3"></audio></li>
+    <li><span>The back row can&#x27;t see 4K</span><audio controls preload="none" src="clips/ep24-clip3-the-back-row-cant-see-4k.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 25: Clocks and alarms</strong> · 55 min</summary>
+
+  <div>
+  <p>You set an alarm at 10:47 PM, put the phone face down, and at 6:30 it rings to the second, on a phone you never set. Maya and Theo trace that one alarm. The tick: a quartz tuning fork at 32,768 Hz divided by two fifteen times into one pulse per second, parts per million, and why a crystal slows down both hot and cold (a parabola with a -0.035 ppm per degree squared curvature). The real time clock that never sleeps, and wall clock time versus monotonic time. What a second is: caesium&#x27;s 9,192,631,770 periods, TAI, UT1, UTC, GPS time, 27 leap seconds, and the 2022 decision to stop them by 2035. How a phone learns the time: NITZ from the cell network (accurate to minutes, by its own standard), NTP&#x27;s four timestamps with a worked example, strata, the 1900 epoch and the 2036 wrap, and Android 12&#x27;s switch to prefer NTP. The bugs: the Zune&#x27;s infinite loop on day 366, Cloudflare&#x27;s negative duration on the 2017 leap second, Google&#x27;s leap smear, and the 2038 problem. Then the alarm itself, through setAlarmClock, Doze and the real time clock wake up. Discovery: why no networked clock can ever measure its own path asymmetry, why a leap smear hides inside ordinary crystal error, and where the magic number 68 years comes from.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep25-clocks-and-alarms.mp3"></audio>
+  <p><a href="episodes/ep25-clocks-and-alarms.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>What no clock can know</span><audio controls preload="none" src="clips/ep25-clip1-what-no-clock-can-know.mp3"></audio></li>
+    <li><span>The day the Zunes froze</span><audio controls preload="none" src="clips/ep25-clip2-the-day-the-zunes-froze.mp3"></audio></li>
+    <li><span>Hiding a leap second in the noise</span><audio controls preload="none" src="clips/ep25-clip3-hiding-a-leap-second-in-the-noise.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 26: Wi-Fi</strong> · 47 min</summary>
+
+  <div>
+  <p>Your phone sits on the kitchen counter loading a recipe while the microwave runs, and somehow the page still arrives. Maya and Theo trace that one page load through Wi-Fi. The radio: the 1985 FCC decision that opened unlicensed bands, NCR and AT&amp;T&#x27;s WaveLAN, and the 802.11 standards from 2 Mbps in 1997 to Wi-Fi 7. Bands and wavelengths, overlapping 2.4 GHz channels and why 1, 6 and 11 are the ones to use. Finding a network: beacons every 102.4 ms, probe requests and MAC randomization. Joining with a password: the 4096-round key from your passphrase, the four-way handshake, the KRACK attack, and WPA3&#x27;s SAE and Dragonblood. Sharing the air: CSMA/CA, backoff windows, acknowledgments, the hidden node problem, and how Wi-Fi 6 lets the router schedule many devices at once with OFDMA. How Wi-Fi got fast: OFDM subcarriers, QAM, MIMO, Wi-Fi 6 and 7, and rate adaptation. Discovery: why each new top speed only works in a smaller circle, why 6 GHz reaches about 40% as far as 2.4 GHz, how collision odds grow with crowds, and why faster radios make overhead a bigger share of every packet.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep26-wi-fi.mp3"></audio>
+  <p><a href="episodes/ep26-wi-fi.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;Twenty percent faster, half the distance&quot;</span><audio controls preload="none" src="clips/ep26-clip1-twenty-percent-faster-half-the-distance.mp3"></audio></li>
+    <li><span>Proving the password without saying it</span><audio controls preload="none" src="clips/ep26-clip2-proving-the-password-without-saying-it.mp3"></audio></li>
+    <li><span>Why the box speed never matches</span><audio controls preload="none" src="clips/ep26-clip3-why-the-box-speed-never-matches.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 27: Routers and modems</strong> · 59 min</summary>
+
+  <div>
+  <p>The internet is down, so you pull the plug on the box in the hallway, count to thirty and plug it back in. Maya and Theo trace those two minutes of blinking lights. The modem: DOCSIS on cable (shared channels, the headend&#x27;s upstream schedule, ranging, and the config file your modem downloads to learn what you paid for), GPON on fiber (one fiber split 32 ways, 125 µs frames, equalization delay) and VDSL2 on copper (thousands of tones, bit loading, vectoring). The router: a small Linux computer, and how the Linksys WRT54G and the GPL led to OpenWrt. DHCP&#x27;s discover, offer, request, acknowledge, the magic cookie, and renewing at half the lease. NAT from RFC 1631 in 1994 to carrier-grade NAT and the 100.64.0.0/10 block, connection tracking timeouts, hole punching and hairpinning, and IPv6 prefix delegation. Then the hard jobs: bufferbloat and CoDel&#x27;s 5 ms target, FQ-CoDel, the 2016 attack that knocked about 900,000 Deutsche Telekom customers offline, and VPNFilter, the malware that made the FBI tell everyone to reboot their routers. Discovery: why ranging on fiber is impossible to skip, a half-lease rule for DHCP outages, what 5 ms means in packets, and how Little&#x27;s law sizes a NAT table.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep27-routers-and-modems.mp3"></audio>
+  <p><a href="episodes/ep27-routers-and-modems.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>When rebooting was official advice</span><audio controls preload="none" src="clips/ep27-clip1-when-rebooting-was-official-advice.mp3"></audio></li>
+    <li><span>The half lease rule</span><audio controls preload="none" src="clips/ep27-clip2-the-half-lease-rule.mp3"></audio></li>
+    <li><span>Five milliseconds is four packets</span><audio controls preload="none" src="clips/ep27-clip3-five-milliseconds-is-four-packets.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 28: Bluetooth</strong> · 59 min</summary>
+
+  <div>
+  <p>You open a new case of earbuds, tap a name on your phone and press play. Maya and Theo slow that down to the microsecond. Where Bluetooth came from (Ericsson in Lund in 1989, a name borrowed from a tenth century king, the Special Interest Group in 1998). The Classic radio: 79 one-megahertz channels, 625 µs slots and 1,600 hops a second, piconets, and adaptive hopping around Wi-Fi. Bluetooth Low Energy: 40 channels, three advertising channels at 37, 38 and 39, a random 0 to 10 ms delay that stops two gadgets from colliding forever, connection intervals from 7.5 ms to 4 s, and GATT, which turns every gadget into a small table of values. Pairing with Diffie-Hellman worked out with small numbers, what six digits buy you, Just Works, bonding, and addresses that change to stop tracking. Then the song: A2DP, SBC and AAC, buffers and lag, why movies stay in sync and games do not, why calls sound worse, LE Audio with isochronous channels and the LC3 codec, and Auracast. Plus how AirPods switch devices (what Apple publishes and what it does not), the inverse square law for range, the coded PHY in Bluetooth 5, Channel Sounding in Bluetooth 6, and the BlueBorne, KNOB, BIAS and BLUFFS attacks. Discovery: how often two piconets crash, the coin cell duty cycle, why 37 being prime guarantees every hop covers every channel, and how big one LC3 frame is.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep28-bluetooth.mp3"></audio>
+  <p><a href="episodes/ep28-bluetooth.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The prime number in your fitness tracker</span><audio controls preload="none" src="clips/ep28-clip1-the-prime-number-in-your-fitness-tracker.mp3"></audio></li>
+    <li><span>Why games lag and movies do not</span><audio controls preload="none" src="clips/ep28-clip2-why-games-lag-and-movies-do-not.mp3"></audio></li>
+    <li><span>A radio that is almost always off</span><audio controls preload="none" src="clips/ep28-clip3-a-radio-that-is-almost-always-off.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 29: Radio</strong> · 49 min</summary>
+
+  <div>
+  <p>You press a preset in the car. Music starts, the stereo light comes on, the station name appears, and in some cars the sound turns crisper a few seconds later. Maya and Theo break down every step. What a radio wave is, and how a quarter wavelength explains the car whip antenna and the giant AM tower. The history: Fessenden&#x27;s unconfirmed 1906 broadcast, KDKA&#x27;s election night in 1920, Armstrong&#x27;s superheterodyne and wideband FM, and the 1945 band move that made early FM radios obsolete. AM: envelopes, crystal sets, 10 kHz channels, the 10.2 kHz audio limit, why noise becomes sound, and why some electric cars dropped AM. The superheterodyne and its image problem. FM: deviation, limiters, the capture effect, Carson&#x27;s rule and pre-emphasis. The 1961 stereo system that hid left minus right above hearing behind a 19 kHz pilot, and RDS at 57 kHz. HD Radio&#x27;s sidebands, multicast channels and the blend. DAB multiplexes and single frequency networks. Software-defined radio, I and Q, and the $10 TV stick that became a radio. And the hidden ratings codes inside broadcasts. Discovery: no FM station can be another&#x27;s image, RDS runs at 57,000 ÷ 48 bits per second, a station name takes about a third of a second, the guard interval times the speed of light gives about 74 km between towers, and one cheap stick can capture 16 FM channels at once.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep29-radio.mp3"></audio>
+  <p><a href="episodes/ep29-radio.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The FM band is narrower than its own image</span><audio controls preload="none" src="clips/ep29-clip1-the-fm-band-is-narrower-than-its-own-image.mp3"></audio></li>
+    <li><span>How stereo hid inside mono</span><audio controls preload="none" src="clips/ep29-clip2-how-stereo-hid-inside-mono.mp3"></audio></li>
+    <li><span>Seventy four kilometers of light</span><audio controls preload="none" src="clips/ep29-clip3-seventy-four-kilometers-of-light.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 30: Satellites</strong> · 47 min</summary>
+
+  <div>
+  <p>You join a video call from a cabin with no cable and no cell signal, and the dish on the roof makes it work. Maya and Theo follow that call up to orbit and back. Sputnik&#x27;s beeps in 1957, and how two physicists used their Doppler shift to find the satellite, then flipped the problem to find a place on Earth, the road that led to TRANSIT and GPS. Why low satellites move at about 7.6 km per second and lap the planet in about 95 minutes, and why a geostationary orbit matches the sidereal day, not the 24-hour one. How a flat dish aims with no moving parts using a phased array, how long one satellite stays overhead, and how laser links carry data between satellites. The software inside a satellite: radiation, bit flips, error correction, scrubbing, watchdogs and safe mode, and how NASA moved Voyager 1&#x27;s code around a failed chip from 24 billion km away. How everything in orbit is tracked with two-line element sets and SGP4, the first accidental satellite collision in 2009, Kessler syndrome, and Starlink&#x27;s tens of thousands of automatic dodges. Discovery: past about 2,200 km, a laser in orbit can beat a perfectly straight fiber; a crash angle of about 103 degrees; a 1 cm aluminum ball hitting like a car at about 42 km per hour; and fifty thousand one-in-a-million risks adding up to about a 5% chance.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep30-satellites.mp3"></audio>
+  <p><a href="episodes/ep30-satellites.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>When space beats fiber</span><audio controls preload="none" src="clips/ep30-clip1-when-space-beats-fiber.mp3"></audio></li>
+    <li><span>Voyagers long distance patch</span><audio controls preload="none" src="clips/ep30-clip2-voyagers-long-distance-patch.mp3"></audio></li>
+    <li><span>Fifty thousand dodges</span><audio controls preload="none" src="clips/ep30-clip3-fifty-thousand-dodges.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 31: GPS</strong> · 47 min</summary>
+
+  <div>
+  <p>You land in a new city, switch off airplane mode, and a blue dot appears on the right gate. Maya and Theo trace every step. The history: Sputnik&#x27;s Doppler beeps, TRANSIT, a Labor Day weekend meeting at the Pentagon in 1973, the shooting down of Korean Air Lines Flight 007 in 1983 and the move to civilian use, and the end of Selective Availability in 2000. The core idea that time is distance, and why four satellites are needed. The constellation, atomic clocks, and the relativity that would add about 11 km of error a day. Gold codes, a signal weaker than the noise, the cold-start search, assisted GPS, the 50 bit per second navigation message, solving for position, the error budget, dual-frequency receivers, carrier-phase precision, and the sensor blend behind the blue dot. Then the control segment, the week-number rollover, GLONASS, Galileo, BeiDou, QZSS and NavIC, spoofing and jamming, and GPS as the world&#x27;s clock. Discovery: the cheap clock trick, satellites that rise four minutes earlier each day, a clock set slow on purpose to 10.22999999543 MHz, every frequency as a multiple of 10.23 MHz, about 1.4 million search combinations, the 300 km ambiguity, a satellite that moves 260 m while you listen, and the next old-style rollover on November 20, 2038.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep31-gps.mp3"></audio>
+  <p><a href="episodes/ep31-gps.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The clock set wrong on purpose</span><audio controls preload="none" src="clips/ep31-clip1-the-clock-set-wrong-on-purpose.mp3"></audio></li>
+    <li><span>Your phone becomes an atomic clock</span><audio controls preload="none" src="clips/ep31-clip2-your-phone-becomes-an-atomic-clock.mp3"></audio></li>
+    <li><span>The satellites rise four minutes earlier</span><audio controls preload="none" src="clips/ep31-clip3-the-satellites-rise-four-minutes-earlier.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 32: Chrome, part 1</strong> · 50 min</summary>
+
+  <div>
+  <p>You type an address and press Enter, and about a second later a page fills the screen. Maya and Theo follow that one action all the way to pixels. The history: a leaked 38-page comic in September 2008, the multi-process design, V8, Chromium, passing Firefox in 2011, the Blink fork in 2013, and a new version every four weeks. The map of processes: the browser process, a renderer per site since Site Isolation in Chrome 67, and one Viz process that draws for everyone, plus why Spectre made that split matter. Then the traced action: the omnibox deciding between search and address, the HSTS preload list and Safe Browsing, DNS from your own cache to the root servers, TCP and TLS 1.3 handshakes, QUIC and HTTP/3 with 1-RTT and 0-RTT connections and the replay risk, MIME sniffing and CORB, a renderer started in parallel, the commit, a forgiving HTML parser, the preload scanner and blocking scripts, style, layout, pre-paint, paint as a list of commands, the compositor thread, layers, tiles, raster on the GPU, aggregation and draw, and why scrolling stays smooth when a page is busy. Discovery: the speed-of-light tax of about 40 ms per round trip across the US and about 2.4 frames per round trip, the 14 KB head start of TCP slow start and seven round trips to pass a megabyte, why a display list beats 124 million pixels a second, the two clocks a browser lives between, and about 40 tiles and 10 MiB for one screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep32-chrome-part-1.mp3"></audio>
+  <p><a href="episodes/ep32-chrome-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The speed of light tax</span><audio controls preload="none" src="clips/ep32-clip1-the-speed-of-light-tax.mp3"></audio></li>
+    <li><span>The fourteen kilobyte head start</span><audio controls preload="none" src="clips/ep32-clip2-the-fourteen-kilobyte-head-start.mp3"></audio></li>
+    <li><span>A browser lives between two clocks</span><audio controls preload="none" src="clips/ep32-clip3-a-browser-lives-between-two-clocks.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 33: Chrome, part 2</strong> · 50 min</summary>
+
+  <div>
+  <p>You change the number of socks in a shopping cart and the total updates instantly. Maya and Theo follow that one line of JavaScript through V8, Chrome&#x27;s JavaScript engine, and then ask what happens if the code is hostile. Why dynamic typing makes JavaScript hard to speed up. V8&#x27;s history from 2008, through Crankshaft, TurboFan and Ignition, to Sparkplug in 2021 and Maglev in 2023. The traced action: lazy parsing, bytecode, the Ignition interpreter and its feedback, hidden classes (maps) and inline caches, Sparkplug&#x27;s single-pass compiler, speculative optimization in Maglev and TurboFan, deoptimization when a guess fails, and the Orinoco garbage collector. Then security: 60% of Chrome exploits caught in the wild from 2021 to 2023 were in V8, the V8 sandbox, the Windows process sandbox (restricted tokens, job objects, an alternate desktop, Untrusted integrity and win32k lockdown) and Site Isolation. Then extensions and the Manifest V3 change, password sync with standard and on-device encryption, and a release train of 13 versions a year. Discovery: property order can turn 7 maps into nearly 2,000, a ladder of compiler bets that each need about ten times more evidence, and a sandbox wall made of arithmetic, where a 40-bit offset cannot count past one terabyte.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep33-chrome-part-2.mp3"></audio>
+  <p><a href="episodes/ep33-chrome-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A ladder of bets</span><audio controls preload="none" src="clips/ep33-clip1-a-ladder-of-bets.mp3"></audio></li>
+    <li><span>A wall made of arithmetic</span><audio controls preload="none" src="clips/ep33-clip2-a-wall-made-of-arithmetic.mp3"></audio></li>
+    <li><span>The price of a different order</span><audio controls preload="none" src="clips/ep33-clip3-the-price-of-a-different-order.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 34: Google Search, part 1</strong> · 50 min</summary>
+
+  <div>
+  <p>You launch a website for your bakery and Google can&#x27;t find it, until a food blogger links to it. Maya and Theo follow that menu page from publishing to the Google index, using the 1998 Brin and Page paper that described the original Google with real numbers, and Google&#x27;s own guide to how Search works today. Search before Google (directories and word-matching engines), BackRub, RankDex and PageRank&#x27;s Stanford patent. The traced action: discovery with no central registry, links and sitemaps, the polite crawler, robots.txt and slowing down on server errors, rendering with Chrome, the lexicon, word IDs, two-byte hits, forward and inverted indexes, 64 barrels, anchor text and canonical pages. Then PageRank in full: the random surfer, the 0.85 damping factor, the formula in words, Markov chains and the dominant eigenvector, dangling pages and power iteration. Discovery: Little&#x27;s law says each 1998 download took about 18 seconds, 24-bit word IDs had only 20% headroom, the index size implies at most about 775 words per page, why 52 rounds of PageRank are enough and why a bigger web needs only a few more, and a three-page PageRank worked by hand.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep34-google-search-part-1.mp3"></audio>
+  <p><a href="episodes/ep34-google-search-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A crawler is a machine for waiting</span><audio controls preload="none" src="clips/ep34-clip1-a-crawler-is-a-machine-for-waiting.mp3"></audio></li>
+    <li><span>The random surfer</span><audio controls preload="none" src="clips/ep34-clip2-the-random-surfer.mp3"></audio></li>
+    <li><span>PageRank by hand</span><audio controls preload="none" src="clips/ep34-clip3-pagerank-by-hand.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 35: Google Search, part 2</strong> · 49 min</summary>
+
+  <div>
+  <p>You type &quot;sourdough near me&quot; in a new city and a map, ten links and snippets appear in under a fifth of a second. Maya and Theo follow that one search from the first keystroke to the finished page. Autocomplete predictions and how they&#x27;re chosen. DNS sending you to a nearby cluster, the Google Web Server as conductor, spelling correction, synonyms and local intent. Why Google cuts its index by document into shards with many copies each, the disk-seek wall, result caches, the pair cache and the move to an all-in-memory index in 2001. Inside one shard: intersecting sorted posting lists, skip tables, gap encoding, varint and group varint. Then merging, ranking signals, site diversity, docservers and snippets, the spell checker and ads in parallel, and universal search. Plus the 2003 hardware: cheap racks beating big servers, 400 watts per square foot, and seven rewrites in ten years. Discovery: 200 years of typing saved a day is about a second per search, the seek count that forced the index into memory, why gaps make common words cheap, why a search across a thousand shards almost always meets a slow one, and why one search costs about a kilojoule.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep35-google-search-part-2.mp3"></audio>
+  <p><a href="episodes/ep35-google-search-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Two hundred years a day</span><audio controls preload="none" src="clips/ep35-clip1-two-hundred-years-a-day.mp3"></audio></li>
+    <li><span>The slowest of a thousand</span><audio controls preload="none" src="clips/ep35-clip2-the-slowest-of-a-thousand.mp3"></audio></li>
+    <li><span>The energy of one search</span><audio controls preload="none" src="clips/ep35-clip3-the-energy-of-one-search.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 36: Google Search, part 3</strong> · 48 min</summary>
+
+  <div>
+  <p>You search &quot;running shoes for flat feet&quot; and two contests are decided before the page appears: one for the unpaid blue links and one, an auction, for the ads above them. Maya and Theo open up both. How hundreds of ranking signals get combined, and why learning to rank replaced hand-tuned formulas. RankBrain and word vectors for the 15% of searches never seen before, BERT reading the small words, and MUM, a thousand times more powerful, used only for specific jobs. How Google tests every change with hundreds of thousands of rater tests and live experiments a year, what raters are told to judge (E-E-A-T and &quot;Your Money or Your Life&quot;), and why clicks are a tricky signal. SpamBrain and the war on link spam. And the ad auction: Ad Rank, quality, and paying just enough to keep your place. Discovery: why ranking has to be a funnel, closeness as an angle, why BERT sits at the narrow end, how one search in a thousand can test a change in hours, how a looped link farm buys 300 times a page&#x27;s rank, and why an honest bid isn&#x27;t always the best bid in the ad auction.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep36-google-search-part-3.mp3"></audio>
+  <p><a href="episodes/ep36-google-search-part-3.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The link farm multiplier</span><audio controls preload="none" src="clips/ep36-clip1-the-link-farm-multiplier.mp3"></audio></li>
+    <li><span>Shading the bid</span><audio controls preload="none" src="clips/ep36-clip2-shading-the-bid.mp3"></audio></li>
+    <li><span>How big a slice is enough</span><audio controls preload="none" src="clips/ep36-clip3-how-big-a-slice-is-enough.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 37: Encryption and passwords</strong> · 46 min</summary>
+
+  <div>
+  <p>You log in to your bank: a password, a six-digit code, and you&#x27;re in. Maya and Theo trace those fifteen seconds. AES and why nobody guesses its keys; RSA done by hand with 61 and 53; Diffie-Hellman with real numbers; elliptic curves and Curve25519; hashes, signatures, certificates and the chain of trust; the TLS 1.3 handshake message by message; and the quiet switch to post-quantum ML-KEM in Chrome. Then the password: why banks should never store it, salts, rainbow tables, and slow, memory-hard hashes like Argon2id. How authenticator codes are computed, why they can&#x27;t stop a fake site, and how passkeys can. Discovery: guessing a 128-bit key takes hundreds of times the age of the universe, the birthday problem behind Google&#x27;s SHA-1 collision, how one graphics card cracks fast hashes almost four million times faster than bcrypt, why Have I Been Pwned&#x27;s password groups are exactly as even as chance predicts, and the real odds of guessing a six-digit code.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep37-encryption-and-passwords.mp3"></audio>
+  <p><a href="episodes/ep37-encryption-and-passwords.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>RSA by hand</span><audio controls preload="none" src="clips/ep37-clip1-rsa-by-hand.mp3"></audio></li>
+    <li><span>One graphics card against your password</span><audio controls preload="none" src="clips/ep37-clip2-one-graphics-card-against-your-password.mp3"></audio></li>
+    <li><span>The birthday problem inside every hash</span><audio controls preload="none" src="clips/ep37-clip3-the-birthday-problem-inside-every-hash.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 38: Phone calls, part 1</strong> · 52 min</summary>
+
+  <div>
+  <p>You press call in a parking lot, and two seconds later a phone across town rings. Maya and Theo trace those two seconds. Douglas Ring&#x27;s 1947 idea of small cells and reuse, Martin Cooper&#x27;s first handheld call in 1973, hexagons and sectors, and why low frequencies cover more ground. The SIM card from 1991 to eSIM, the IMSI and the secret key that never leaves the card, and how the network checks it with a random challenge. How a phone finds a tower, why the network only roughly knows where you are, paging, the random access knock, the timing advance, handovers and the ping-pong effect, fake towers, and how 5G finally hides your identity. Discovery: why analog networks used clusters of seven, what the check digit on your SIM catches, the best size for a tracking area, why a GSM cell tops out at 35 km, how often a call changes towers on a bullet train, and Cooper&#x27;s law compounded since 1895.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep38-phone-calls-part-1.mp3"></audio>
+  <p><a href="episodes/ep38-phone-calls-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why seven</span><audio controls preload="none" src="clips/ep38-clip1-why-seven.mp3"></audio></li>
+    <li><span>Your phone knows how far away the tower is</span><audio controls preload="none" src="clips/ep38-clip2-your-phone-knows-how-far-away-the-tower-is.mp3"></audio></li>
+    <li><span>The check digit on your SIM</span><audio controls preload="none" src="clips/ep38-clip3-the-check-digit-on-your-sim.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 39: Phone calls, part 2</strong> · 46 min</summary>
+
+  <div>
+  <p>You call your friend Priya on another carrier, and Priya hears hello about a fifth of a second later. Maya and Theo follow the voice: Voice over LTE and the IMS, the SIP INVITE, ringing and 200 OK, and how the AMR-WB codec turns a voice into a tube shape and a codebook page fifty times a second. Then 5G voice and Wi-Fi calling, E.164 phone numbers, number portability and the routing database behind it, Signaling System 7 and how its trust was abused to steal bank codes, and STIR/SHAKEN signed caller ID. Then roaming in London, and what happens on a 911 call, from Phase I to finding the right floor. Discovery: the packet headers are bigger than the voice, the 150 ms delay budget, the 6.4 billion number ceiling, a robocall per person every two and a half days, the 88 ms trombone, and one floor of air pressure.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep39-phone-calls-part-2.mp3"></audio>
+  <p><a href="episodes/ep39-phone-calls-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The envelope is bigger than the letter</span><audio controls preload="none" src="clips/ep39-clip1-the-envelope-is-bigger-than-the-letter.mp3"></audio></li>
+    <li><span>One floor of air</span><audio controls preload="none" src="clips/ep39-clip2-one-floor-of-air.mp3"></audio></li>
+    <li><span>The trombone</span><audio controls preload="none" src="clips/ep39-clip3-the-trombone.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 40: Zoom</strong> · 43 min</summary>
+
+  <div>
+  <p>You click a meeting link and twelve faces fill your screen. Maya and Theo follow your picture and voice from camera to screen: how video is squeezed about 550 times with motion compensation and H.264, the three ways to build a group call (mesh, MCU, and the multimedia router Zoom chose), layered video that lets the server hand each person the right version, why Zoom sends media over UDP, echo cancellation and noise suppression, guessing your connection speed, lip sync, virtual backgrounds, phone dial-in gateways, and meetings that span continents. Then the 2020 security reckoning: Zoom-bombing, Citizen Lab&#x27;s findings of one shared AES-128 key in ECB mode, and the real end-to-end encryption Zoom built afterward, checked by NYU researchers at Eurocrypt 2023. Discovery: the price of a gallery tile, why your voice outlasts your video, a hundred petabytes a day, why the encryption protocol has a leader, and the four-second line inside your router.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep40-zoom.mp3"></audio>
+  <p><a href="episodes/ep40-zoom.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The price of a tile</span><audio controls preload="none" src="clips/ep40-clip1-the-price-of-a-tile.mp3"></audio></li>
+    <li><span>Why your voice outlasts your video</span><audio controls preload="none" src="clips/ep40-clip2-why-your-voice-outlasts-your-video.mp3"></audio></li>
+    <li><span>The waiting line in your router</span><audio controls preload="none" src="clips/ep40-clip3-the-waiting-line-in-your-router.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 41: Messaging and WhatsApp</strong> · 51 min</summary>
+
+  <div>
+  <p>You text &quot;running late, ten minutes&quot; and watch two gray ticks turn blue. Maya and Theo start with the plain text message: Friedhelm Hillebrand&#x27;s 160 characters, the spare room in the phone network&#x27;s signaling channel, and store-and-forward message centers. Then they follow a WhatsApp message: an always-open encrypted line to servers built on Erlang, the three ticks, and the Signal Protocol, with keys made in advance, four Diffie-Hellman handshakes, and two ratchets that give every message its own key. Plus photos, sender keys for groups, multiple devices, the 60-digit security code, key transparency, what encryption doesn&#x27;t hide, Signal&#x27;s post-quantum triple ratchet, and end-to-end encrypted RCS between iPhone and Android. Discoveries: the emoji that costs ninety characters, two million phones on one computer, why four handshakes, the thief in the middle of a conversation, the price of leaving a big group, and whether the security code is fair.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep41-messaging-and-whatsapp.mp3"></audio>
+  <p><a href="episodes/ep41-messaging-and-whatsapp.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The emoji that costs ninety characters</span><audio controls preload="none" src="clips/ep41-clip1-the-emoji-that-costs-ninety-characters.mp3"></audio></li>
+    <li><span>The thief in the middle of the conversation</span><audio controls preload="none" src="clips/ep41-clip2-the-thief-in-the-middle-of-the-conversation.mp3"></audio></li>
+    <li><span>Is the sixty digit code fair</span><audio controls preload="none" src="clips/ep41-clip3-is-the-sixty-digit-code-fair.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 42: Email</strong> · 43 min</summary>
+
+  <div>
+  <p>You email your résumé from Gmail to a hiring manager at a company you&#x27;ve never written to, and two seconds later it&#x27;s in the inbox, not the spam folder. Maya and Theo follow it the whole way: the envelope and the letter, base64 attachments, MX records, the plain-text SMTP conversation (EHLO, STARTTLS, a single period on a line by itself), retries and bounces, greylisting, and why server-to-server encryption can be downgraded. Then the twenty-year fight against spoofing: SPF, DKIM and DMARC (rewritten as a proposed internet standard in May 2026), Gmail&#x27;s 2024 bulk sender rules, Paul Graham&#x27;s Bayesian spam filter, lookalike domains, IMAP, threading, and why email still isn&#x27;t end-to-end encrypted. Discoveries: where blind copy lives, why ten megabytes travel as almost fourteen, the ten-lookup ceiling, what a 0.3% spam rate means, how evidence compounds, and which filter mistake costs more.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep42-email.mp3"></audio>
+  <p><a href="episodes/ep42-email.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Where blind copy lives</span><audio controls preload="none" src="clips/ep42-clip1-where-blind-copy-lives.mp3"></audio></li>
+    <li><span>Why ten lookups</span><audio controls preload="none" src="clips/ep42-clip2-why-ten-lookups.mp3"></audio></li>
+    <li><span>How a spam filter adds up evidence</span><audio controls preload="none" src="clips/ep42-clip3-how-a-spam-filter-adds-up-evidence.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 43: Spotify, part 1</strong> · 45 min</summary>
+
+  <div>
+  <p>You tap a song you&#x27;ve never played, and it starts in about a quarter of a second. Maya and Theo trace that tap: the catalog, how songs are squeezed into Ogg Vorbis, AAC and now lossless FLAC, the 2010 peer-to-peer design that sent only 8.8% of music data from Spotify&#x27;s own servers, the cache on your disk, prefetching the next track, offline downloads and the 30-day check, Spotify Connect, the 22-character song ID, loudness normalization and shuffle. Discoveries: what each quality setting costs per hour, why the cache and peers cut server load about elevenfold, how Zipf&#x27;s law predicts that the top 12% of songs get 87% of plays (Spotify measured 88%), the biggest possible offline library, why every ID is exactly 22 characters, the headroom rule that decides how much a quiet song is boosted, and why a perfect shuffle of five artists gives nine back-to-back repeats on average.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep43-spotify-part-1.mp3"></audio>
+  <p><a href="episodes/ep43-spotify-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why a perfect shuffle feels broken</span><audio controls preload="none" src="clips/ep43-clip1-why-a-perfect-shuffle-feels-broken.mp3"></audio></li>
+    <li><span>A law from the nineteen thirties predicts Spotify</span><audio controls preload="none" src="clips/ep43-clip2-a-law-from-the-nineteen-thirties-predicts-spotify.mp3"></audio></li>
+    <li><span>Why a Spotify ID is twenty two characters</span><audio controls preload="none" src="clips/ep43-clip3-why-a-spotify-id-is-twenty-two-characters.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 44: Spotify, part 2</strong> · 44 min</summary>
+
+  <div>
+  <p>Every Monday a playlist appears that no person picked for you. Maya and Theo trace Discover Weekly from your week of plays to Monday morning: collaborative filtering and the cold start problem, matrix factorization done by hand, playlists as a signal, cosine similarity, a 2014 neural network that learned to hear vibrato and chiptune, the home page bandit, and the AI DJ. Then the money: what counts as a stream, how the streamshare splits roughly two thirds of music revenue, recording codes, and the 2024 rules on short tracks, small tracks and fake streams. Discoveries: 79 petabytes squeezed into about 140 gigabytes, the recommender that never gambles, how many listeners an experiment needs, how popularity feeds on itself, checking Spotify&#x27;s own payout example against its total, the short-track problem, and where a light listener&#x27;s subscription money goes.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep44-spotify-part-2.mp3"></audio>
+  <p><a href="episodes/ep44-spotify-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The short track problem</span><audio controls preload="none" src="clips/ep44-clip1-the-short-track-problem.mp3"></audio></li>
+    <li><span>The recommender that never gambles</span><audio controls preload="none" src="clips/ep44-clip2-the-recommender-that-never-gambles.mp3"></audio></li>
+    <li><span>Where your subscription goes</span><audio controls preload="none" src="clips/ep44-clip3-where-your-subscription-goes.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 45: Netflix, part 1</strong> · 49 min</summary>
+
+  <div>
+  <p>Before your television asks for a single frame, one Netflix episode has already become dozens of files. Maya and Theo follow a new episode from the studio master through Netflix&#x27;s Cosmos pipeline: inspection, complexity analysis, ladder generation, chunked encoding, VMAF scoring, validation and packaging. Along the way: how video codecs predict, transform, round and pack; why PSNR misleads and how VMAF learned from human viewers; per-title encoding and the convex hull; shot-based encoding and the equal-slope rule; AV1 and film grain synthesis; and Open Connect, the free servers Netflix places inside internet providers and fills overnight. Discoveries: what 45 dB means in pixels, where resolution curves cross for easy and hard titles, why 5% rung spacing would mean 86 rungs, a quarter less data from moving bits between shots, why grain is a hundred times harder to compress, how many streams one box can feed, and how much of a catalog a box needs.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep45-netflix-part-1.mp3"></audio>
+  <p><a href="episodes/ep45-netflix-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why film grain costs the most</span><audio controls preload="none" src="clips/ep45-clip1-why-film-grain-costs-the-most.mp3"></audio></li>
+    <li><span>The equal slope rule</span><audio controls preload="none" src="clips/ep45-clip2-the-equal-slope-rule.mp3"></audio></li>
+    <li><span>Free servers inside your internet provider</span><audio controls preload="none" src="clips/ep45-clip3-free-servers-inside-your-internet-provider.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 46: Netflix, part 2</strong> · 45 min</summary>
+
+  <div>
+  <p>Your side of the Netflix screen. Maya and Theo follow the player from manifest and license to four-second chunks and a four-minute buffer, and explain why Stanford and Netflix researchers stopped guessing your connection speed and let the buffer choose. Then the recommendations: the million-dollar Netflix Prize and the anonymity it broke, how a predicted rating is built, stars giving way to thumbs, the 2015 paper on rows, rankers and the 60-to-90-second window, interleaving tests, effective catalog size, and the contextual bandit that picks the picture on each tile. Discoveries: our own streaming simulator, how long four minutes of buffer lasts, what &quot;ten percent better&quot; means in stars, how little of the home page you see, checking Netflix&#x27;s own test-size example, and three ways to explore compared head to head.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep46-netflix-part-2.mp3"></audio>
+  <p><a href="episodes/ep46-netflix-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why a big buffer stops the spinning circle</span><audio controls preload="none" src="clips/ep46-clip1-why-a-big-buffer-stops-the-spinning-circle.mp3"></audio></li>
+    <li><span>A million dollars for a tenth of a star</span><audio controls preload="none" src="clips/ep46-clip2-a-million-dollars-for-a-tenth-of-a-star.mp3"></audio></li>
+    <li><span>How Netflix picks the picture you see</span><audio controls preload="none" src="clips/ep46-clip3-how-netflix-picks-the-picture-you-see.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 47: YouTube, part 1</strong> · 47 min</summary>
+
+  <div>
+  <p>From the upload button to a live video. Maya and Theo check the famous &quot;500 hours a minute&quot; figure against YouTube&#x27;s own history, then redo a University of Massachusetts team&#x27;s estimate of how many videos exist by guessing random video IDs, and work out why 15 billion random 64-bit IDs would collide without a check. They follow one upload through resumable sending, closed chunks spread across many machines, and a ladder of versions in two codecs, then open Google&#x27;s published paper on the custom video chip that made encoding 20 to 33 times cheaper. Then Content ID: who gets it, what owners choose, 2.5 billion claims a year, how audio fingerprinting works in general, a homemade fingerprint system that survives loud noise but breaks at a 5% speed change, and a floor on how often claims are dropped after a dispute.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep47-youtube-part-1.mp3"></audio>
+  <p><a href="episodes/ep47-youtube-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The birthday problem in YouTube links</span><audio controls preload="none" src="clips/ep47-clip1-the-birthday-problem-in-youtube-links.mp3"></audio></li>
+    <li><span>We built a tiny Content ID</span><audio controls preload="none" src="clips/ep47-clip2-we-built-a-tiny-content-id.mp3"></audio></li>
+    <li><span>How often Content ID is wrong</span><audio controls preload="none" src="clips/ep47-clip3-how-often-content-id-is-wrong.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 48: YouTube, part 2</strong> · 45 min</summary>
+
+  <div>
+  <p>How YouTube picks what you watch, and how live streams stay close to live. Maya and Theo go through YouTube&#x27;s own history of recommendations, from popularity to clicks to watch time (and the 20% drop in views that came with it) to survey-based &quot;valued watchtime,&quot; then open Google&#x27;s 2016 paper: a fast candidate step that narrows millions of videos to hundreds in a learned embedding space, and a careful ranker that predicts expected watch time with a neat weighted-classifier trick. Then live streaming: ingest, segments, YouTube&#x27;s three latency settings, and why a smaller buffer means more freezing. Discoveries include a clickbait world where ranking by clicks loses to random, checking the paper&#x27;s 100× sampling speed-up, a nearest-neighbor shortcut that finds the true top 100 after scanning 1% of items, a feed that shrinks eleven interests to one, where the watch-time trick&#x27;s approximation breaks, how many surveys are enough, what a bad home-page slot costs, and why edge caches cut a big live stream&#x27;s origin load a thousandfold.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep48-youtube-part-2.mp3"></audio>
+  <p><a href="episodes/ep48-youtube-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why YouTube stopped ranking by clicks</span><audio controls preload="none" src="clips/ep48-clip1-why-youtube-stopped-ranking-by-clicks.mp3"></audio></li>
+    <li><span>How your feed shrinks to one topic</span><audio controls preload="none" src="clips/ep48-clip2-how-your-feed-shrinks-to-one-topic.mp3"></audio></li>
+    <li><span>Why live streams run behind</span><audio controls preload="none" src="clips/ep48-clip3-why-live-streams-run-behind.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 49: Twitter / X, part 1</strong> · 44 min</summary>
+
+  <div>
+  <p>What happens in the few seconds after you press Post. Maya and Theo follow one tweet from the button to a follower&#x27;s screen: the move from a single Rails app to services on the JVM after the 2010 World Cup outages, Snowflake IDs built from time, machine and a counter, fan-out on write into ready-made Redis timelines of up to 800 entries, the celebrity problem that let a pop star&#x27;s tweet take five minutes to arrive, the hybrid that merges the biggest accounts at read time, and hydration, where a list of IDs becomes words and faces. Discoveries include why reads outnumbering writes 50 to 75 times decides the whole design, when Snowflake runs out (July 2080), why almost every tweet ID breaks JavaScript (every ID made more than about 25 days after Twitter&#x27;s chosen start), a memory estimate for every timeline, a break-even rule for fan-out that says raw work favors writing almost always, how 31 accounts in a million-user toy cause 15% of all fan-out work, why the 143,199-tweet record second created about 31 seconds of normal delivery work, and why a page made of many fast parts is often slow. Most numbers are from 2013; we say what has changed since.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep49-twitter-part-1.mp3"></audio>
+  <p><a href="episodes/ep49-twitter-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why a tweet ID breaks JavaScript</span><audio controls preload="none" src="clips/ep49-clip1-why-a-tweet-id-breaks-javascript.mp3"></audio></li>
+    <li><span>&quot;Thirty one accounts, fifteen percent of the work&quot;</span><audio controls preload="none" src="clips/ep49-clip2-thirty-one-accounts-fifteen-percent-of-the-work.mp3"></audio></li>
+    <li><span>The night of Castle in the Sky</span><audio controls preload="none" src="clips/ep49-clip3-the-night-of-castle-in-the-sky.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 50: Twitter / X, part 2</strong> · 44 min</summary>
+
+  <div>
+  <p>Search, trends and the For You feed. Maya and Theo open Twitter&#x27;s 2012 Earlybird paper: an in-memory inverted index built on Lucene, 32-bit postings split into 24 bits of tweet number and 8 bits of position, posting lists that grow through pools of 2, 16, 128 and 2,048 slots, and a lock-free design where one writer and one carefully ordered number let thousands of searches run while new tweets arrive. Then trends, which X says are topics popular now rather than popular for a while, and why that&#x27;s a statistics problem. Then the For You pipeline Twitter published in March 2023: 1,500 candidates from hundreds of millions, Real Graph and SimClusters, a 48-million-parameter model predicting ten reactions, and the weights that combine them. Discoveries include how fast search grew, why a segment tops out near 16.7 million tweets, a word-frequency toy that checks the pool sizes, why a trend detector picks either &quot;good morning&quot; or a rare word if you&#x27;re careless (and a simple fix), how many false trends chance makes, what five billion feed builds a day imply, why a one-in-a-thousand chance of a report outweighs a likely like, and why a 2× score boost can mean anywhere from 2× to 9× the chance of being seen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep50-twitter-part-2.mp3"></audio>
+  <p><a href="episodes/ep50-twitter-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>How X tells trending from just big</span><audio controls preload="none" src="clips/ep50-clip1-how-x-tells-trending-from-just-big.mp3"></audio></li>
+    <li><span>What a like is worth to the For You feed</span><audio controls preload="none" src="clips/ep50-clip2-what-a-like-is-worth-to-the-for-you-feed.mp3"></audio></li>
+    <li><span>Why a two times boost isn&#x27;t two times the reach</span><audio controls preload="none" src="clips/ep50-clip3-why-a-two-times-boost-isnt-two-times-the-reach.mp3"></audio></li>
   </ul>
   </div>
 </details>
