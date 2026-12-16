@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 51 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 52 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 51 episodes so far, from what a computer is up to Instagram.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 52 episodes so far, from what a computer is up to Facebook, part 1.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 51 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 52 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -836,6 +836,22 @@ stack:
     <li><span>Forty one years is really seventy</span><audio controls preload="none" src="clips/ep51-clip1-forty-one-years-is-really-seventy.mp3"></audio></li>
     <li><span>&quot;Is it a shadowban, or is it chance?&quot;</span><audio controls preload="none" src="clips/ep51-clip2-is-it-a-shadowban-or-is-it-chance.mp3"></audio></li>
     <li><span>Why short reels win</span><audio controls preload="none" src="clips/ep51-clip3-why-short-reels-win.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 52: Facebook, part 1</strong> · 36 min</summary>
+
+  <div>
+  <p>You like a friend&#x27;s hike photo, and a minute later they open it. Maya and Theo follow that one tap through the software that stores Facebook&#x27;s social graph. First, what a social graph is: people, photos, comments and places as dots, and every friendship, like and tag as a line. Then TAO, the graph store described in Facebook&#x27;s 2013 paper: objects and associations, shard numbers baked into every ID, two-way &quot;inverse&quot; lines, caches in follower and leader tiers, and one master region that takes all writes for a shard. Then the Scaling Memcache paper: pages that fetch over 500 items, delete messages sent from the database&#x27;s change log, leases that stop stale values and stampedes, and a small &quot;gutter&quot; pool of spare caches. Discoveries include why reads outnumber writes about 500 to 1, why adding one server can move 99% of cached data without consistent hashing, why one point of cache hit rate is a quarter of the database load, how a lease stops a slow reader from putting an old count back, why your friends have more friends than you, and why the world is about four and a half handshakes wide.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep52-facebook-part-1.mp3"></audio>
+  <p><a href="episodes/ep52-facebook-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Your friends have more friends than you</span><audio controls preload="none" src="clips/ep52-clip1-your-friends-have-more-friends-than-you.mp3"></audio></li>
+    <li><span>Why adding one server moves almost everything</span><audio controls preload="none" src="clips/ep52-clip2-why-adding-one-server-moves-almost-everything.mp3"></audio></li>
+    <li><span>Four and a half handshakes</span><audio controls preload="none" src="clips/ep52-clip3-four-and-a-half-handshakes.mp3"></audio></li>
   </ul>
   </div>
 </details>
