@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 54 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 55 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 54 episodes so far, from what a computer is up to TikTok.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 55 episodes so far, from what a computer is up to Snapchat.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 54 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 55 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -884,6 +884,22 @@ stack:
     <li><span>why-tiktok-learns-you-so-fast</span><audio controls preload="none" src="clips/ep54-clip1-why-tiktok-learns-you-so-fast.mp3"></audio></li>
     <li><span>cuckoo-hashing-in-a-minute</span><audio controls preload="none" src="clips/ep54-clip2-cuckoo-hashing-in-a-minute.mp3"></audio></li>
     <li><span>why-finishing-a-video-isnt-fair</span><audio controls preload="none" src="clips/ep54-clip3-why-finishing-a-video-isnt-fair.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 55: Snapchat</strong> · 20 min</summary>
+
+  <div>
+  <p>You send a Snap, your friend opens it, and it&#x27;s gone. Gone from where, exactly? Maya and Theo follow one Snap from your camera to Snap&#x27;s servers to your friend&#x27;s phone and find every place it has to be deleted from. Then the camera: how a lens finds your face, marks points on it, fits a 3D model and draws dog ears that move with you, thirty times a second. Discoveries include why deleted isn&#x27;t erased, how the screenshot notice works and what it can&#x27;t stop, how a twenty-four-hour Story actually expires, why a disappearing message service has to delete billions of things a day, the 33 millisecond budget behind every frame, and the difference between detecting a face and recognizing one.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep55-snapchat.mp3"></audio>
+  <p><a href="episodes/ep55-snapchat.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>where-does-a-disappearing-photo-go</span><audio controls preload="none" src="clips/ep55-clip1-where-does-a-disappearing-photo-go.mp3"></audio></li>
+    <li><span>dog-ears-in-33-milliseconds</span><audio controls preload="none" src="clips/ep55-clip2-dog-ears-in-33-milliseconds.mp3"></audio></li>
+    <li><span>detecting-isnt-recognizing</span><audio controls preload="none" src="clips/ep55-clip3-detecting-isnt-recognizing.mp3"></audio></li>
   </ul>
   </div>
 </details>
