@@ -336,8 +336,8 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
     <a class="project-card-link system-card wowii-card" href="/projects/triangle-regular-graphs/" aria-label="Open Math and Physics Research project: Triangle-Regular Graphs">
       <div class="project-card-content">
         <h2>C · Python · LaTeX</h2>
-        <h3>Triangle-Regular Graphs – Settling the (8, 17) Case</h3>
-        <p>A 2026 paper listed (8, 17) among the smallest unknown cases. A 4-page note gives a 15-vertex graph where every vertex has degree 8 and lies in exactly 17 triangles, proved smallest and unique, and shows any (9, 23) example needs at least 24 vertices.</p>
+        <h3>Triangle-Regular Graphs – (8, 17) Check and (9, 23) Bounds</h3>
+        <p>A 5-page note with an independent check of the 15-vertex (8, 17) graph, smallest and unique, first proved by Cole Dexter in November 2026. New: any (9, 23) example needs at least 24 vertices (up from 18), and no abelian Cayley graph is (8, 17).</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
