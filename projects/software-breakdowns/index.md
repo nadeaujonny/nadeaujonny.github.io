@@ -392,7 +392,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 24: Classroom boards</strong> · 44 min</summary>
+  <summary><strong>Episode 24: Classroom boards</strong> · 46 min</summary>
 
   <div>
   <p>A student drags a fraction tile across a 75 inch classroom board, and the tile lives in an app on the teacher&#x27;s laptop across the room. Maya and Theo trace that one drag. From Xerox PARC&#x27;s LiveBoard and the 1991 SMART Board to projector calibration (a homography solved from four touched points) and why flat panels replaced projectors. Inside the infrared touch frame: LEDs pulsed one at a time, a patent&#x27;s 100 microsecond steps, telling pen from finger from fist by size, ghost points, angled beams, and Rényi&#x27;s 1952 theorem that n points are pinned down by n + 1 directions, which makes the frame a tiny CT scanner. The computer inside: Android on Arm chips, the OPS slot with its single 80 pin connector, touch as a USB HID digitizer with contact IDs and scan times, ink stored as strokes, and fleet management. Then wireless sharing: Miracast, AirPlay, Google Cast and Clear Touch&#x27;s Collage, why touch back needs permission to control your laptop, and the full round trip that makes a shared screen lag. Discovery: perimeter versus area, why the back row can&#x27;t see 4K, and how much screen sharing compresses.</p>
@@ -408,7 +408,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 25: Clocks and alarms</strong> · 55 min</summary>
+  <summary><strong>Episode 25: Clocks and alarms</strong> · 59 min</summary>
 
   <div>
   <p>You set an alarm at 10:47 PM, put the phone face down, and at 6:30 it rings to the second, on a phone you never set. Maya and Theo trace that one alarm. The tick: a quartz tuning fork at 32,768 Hz divided by two fifteen times into one pulse per second, parts per million, and why a crystal slows down both hot and cold (a parabola with a -0.035 ppm per degree squared curvature). The real time clock that never sleeps, and wall clock time versus monotonic time. What a second is: caesium&#x27;s 9,192,631,770 periods, TAI, UT1, UTC, GPS time, 27 leap seconds, and the 2022 decision to stop them by 2035. How a phone learns the time: NITZ from the cell network (accurate to minutes, by its own standard), NTP&#x27;s four timestamps with a worked example, strata, the 1900 epoch and the 2036 wrap, and Android 12&#x27;s switch to prefer NTP. The bugs: the Zune&#x27;s infinite loop on day 366, Cloudflare&#x27;s negative duration on the 2017 leap second, Google&#x27;s leap smear, and the 2038 problem. Then the alarm itself, through setAlarmClock, Doze and the real time clock wake up. Discovery: why no networked clock can ever measure its own path asymmetry, why a leap smear hides inside ordinary crystal error, and where the magic number 68 years comes from.</p>
