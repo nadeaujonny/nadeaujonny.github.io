@@ -40,7 +40,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 2: The hidden computers</strong> · 69 min</summary>
+  <summary><strong>Episode 2: The hidden computers</strong> · 77 min</summary>
 
   <div>
   <p>The computers nobody sees: microcontrollers, real-time systems, the network inside a car, what happens when you press the brake pedal, medical implants, factory floors, traffic lights and spacecraft.</p>
