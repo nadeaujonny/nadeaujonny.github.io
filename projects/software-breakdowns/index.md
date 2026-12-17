@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 70 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 71 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 70 episodes so far, from what a computer is up to Google Maps, part 3: search and places.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 71 episodes so far, from what a computer is up to Car software and Apple CarPlay.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 70 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 71 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1140,6 +1140,22 @@ stack:
     <li><span>Five stars from two reviews</span><audio controls preload="none" src="clips/ep70-clip1-five-stars-from-two-reviews.mp3"></audio></li>
     <li><span>&quot;Busy, without knowing you&#x27;re there&quot;</span><audio controls preload="none" src="clips/ep70-clip2-busy-without-knowing-youre-there.mp3"></audio></li>
     <li><span>Why so many plumbers start with A</span><audio controls preload="none" src="clips/ep70-clip3-why-so-many-plumbers-start-with-a.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 71: Car software and Apple CarPlay</strong> · 45 min</summary>
+
+  <div>
+  <p>Press the brake pedal and messages fly across a network inside your car. Maya and Theo take apart the dozens of computers in a modern car: why there are so many, the engine&#x27;s air and fuel loop worked with real numbers, the battery computer in an electric car and how it guesses your percentage, and adaptive cruise control. Then the network that ties them together, CAN, worked bit by bit: how two computers resolve a collision without losing a message, a full frame, and reading engine speed from the diagnostic port. Then safety and security: airbag timing, the rules for safety critical code, the Toyota acceleration cases, the 2015 remote Jeep hack, keyless entry relay theft, and today&#x27;s defenses and regulations. Finally the dashboard: over the air updates, and a full trace of plugging in an iPhone and opening Maps with CarPlay, where your phone does the computing and the car becomes a screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep71-car-software-and-apple-carplay.mp3"></audio>
+  <p><a href="episodes/ep71-car-software-and-apple-carplay.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Who wins on the wire?</span><audio controls preload="none" src="clips/ep71-clip1-who-wins-on-the-wire.mp3"></audio></li>
+    <li><span>The Jeep on the highway</span><audio controls preload="none" src="clips/ep71-clip2-the-jeep-on-the-highway.mp3"></audio></li>
+    <li><span>Your phone is the car&#x27;s brain</span><audio controls preload="none" src="clips/ep71-clip3-your-phone-is-the-cars-brain.mp3"></audio></li>
   </ul>
   </div>
 </details>
