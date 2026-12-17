@@ -15,7 +15,7 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 60 episodes so far, from what a computer is up to paying with a card.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 60 episodes so far, from what a computer is up to Paying with a card.</p>
 </blockquote>
 
 <div>
@@ -72,7 +72,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 4: The internet, part 1: wires, radios and routes</strong> · 55 min</summary>
+  <summary><strong>Episode 4: The internet, part 1: wires, radios and routes</strong> · 63 min</summary>
 
   <div>
   <p>Packets, light in glass, the cables on the ocean floor, the last mile, addresses, how routers move a packet, BGP, and a message traced from Los Angeles to London.</p>
@@ -840,10 +840,10 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 52: Facebook, part 1</strong> · 36 min</summary>
+  <summary><strong>Episode 52: Facebook, part 1</strong> · 54 min</summary>
 
   <div>
-  <p>You like a friend&#x27;s hike photo, and a minute later they open it. Maya and Theo follow that one tap through the software that stores Facebook&#x27;s social graph. First, what a social graph is: people, photos, comments and places as dots, and every friendship, like and tag as a line. Then TAO, the graph store described in Facebook&#x27;s 2013 paper: objects and associations, shard numbers baked into every ID, two-way &quot;inverse&quot; lines, caches in follower and leader tiers, and one master region that takes all writes for a shard. Then the Scaling Memcache paper: pages that fetch over 500 items, delete messages sent from the database&#x27;s change log, leases that stop stale values and stampedes, and a small &quot;gutter&quot; pool of spare caches. Discoveries include why reads outnumber writes about 500 to 1, why adding one server can move 99% of cached data without consistent hashing, why one point of cache hit rate is a quarter of the database load, how a lease stops a slow reader from putting an old count back, why your friends have more friends than you, and why the world is about four and a half handshakes wide.</p>
+  <p>You like a friend&#x27;s hike photo, and a minute later they open it. Maya and Theo follow that one tap through the software that stores Facebook&#x27;s social graph. First, what a social graph is: people, photos, comments and places as dots, and every friendship, like and tag as a line. Then TAO, the graph store described in Facebook&#x27;s 2013 paper: objects and associations, shard numbers baked into every ID, two-way &quot;inverse&quot; lines, caches in follower and leader tiers, and one master region that takes all writes for a shard. Then the Scaling Memcache paper: pages that fetch over 500 items, delete messages sent from the database&#x27;s change log, leases that stop stale values and stampedes, and a small &quot;gutter&quot; pool of spare caches. Discoveries include why reads outnumber writes about 500 to 1, why adding one server can move 99% of cached data without consistent hashing, why one point of cache hit rate is a quarter of the database load, how a lease stops a slow reader from putting an old count back, why your friends have more friends than you, and why the world is about four and a half handshakes wide. This full-length edition adds the cache&#x27;s plumbing: mcrouter, gets sent over UDP and what happens to the ones that get dropped, and the incast problem with its sliding window. Then remote markers, half-written two-way lines repaired in the background, RAMP-TAO&#x27;s consistent reads, warming a cold cluster, the September 2010 outage and the feedback loop behind it, and the storage underneath: InnoDB pages, MyRocks, log-structured merge trees, compaction and Bloom filters.</p>
   <p><strong>Full episode</strong></p>
   <audio controls preload="none" src="episodes/ep52-facebook-part-1.mp3"></audio>
   <p><a href="episodes/ep52-facebook-part-1.mp3">Download the MP3</a></p>
