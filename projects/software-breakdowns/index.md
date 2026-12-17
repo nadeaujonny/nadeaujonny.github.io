@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 61 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 62 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 61 episodes so far, from what a computer is up to Zoom, part 2.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 62 episodes so far, from what a computer is up to Email, part 2.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 61 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 62 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -996,6 +996,22 @@ stack:
     <li><span>Rebuilding a lost packet with one extra</span><audio controls preload="none" src="clips/ep61-clip1-rebuilding-a-lost-packet-with-one-extra.mp3"></audio></li>
     <li><span>Two clocks that never agree</span><audio controls preload="none" src="clips/ep61-clip2-two-clocks-that-never-agree.mp3"></audio></li>
     <li><span>Why your voice stays clear when faces blur</span><audio controls preload="none" src="clips/ep61-clip3-why-your-voice-stays-clear-when-faces-blur.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 62: Email, part 2</strong> · 44 min</summary>
+
+  <div>
+  <p>A reply to your job application lands on your phone, and by the time you sit down it&#x27;s already marked read on your laptop. Maya and Theo go back inside email for everything part one skipped. What a message looks like byte by byte: headers, a tree of MIME parts held apart by a random boundary, quoted-printable and the &quot;=3D&quot; you sometimes see, encoded subjects, the single-dot line that ends a message and the 2023 SMTP smuggling bug. A DKIM check done for real, with canonicalization, a body hash and a textbook RSA signature you can verify on paper. Reading the trail of Received lines, bounce codes, retries and greylisting, and backscatter. How IMAP keeps devices in sync with numbers that only go up, push, JMAP, and why Gmail labels aren&#x27;t folders. Meeting invites as email, searching ten years of mail with posting lists, tracking pixels, the unsubscribe link that clicked itself, the reply-all storm, and what spam filters weigh besides words.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep62-email-part-2.mp3"></audio>
+  <p><a href="episodes/ep62-email-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The equals sign that breaks emails</span><audio controls preload="none" src="clips/ep62-clip1-the-equals-sign-that-breaks-emails.mp3"></audio></li>
+    <li><span>How a marketing email knows you opened it</span><audio controls preload="none" src="clips/ep62-clip2-how-a-marketing-email-knows-you-opened-it.mp3"></audio></li>
+    <li><span>The reply all storm</span><audio controls preload="none" src="clips/ep62-clip3-the-reply-all-storm.mp3"></audio></li>
   </ul>
   </div>
 </details>
