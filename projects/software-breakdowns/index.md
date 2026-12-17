@@ -152,7 +152,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 9: How databases work</strong> · 59 min</summary>
+  <summary><strong>Episode 9: How databases work</strong> · 68 min</summary>
 
   <div>
   <p>Tables and indexes, finding one row among billions, transactions, keeping copies in sync, splitting data across machines, caches, right versus fast, and tapping like on a photo.</p>
@@ -168,7 +168,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 10: Linux, part 1</strong> · 65 min</summary>
+  <summary><strong>Episode 10: Linux, part 1</strong> · 68 min</summary>
 
   <div>
   <p>A 1991 hobby project that now runs most of the world&#x27;s servers: where Linux came from, what&#x27;s inside the kernel, how thousands of strangers build it, trust, and one bug fix&#x27;s journey.</p>
@@ -184,7 +184,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 11: Linux, part 2</strong> · 66 min</summary>
+  <summary><strong>Episode 11: Linux, part 2</strong> · 71 min</summary>
 
   <div>
   <p>In March 2024 an engineer noticed that SSH logins on a test machine were half a second slow, and uncovered a back door planted in xz, a small compression library, by someone who spent years earning the role of maintainer. It had reached the test versions of Linux distributions but not the stable ones. Maya and Theo use that story to explain what a Linux distribution really is: packages, dependencies, dpkg and APT, signed archives that let any mirror serve files safely, and Debian&#x27;s unstable, testing and stable branches. Then the people and businesses: Debian&#x27;s constitution and social contract, Red Hat&#x27;s red hat and its billion-dollar subscription model, the CentOS saga and its successors, Ubuntu&#x27;s bug number one, Arch and the Steam Deck. Then where Linux actually runs: more than 60% of Azure&#x27;s customer cores, KVM, containers, all 500 of the fastest supercomputers, thousands of Starlink satellites, and a helicopter on Mars. Finally Android, the biggest Linux of all, and why phones used to wait up to 18 months for kernel fixes. The traced action follows one &quot;sudo apt update&quot; and &quot;sudo apt upgrade&quot; on an Ubuntu server from the mirror to the reboot.</p>
@@ -200,7 +200,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 12: Windows, part 1</strong> · 51 min</summary>
+  <summary><strong>Episode 12: Windows, part 1</strong> · 58 min</summary>
 
   <div>
   <p>Why does a work computer make you press Control, Alt, Delete before you can sign in? The answer starts with an IBM engineer&#x27;s restart shortcut in 1981 and ends inside the Windows kernel, where only trusted code can catch those three keys. Maya and Theo open up Windows NT, the system behind Windows 10 and 11: how a team led by Dave Cutler built a brand new kernel after leaving Digital Equipment Corporation, how kernel mode and user mode keep programs apart, why Windows keeps its system call numbers secret while Linux promises never to change them, and how everything in Windows is an object behind a handle. Then a tour of Task Manager, the NTFS file system and its hidden download tags, drivers and the blue screen, what really happened inside the CrowdStrike outage, and how Microsoft is now moving security software out of the kernel. Finally, the registry: hives, keys, and why the files are named after bees. The traced action follows a game controller from the moment you plug it into a USB port until it works in your game.</p>
@@ -216,7 +216,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 13: Windows, part 2</strong> · 50 min</summary>
+  <summary><strong>Episode 13: Windows, part 2</strong> · 57 min</summary>
 
   <div>
   <p>On June 24, 2026, a certificate made in 2011 and stored in the firmware of a huge number of Windows PCs expired, and nothing visible happened, because of years of quiet work. Maya and Theo use that day to open up everything around the Windows kernel: Secure Boot&#x27;s chain of trust and its four firmware lists, the BlackLotus bootkit, the TPM chip and how measured boot lets BitLocker unlock your disk only if nothing was tampered with, and why Windows 11 refused to install on so many computers. Then Patch Tuesday: why it started in 2003, Exploit Wednesday, where 1,130 bugs a year come from, what is actually inside a cumulative update, why updates need a restart, and how hotpatching can skip most of them. Finally, the compatibility promise: the special code Windows 95 ran just for SimCity, shims and version lies, a Windows 95 memory manager still inside Windows 11, and why the 64-bit system files live in a folder called System32. The traced action follows one Patch Tuesday update on one laptop, from Microsoft&#x27;s release to your desktop.</p>
@@ -232,7 +232,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 14: iOS, part 1</strong> · 45 min</summary>
+  <summary><strong>Episode 14: iOS, part 1</strong> · 49 min</summary>
 
   <div>
   <p>Raise a locked iPhone and it opens in under a second, after a tiny projector maps your face with invisible dots and a separate computer inside the chip decides whether it&#x27;s you. Maya and Theo follow the iPhone&#x27;s walls from the bottom up. The boot chain: a Boot ROM that can never be changed, every stage checking Apple&#x27;s signature on the next, why you can&#x27;t reinstall old iOS versions, and checkm8, the 2019 bug in that unchangeable code that could never be patched. The Secure Enclave: its own processor and tiny L4-based operating system, a key that even Apple doesn&#x27;t know, the math behind &quot;more than five and a half years&quot; to guess a passcode, the escalating delays, and why the 2016 San Bernardino case turned on a phone that didn&#x27;t have one. Data Protection: a fresh key for every file and four classes that decide what can be read while the phone is locked. Then the sandbox and code signing, and the zero-click attack that built a tiny computer out of logic gates inside an image, plus Apple&#x27;s answers, from BlastDoor and Lockdown Mode to Memory Integrity Enforcement on iPhone 17. The traced action follows one Face ID unlock and one tap on Notes, from the infrared camera to the flash chip.</p>
