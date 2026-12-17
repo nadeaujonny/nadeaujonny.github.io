@@ -1105,11 +1105,8 @@ stack:
   <p><a href="episodes/ep68-google-maps-part-1-the-map.mp3">Download the MP3</a></p>
   <p><strong>Short clips</strong></p>
   <ul class="podcast-clips">
-    <li><span>a</span><audio controls preload="none" src="clips/ep68-clip1-a.mp3"></audio></li>
     <li><span>Why is Greenland so huge?</span><audio controls preload="none" src="clips/ep68-clip1-why-is-greenland-so-huge.mp3"></audio></li>
     <li><span>A trillion squares</span><audio controls preload="none" src="clips/ep68-clip2-a-trillion-squares.mp3"></audio></li>
-    <li><span>b</span><audio controls preload="none" src="clips/ep68-clip2-b.mp3"></audio></li>
-    <li><span>c</span><audio controls preload="none" src="clips/ep68-clip3-c.mp3"></audio></li>
     <li><span>Reading house numbers</span><audio controls preload="none" src="clips/ep68-clip3-reading-house-numbers.mp3"></audio></li>
   </ul>
   </div>
