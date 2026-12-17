@@ -904,7 +904,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 56: Barcodes and scanners</strong> · 19 min</summary>
+  <summary><strong>Episode 56: Barcodes and scanners</strong> · 42 min</summary>
 
   <div>
   <p>You slide a box of cereal across the checkout, and it beeps. Maya and Theo start a new stretch of the series, on stores, restaurants and money, with the stripes on almost everything you buy. From the first scan in 1974 to what the twelve digits actually say (a number, not a price), how a check digit catches every single wrong digit, how ninety-five thin columns encode a code, and how laser and camera scanners turn light into widths. Then QR codes: finder squares, versions, masks, and Reed-Solomon error correction. Discoveries include working out a check digit with a pencil, how a scanner reads a barcode upside down, how the European code hides a thirteenth digit, why the beep waits for a second read, and why a QR code with a logo in the middle still scans.</p>
@@ -913,9 +913,9 @@ stack:
   <p><a href="episodes/ep56-barcodes-and-scanners.mp3">Download the MP3</a></p>
   <p><strong>Short clips</strong></p>
   <ul class="podcast-clips">
-    <li><span>the-barcodes-mistake-detector</span><audio controls preload="none" src="clips/ep56-clip1-the-barcodes-mistake-detector.mp3"></audio></li>
-    <li><span>reading-a-barcode-upside-down</span><audio controls preload="none" src="clips/ep56-clip2-reading-a-barcode-upside-down.mp3"></audio></li>
-    <li><span>why-a-qr-code-survives-a-logo</span><audio controls preload="none" src="clips/ep56-clip3-why-a-qr-code-survives-a-logo.mp3"></audio></li>
+    <li><span>The barcode&#x27;s mistake detector</span><audio controls preload="none" src="clips/ep56-clip1-the-barcodes-mistake-detector.mp3"></audio></li>
+    <li><span>Reading a barcode upside down</span><audio controls preload="none" src="clips/ep56-clip2-reading-a-barcode-upside-down.mp3"></audio></li>
+    <li><span>Why a QR code survives a logo</span><audio controls preload="none" src="clips/ep56-clip3-why-a-qr-code-survives-a-logo.mp3"></audio></li>
   </ul>
   </div>
 </details>
