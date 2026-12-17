@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 64 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 65 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 64 episodes so far, from what a computer is up to Banks, part 2: money leaving the building.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 65 episodes so far, from what a computer is up to Subscriptions and billing.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 64 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 65 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1044,6 +1044,22 @@ stack:
     <li><span>Ninety four characters to a line</span><audio controls preload="none" src="clips/ep64-clip1-ninety-four-characters-to-a-line.mp3"></audio></li>
     <li><span>Where a thousand dollars goes</span><audio controls preload="none" src="clips/ep64-clip2-where-a-thousand-dollars-goes.mp3"></audio></li>
     <li><span>The typo that saved twenty million</span><audio controls preload="none" src="clips/ep64-clip3-the-typo-that-saved-twenty-million.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 65: Subscriptions and billing</strong> · 45 min</summary>
+
+  <div>
+  <p>At one minute past midnight a computer decides you owe fifteen forty nine, writes an invoice, works out tax for your street, tries your expired card, fixes it and tries again. Maya and Theo open up subscription billing. A subscription as a state machine with a calendar, why January 31 is a trap, midnight in which time zone, and the scheduler that renews millions of subscriptions safely with idempotency keys and gapless invoice numbers. Charging you while you sleep: merchant initiated transactions, network tokens and card updaters, soft and hard declines, retry rules, and what failed payments cost. The math: proration worked to the cent, the missing cent from rounding, graduated versus volume tiers, currencies without cents, prices ending in 99, and US sales tax down to the rooftop after South Dakota v. Wayfair, plus EU VAT on digital services. Free trials and card fingerprints, raising prices on a million people, seats and family plans, app store billing, cancellation laws, chargebacks, and how an annual plan becomes revenue one month at a time.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep65-subscriptions-and-billing.mp3"></audio>
+  <p><a href="episodes/ep65-subscriptions-and-billing.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>When is February 31?</span><audio controls preload="none" src="clips/ep65-clip1-when-is-february-31.mp3"></audio></li>
+    <li><span>The card that renewed itself</span><audio controls preload="none" src="clips/ep65-clip2-the-card-that-renewed-itself.mp3"></audio></li>
+    <li><span>The missing cent</span><audio controls preload="none" src="clips/ep65-clip3-the-missing-cent.mp3"></audio></li>
   </ul>
   </div>
 </details>
