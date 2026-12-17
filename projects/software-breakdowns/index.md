@@ -920,7 +920,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 57: The grocery checkout</strong> · 15 min</summary>
+  <summary><strong>Episode 57: The grocery checkout</strong> · 50 min</summary>
 
   <div>
   <p>The scanner sends the store a twelve digit number, and nothing else. Maya and Theo follow it into the checkout software: the item file that turns it into a name, a price and a tax category, why the shelf tag and the register sometimes disagree, the produce code 4011, the deli sticker that carries its own price, why the order of discounts changes your total, why self checkout weighs everything, and what still works when the store&#x27;s internet goes down.</p>
