@@ -664,7 +664,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 41: Messaging and WhatsApp</strong> · 51 min</summary>
+  <summary><strong>Episode 41: Messaging and WhatsApp</strong> · 56 min</summary>
 
   <div>
   <p>You text &quot;running late, ten minutes&quot; and watch two gray ticks turn blue. Maya and Theo start with the plain text message: Friedhelm Hillebrand&#x27;s 160 characters, the spare room in the phone network&#x27;s signaling channel, and store-and-forward message centers. Then they follow a WhatsApp message: an always-open encrypted line to servers built on Erlang, the three ticks, and the Signal Protocol, with keys made in advance, four Diffie-Hellman handshakes, and two ratchets that give every message its own key. Plus photos, sender keys for groups, multiple devices, the 60-digit security code, key transparency, what encryption doesn&#x27;t hide, Signal&#x27;s post-quantum triple ratchet, and end-to-end encrypted RCS between iPhone and Android. Discoveries: the emoji that costs ninety characters, two million phones on one computer, why four handshakes, the thief in the middle of a conversation, the price of leaving a big group, and whether the security code is fair.</p>
@@ -824,7 +824,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 51: Instagram</strong> · 44 min</summary>
+  <summary><strong>Episode 51: Instagram</strong> · 48 min</summary>
 
   <div>
   <p>You share a photo of your dinner, and hours later a friend scrolls past it. Maya and Theo follow that photo through Instagram. In 2011, fourteen million people used an app run by three engineers on rented Amazon servers, with Django, sharded PostgreSQL, Redis feeds and a Gearman queue copying each post into followers&#x27; feeds. Then the clever 64-bit photo number that Instagram&#x27;s database makes for itself: 41 bits of time, 13 bits of shard and 10 bits of sequence. Then Facebook&#x27;s Haystack paper, which packs photos into 100 GB files so a read takes one disk operation. Then Adam Mosseri&#x27;s 2021 explainer on how Feed, Stories, Explore and Reels each rank posts. Discoveries include why the uploaded photo keeps under a tenth of your pixels, why extra small copies are almost free, why &quot;41 years&quot; of IDs is really about 70, a worked example in Instagram&#x27;s own post that&#x27;s off by more than ten times, how Haystack&#x27;s memory trick saves over 50× in RAM, why missing most of your feed is about time rather than software, why a raw &quot;watched to the end&quot; score favors very short reels, and why a small account will often see a post do half as well as usual purely by chance.</p>
