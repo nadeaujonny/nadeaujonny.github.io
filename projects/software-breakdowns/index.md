@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 57 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 58 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 57 episodes so far, from what a computer is up to the grocery checkout.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 58 episodes so far, from what a computer is up to inventory and the supply chain.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 57 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 58 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -932,6 +932,22 @@ stack:
     <li><span>&quot;Same box, two prices&quot;</span><audio controls preload="none" src="clips/ep57-clip1-same-box-two-prices.mp3"></audio></li>
     <li><span>Unexpected item in the bagging area</span><audio controls preload="none" src="clips/ep57-clip2-unexpected-item-in-the-bagging-area.mp3"></audio></li>
     <li><span>The deli sticker hides the price</span><audio controls preload="none" src="clips/ep57-clip3-the-deli-sticker-hides-the-price.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 58: Inventory and the supply chain</strong> · 49 min</summary>
+
+  <div>
+  <p>How a store knows what&#x27;s on its shelves, and how it decides what to order: perpetual inventory and why the computer&#x27;s count drifts (phantom inventory), cycle counts, reorder points and safety stock worked out by hand, forecasting with Croston&#x27;s method, the bullwhip effect, how much bread to bake, EDI purchase orders, distribution centers, cross-docking and pallet labels.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep58-inventory-and-supply-chain.mp3"></audio>
+  <p><a href="episodes/ep58-inventory-and-supply-chain.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Phantom inventory</span><audio controls preload="none" src="clips/ep58-clip1-phantom-inventory.mp3"></audio></li>
+    <li><span>The bullwhip effect</span><audio controls preload="none" src="clips/ep58-clip2-the-bullwhip-effect.mp3"></audio></li>
+    <li><span>How much bread to bake</span><audio controls preload="none" src="clips/ep58-clip3-how-much-bread-to-bake.mp3"></audio></li>
   </ul>
   </div>
 </details>
