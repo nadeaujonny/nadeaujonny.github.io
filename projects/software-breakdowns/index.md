@@ -344,7 +344,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 21: Programming languages and compilers</strong> · 47 min</summary>
+  <summary><strong>Episode 21: Programming languages and compilers</strong> · 50 min</summary>
 
   <div>
   <p>Type 2 + 3 × 4 into a calculator and you get 14, not 20. That tiny act of parsing is the first step of every compiler on Earth. Maya and Theo open up programming languages and compilers: what a language really is, from Grace Hopper&#x27;s A-0 and FORTRAN to Rust and TypeScript; how a compiler lexes, parses, type checks, lowers to SSA form, optimizes and colors a graph to fit values into registers; and how undefined behavior lets a C compiler delete your safety check. Then the code that compiles itself while it runs: V8&#x27;s four tiers, Ignition, Sparkplug, Maglev and TurboFan, speculation, guards and deoptimization, and Python&#x27;s new copy and patch JIT. Finally, trust: the random program generator that found more than 325 bugs in GCC and LLVM, the proven compiler CompCert that had none in its proven part, Alive2&#x27;s solver that checks each optimization, and Ken Thompson&#x27;s 1984 lecture on a back door that lives in no source code at all. The traced action follows one shopping cart total from JavaScript text to tuned machine code.</p>
@@ -360,7 +360,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 22: How software gets built and shipped</strong> · 46 min</summary>
+  <summary><strong>Episode 22: How software gets built and shipped</strong> · 49 min</summary>
 
   <div>
   <p>Your phone updated some apps overnight and you never noticed. On July 19, 2024, one small update crashed about 8.5 million Windows machines and stopped airports. Maya and Theo follow software from a developer&#x27;s keyboard to a billion devices: how Git stores every version as objects named by their own fingerprints, why a branch is almost nothing, and how a three way merge works; Google&#x27;s single repository of about two billion lines; code review, unit tests, continuous integration, build graphs and caches; why almost 16% of Google&#x27;s tests were flaky and what three failures in a row really proves; git bisect as binary search over history. Then shipping: signing, app review, Apple&#x27;s 1, 2, 5, 10, 20, 50, 100% phased release and the napkin math of how small a canary can be; canaries, blue green deploys and feature flags; Knight Capital&#x27;s $460 million in forty five minutes from one reused flag and one missed server; and the CrowdStrike outage, read from the company&#x27;s own root cause report: twenty one fields expected, twenty supplied, and a wildcard that hid it for months. The traced action follows one bus app time zone fix all the way to your phone.</p>
@@ -376,7 +376,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 23: Touch screens</strong> · 52 min</summary>
+  <summary><strong>Episode 23: Touch screens</strong> · 55 min</summary>
 
   <div>
   <p>You flick a recipe up the screen with flour on your thumb and a drop of water on the glass, and only the thumb counts. Maya and Theo trace that one flick from the electric field above the glass to the page coasting to a stop. How a grounded finger changes capacitance through glass; self capacitance versus mutual capacitance, ghost points, and rows plus columns versus rows times columns; how a centroid finds your thumb to a fraction of a millimeter; the history from E. A. Johnson&#x27;s 1965 article and CERN&#x27;s 1970s control room screens to PLATO IV&#x27;s light beams, Elographics&#x27; resistive screens, Toronto&#x27;s multi-touch work and FingerWorks. Inside the touch controller: baselines, charger noise and frequency hopping, why floating water drops vanish in self capacitance mode, palm rejection, two thresholds, and matching fingers frame to frame. Then the operating system: Linux multi-touch events, Android&#x27;s exact numbers (8 dp of touch slop, 100 ms tap timeout, 500 ms long press in the source we read), gesture recognizers, velocity fitting, and the iPhone fling law: a flick coasts about half a second of its release speed. Finally latency and accuracy: people can notice a few milliseconds when dragging while 2014 tablets ran 65 to 120 ms, predicted touches and their error, Fitts&#x27;s law, and research showing the fat finger problem is mostly a consistent offset.</p>
