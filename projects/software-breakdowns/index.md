@@ -88,7 +88,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 5: The internet, part 2: names, padlocks and the web</strong> · 51 min</summary>
+  <summary><strong>Episode 5: The internet, part 2: names, padlocks and the web</strong> · 60 min</summary>
 
   <div>
   <p>DNS and how a lookup works, TCP, the padlock (TLS), the web itself, content delivery networks, and everything that happens when you type a web address.</p>
@@ -104,7 +104,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 6: The kernel: the program that runs the programs</strong> · 66 min</summary>
+  <summary><strong>Episode 6: The kernel: the program that runs the programs</strong> · 70 min</summary>
 
   <div>
   <p>Why a kernel exists, how it shares time and memory between programs, the wall between apps and the hardware, and one key press traced through the operating system.</p>
