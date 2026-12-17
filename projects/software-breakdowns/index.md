@@ -424,7 +424,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 26: Wi-Fi</strong> · 47 min</summary>
+  <summary><strong>Episode 26: Wi-Fi</strong> · 52 min</summary>
 
   <div>
   <p>Your phone sits on the kitchen counter loading a recipe while the microwave runs, and somehow the page still arrives. Maya and Theo trace that one page load through Wi-Fi. The radio: the 1985 FCC decision that opened unlicensed bands, NCR and AT&amp;T&#x27;s WaveLAN, and the 802.11 standards from 2 Mbps in 1997 to Wi-Fi 7. Bands and wavelengths, overlapping 2.4 GHz channels and why 1, 6 and 11 are the ones to use. Finding a network: beacons every 102.4 ms, probe requests and MAC randomization. Joining with a password: the 4096-round key from your passphrase, the four-way handshake, the KRACK attack, and WPA3&#x27;s SAE and Dragonblood. Sharing the air: CSMA/CA, backoff windows, acknowledgments, the hidden node problem, and how Wi-Fi 6 lets the router schedule many devices at once with OFDMA. How Wi-Fi got fast: OFDM subcarriers, QAM, MIMO, Wi-Fi 6 and 7, and rate adaptation. Discovery: why each new top speed only works in a smaller circle, why 6 GHz reaches about 40% as far as 2.4 GHz, how collision odds grow with crowds, and why faster radios make overhead a bigger share of every packet.</p>
@@ -440,7 +440,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 27: Routers and modems</strong> · 59 min</summary>
+  <summary><strong>Episode 27: Routers and modems</strong> · 63 min</summary>
 
   <div>
   <p>The internet is down, so you pull the plug on the box in the hallway, count to thirty and plug it back in. Maya and Theo trace those two minutes of blinking lights. The modem: DOCSIS on cable (shared channels, the headend&#x27;s upstream schedule, ranging, and the config file your modem downloads to learn what you paid for), GPON on fiber (one fiber split 32 ways, 125 µs frames, equalization delay) and VDSL2 on copper (thousands of tones, bit loading, vectoring). The router: a small Linux computer, and how the Linksys WRT54G and the GPL led to OpenWrt. DHCP&#x27;s discover, offer, request, acknowledge, the magic cookie, and renewing at half the lease. NAT from RFC 1631 in 1994 to carrier-grade NAT and the 100.64.0.0/10 block, connection tracking timeouts, hole punching and hairpinning, and IPv6 prefix delegation. Then the hard jobs: bufferbloat and CoDel&#x27;s 5 ms target, FQ-CoDel, the 2016 attack that knocked about 900,000 Deutsche Telekom customers offline, and VPNFilter, the malware that made the FBI tell everyone to reboot their routers. Discovery: why ranging on fiber is impossible to skip, a half-lease rule for DHCP outages, what 5 ms means in packets, and how Little&#x27;s law sizes a NAT table.</p>
