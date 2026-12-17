@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 67 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 68 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 67 episodes so far, from what a computer is up to Bitcoin.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 68 episodes so far, from what a computer is up to Google Maps, part 1: the map.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 67 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 68 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1092,6 +1092,25 @@ stack:
     <li><span>The block that made 184 billion bitcoin</span><audio controls preload="none" src="clips/ep67-clip1-the-block-that-made-184-billion-bitcoin.mp3"></audio></li>
     <li><span>Twelve words</span><audio controls preload="none" src="clips/ep67-clip2-twelve-words.mp3"></audio></li>
     <li><span>Why six confirmations?</span><audio controls preload="none" src="clips/ep67-clip3-why-six-confirmations.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 68: Google Maps, part 1: the map</strong> · 45 min</summary>
+
+  <div>
+  <p>Open Google Maps and your block appears in a second. Maya and Theo take apart the map itself, the first of three episodes on Google Maps. Where map data comes from: satellites, airplanes, Street View cars with lidar, government records and millions of edits, and how a pipeline weighs sources that disagree. Why a map is a database of points, lines and polygons, why roads are also a graph, and how an address becomes a dot. Then the math: why no flat map can be perfect, the Web Mercator formula worked for Los Angeles City Hall, why the map stops at 85 degrees, and the tile pyramid where every zoom multiplies the squares by four. Finally, vector tiles encoded number by number, Google&#x27;s polyline format, how a phone turns shapes into triangles, why labels are the hardest part, and a full trace of opening the app at City Hall.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep68-google-maps-part-1-the-map.mp3"></audio>
+  <p><a href="episodes/ep68-google-maps-part-1-the-map.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>a</span><audio controls preload="none" src="clips/ep68-clip1-a.mp3"></audio></li>
+    <li><span>Why is Greenland so huge?</span><audio controls preload="none" src="clips/ep68-clip1-why-is-greenland-so-huge.mp3"></audio></li>
+    <li><span>A trillion squares</span><audio controls preload="none" src="clips/ep68-clip2-a-trillion-squares.mp3"></audio></li>
+    <li><span>b</span><audio controls preload="none" src="clips/ep68-clip2-b.mp3"></audio></li>
+    <li><span>c</span><audio controls preload="none" src="clips/ep68-clip3-c.mp3"></audio></li>
+    <li><span>Reading house numbers</span><audio controls preload="none" src="clips/ep68-clip3-reading-house-numbers.mp3"></audio></li>
   </ul>
   </div>
 </details>
