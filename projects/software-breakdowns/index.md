@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 69 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 70 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 69 episodes so far, from what a computer is up to Google Maps, part 2: directions and traffic.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 70 episodes so far, from what a computer is up to Google Maps, part 3: search and places.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 69 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 70 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1124,6 +1124,22 @@ stack:
     <li><span>Ninety nine phones in a wagon</span><audio controls preload="none" src="clips/ep69-clip1-ninety-nine-phones-in-a-wagon.mp3"></audio></li>
     <li><span>Twenty minutes at a café</span><audio controls preload="none" src="clips/ep69-clip2-twenty-minutes-at-a-café.mp3"></audio></li>
     <li><span>Routing a continent in a millisecond</span><audio controls preload="none" src="clips/ep69-clip3-routing-a-continent-in-a-millisecond.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 70: Google Maps, part 3: search and places</strong> · 46 min</summary>
+
+  <div>
+  <p>Type &quot;coffee&quot; outside Los Angeles City Hall and a ranked list appears with ratings, hours and how busy each place is. Maya and Theo finish the Google Maps series with the places on the map. How more than 200 million listings are gathered, how owners are verified, and how three listings for one café get merged, with name matching worked by hand. Autocomplete, reading addresses from the US to Japan, finding candidates near you, and the three ranking factors Google names: relevance, distance and prominence. A fair rating with a Bayesian average, opening hours and the robot that called businesses, popular times with differential privacy worked with real noise, and the fight against fake reviews. Then the camera: how Live View finds you by matching buildings to Street View, indoor maps and the barometer that knows your floor, and the full trace from first keystroke to the café door.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep70-google-maps-part-3-search-and-places.mp3"></audio>
+  <p><a href="episodes/ep70-google-maps-part-3-search-and-places.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Five stars from two reviews</span><audio controls preload="none" src="clips/ep70-clip1-five-stars-from-two-reviews.mp3"></audio></li>
+    <li><span>&quot;Busy, without knowing you&#x27;re there&quot;</span><audio controls preload="none" src="clips/ep70-clip2-busy-without-knowing-youre-there.mp3"></audio></li>
+    <li><span>Why so many plumbers start with A</span><audio controls preload="none" src="clips/ep70-clip3-why-so-many-plumbers-start-with-a.mp3"></audio></li>
   </ul>
   </div>
 </details>
