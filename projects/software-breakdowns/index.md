@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 68 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 69 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 68 episodes so far, from what a computer is up to Google Maps, part 1: the map.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 69 episodes so far, from what a computer is up to Google Maps, part 2: directions and traffic.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 68 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 69 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1108,6 +1108,22 @@ stack:
     <li><span>Why is Greenland so huge?</span><audio controls preload="none" src="clips/ep68-clip1-why-is-greenland-so-huge.mp3"></audio></li>
     <li><span>A trillion squares</span><audio controls preload="none" src="clips/ep68-clip2-a-trillion-squares.mp3"></audio></li>
     <li><span>Reading house numbers</span><audio controls preload="none" src="clips/ep68-clip3-reading-house-numbers.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 69: Google Maps, part 2: directions and traffic</strong> · 44 min</summary>
+
+  <div>
+  <p>In 2020 an artist pulled a wagon of 99 phones down an empty Berlin street and Google Maps showed a traffic jam. Maya and Theo explain why, in part two of three on Google Maps. Dijkstra&#x27;s 1956 shortest path algorithm worked step by step on a six place map, the heap that makes it fast, searching from both ends, and A star. Then the ideas behind continental routing in under a millisecond: contraction hierarchies with a node contracted by hand, customizable route planning for live traffic, hub labels, turn costs, time dependent roads, alternatives and eco friendly routing. Transit gets its own section, from the GTFS format Google built with Portland&#x27;s TriMet to round based routing. Then traffic: map matching with a hidden Markov model, speeds from phone pings, privacy, blending live and historical data, and graph neural networks for arrival times. Finally a full trace from Los Angeles City Hall to the Santa Monica Pier at 5 p.m.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep69-google-maps-part-2-directions-and-traffic.mp3"></audio>
+  <p><a href="episodes/ep69-google-maps-part-2-directions-and-traffic.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Ninety nine phones in a wagon</span><audio controls preload="none" src="clips/ep69-clip1-ninety-nine-phones-in-a-wagon.mp3"></audio></li>
+    <li><span>Twenty minutes at a café</span><audio controls preload="none" src="clips/ep69-clip2-twenty-minutes-at-a-café.mp3"></audio></li>
+    <li><span>Routing a continent in a millisecond</span><audio controls preload="none" src="clips/ep69-clip3-routing-a-continent-in-a-millisecond.mp3"></audio></li>
   </ul>
   </div>
 </details>
