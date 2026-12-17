@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 71 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 72 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 71 episodes so far, from what a computer is up to Car software and Apple CarPlay.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 72 episodes so far, from what a computer is up to Traffic lights.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 71 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 72 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1156,6 +1156,22 @@ stack:
     <li><span>Who wins on the wire?</span><audio controls preload="none" src="clips/ep71-clip1-who-wins-on-the-wire.mp3"></audio></li>
     <li><span>The Jeep on the highway</span><audio controls preload="none" src="clips/ep71-clip2-the-jeep-on-the-highway.mp3"></audio></li>
     <li><span>Your phone is the car&#x27;s brain</span><audio controls preload="none" src="clips/ep71-clip3-your-phone-is-the-cars-brain.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 72: Traffic lights</strong> · 45 min</summary>
+
+  <div>
+  <p>A light turns green at eleven at night, just for you. How did it know? Maya and Theo take apart the computer in the cabinet on the corner: the loop of wire in the road, the eight phase dual ring structure that makes conflicting greens impossible to schedule, and the independent conflict monitor that forces flashing red when anything goes wrong. Then the math, worked with real numbers: the 1960 yellow light formula, all red time, pedestrian crossing time, how long a queue takes to clear, and Webster&#x27;s formula for cycle length. Then the city: green waves and offsets, Los Angeles&#x27;s ATSAC, adaptive systems like SCOOT and SCATS, Google&#x27;s Project Green Light, emergency vehicle preemption, and the 2014 Michigan study that took over a hundred signals from a laptop. Plus the flashing yellow arrow, LED lights in snow, right on red, roundabouts, and lights that talk to cars. Finally, a full trace of one car waking a sleeping side street signal.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep72-traffic-lights.mp3"></audio>
+  <p><a href="episodes/ep72-traffic-lights.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Where your yellow comes from</span><audio controls preload="none" src="clips/ep72-clip1-where-your-yellow-comes-from.mp3"></audio></li>
+    <li><span>The box that watches the lights</span><audio controls preload="none" src="clips/ep72-clip2-the-box-that-watches-the-lights.mp3"></audio></li>
+    <li><span>How long a queue takes to clear</span><audio controls preload="none" src="clips/ep72-clip3-how-long-a-queue-takes-to-clear.mp3"></audio></li>
   </ul>
   </div>
 </details>
