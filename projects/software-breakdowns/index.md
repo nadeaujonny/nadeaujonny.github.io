@@ -888,7 +888,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 55: Snapchat</strong> · 20 min</summary>
+  <summary><strong>Episode 55: Snapchat</strong> · 45 min</summary>
 
   <div>
   <p>You send a Snap, your friend opens it, and it&#x27;s gone. Gone from where, exactly? Maya and Theo follow one Snap from your camera to Snap&#x27;s servers to your friend&#x27;s phone and find every place it has to be deleted from. Then the camera: how a lens finds your face, marks points on it, fits a 3D model and draws dog ears that move with you, thirty times a second. Discoveries include why deleted isn&#x27;t erased, how the screenshot notice works and what it can&#x27;t stop, how a twenty-four-hour Story actually expires, why a disappearing message service has to delete billions of things a day, the 33 millisecond budget behind every frame, and the difference between detecting a face and recognizing one.</p>
@@ -897,9 +897,9 @@ stack:
   <p><a href="episodes/ep55-snapchat.mp3">Download the MP3</a></p>
   <p><strong>Short clips</strong></p>
   <ul class="podcast-clips">
-    <li><span>where-does-a-disappearing-photo-go</span><audio controls preload="none" src="clips/ep55-clip1-where-does-a-disappearing-photo-go.mp3"></audio></li>
-    <li><span>dog-ears-in-33-milliseconds</span><audio controls preload="none" src="clips/ep55-clip2-dog-ears-in-33-milliseconds.mp3"></audio></li>
-    <li><span>detecting-isnt-recognizing</span><audio controls preload="none" src="clips/ep55-clip3-detecting-isnt-recognizing.mp3"></audio></li>
+    <li><span>Where does a disappearing photo go</span><audio controls preload="none" src="clips/ep55-clip1-where-does-a-disappearing-photo-go.mp3"></audio></li>
+    <li><span>Dog ears in 33 milliseconds</span><audio controls preload="none" src="clips/ep55-clip2-dog-ears-in-33-milliseconds.mp3"></audio></li>
+    <li><span>Detecting isn&#x27;t recognizing</span><audio controls preload="none" src="clips/ep55-clip3-detecting-isnt-recognizing.mp3"></audio></li>
   </ul>
   </div>
 </details>
