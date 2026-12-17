@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 72 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 73 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 72 episodes so far, from what a computer is up to Traffic lights.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 73 episodes so far, from what a computer is up to Self-driving cars, part 1: seeing and knowing where you are.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 72 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 73 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1172,6 +1172,22 @@ stack:
     <li><span>Where your yellow comes from</span><audio controls preload="none" src="clips/ep72-clip1-where-your-yellow-comes-from.mp3"></audio></li>
     <li><span>The box that watches the lights</span><audio controls preload="none" src="clips/ep72-clip2-the-box-that-watches-the-lights.mp3"></audio></li>
     <li><span>How long a queue takes to clear</span><audio controls preload="none" src="clips/ep72-clip3-how-long-a-queue-takes-to-clear.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 73: Self-driving cars, part 1: seeing and knowing where you are</strong> · 46 min</summary>
+
+  <div>
+  <p>At two in the morning, a robotaxi spots a person in a black jacket sixty meters away, in the dark, before any human could. Maya and Theo take apart how a self-driving car sees and how it knows where it is. First the levels of automation and the history, from the DARPA desert races to Waymo&#x27;s driverless rides. Then the sensors, each worked with real numbers: lidar timing light to the nanosecond, why the color of the laser matters for eye safety, radar chirps and the Doppler shift, and why one pixel of stereo camera error can mean fifteen meters. Then perception: neural networks that draw 3D boxes, the bird&#x27;s eye view, occupancy for things nobody labeled, and a Kalman filter fusing radar with prediction, worked by hand. Then localization: why GPS isn&#x27;t enough, why motion sensors drift eighteen meters in a minute, and matching laser scans to a map made in advance. Finally, a traced action: a ball rolls into the street, followed from photons to a tracked object in a tenth of a second.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep73-self-driving-cars-part-1.mp3"></audio>
+  <p><a href="episodes/ep73-self-driving-cars-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Four hundred nanoseconds</span><audio controls preload="none" src="clips/ep73-clip1-four-hundred-nanoseconds.mp3"></audio></li>
+    <li><span>&quot;One pixel, fifteen meters&quot;</span><audio controls preload="none" src="clips/ep73-clip2-one-pixel-fifteen-meters.mp3"></audio></li>
+    <li><span>Eighteen meters in a minute</span><audio controls preload="none" src="clips/ep73-clip3-eighteen-meters-in-a-minute.mp3"></audio></li>
   </ul>
   </div>
 </details>
