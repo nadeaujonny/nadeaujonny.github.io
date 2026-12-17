@@ -248,7 +248,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 15: iOS, part 2</strong> · 47 min</summary>
+  <summary><strong>Episode 15: iOS, part 2</strong> · 50 min</summary>
 
   <div>
   <p>It&#x27;s two in the morning, your phone is face down, and the messaging app hasn&#x27;t run for hours. So how does a message still light up your lock screen? Maya and Theo follow an iPhone app&#x27;s whole life. First the pipeline: what&#x27;s actually inside an app, Xcode and Swift compiling to ARM, code signing, TestFlight&#x27;s ten thousand testers, and App Review, where Apple says almost one submission in four was rejected in 2025, most often for crashes and placeholder text. Then privacy labels, the tracking pop-up that shook the ad industry, in-app purchases, and how an update rolls out to one percent of people on day one. Part two is memory: why apps get frozen, how iOS compresses what&#x27;s idle, and jetsam, the system that throws apps overboard when memory runs out, plus why swiping apps away usually doesn&#x27;t save battery. Part three is the battery and heat budget: the strict rules for background work, performance and efficiency cores, the radio&#x27;s tail, thermal states, and the 2017 battery throttling story. Part four is the Apple Push Notification service: one connection for the whole phone, device tokens, priorities, the 4 KB limit, and the tiny extension that decrypts your message before the banner appears. The traced action follows that 2 AM message from a server to your screen.</p>
@@ -264,7 +264,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 16: Android</strong> · 46 min</summary>
+  <summary><strong>Episode 16: Android</strong> · 49 min</summary>
 
   <div>
   <p>Tap an app icon on an Android phone and a new program is running in a fraction of a second, because it was copied from a process that has been waiting since boot. Maya and Theo take apart the operating system on more than three billion devices. Who builds what: the Linux kernel, the hardware layer, the open source project and Google&#x27;s own services on top, and the chip makers, phone makers and carriers in between. How apps run: APKs and app bundles, DEX bytecode, the journey from Dalvik to ART, profile-guided compiling while your phone charges, the Zygote and copy-on-write memory, Binder, the kernel-backed messaging system that carries every permission check, and the low memory killer that measures stalls instead of free space. The walls: one Linux user per app, SELinux, seccomp, verified boot&#x27;s green, yellow, orange and red states, Play Protect, and the new developer verification rules. Then the update problem, and the three projects that attack it: Treble, Mainline and the Generic Kernel Image, plus Google&#x27;s own number that phone makers&#x27; changes could be half of a phone&#x27;s kernel. The traced action follows one tap from the glass to a drawn map.</p>
@@ -280,7 +280,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 17: Macs and macOS</strong> · 46 min</summary>
+  <summary><strong>Episode 17: Macs and macOS</strong> · 50 min</summary>
 
   <div>
   <p>Double-click an old Intel app on a new Mac and it pauses for a moment the first time, while the Mac rewrites the program for a different processor. Maya and Theo take apart macOS: its family tree from NeXT, Mach and BSD to Mac OS X in 2001, and the XNU kernel underneath. How a Mac boots and keeps working: launchd, apps split into helper processes with XPC, the APFS file system with clones and snapshots, compressed memory and memory pressure, WindowServer, AppKit and Metal, and the Unix command line with its switch to zsh. The walls: Gatekeeper, quarantine, Developer ID and notarization, XProtect, System Integrity Protection, the sealed system volume, privacy prompts, and drivers moving out of the kernel. Then the three processor transitions, how Apple prepared each one, how Rosetta 2 translates Intel code ahead of time, what Apple silicon changed, and Apple&#x27;s own notice that macOS 27 is the last release with full Rosetta. The traced action follows one double-click on an Intel app all the way to a running window.</p>
@@ -296,7 +296,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 18: PCs and laptops</strong> · 51 min</summary>
+  <summary><strong>Episode 18: PCs and laptops</strong> · 54 min</summary>
 
   <div>
   <p>Lift the lid of a sleeping laptop and the screen is on before the lid is fully open. The first thing that noticed was a magnet and a sensor. Maya and Theo go underneath the operating system, to the machine itself. Where the PC came from, and how clean-room BIOS code let dozens of companies build compatible computers. The many small computers inside one laptop, starting with the embedded controller that never fully sleeps. What runs when you press the power button: power sequencing, UEFI firmware, memory training, ACPI tables written by the laptop maker, Secure Boot&#x27;s keys and lists, the 2011 Secure Boot certificates that began expiring in June 2026, and the TPM that records every stage of boot. Then power: P-states, C-states, big and little cores, the two kinds of laptop sleep (S3 and Modern Standby), hibernation, and how a USB-C charger negotiates up to 240 watts. Then the things you touch: keyboard matrices and ghosting, scan codes, Precision Touchpads, and lid sensors whose firmware doesn&#x27;t always tell the truth. The traced action follows one lid opening from the magnet to the sign-in screen.</p>
