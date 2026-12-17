@@ -120,7 +120,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 7: Files, drivers, startup and security</strong> · 72 min</summary>
+  <summary><strong>Episode 7: Files, drivers, startup and security</strong> · 76 min</summary>
 
   <div>
   <p>What a file really is, inside an SSD, how a computer finds its hardware, power button to login screen, permissions and sandboxes, updates for billions of devices, and tapping Allow for the camera.</p>
@@ -136,7 +136,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 8: How cloud back ends work</strong> · 62 min</summary>
+  <summary><strong>Episode 8: How cloud back ends work</strong> · 68 min</summary>
 
   <div>
   <p>From one big program to hundreds of small services, load balancers, containers and Kubernetes, retries and queues, deploying without breaking things, and pressing Place order.</p>
