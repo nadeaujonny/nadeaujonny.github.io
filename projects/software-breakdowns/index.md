@@ -504,7 +504,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 31: GPS</strong> · 47 min</summary>
+  <summary><strong>Episode 31: GPS</strong> · 50 min</summary>
 
   <div>
   <p>You land in a new city, switch off airplane mode, and a blue dot appears on the right gate. Maya and Theo trace every step. The history: Sputnik&#x27;s Doppler beeps, TRANSIT, a Labor Day weekend meeting at the Pentagon in 1973, the shooting down of Korean Air Lines Flight 007 in 1983 and the move to civilian use, and the end of Selective Availability in 2000. The core idea that time is distance, and why four satellites are needed. The constellation, atomic clocks, and the relativity that would add about 11 km of error a day. Gold codes, a signal weaker than the noise, the cold-start search, assisted GPS, the 50 bit per second navigation message, solving for position, the error budget, dual-frequency receivers, carrier-phase precision, and the sensor blend behind the blue dot. Then the control segment, the week-number rollover, GLONASS, Galileo, BeiDou, QZSS and NavIC, spoofing and jamming, and GPS as the world&#x27;s clock. Discovery: the cheap clock trick, satellites that rise four minutes earlier each day, a clock set slow on purpose to 10.22999999543 MHz, every frequency as a multiple of 10.23 MHz, about 1.4 million search combinations, the 300 km ambiguity, a satellite that moves 260 m while you listen, and the next old-style rollover on November 20, 2038.</p>
@@ -616,7 +616,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 38: Phone calls, part 1</strong> · 52 min</summary>
+  <summary><strong>Episode 38: Phone calls, part 1</strong> · 55 min</summary>
 
   <div>
   <p>You press call in a parking lot, and two seconds later a phone across town rings. Maya and Theo trace those two seconds. Douglas Ring&#x27;s 1947 idea of small cells and reuse, Martin Cooper&#x27;s first handheld call in 1973, hexagons and sectors, and why low frequencies cover more ground. The SIM card from 1991 to eSIM, the IMSI and the secret key that never leaves the card, and how the network checks it with a random challenge. How a phone finds a tower, why the network only roughly knows where you are, paging, the random access knock, the timing advance, handovers and the ping-pong effect, fake towers, and how 5G finally hides your identity. Discovery: why analog networks used clusters of seven, what the check digit on your SIM catches, the best size for a tracking area, why a GSM cell tops out at 35 km, how often a call changes towers on a bullet train, and Cooper&#x27;s law compounded since 1895.</p>
