@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 66 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 60 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 66 episodes so far, from what a computer is up to Stock exchanges.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 60 episodes so far, from what a computer is up to Paying with a card.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 66 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 60 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -536,7 +536,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 33: Chrome, part 2</strong> · 50 min</summary>
+  <summary><strong>Episode 33: Chrome, part 2</strong> · 54 min</summary>
 
   <div>
   <p>You change the number of socks in a shopping cart and the total updates instantly. Maya and Theo follow that one line of JavaScript through V8, Chrome&#x27;s JavaScript engine, and then ask what happens if the code is hostile. Why dynamic typing makes JavaScript hard to speed up. V8&#x27;s history from 2008, through Crankshaft, TurboFan and Ignition, to Sparkplug in 2021 and Maglev in 2023. The traced action: lazy parsing, bytecode, the Ignition interpreter and its feedback, hidden classes (maps) and inline caches, Sparkplug&#x27;s single-pass compiler, speculative optimization in Maglev and TurboFan, deoptimization when a guess fails, and the Orinoco garbage collector. Then security: 60% of Chrome exploits caught in the wild from 2021 to 2023 were in V8, the V8 sandbox, the Windows process sandbox (restricted tokens, job objects, an alternate desktop, Untrusted integrity and win32k lockdown) and Site Isolation. Then extensions and the Manifest V3 change, password sync with standard and on-device encryption, and a release train of 13 versions a year. Discovery: property order can turn 7 maps into nearly 2,000, a ladder of compiler bets that each need about ten times more evidence, and a sandbox wall made of arithmetic, where a 40-bit offset cannot count past one terabyte.</p>
@@ -728,7 +728,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 45: Netflix, part 1</strong> · 49 min</summary>
+  <summary><strong>Episode 45: Netflix, part 1</strong> · 54 min</summary>
 
   <div>
   <p>Before your television asks for a single frame, one Netflix episode has already become dozens of files. Maya and Theo follow a new episode from the studio master through Netflix&#x27;s Cosmos pipeline: inspection, complexity analysis, ladder generation, chunked encoding, VMAF scoring, validation and packaging. Along the way: how video codecs predict, transform, round and pack; why PSNR misleads and how VMAF learned from human viewers; per-title encoding and the convex hull; shot-based encoding and the equal-slope rule; AV1 and film grain synthesis; and Open Connect, the free servers Netflix places inside internet providers and fills overnight. Discoveries: what 45 dB means in pixels, where resolution curves cross for easy and hard titles, why 5% rung spacing would mean 86 rungs, a quarter less data from moving bits between shots, why grain is a hundred times harder to compress, how many streams one box can feed, and how much of a catalog a box needs.</p>
@@ -792,7 +792,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 49: Twitter / X, part 1</strong> · 44 min</summary>
+  <summary><strong>Episode 49: Twitter / X, part 1</strong> · 47 min</summary>
 
   <div>
   <p>What happens in the few seconds after you press Post. Maya and Theo follow one tweet from the button to a follower&#x27;s screen: the move from a single Rails app to services on the JVM after the 2010 World Cup outages, Snowflake IDs built from time, machine and a counter, fan-out on write into ready-made Redis timelines of up to 800 entries, the celebrity problem that let a pop star&#x27;s tweet take five minutes to arrive, the hybrid that merges the biggest accounts at read time, and hydration, where a list of IDs becomes words and faces. Discoveries include why reads outnumbering writes 50 to 75 times decides the whole design, when Snowflake runs out (July 2080), why almost every tweet ID breaks JavaScript (every ID made more than about 25 days after Twitter&#x27;s chosen start), a memory estimate for every timeline, a break-even rule for fan-out that says raw work favors writing almost always, how 31 accounts in a million-user toy cause 15% of all fan-out work, why the 143,199-tweet record second created about 31 seconds of normal delivery work, and why a page made of many fast parts is often slow. Most numbers are from 2013; we say what has changed since.</p>
@@ -980,102 +980,6 @@ stack:
     <li><span>Checking a card number by hand</span><audio controls preload="none" src="clips/ep60-clip1-checking-a-card-number-by-hand.mp3"></audio></li>
     <li><span>Why a copied chip payment is useless</span><audio controls preload="none" src="clips/ep60-clip2-why-a-copied-chip-payment-is-useless.mp3"></audio></li>
     <li><span>Where the fee on a card purchase goes</span><audio controls preload="none" src="clips/ep60-clip3-where-the-fee-on-a-card-purchase-goes.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 61: Zoom, part 2</strong> · 44 min</summary>
-
-  <div>
-  <p>You&#x27;re on a twelve person call from your kitchen, and one packet of your voice disappears on the way. Nobody notices. Maya and Theo go back inside the video call for the four questions part one left open. How does a call get through your home router at all: address translation, keep alives, STUN, hole punching, the routers that ruin it, TURN relays and ICE&#x27;s priority formula. How does it hide a lost packet: asking again and when the round trip makes that useless, parity packets worked bit by bit, interleaving, Reed-Solomon, Opus&#x27;s built-in repair copy and concealment. How long should it wait: sizing the jitter buffer from real percentiles, the one-line RTP jitter formula, and stretching time so the buffer can shrink without a gap. And how the server gives every viewer a different version of you: time layers, size layers and a budget with audio first. Discoveries include why a big key frame is a fragile frame, why two laptops never agree on what a second is, the loss rules from Google&#x27;s published congestion control draft, and an echo canceller run by hand.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep61-zoom-part-2.mp3"></audio>
-  <p><a href="episodes/ep61-zoom-part-2.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Rebuilding a lost packet with one extra</span><audio controls preload="none" src="clips/ep61-clip1-rebuilding-a-lost-packet-with-one-extra.mp3"></audio></li>
-    <li><span>Two clocks that never agree</span><audio controls preload="none" src="clips/ep61-clip2-two-clocks-that-never-agree.mp3"></audio></li>
-    <li><span>Why your voice stays clear when faces blur</span><audio controls preload="none" src="clips/ep61-clip3-why-your-voice-stays-clear-when-faces-blur.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 62: Email, part 2</strong> · 44 min</summary>
-
-  <div>
-  <p>A reply to your job application lands on your phone, and by the time you sit down it&#x27;s already marked read on your laptop. Maya and Theo go back inside email for everything part one skipped. What a message looks like byte by byte: headers, a tree of MIME parts held apart by a random boundary, quoted-printable and the &quot;=3D&quot; you sometimes see, encoded subjects, the single-dot line that ends a message and the 2023 SMTP smuggling bug. A DKIM check done for real, with canonicalization, a body hash and a textbook RSA signature you can verify on paper. Reading the trail of Received lines, bounce codes, retries and greylisting, and backscatter. How IMAP keeps devices in sync with numbers that only go up, push, JMAP, and why Gmail labels aren&#x27;t folders. Meeting invites as email, searching ten years of mail with posting lists, tracking pixels, the unsubscribe link that clicked itself, the reply-all storm, and what spam filters weigh besides words.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep62-email-part-2.mp3"></audio>
-  <p><a href="episodes/ep62-email-part-2.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The equals sign that breaks emails</span><audio controls preload="none" src="clips/ep62-clip1-the-equals-sign-that-breaks-emails.mp3"></audio></li>
-    <li><span>How a marketing email knows you opened it</span><audio controls preload="none" src="clips/ep62-clip2-how-a-marketing-email-knows-you-opened-it.mp3"></audio></li>
-    <li><span>The reply all storm</span><audio controls preload="none" src="clips/ep62-clip3-the-reply-all-storm.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 63: Banks, part 1: the ledger</strong> · 46 min</summary>
-
-  <div>
-  <p>Your bank app shows two balances, four hundred dollars apart, and both are right. Maya and Theo go inside the bank to the core banking system, the one program that holds every account. Mainframes built to never go down, CICS and IMS, and why COBOL from 1959 still runs so much of banking. How money is stored exactly, as packed decimal worked byte by byte, and how a day of interest is accrued and posted. Double entry bookkeeping as a database design, why entries are reversed instead of erased, and how the posting order of three charges can double your overdraft fees. A tiny bank&#x27;s balance sheet and Silicon Valley Bank&#x27;s run at app speed. The real time clock and the nightly batch, rebuilt into the two balances on your screen, plus a coffee traced from Friday&#x27;s tap to Monday night&#x27;s batch. Race conditions at two ATMs, the double tap and idempotency, the routing number check digit, stand in processing, and the TSB migration that went wrong.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep63-banks-part-1-the-ledger.mp3"></audio>
-  <p><a href="episodes/ep63-banks-part-1-the-ledger.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why your bank shows two balances</span><audio controls preload="none" src="clips/ep63-clip1-why-your-bank-shows-two-balances.mp3"></audio></li>
-    <li><span>The posting order that doubled the fees</span><audio controls preload="none" src="clips/ep63-clip2-the-posting-order-that-doubled-the-fees.mp3"></audio></li>
-    <li><span>Twelve thousand dollars in five bytes</span><audio controls preload="none" src="clips/ep63-clip3-twelve-thousand-dollars-in-five-bytes.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 64: Banks, part 2: money leaving the building</strong> · 52 min</summary>
-
-  <div>
-  <p>Your paycheck takes two days to cross town, yet a friend&#x27;s twenty dollars lands in seconds. Maya and Theo follow money out of one bank&#x27;s ledger and into another&#x27;s. Master accounts at the Fed, gross versus net settlement worked on a three bank day, and why every payment is really two problems: the message and the settlement. The ACH file opened line by line, with its 94 character records, transaction codes, entry hash and lines of nines, and a paycheck traced from Wednesday&#x27;s payroll file to Friday&#x27;s settlement, plus early pay, returns and Same Day ACH. Fedwire and CHIPS for the big money, the planes full of checks and Check 21, and the instant systems RTP and FedNow with ISO 20022 messages, request for payment, Zelle and the scams that finality invites. Then across borders: correspondent banks, SWIFT and the MT103, the IBAN&#x27;s mod 97 check, where a thousand dollars to Germany goes, the Herstatt collapse and CLS, the Bangladesh Bank heist, and payment tracking.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep64-banks-part-2-money-leaving-the-building.mp3"></audio>
-  <p><a href="episodes/ep64-banks-part-2-money-leaving-the-building.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Ninety four characters to a line</span><audio controls preload="none" src="clips/ep64-clip1-ninety-four-characters-to-a-line.mp3"></audio></li>
-    <li><span>Where a thousand dollars goes</span><audio controls preload="none" src="clips/ep64-clip2-where-a-thousand-dollars-goes.mp3"></audio></li>
-    <li><span>The typo that saved twenty million</span><audio controls preload="none" src="clips/ep64-clip3-the-typo-that-saved-twenty-million.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 65: Subscriptions and billing</strong> · 45 min</summary>
-
-  <div>
-  <p>At one minute past midnight a computer decides you owe fifteen forty nine, writes an invoice, works out tax for your street, tries your expired card, fixes it and tries again. Maya and Theo open up subscription billing. A subscription as a state machine with a calendar, why January 31 is a trap, midnight in which time zone, and the scheduler that renews millions of subscriptions safely with idempotency keys and gapless invoice numbers. Charging you while you sleep: merchant initiated transactions, network tokens and card updaters, soft and hard declines, retry rules, and what failed payments cost. The math: proration worked to the cent, the missing cent from rounding, graduated versus volume tiers, currencies without cents, prices ending in 99, and US sales tax down to the rooftop after South Dakota v. Wayfair, plus EU VAT on digital services. Free trials and card fingerprints, raising prices on a million people, seats and family plans, app store billing, cancellation laws, chargebacks, and how an annual plan becomes revenue one month at a time.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep65-subscriptions-and-billing.mp3"></audio>
-  <p><a href="episodes/ep65-subscriptions-and-billing.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>When is February 31?</span><audio controls preload="none" src="clips/ep65-clip1-when-is-february-31.mp3"></audio></li>
-    <li><span>The card that renewed itself</span><audio controls preload="none" src="clips/ep65-clip2-the-card-that-renewed-itself.mp3"></audio></li>
-    <li><span>The missing cent</span><audio controls preload="none" src="clips/ep65-clip3-the-missing-cent.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 66: Stock exchanges</strong> · 44 min</summary>
-
-  <div>
-  <p>In 2012 a trading firm lost more than $460 million in 45 minutes because of one old flag on one forgotten server. Maya and Theo go inside the stock market. The order book and the matching engine, a market order walking up the book, price then time priority versus pro rata, and how an engine stays correct by processing one sequenced message at a time on identical backups. Orders on the wire in FIX and Nasdaq&#x27;s binary ITCH. Ten shares bought in an app, traced to a wholesaler, payment for order flow, the national best bid and offer, price improvement and trade reporting. Fractional shares, an opening and closing auction worked out by hand, and why prices move in pennies. A market maker&#x27;s day in numbers, dark pools and stop orders. Speed: co-location, Chicago to New Jersey by fiber and microwave, FPGAs, and IEX&#x27;s coil of fiber. Then settlement at T+1, the clearing deposit behind Robinhood&#x27;s GameStop limits, the full Knight Capital story, the flash crash and the market&#x27;s brakes.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep66-stock-exchanges.mp3"></audio>
-  <p><a href="episodes/ep66-stock-exchanges.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>&quot;One old flag, $460 million&quot;</span><audio controls preload="none" src="clips/ep66-clip1-one-old-flag-$460-million.mp3"></audio></li>
-    <li><span>Microwaves between Chicago and New Jersey</span><audio controls preload="none" src="clips/ep66-clip2-microwaves-between-chicago-and-new-jersey.mp3"></audio></li>
-    <li><span>The exchange that slows everyone down</span><audio controls preload="none" src="clips/ep66-clip3-the-exchange-that-slows-everyone-down.mp3"></audio></li>
   </ul>
   </div>
 </details>
