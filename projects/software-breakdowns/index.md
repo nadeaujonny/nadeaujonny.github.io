@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 63 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 64 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 63 episodes so far, from what a computer is up to Banks, part 1: the ledger.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 64 episodes so far, from what a computer is up to Banks, part 2: money leaving the building.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 63 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 64 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1028,6 +1028,22 @@ stack:
     <li><span>Why your bank shows two balances</span><audio controls preload="none" src="clips/ep63-clip1-why-your-bank-shows-two-balances.mp3"></audio></li>
     <li><span>The posting order that doubled the fees</span><audio controls preload="none" src="clips/ep63-clip2-the-posting-order-that-doubled-the-fees.mp3"></audio></li>
     <li><span>Twelve thousand dollars in five bytes</span><audio controls preload="none" src="clips/ep63-clip3-twelve-thousand-dollars-in-five-bytes.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 64: Banks, part 2: money leaving the building</strong> · 52 min</summary>
+
+  <div>
+  <p>Your paycheck takes two days to cross town, yet a friend&#x27;s twenty dollars lands in seconds. Maya and Theo follow money out of one bank&#x27;s ledger and into another&#x27;s. Master accounts at the Fed, gross versus net settlement worked on a three bank day, and why every payment is really two problems: the message and the settlement. The ACH file opened line by line, with its 94 character records, transaction codes, entry hash and lines of nines, and a paycheck traced from Wednesday&#x27;s payroll file to Friday&#x27;s settlement, plus early pay, returns and Same Day ACH. Fedwire and CHIPS for the big money, the planes full of checks and Check 21, and the instant systems RTP and FedNow with ISO 20022 messages, request for payment, Zelle and the scams that finality invites. Then across borders: correspondent banks, SWIFT and the MT103, the IBAN&#x27;s mod 97 check, where a thousand dollars to Germany goes, the Herstatt collapse and CLS, the Bangladesh Bank heist, and payment tracking.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep64-banks-part-2-money-leaving-the-building.mp3"></audio>
+  <p><a href="episodes/ep64-banks-part-2-money-leaving-the-building.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Ninety four characters to a line</span><audio controls preload="none" src="clips/ep64-clip1-ninety-four-characters-to-a-line.mp3"></audio></li>
+    <li><span>Where a thousand dollars goes</span><audio controls preload="none" src="clips/ep64-clip2-where-a-thousand-dollars-goes.mp3"></audio></li>
+    <li><span>The typo that saved twenty million</span><audio controls preload="none" src="clips/ep64-clip3-the-typo-that-saved-twenty-million.mp3"></audio></li>
   </ul>
   </div>
 </details>
