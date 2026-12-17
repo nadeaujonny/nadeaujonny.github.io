@@ -872,7 +872,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 54: TikTok</strong> · 36 min</summary>
+  <summary><strong>Episode 54: TikTok</strong> · 47 min</summary>
 
   <div>
   <p>You open TikTok with no friends and no follows, and ten minutes later it seems to know you. Maya and Theo follow one swipe from your thumb to a model that changes because of it. Why one full-screen video at a time gives the app about a hundred honest answers every half hour, the three kinds of signals TikTok says it uses, and why finishing a longer video counts for so much. Then the machinery: the retrieval, ranking and re-ranking funnel, embeddings explained with three numbers, and ByteDance&#x27;s Monolith system, with its collisionless cuckoo hash table, rows that expire, Kafka and Flink joining actions to features, and embeddings pushed to servers every minute. Discoveries include why hashing makes strangers share an identity, why finishing a video isn&#x27;t fair to long videos, how 400 megabytes a minute keeps your feed fresh, why fresher models score better, why a little randomness helps, and the scoring formula the New York Times reported in 2021.</p>
@@ -881,9 +881,9 @@ stack:
   <p><a href="episodes/ep54-tiktok.mp3">Download the MP3</a></p>
   <p><strong>Short clips</strong></p>
   <ul class="podcast-clips">
-    <li><span>why-tiktok-learns-you-so-fast</span><audio controls preload="none" src="clips/ep54-clip1-why-tiktok-learns-you-so-fast.mp3"></audio></li>
-    <li><span>cuckoo-hashing-in-a-minute</span><audio controls preload="none" src="clips/ep54-clip2-cuckoo-hashing-in-a-minute.mp3"></audio></li>
-    <li><span>why-finishing-a-video-isnt-fair</span><audio controls preload="none" src="clips/ep54-clip3-why-finishing-a-video-isnt-fair.mp3"></audio></li>
+    <li><span>Why TikTok learns you so fast</span><audio controls preload="none" src="clips/ep54-clip1-why-tiktok-learns-you-so-fast.mp3"></audio></li>
+    <li><span>Cuckoo hashing in a minute</span><audio controls preload="none" src="clips/ep54-clip2-cuckoo-hashing-in-a-minute.mp3"></audio></li>
+    <li><span>Why finishing a video isn&#x27;t fair</span><audio controls preload="none" src="clips/ep54-clip3-why-finishing-a-video-isnt-fair.mp3"></audio></li>
   </ul>
   </div>
 </details>
