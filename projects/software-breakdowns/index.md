@@ -312,7 +312,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 19: Algorithms, part 1</strong> · 44 min</summary>
+  <summary><strong>Episode 19: Algorithms, part 1</strong> · 48 min</summary>
 
   <div>
   <p>Pick a number from one to a million, and twenty yes-or-no questions are always enough to find it. Maya and Theo start the computer science toolkit with the ideas underneath almost every program: what an algorithm is, and how big O notation tells you whether code will be instant or hopeless. Searching: linear search, binary search and the proof of its speed, and the overflow bug that sat in Programming Pearls and in Java&#x27;s library for years. Sorting: insertion sort, merge sort, quicksort, heaps and introsort, and a full proof that no comparison sort can beat about n log n comparisons, plus counting and radix sorts that get around it. Then the sorts your devices really run: Timsort, the crash found when researchers tried to prove it correct, Python&#x27;s switch to powersort, Rust&#x27;s new sorts that catch inconsistent comparisons, and DeepMind&#x27;s AlphaDev finding shorter instruction sequences for tiny sorts in LLVM&#x27;s C++ library. The traced action follows one tap that sorts a playlist of two thousand songs.</p>
@@ -328,7 +328,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 20: Algorithms, part 2</strong> · 51 min</summary>
+  <summary><strong>Episode 20: Algorithms, part 2</strong> · 55 min</summary>
 
   <div>
   <p>Tap directions in a maps app and a route appears in well under a second, across a road network with millions of intersections. Maya and Theo finish the computer science toolkit with graphs, shortest paths, hashing and dynamic programming. Breadth first search and degrees of separation, depth first search and build orders. Dijkstra&#x27;s algorithm, designed in about twenty minutes over coffee in 1956, with a full proof that it&#x27;s correct, the 2024 proof that it&#x27;s universally optimal, and the 2025 algorithm that broke the sorting barrier anyway. How map apps answer in microseconds with contraction hierarchies, hub labels and fast traffic updates. Hash tables, the 2011 hash flooding attack that froze web servers, SipHash, and the undergraduate who overturned a forty year old conjecture about hash tables. Dynamic programming, from a grid of city streets to spell check and DNA, and the proof that edit distance probably can&#x27;t beat n squared. The traced action follows one tap on directions, all the way to the blue line.</p>
