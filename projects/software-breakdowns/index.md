@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 58 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 59 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 58 episodes so far, from what a computer is up to inventory and the supply chain.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 59 episodes so far, from what a computer is up to restaurants and delivery apps.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 58 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 59 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -948,6 +948,22 @@ stack:
     <li><span>Phantom inventory</span><audio controls preload="none" src="clips/ep58-clip1-phantom-inventory.mp3"></audio></li>
     <li><span>The bullwhip effect</span><audio controls preload="none" src="clips/ep58-clip2-the-bullwhip-effect.mp3"></audio></li>
     <li><span>How much bread to bake</span><audio controls preload="none" src="clips/ep58-clip3-how-much-bread-to-bake.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 59: Restaurants and delivery apps</strong> · 45 min</summary>
+
+  <div>
+  <p>Burger, medium, no onions, add bacon, swap the fries for a salad. Maya and Theo follow that order through a restaurant&#x27;s software: the menu as a tree of items and modifier groups (one menu line can mean thousands of burgers), routing tickets to grill, fry and cold stations, why kitchen printers buzz, kitchen display screens, and timing every dish so a plate lands together. Then Little&#x27;s law and why a kitchen falls apart suddenly near full, order throttling, the delivery tablet farm and menu syncing, reservations as a packing problem, theoretical versus actual food cost, and how tips work because authorization and capture are separate steps. Then delivery apps: dispatch as an assignment problem, why the closest driver often isn&#x27;t the best one, batching, and building an arrival estimate from uncertain pieces.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep59-restaurants-and-delivery-apps.mp3"></audio>
+  <p><a href="episodes/ep59-restaurants-and-delivery-apps.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why a kitchen falls apart all at once</span><audio controls preload="none" src="clips/ep59-clip1-why-a-kitchen-falls-apart-all-at-once.mp3"></audio></li>
+    <li><span>The closest driver isn&#x27;t the best one</span><audio controls preload="none" src="clips/ep59-clip2-the-closest-driver-isnt-the-best-one.mp3"></audio></li>
+    <li><span>&quot;6,400 burgers on one menu line&quot;</span><audio controls preload="none" src="clips/ep59-clip3-6400-burgers-on-one-menu-line.mp3"></audio></li>
   </ul>
   </div>
 </details>
