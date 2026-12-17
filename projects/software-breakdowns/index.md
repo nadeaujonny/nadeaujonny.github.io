@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 59 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 60 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 59 episodes so far, from what a computer is up to restaurants and delivery apps.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 60 episodes so far, from what a computer is up to paying with a card.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 59 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 60 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -964,6 +964,22 @@ stack:
     <li><span>Why a kitchen falls apart all at once</span><audio controls preload="none" src="clips/ep59-clip1-why-a-kitchen-falls-apart-all-at-once.mp3"></audio></li>
     <li><span>The closest driver isn&#x27;t the best one</span><audio controls preload="none" src="clips/ep59-clip2-the-closest-driver-isnt-the-best-one.mp3"></audio></li>
     <li><span>&quot;6,400 burgers on one menu line&quot;</span><audio controls preload="none" src="clips/ep59-clip3-6400-burgers-on-one-menu-line.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 60: Paying with a card</strong> · 46 min</summary>
+
+  <div>
+  <p>You tap your phone to buy a $4.50 coffee and about a second and a half later it says approved. Maya and Theo follow that tap through the five parties in every card payment: the card number and its bank code, checking a number by hand with the Luhn formula, why the magnetic stripe was so easy to copy, and how a chip makes a one-time cryptogram so a recording is useless. Then the chip&#x27;s ten-step conversation with the terminal (application selection, offline data authentication, PIN checks, bit masks that let a bank program the terminal), tap to pay, phone wallets and tokens, and the ISO 8583 message with its bitmap, decoded field by field. Then fraud scoring in milliseconds, stand-in when a bank is down, clearing and netted settlement, where the fee on a $100 purchase goes, chargebacks, the 2013 Target breach and memory scraping, PIN encryption, hardware security modules, and 3-D Secure online.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep60-paying-with-a-card.mp3"></audio>
+  <p><a href="episodes/ep60-paying-with-a-card.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Checking a card number by hand</span><audio controls preload="none" src="clips/ep60-clip1-checking-a-card-number-by-hand.mp3"></audio></li>
+    <li><span>Why a copied chip payment is useless</span><audio controls preload="none" src="clips/ep60-clip2-why-a-copied-chip-payment-is-useless.mp3"></audio></li>
+    <li><span>Where the fee on a card purchase goes</span><audio controls preload="none" src="clips/ep60-clip3-where-the-fee-on-a-card-purchase-goes.mp3"></audio></li>
   </ul>
   </div>
 </details>
