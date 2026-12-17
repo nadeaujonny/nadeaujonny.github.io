@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 62 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 63 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 62 episodes so far, from what a computer is up to Email, part 2.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 63 episodes so far, from what a computer is up to Banks, part 1: the ledger.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 62 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 63 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1012,6 +1012,22 @@ stack:
     <li><span>The equals sign that breaks emails</span><audio controls preload="none" src="clips/ep62-clip1-the-equals-sign-that-breaks-emails.mp3"></audio></li>
     <li><span>How a marketing email knows you opened it</span><audio controls preload="none" src="clips/ep62-clip2-how-a-marketing-email-knows-you-opened-it.mp3"></audio></li>
     <li><span>The reply all storm</span><audio controls preload="none" src="clips/ep62-clip3-the-reply-all-storm.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 63: Banks, part 1: the ledger</strong> · 46 min</summary>
+
+  <div>
+  <p>Your bank app shows two balances, four hundred dollars apart, and both are right. Maya and Theo go inside the bank to the core banking system, the one program that holds every account. Mainframes built to never go down, CICS and IMS, and why COBOL from 1959 still runs so much of banking. How money is stored exactly, as packed decimal worked byte by byte, and how a day of interest is accrued and posted. Double entry bookkeeping as a database design, why entries are reversed instead of erased, and how the posting order of three charges can double your overdraft fees. A tiny bank&#x27;s balance sheet and Silicon Valley Bank&#x27;s run at app speed. The real time clock and the nightly batch, rebuilt into the two balances on your screen, plus a coffee traced from Friday&#x27;s tap to Monday night&#x27;s batch. Race conditions at two ATMs, the double tap and idempotency, the routing number check digit, stand in processing, and the TSB migration that went wrong.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep63-banks-part-1-the-ledger.mp3"></audio>
+  <p><a href="episodes/ep63-banks-part-1-the-ledger.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why your bank shows two balances</span><audio controls preload="none" src="clips/ep63-clip1-why-your-bank-shows-two-balances.mp3"></audio></li>
+    <li><span>The posting order that doubled the fees</span><audio controls preload="none" src="clips/ep63-clip2-the-posting-order-that-doubled-the-fees.mp3"></audio></li>
+    <li><span>Twelve thousand dollars in five bytes</span><audio controls preload="none" src="clips/ep63-clip3-twelve-thousand-dollars-in-five-bytes.mp3"></audio></li>
   </ul>
   </div>
 </details>
