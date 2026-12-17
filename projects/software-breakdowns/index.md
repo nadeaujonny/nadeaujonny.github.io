@@ -56,7 +56,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 3: Servers, data centers and AI chips</strong> · 52 min</summary>
+  <summary><strong>Episode 3: Servers, data centers and AI chips</strong> · 62 min</summary>
 
   <div>
   <p>What a server is, how a data center is built, why hardware failure is normal at scale, renting computers by the second, why AI needs different chips, and what happens when you ask an AI a question.</p>
