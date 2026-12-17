@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 65 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 66 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 65 episodes so far, from what a computer is up to Subscriptions and billing.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 66 episodes so far, from what a computer is up to Stock exchanges.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 65 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 66 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1060,6 +1060,22 @@ stack:
     <li><span>When is February 31?</span><audio controls preload="none" src="clips/ep65-clip1-when-is-february-31.mp3"></audio></li>
     <li><span>The card that renewed itself</span><audio controls preload="none" src="clips/ep65-clip2-the-card-that-renewed-itself.mp3"></audio></li>
     <li><span>The missing cent</span><audio controls preload="none" src="clips/ep65-clip3-the-missing-cent.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 66: Stock exchanges</strong> · 44 min</summary>
+
+  <div>
+  <p>In 2012 a trading firm lost more than $460 million in 45 minutes because of one old flag on one forgotten server. Maya and Theo go inside the stock market. The order book and the matching engine, a market order walking up the book, price then time priority versus pro rata, and how an engine stays correct by processing one sequenced message at a time on identical backups. Orders on the wire in FIX and Nasdaq&#x27;s binary ITCH. Ten shares bought in an app, traced to a wholesaler, payment for order flow, the national best bid and offer, price improvement and trade reporting. Fractional shares, an opening and closing auction worked out by hand, and why prices move in pennies. A market maker&#x27;s day in numbers, dark pools and stop orders. Speed: co-location, Chicago to New Jersey by fiber and microwave, FPGAs, and IEX&#x27;s coil of fiber. Then settlement at T+1, the clearing deposit behind Robinhood&#x27;s GameStop limits, the full Knight Capital story, the flash crash and the market&#x27;s brakes.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep66-stock-exchanges.mp3"></audio>
+  <p><a href="episodes/ep66-stock-exchanges.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;One old flag, $460 million&quot;</span><audio controls preload="none" src="clips/ep66-clip1-one-old-flag-$460-million.mp3"></audio></li>
+    <li><span>Microwaves between Chicago and New Jersey</span><audio controls preload="none" src="clips/ep66-clip2-microwaves-between-chicago-and-new-jersey.mp3"></audio></li>
+    <li><span>The exchange that slows everyone down</span><audio controls preload="none" src="clips/ep66-clip3-the-exchange-that-slows-everyone-down.mp3"></audio></li>
   </ul>
   </div>
 </details>
