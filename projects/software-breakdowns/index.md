@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 60 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 61 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 60 episodes so far, from what a computer is up to Paying with a card.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 61 episodes so far, from what a computer is up to Zoom, part 2.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 60 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 61 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -980,6 +980,22 @@ stack:
     <li><span>Checking a card number by hand</span><audio controls preload="none" src="clips/ep60-clip1-checking-a-card-number-by-hand.mp3"></audio></li>
     <li><span>Why a copied chip payment is useless</span><audio controls preload="none" src="clips/ep60-clip2-why-a-copied-chip-payment-is-useless.mp3"></audio></li>
     <li><span>Where the fee on a card purchase goes</span><audio controls preload="none" src="clips/ep60-clip3-where-the-fee-on-a-card-purchase-goes.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 61: Zoom, part 2</strong> · 44 min</summary>
+
+  <div>
+  <p>You&#x27;re on a twelve person call from your kitchen, and one packet of your voice disappears on the way. Nobody notices. Maya and Theo go back inside the video call for the four questions part one left open. How does a call get through your home router at all: address translation, keep alives, STUN, hole punching, the routers that ruin it, TURN relays and ICE&#x27;s priority formula. How does it hide a lost packet: asking again and when the round trip makes that useless, parity packets worked bit by bit, interleaving, Reed-Solomon, Opus&#x27;s built-in repair copy and concealment. How long should it wait: sizing the jitter buffer from real percentiles, the one-line RTP jitter formula, and stretching time so the buffer can shrink without a gap. And how the server gives every viewer a different version of you: time layers, size layers and a budget with audio first. Discoveries include why a big key frame is a fragile frame, why two laptops never agree on what a second is, the loss rules from Google&#x27;s published congestion control draft, and an echo canceller run by hand.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep61-zoom-part-2.mp3"></audio>
+  <p><a href="episodes/ep61-zoom-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Rebuilding a lost packet with one extra</span><audio controls preload="none" src="clips/ep61-clip1-rebuilding-a-lost-packet-with-one-extra.mp3"></audio></li>
+    <li><span>Two clocks that never agree</span><audio controls preload="none" src="clips/ep61-clip2-two-clocks-that-never-agree.mp3"></audio></li>
+    <li><span>Why your voice stays clear when faces blur</span><audio controls preload="none" src="clips/ep61-clip3-why-your-voice-stays-clear-when-faces-blur.mp3"></audio></li>
   </ul>
   </div>
 </details>
