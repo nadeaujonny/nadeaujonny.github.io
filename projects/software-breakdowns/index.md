@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 84 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 86 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 84 episodes so far, from what a computer is up to Airline fares and flight search.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 86 episodes so far, from what a computer is up to The power grid.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 84 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 86 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1364,6 +1364,38 @@ stack:
     <li><span>Forty four seats</span><audio controls preload="none" src="clips/ep84-clip1-forty-four-seats.mp3"></audio></li>
     <li><span>Why airlines overbook</span><audio controls preload="none" src="clips/ep84-clip2-why-airlines-overbook.mp3"></audio></li>
     <li><span>The price changed</span><audio controls preload="none" src="clips/ep84-clip3-the-price-changed.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 85: Elevators</strong> · 41 min</summary>
+
+  <div>
+  <p>You press a button and a car shows up, but which car, and why that one? Maya and Theo take apart the elevator: the safety brake that made tall buildings possible, the counterweight worked in kilograms, and the safety chain that software is never allowed to override. How a car speeds up and lands within millimeters, and why one stop costs as much as passing fifteen floors. Dispatching from collective control to cost based group control, the up peak math engineers use to size a building, and destination dispatch keypads worked with numbers. Fire service, earthquake and Sabbath modes, the truth about the door close button, hydraulic and machine room less elevators, escalators, and the very tallest towers with sky lobbies and carbon fiber ropes. Then one Monday morning button press traced end to end.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep85-elevators.mp3"></audio>
+  <p><a href="episodes/ep85-elevators.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why a counterweight</span><audio controls preload="none" src="clips/ep85-clip1-why-a-counterweight.mp3"></audio></li>
+    <li><span>&quot;One stop, fifteen floors&quot;</span><audio controls preload="none" src="clips/ep85-clip2-one-stop-fifteen-floors.mp3"></audio></li>
+    <li><span>Seven percent</span><audio controls preload="none" src="clips/ep85-clip3-seven-percent.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 86: The power grid</strong> · 44 min</summary>
+
+  <div>
+  <p>Every watt you use has to be made at that same instant, somewhere. Maya and Theo take apart how the power grid keeps supply and demand in balance every second. Why the grid&#x27;s frequency is a scoreboard, with the swing equation worked for a plant that trips. Inertia, governor droop and the dip and recovery worked in megawatts, and the load shedding that saves the rest of the grid. The control room loop every few seconds, with the area control error worked to show how only the area at fault acts. Then markets: the merit order, prices that change by location worked with two towns and one full line, and the day ahead puzzle solved with mixed integer programming. Forecasting, the duck curve, batteries and the missing inertia, the 2003 blackout and its alarm software, Texas in 2021, Britain in 2019, and one electric kettle traced from the switch to the bill.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep86-the-power-grid.mp3"></audio>
+  <p><a href="episodes/ep86-the-power-grid.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The grid reads its own speed</span><audio controls preload="none" src="clips/ep86-clip1-the-grid-reads-its-own-speed.mp3"></audio></li>
+    <li><span>Only the guilty area acts</span><audio controls preload="none" src="clips/ep86-clip2-only-the-guilty-area-acts.mp3"></audio></li>
+    <li><span>&quot;Two prices, one grid&quot;</span><audio controls preload="none" src="clips/ep86-clip3-two-prices-one-grid.mp3"></audio></li>
   </ul>
   </div>
 </details>
