@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 90 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 92 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 90 episodes so far, from what a computer is up to Car insurance.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 92 episodes so far, from what a computer is up to Air traffic control.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 90 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 92 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1460,6 +1460,38 @@ stack:
     <li><span>&quot;Four miles, one multiplier&quot;</span><audio controls preload="none" src="clips/ep90-clip1-four-miles-one-multiplier.mp3"></audio></li>
     <li><span>Nine miles an hour per second</span><audio controls preload="none" src="clips/ep90-clip2-nine-miles-an-hour-per-second.mp3"></audio></li>
     <li><span>Twelve three is more than twelve</span><audio controls preload="none" src="clips/ep90-clip3-twelve-three-is-more-than-twelve.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 91: Hospitals and medical records</strong> · 44 min</summary>
+
+  <div>
+  <p>One emergency room visit for a hurt wrist touches a dozen computer systems. Maya and Theo take apart the software inside a hospital: patient matching worked with Fellegi-Sunter weights, the electronic health record and its hierarchical database, HL7 version 2 messages read field by field, FHIR and the Cures Act, order entry with a tenfold dosing error caught, alert fatigue, barcode checks at the bedside, an early warning score worked, the sepsis model that disappointed outside its developer&#x27;s data, lab delta checks, DICOM and PACS, AI on the radiology worklist, ICD-10 and CPT codes, a DRG payment worked, audit logs, the Change Healthcare ransomware attack, ambient AI notes, medication reconciliation, operating room scheduling with medians, e-prescribing, and one visit traced from the front desk to three separate claims. Every patient, drug and dose in the examples is invented, and nothing here is medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep91-hospitals-and-medical-records.mp3"></audio>
+  <p><a href="episodes/ep91-hospitals-and-medical-records.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>No national patient ID</span><audio controls preload="none" src="clips/ep91-clip1-no-national-patient-id.mp3"></audio></li>
+    <li><span>A slipped zero</span><audio controls preload="none" src="clips/ep91-clip2-a-slipped-zero.mp3"></audio></li>
+    <li><span>&quot;Three bills, one visit&quot;</span><audio controls preload="none" src="clips/ep91-clip3-three-bills-one-visit.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 92: Air traffic control</strong> · 42 min</summary>
+
+  <div>
+  <p>Two jets flying at each other lose a five mile gap in under nineteen seconds, so the system is built to keep them from ever pointing at each other at the same height. Maya and Theo take apart air traffic control: towers, TRACONs and en route centers, separation standards and RVSM, primary and secondary radar, squawk codes in octal, Mode S addresses, ADS-B and multilateration, a tracking filter worked with radar returns, a conflict alert worked with a dot product, TCAS and the lesson of Überlingen, wake recategorization and time based separation, sector capacity, the ILS glide slope worked, GPS jamming and spoofing, voice and data link, paper strips, handoffs, a ground delay program worked slot by slot, metering, oceanic control, the GAO review of aging systems, the 2023 NOTAM outage and the 2025 Newark outages, runway safety, remote towers, drones, and one flight traced from Denver to Chicago.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep92-air-traffic-control.mp3"></audio>
+  <p><a href="episodes/ep92-air-traffic-control.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Nineteen seconds</span><audio controls preload="none" src="clips/ep92-clip1-nineteen-seconds.mp3"></audio></li>
+    <li><span>Follow the cockpit</span><audio controls preload="none" src="clips/ep92-clip2-follow-the-cockpit.mp3"></audio></li>
+    <li><span>Wait at the gate</span><audio controls preload="none" src="clips/ep92-clip3-wait-at-the-gate.mp3"></audio></li>
   </ul>
   </div>
 </details>
