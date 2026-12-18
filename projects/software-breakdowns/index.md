@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 94 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 96 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 94 episodes so far, from what a computer is up to Hotels.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 96 episodes so far, from what a computer is up to Theme parks.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 94 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 96 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1524,6 +1524,38 @@ stack:
     <li><span>Your first tap locks them out</span><audio controls preload="none" src="clips/ep94-clip1-your-first-tap-locks-them-out.mp3"></audio></li>
     <li><span>Why Saturday alone costs more</span><audio controls preload="none" src="clips/ep94-clip2-why-saturday-alone-costs-more.mp3"></audio></li>
     <li><span>Save the room or sell it now</span><audio controls preload="none" src="clips/ep94-clip3-save-the-room-or-sell-it-now.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 95: Online shopping</strong> · 42 min</summary>
+
+  <div>
+  <p>Two pricing robots once pushed a fly biology book to $23.7 million. Maya and Theo take apart online shopping: the catalog and product matching, query understanding, BM25 and vector search, learning to rank and sponsored results, item to item recommendations worked with cosine similarity, the buy box and the 2011 pricing loop worked day by day, carts and the Dynamo paper, the delivery promise, sales tax after Wayfair, authorization and capture, fraud scoring as an expected value threshold, tail latency and page speed, accessibility, warehouse sourcing, last mile routing, the 2018 Prime Day trouble, fake reviews and Bayesian averages, returns, A/B tests worked with a standard error, retargeting and measuring lift, marketplace payouts and hosted checkouts, and one order traced from search box to porch.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep95-online-shopping.mp3"></audio>
+  <p><a href="episodes/ep95-online-shopping.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Twenty three million dollar fly book</span><audio controls preload="none" src="clips/ep95-clip1-twenty-three-million-dollar-fly-book.mp3"></audio></li>
+    <li><span>How much fraud to accept</span><audio controls preload="none" src="clips/ep95-clip2-how-much-fraud-to-accept.mp3"></audio></li>
+    <li><span>Do retargeting ads work</span><audio controls preload="none" src="clips/ep95-clip3-do-retargeting-ads-work.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 96: Theme parks</strong> · 41 min</summary>
+
+  <div>
+  <p>The ride sign says sixty minutes and you wait forty one. Maya and Theo take apart the theme park: dated tickets and wristbands, ride capacity worked train by train, why posted waits are padded on purpose, return times and virtual queues and who really pays for a line skip, block zones and the safety logic that keeps coaster trains apart, the 2015 Smiler crash, show control with timecode and DMX, trackless rides, mobile food ordering windows, ride photos, Little&#x27;s law and how much of a park is standing in line, crowd forecasts, staffing, breakdown math, and one guest&#x27;s day traced from virtual queue to fireworks.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep96-theme-parks.mp3"></audio>
+  <p><a href="episodes/ep96-theme-parks.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why the sign says sixty</span><audio controls preload="none" src="clips/ep96-clip1-why-the-sign-says-sixty.mp3"></audio></li>
+    <li><span>Who pays for the line skip</span><audio controls preload="none" src="clips/ep96-clip2-who-pays-for-the-line-skip.mp3"></audio></li>
+    <li><span>Why a coaster stops everything</span><audio controls preload="none" src="clips/ep96-clip3-why-a-coaster-stops-everything.mp3"></audio></li>
   </ul>
   </div>
 </details>
