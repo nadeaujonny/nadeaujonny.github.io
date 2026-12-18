@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 110 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 112 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 110 episodes so far, from what a computer is up to Hospital bedside monitors.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 112 episodes so far, from what a computer is up to Google Translate.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 110 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 112 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1060,6 +1060,374 @@ stack:
     <li><span>Why a recording can&#x27;t open your smart lock</span><audio controls preload="none" src="clips/ep109-clip1-why-a-recording-cant-open-your-smart-lock.mp3"></audio></li>
     <li><span>Six months on four double A batteries</span><audio controls preload="none" src="clips/ep109-clip2-six-months-on-four-double-a-batteries.mp3"></audio></li>
     <li><span>When the company shuts off the servers</span><audio controls preload="none" src="clips/ep109-clip3-when-the-company-shuts-off-the-servers.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 100: Toll roads and parking</strong> · 40 min</summary>
+
+  <div>
+  <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep100-toll-roads-and-parking.mp3"></audio>
+  <p><a href="episodes/ep100-toll-roads-and-parking.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
+    <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
+    <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 101: Charging electric cars</strong> · 41 min</summary>
+
+  <div>
+  <p>Before a single watt flows, your car and the charger have a conversation. Maya and Theo take apart electric car charging: AC and DC charging and where the converter sits, the plugs from J1772 and CCS to NACS, the control pilot square wave and its duty cycle rule, the digital conversation behind fast charging with its cable check and precharge, why charging slows near full, 400 and 800 volt systems worked with cable heat, how the battery computer estimates charge, how batteries wear and the square root aging rule, plug and charge with certificates, OCPP and why a green dot in an app can be wrong, uptime math, roaming and an idle fee bill worked to the cent, sharing power across a site and demand charges, home charging by time of day, what a neighborhood transformer sees, security, how the car predicts energy use from drag, tires and hills, and one road trip charge traced from planning to bill.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep101-charging-electric-cars.mp3"></audio>
+  <p><a href="episodes/ep101-charging-electric-cars.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A square wave sets the amps</span><audio controls preload="none" src="clips/ep101-clip1-a-square-wave-sets-the-amps.mp3"></audio></li>
+    <li><span>Why charging slows after eighty percent</span><audio controls preload="none" src="clips/ep101-clip2-why-charging-slows-after-eighty-percent.mp3"></audio></li>
+    <li><span>Why eight hundred volts</span><audio controls preload="none" src="clips/ep101-clip3-why-eight-hundred-volts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 102: Live sports</strong> · 39 min</summary>
+
+  <div>
+  <p>Your phone buzzes, your neighbors cheer, and half a minute later your stream shows the goal. Maya and Theo take apart live sports: the production truck and the vision switcher, SDI and SMPTE 2110, precision time and the 59.94 frame rate, drop frame timecode, replay servers and slow motion worked frame by frame, the yellow first down line, player tracking and a speed worked from positions, Hawk-Eye, contribution links and remote production, why streams lag worked as a delay budget, Low Latency HLS, adaptive quality ladders, sixty five million concurrent streams worked in terabits, server side ad insertion with SCTE-35, blackouts, betting data feeds and the vig worked from minus 110 odds, A/B watermarking against pirate streams, stadium video boards and Wi-Fi, the official clock feed, automatic highlights, semi-automated offside, audio sync and live captions, the Heidi Game, and one goal traced from the net to every screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep102-live-sports.mp3"></audio>
+  <p><a href="episodes/ep102-live-sports.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why your stream is behind</span><audio controls preload="none" src="clips/ep102-clip1-why-your-stream-is-behind.mp3"></audio></li>
+    <li><span>How the yellow line works</span><audio controls preload="none" src="clips/ep102-clip2-how-the-yellow-line-works.mp3"></audio></li>
+    <li><span>Tracing a pirate stream</span><audio controls preload="none" src="clips/ep102-clip3-tracing-a-pirate-stream.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 103: Filing taxes online</strong> · 39 min</summary>
+
+  <div>
+  <p>Well over a hundred fifty million individual returns reach the IRS each year, and most arrive electronically. Maya and Theo take apart filing taxes online in the US: how payroll software withholds from each paycheck, W-2s and 1099s, tax software as an interview over a graph of rules, the 2024 brackets worked to the dollar and the raise myth, the tax table&#x27;s midpoint rule, standard versus itemized deductions, credit phase outs, stock basis and wash sales, estimated tax and the safe harbor, Modernized e-File and business rule rejections, signing with a PIN and the identity protection PIN, the Individual Master File, refund fraud filters worked with base rates, the matching program and CP2000 notices, audit selection, amended returns, Free File and Direct File, state returns, payroll reconciliation, scams, and one return traced from the first question to the refund. This episode explains how the systems work and is not tax advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep103-filing-taxes-online.mp3"></audio>
+  <p><a href="episodes/ep103-filing-taxes-online.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Can a raise cost you money</span><audio controls preload="none" src="clips/ep103-clip1-can-a-raise-cost-you-money.mp3"></audio></li>
+    <li><span>Why the software is three dollars off</span><audio controls preload="none" src="clips/ep103-clip2-why-the-software-is-three-dollars-off.mp3"></audio></li>
+    <li><span>Why honest people get fraud letters</span><audio controls preload="none" src="clips/ep103-clip3-why-honest-people-get-fraud-letters.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 104: How votes are counted</strong> · 38 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart how votes are counted in the US: why lever machines and punch cards gave way to paper after the Help America Vote Act, ballot design and ballot styles, how a scanner finds timing marks and measures each oval, overvotes and undervotes, ballot marking devices, mail ballots with signature matching and curing, statewide voter lists and why the birthday problem makes name and birthday matching unreliable, provisional ballots and same day registration, electronic poll books that sync between sites, air gapped tabulation, the math behind election night calls, federal voting system guidelines and logic and accuracy testing, election security in layers, risk limiting audits worked with real numbers, comparison audits, military and overseas ballots, keeping results websites up, the canvass and certification, recounts, ranked choice counting, accessible voting, and one ballot traced from the pen to the audit. This episode explains how the systems work, stays neutral, and describes common patterns, since rules differ between states and counties.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep104-how-votes-are-counted.mp3"></audio>
+  <p><a href="episodes/ep104-how-votes-are-counted.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Checking an election with a few hundred ballots</span><audio controls preload="none" src="clips/ep104-clip1-checking-an-election-with-a-few-hundred-ballots.mp3"></audio></li>
+    <li><span>How a scanner reads your oval</span><audio controls preload="none" src="clips/ep104-clip2-how-a-scanner-reads-your-oval.mp3"></audio></li>
+    <li><span>The birthday problem in voter lists</span><audio controls preload="none" src="clips/ep104-clip3-the-birthday-problem-in-voter-lists.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 105: Smartwatches and fitness trackers</strong> · 38 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart smartwatches and fitness trackers: what&#x27;s inside, a power budget worked down to about 24 milliwatts, the low power sensor hub and always on screens, counting steps from accelerometer peaks, measuring your pulse with green light and a signal that changes by about one percent, keeping your running cadence from being counted as your heart rate, heart rate variability worked by hand, sleep tracking versus a lab sleep study, blood oxygen and the ratio of ratios, the single lead ECG, fall and crash detection, GPS on the wrist and why distance comes out short or long, calorie and VO2 max estimates and how accurate they are, heart rate zones and training load, syncing over Bluetooth, notifications and watch apps, paying with your watch, privacy and the 2018 Strava heat map, how regulators decide what&#x27;s a medical device, and one morning run traced from wake up to sync. This episode explains how the technology works and is not medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep105-smartwatches-and-fitness-trackers.mp3"></audio>
+  <p><a href="episodes/ep105-smartwatches-and-fitness-trackers.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A light that measures your pulse</span><audio controls preload="none" src="clips/ep105-clip1-a-light-that-measures-your-pulse.mp3"></audio></li>
+    <li><span>Twenty four milliwatts</span><audio controls preload="none" src="clips/ep105-clip2-twenty-four-milliwatts.mp3"></audio></li>
+    <li><span>How accurate is the calorie number</span><audio controls preload="none" src="clips/ep105-clip3-how-accurate-is-the-calorie-number.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 106: Wikipedia</strong> · 40 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart Wikipedia: how a website anyone can edit is built on MediaWiki, how every revision of every page is stored forever, wikitext, templates and the parser cache, saving an edit and three way merges for edit conflicts, how a difference view is computed, caching worked out for billions of page views, search and redirects, recent changes patrol and watchlists, the ClueBot NG vandalism bot and its one in a thousand false positive target, machine learning edit scores, edit filters and protection levels, new article review and deletion, sockpuppets and CheckUser, live edit streams and the apps, the editor community, the core content policies and the three revert rule, citations and rescuing dead links, Wikidata, images and the 2025 rise in scraper traffic, three hundred languages, article quality grades, how accuracy has been measured, running on donations, and one edit traced from the click to a reader on the other side of the world.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep106-wikipedia.mp3"></audio>
+  <p><a href="episodes/ep106-wikipedia.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Undoing vandalism in seconds</span><audio controls preload="none" src="clips/ep106-clip1-undoing-vandalism-in-seconds.mp3"></audio></li>
+    <li><span>Ten billion page views on donations</span><audio controls preload="none" src="clips/ep106-clip2-ten-billion-page-views-on-donations.mp3"></audio></li>
+    <li><span>&quot;Sources, not experts&quot;</span><audio controls preload="none" src="clips/ep106-clip3-sources-not-experts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 107: Cloud file sync</strong> · 39 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart cloud file sync, the software behind services like Dropbox, Google Drive, OneDrive and iCloud Drive: how your computer reports a saved file, why modification times can&#x27;t be trusted, splitting files into blocks and naming them by SHA-256 fingerprints, the rsync rolling checksum worked by hand, content defined chunking, deduplication and its privacy catch, the server&#x27;s journal and cursors, the three trees inside a sync engine, LAN sync and photo backup, conflicts and conflicted copies, files on demand, Google Docs that aren&#x27;t really files, version history and ransomware, erasure coding at exabyte scale, checking sync with Merkle trees, end to end encryption and recovery, sharing, operational transformation for live editing, the edge cases that make sync hard, and one save traced from a laptop to a phone in about ten seconds.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep107-cloud-file-sync.mp3"></audio>
+  <p><a href="episodes/ep107-cloud-file-sync.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;One typo, one block&quot;</span><audio controls preload="none" src="clips/ep107-clip1-one-typo-one-block.mp3"></audio></li>
+    <li><span>Sync is not a backup</span><audio controls preload="none" src="clips/ep107-clip2-sync-is-not-a-backup.mp3"></audio></li>
+    <li><span>&quot;Lose three disks, keep your data&quot;</span><audio controls preload="none" src="clips/ep107-clip3-lose-three-disks-keep-your-data.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 108: Game downloads and updates</strong> · 39 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart how games get to your computer, console and phone: why games grew to a hundred gigabytes, Steam&#x27;s depots, manifests and hashed one megabyte chunks, launch day traffic worked out in terabits per second, content delivery networks and caches inside internet providers, preloading with encryption keys released at launch, why a one word fix can mean a twelve gigabyte patch, binary diffs, why updates need extra free space, why download speeds jump around, licenses, DLC and language depots, hardware decompression on the PlayStation 5 and Xbox Series consoles, playing before the download finishes, shader compilation and shared shader caches, verifying files, mobile asset delivery, copy protection, beta branches, staged rollouts and rollbacks, console certification, server side fixes with no download, peer to peer delivery, and one launch night traced from preload to the first match.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep108-game-downloads-and-updates.mp3"></audio>
+  <p><a href="episodes/ep108-game-downloads-and-updates.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The twelve gigabyte typo fix</span><audio controls preload="none" src="clips/ep108-clip1-the-twelve-gigabyte-typo-fix.mp3"></audio></li>
+    <li><span>Launch night at midnight</span><audio controls preload="none" src="clips/ep108-clip2-launch-night-at-midnight.mp3"></audio></li>
+    <li><span>Fixes with no download</span><audio controls preload="none" src="clips/ep108-clip3-fixes-with-no-download.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 109: Smart thermostats and smart locks</strong> · 38 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the smart thermostat and the smart lock: the low voltage wires behind a thermostat and the C wire power problem, power stealing, deadbands and compressor protection, heat pumps and backup heat, how a thermostat learns a schedule and times its warm up, occupancy sensors and geofencing, how energy savings are measured with degree days, demand response across thousands of homes worked out in megawatts, the power budget of a battery lock, Bluetooth, Wi-Fi, Zigbee, Thread and Matter, sleepy devices and border routers, what&#x27;s inside a smart lock, challenge and response and why a recording can&#x27;t open the door, relay attacks and ultra wideband, humidity and dew point, what your home&#x27;s data reveals, keypad codes and lockouts, auto unlock and its risks, phone keys, what happens when the internet or the company goes away, signed updates and new security rules, and one evening traced from a geofence at 5:40 to an unlocked door at 6:00.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep109-smart-thermostats-and-smart-locks.mp3"></audio>
+  <p><a href="episodes/ep109-smart-thermostats-and-smart-locks.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why a recording can&#x27;t open your smart lock</span><audio controls preload="none" src="clips/ep109-clip1-why-a-recording-cant-open-your-smart-lock.mp3"></audio></li>
+    <li><span>Six months on four double A batteries</span><audio controls preload="none" src="clips/ep109-clip2-six-months-on-four-double-a-batteries.mp3"></audio></li>
+    <li><span>When the company shuts off the servers</span><audio controls preload="none" src="clips/ep109-clip3-when-the-company-shuts-off-the-servers.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 110: Hospital bedside monitors</strong> · 39 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the machines next to a hospital bed: how chest electrodes turn a heartbeat into a millivolt signal, filtering out muscle noise, breathing drift and power line hum, pacemaker spikes, the Pan and Tompkins beat detector step by step, heart rate from the gaps between beats, spotting dangerous rhythms and the artifact that mimics them, pulse oximetry with red and infrared light and the ratio of ratios, why oximeter accuracy can differ by skin tone, automated blood pressure cuffs and arterial lines, breathing rate and carbon dioxide, why monitors sound so many alarms and what hospitals do about alarm fatigue, central stations, telemetry and the radio bands set aside for it, alarms sent to nurses&#x27; phones, the hospital bed as a computer, getting vital signs into the chart, smart infusion pumps and drug libraries, the standards and security rules behind medical device software, and one night on a ward traced from a slipped sensor to a nurse at the bedside. This episode explains how the technology works and isn&#x27;t medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep110-hospital-bedside-monitors.mp3"></audio>
+  <p><a href="episodes/ep110-hospital-bedside-monitors.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Oxygen from two colors of light</span><audio controls preload="none" src="clips/ep110-clip1-oxygen-from-two-colors-of-light.mp3"></audio></li>
+    <li><span>Why hospital monitors beep so much</span><audio controls preload="none" src="clips/ep110-clip2-why-hospital-monitors-beep-so-much.mp3"></audio></li>
+    <li><span>The pump that catches a typo</span><audio controls preload="none" src="clips/ep110-clip3-the-pump-that-catches-a-typo.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 100: Toll roads and parking</strong> · 40 min</summary>
+
+  <div>
+  <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep100-toll-roads-and-parking.mp3"></audio>
+  <p><a href="episodes/ep100-toll-roads-and-parking.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
+    <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
+    <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 101: Charging electric cars</strong> · 41 min</summary>
+
+  <div>
+  <p>Before a single watt flows, your car and the charger have a conversation. Maya and Theo take apart electric car charging: AC and DC charging and where the converter sits, the plugs from J1772 and CCS to NACS, the control pilot square wave and its duty cycle rule, the digital conversation behind fast charging with its cable check and precharge, why charging slows near full, 400 and 800 volt systems worked with cable heat, how the battery computer estimates charge, how batteries wear and the square root aging rule, plug and charge with certificates, OCPP and why a green dot in an app can be wrong, uptime math, roaming and an idle fee bill worked to the cent, sharing power across a site and demand charges, home charging by time of day, what a neighborhood transformer sees, security, how the car predicts energy use from drag, tires and hills, and one road trip charge traced from planning to bill.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep101-charging-electric-cars.mp3"></audio>
+  <p><a href="episodes/ep101-charging-electric-cars.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A square wave sets the amps</span><audio controls preload="none" src="clips/ep101-clip1-a-square-wave-sets-the-amps.mp3"></audio></li>
+    <li><span>Why charging slows after eighty percent</span><audio controls preload="none" src="clips/ep101-clip2-why-charging-slows-after-eighty-percent.mp3"></audio></li>
+    <li><span>Why eight hundred volts</span><audio controls preload="none" src="clips/ep101-clip3-why-eight-hundred-volts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 102: Live sports</strong> · 39 min</summary>
+
+  <div>
+  <p>Your phone buzzes, your neighbors cheer, and half a minute later your stream shows the goal. Maya and Theo take apart live sports: the production truck and the vision switcher, SDI and SMPTE 2110, precision time and the 59.94 frame rate, drop frame timecode, replay servers and slow motion worked frame by frame, the yellow first down line, player tracking and a speed worked from positions, Hawk-Eye, contribution links and remote production, why streams lag worked as a delay budget, Low Latency HLS, adaptive quality ladders, sixty five million concurrent streams worked in terabits, server side ad insertion with SCTE-35, blackouts, betting data feeds and the vig worked from minus 110 odds, A/B watermarking against pirate streams, stadium video boards and Wi-Fi, the official clock feed, automatic highlights, semi-automated offside, audio sync and live captions, the Heidi Game, and one goal traced from the net to every screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep102-live-sports.mp3"></audio>
+  <p><a href="episodes/ep102-live-sports.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why your stream is behind</span><audio controls preload="none" src="clips/ep102-clip1-why-your-stream-is-behind.mp3"></audio></li>
+    <li><span>How the yellow line works</span><audio controls preload="none" src="clips/ep102-clip2-how-the-yellow-line-works.mp3"></audio></li>
+    <li><span>Tracing a pirate stream</span><audio controls preload="none" src="clips/ep102-clip3-tracing-a-pirate-stream.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 103: Filing taxes online</strong> · 39 min</summary>
+
+  <div>
+  <p>Well over a hundred fifty million individual returns reach the IRS each year, and most arrive electronically. Maya and Theo take apart filing taxes online in the US: how payroll software withholds from each paycheck, W-2s and 1099s, tax software as an interview over a graph of rules, the 2024 brackets worked to the dollar and the raise myth, the tax table&#x27;s midpoint rule, standard versus itemized deductions, credit phase outs, stock basis and wash sales, estimated tax and the safe harbor, Modernized e-File and business rule rejections, signing with a PIN and the identity protection PIN, the Individual Master File, refund fraud filters worked with base rates, the matching program and CP2000 notices, audit selection, amended returns, Free File and Direct File, state returns, payroll reconciliation, scams, and one return traced from the first question to the refund. This episode explains how the systems work and is not tax advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep103-filing-taxes-online.mp3"></audio>
+  <p><a href="episodes/ep103-filing-taxes-online.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Can a raise cost you money</span><audio controls preload="none" src="clips/ep103-clip1-can-a-raise-cost-you-money.mp3"></audio></li>
+    <li><span>Why the software is three dollars off</span><audio controls preload="none" src="clips/ep103-clip2-why-the-software-is-three-dollars-off.mp3"></audio></li>
+    <li><span>Why honest people get fraud letters</span><audio controls preload="none" src="clips/ep103-clip3-why-honest-people-get-fraud-letters.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 104: How votes are counted</strong> · 38 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart how votes are counted in the US: why lever machines and punch cards gave way to paper after the Help America Vote Act, ballot design and ballot styles, how a scanner finds timing marks and measures each oval, overvotes and undervotes, ballot marking devices, mail ballots with signature matching and curing, statewide voter lists and why the birthday problem makes name and birthday matching unreliable, provisional ballots and same day registration, electronic poll books that sync between sites, air gapped tabulation, the math behind election night calls, federal voting system guidelines and logic and accuracy testing, election security in layers, risk limiting audits worked with real numbers, comparison audits, military and overseas ballots, keeping results websites up, the canvass and certification, recounts, ranked choice counting, accessible voting, and one ballot traced from the pen to the audit. This episode explains how the systems work, stays neutral, and describes common patterns, since rules differ between states and counties.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep104-how-votes-are-counted.mp3"></audio>
+  <p><a href="episodes/ep104-how-votes-are-counted.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Checking an election with a few hundred ballots</span><audio controls preload="none" src="clips/ep104-clip1-checking-an-election-with-a-few-hundred-ballots.mp3"></audio></li>
+    <li><span>How a scanner reads your oval</span><audio controls preload="none" src="clips/ep104-clip2-how-a-scanner-reads-your-oval.mp3"></audio></li>
+    <li><span>The birthday problem in voter lists</span><audio controls preload="none" src="clips/ep104-clip3-the-birthday-problem-in-voter-lists.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 105: Smartwatches and fitness trackers</strong> · 38 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart smartwatches and fitness trackers: what&#x27;s inside, a power budget worked down to about 24 milliwatts, the low power sensor hub and always on screens, counting steps from accelerometer peaks, measuring your pulse with green light and a signal that changes by about one percent, keeping your running cadence from being counted as your heart rate, heart rate variability worked by hand, sleep tracking versus a lab sleep study, blood oxygen and the ratio of ratios, the single lead ECG, fall and crash detection, GPS on the wrist and why distance comes out short or long, calorie and VO2 max estimates and how accurate they are, heart rate zones and training load, syncing over Bluetooth, notifications and watch apps, paying with your watch, privacy and the 2018 Strava heat map, how regulators decide what&#x27;s a medical device, and one morning run traced from wake up to sync. This episode explains how the technology works and is not medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep105-smartwatches-and-fitness-trackers.mp3"></audio>
+  <p><a href="episodes/ep105-smartwatches-and-fitness-trackers.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A light that measures your pulse</span><audio controls preload="none" src="clips/ep105-clip1-a-light-that-measures-your-pulse.mp3"></audio></li>
+    <li><span>Twenty four milliwatts</span><audio controls preload="none" src="clips/ep105-clip2-twenty-four-milliwatts.mp3"></audio></li>
+    <li><span>How accurate is the calorie number</span><audio controls preload="none" src="clips/ep105-clip3-how-accurate-is-the-calorie-number.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 106: Wikipedia</strong> · 40 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart Wikipedia: how a website anyone can edit is built on MediaWiki, how every revision of every page is stored forever, wikitext, templates and the parser cache, saving an edit and three way merges for edit conflicts, how a difference view is computed, caching worked out for billions of page views, search and redirects, recent changes patrol and watchlists, the ClueBot NG vandalism bot and its one in a thousand false positive target, machine learning edit scores, edit filters and protection levels, new article review and deletion, sockpuppets and CheckUser, live edit streams and the apps, the editor community, the core content policies and the three revert rule, citations and rescuing dead links, Wikidata, images and the 2025 rise in scraper traffic, three hundred languages, article quality grades, how accuracy has been measured, running on donations, and one edit traced from the click to a reader on the other side of the world.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep106-wikipedia.mp3"></audio>
+  <p><a href="episodes/ep106-wikipedia.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Undoing vandalism in seconds</span><audio controls preload="none" src="clips/ep106-clip1-undoing-vandalism-in-seconds.mp3"></audio></li>
+    <li><span>Ten billion page views on donations</span><audio controls preload="none" src="clips/ep106-clip2-ten-billion-page-views-on-donations.mp3"></audio></li>
+    <li><span>&quot;Sources, not experts&quot;</span><audio controls preload="none" src="clips/ep106-clip3-sources-not-experts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 107: Cloud file sync</strong> · 39 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart cloud file sync, the software behind services like Dropbox, Google Drive, OneDrive and iCloud Drive: how your computer reports a saved file, why modification times can&#x27;t be trusted, splitting files into blocks and naming them by SHA-256 fingerprints, the rsync rolling checksum worked by hand, content defined chunking, deduplication and its privacy catch, the server&#x27;s journal and cursors, the three trees inside a sync engine, LAN sync and photo backup, conflicts and conflicted copies, files on demand, Google Docs that aren&#x27;t really files, version history and ransomware, erasure coding at exabyte scale, checking sync with Merkle trees, end to end encryption and recovery, sharing, operational transformation for live editing, the edge cases that make sync hard, and one save traced from a laptop to a phone in about ten seconds.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep107-cloud-file-sync.mp3"></audio>
+  <p><a href="episodes/ep107-cloud-file-sync.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;One typo, one block&quot;</span><audio controls preload="none" src="clips/ep107-clip1-one-typo-one-block.mp3"></audio></li>
+    <li><span>Sync is not a backup</span><audio controls preload="none" src="clips/ep107-clip2-sync-is-not-a-backup.mp3"></audio></li>
+    <li><span>&quot;Lose three disks, keep your data&quot;</span><audio controls preload="none" src="clips/ep107-clip3-lose-three-disks-keep-your-data.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 108: Game downloads and updates</strong> · 39 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart how games get to your computer, console and phone: why games grew to a hundred gigabytes, Steam&#x27;s depots, manifests and hashed one megabyte chunks, launch day traffic worked out in terabits per second, content delivery networks and caches inside internet providers, preloading with encryption keys released at launch, why a one word fix can mean a twelve gigabyte patch, binary diffs, why updates need extra free space, why download speeds jump around, licenses, DLC and language depots, hardware decompression on the PlayStation 5 and Xbox Series consoles, playing before the download finishes, shader compilation and shared shader caches, verifying files, mobile asset delivery, copy protection, beta branches, staged rollouts and rollbacks, console certification, server side fixes with no download, peer to peer delivery, and one launch night traced from preload to the first match.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep108-game-downloads-and-updates.mp3"></audio>
+  <p><a href="episodes/ep108-game-downloads-and-updates.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The twelve gigabyte typo fix</span><audio controls preload="none" src="clips/ep108-clip1-the-twelve-gigabyte-typo-fix.mp3"></audio></li>
+    <li><span>Launch night at midnight</span><audio controls preload="none" src="clips/ep108-clip2-launch-night-at-midnight.mp3"></audio></li>
+    <li><span>Fixes with no download</span><audio controls preload="none" src="clips/ep108-clip3-fixes-with-no-download.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 109: Smart thermostats and smart locks</strong> · 38 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the smart thermostat and the smart lock: the low voltage wires behind a thermostat and the C wire power problem, power stealing, deadbands and compressor protection, heat pumps and backup heat, how a thermostat learns a schedule and times its warm up, occupancy sensors and geofencing, how energy savings are measured with degree days, demand response across thousands of homes worked out in megawatts, the power budget of a battery lock, Bluetooth, Wi-Fi, Zigbee, Thread and Matter, sleepy devices and border routers, what&#x27;s inside a smart lock, challenge and response and why a recording can&#x27;t open the door, relay attacks and ultra wideband, humidity and dew point, what your home&#x27;s data reveals, keypad codes and lockouts, auto unlock and its risks, phone keys, what happens when the internet or the company goes away, signed updates and new security rules, and one evening traced from a geofence at 5:40 to an unlocked door at 6:00.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep109-smart-thermostats-and-smart-locks.mp3"></audio>
+  <p><a href="episodes/ep109-smart-thermostats-and-smart-locks.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why a recording can&#x27;t open your smart lock</span><audio controls preload="none" src="clips/ep109-clip1-why-a-recording-cant-open-your-smart-lock.mp3"></audio></li>
+    <li><span>Six months on four double A batteries</span><audio controls preload="none" src="clips/ep109-clip2-six-months-on-four-double-a-batteries.mp3"></audio></li>
+    <li><span>When the company shuts off the servers</span><audio controls preload="none" src="clips/ep109-clip3-when-the-company-shuts-off-the-servers.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 110: Hospital bedside monitors</strong> · 39 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the machines next to a hospital bed: how chest electrodes turn a heartbeat into a millivolt signal, filtering out muscle noise, breathing drift and power line hum, pacemaker spikes, the Pan and Tompkins beat detector step by step, heart rate from the gaps between beats, spotting dangerous rhythms and the artifact that mimics them, pulse oximetry with red and infrared light and the ratio of ratios, why oximeter accuracy can differ by skin tone, automated blood pressure cuffs and arterial lines, breathing rate and carbon dioxide, why monitors sound so many alarms and what hospitals do about alarm fatigue, central stations, telemetry and the radio bands set aside for it, alarms sent to nurses&#x27; phones, the hospital bed as a computer, getting vital signs into the chart, smart infusion pumps and drug libraries, the standards and security rules behind medical device software, and one night on a ward traced from a slipped sensor to a nurse at the bedside. This episode explains how the technology works and isn&#x27;t medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep110-hospital-bedside-monitors.mp3"></audio>
+  <p><a href="episodes/ep110-hospital-bedside-monitors.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Oxygen from two colors of light</span><audio controls preload="none" src="clips/ep110-clip1-oxygen-from-two-colors-of-light.mp3"></audio></li>
+    <li><span>Why hospital monitors beep so much</span><audio controls preload="none" src="clips/ep110-clip2-why-hospital-monitors-beep-so-much.mp3"></audio></li>
+    <li><span>The pump that catches a typo</span><audio controls preload="none" src="clips/ep110-clip3-the-pump-that-catches-a-typo.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 111: Printers</strong> · 38 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart printers: the path from your screen to paper through the spooler, CUPS and the printer&#x27;s own computer, page description languages from PostScript and PCL to PDF and raster formats, driverless printing with multicast DNS discovery and the Internet Printing Protocol, rasterizing a page into tens of millions of dots, font outlines and hints, halftoning with ordered dithering and Floyd and Steinberg error diffusion worked step by step, subtractive color, black ink and color profiles, the laser printer&#x27;s drum, spinning mirror and fuser with the timing worked out, thermal and piezoelectric inkjet heads and picoliter droplets, why cartridges have chips and how ink levels are estimated, thermal receipt and label printers, how a printer detects a jam, printer security and the hidden yellow dots, pull printing at the office, three D printing from mesh to slicer to G code, stepper motors and thermal runaway protection, resin printers that expose a whole layer at once, and one morning traced from tapping Print on a phone to a boarding pass in hand.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep111-printers.mp3"></audio>
+  <p><a href="episodes/ep111-printers.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Gray from black dots</span><audio controls preload="none" src="clips/ep111-clip1-gray-from-black-dots.mp3"></audio></li>
+    <li><span>Twenty two million dots a second</span><audio controls preload="none" src="clips/ep111-clip2-twenty-two-million-dots-a-second.mp3"></audio></li>
+    <li><span>Printing with no driver</span><audio controls preload="none" src="clips/ep111-clip3-printing-with-no-driver.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -2660,6 +3028,38 @@ stack:
     <li><span>Oxygen from two colors of light</span><audio controls preload="none" src="clips/ep110-clip1-oxygen-from-two-colors-of-light.mp3"></audio></li>
     <li><span>Why hospital monitors beep so much</span><audio controls preload="none" src="clips/ep110-clip2-why-hospital-monitors-beep-so-much.mp3"></audio></li>
     <li><span>The pump that catches a typo</span><audio controls preload="none" src="clips/ep110-clip3-the-pump-that-catches-a-typo.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 111: Printers</strong> · 38 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart printers: the path from your screen to paper through the spooler, CUPS and the printer&#x27;s own computer, page description languages from PostScript and PCL to PDF and raster formats, driverless printing with multicast DNS discovery and the Internet Printing Protocol, rasterizing a page into tens of millions of dots, font outlines and hints, halftoning with ordered dithering and Floyd and Steinberg error diffusion worked step by step, subtractive color, black ink and color profiles, the laser printer&#x27;s drum, spinning mirror and fuser with the timing worked out, thermal and piezoelectric inkjet heads and picoliter droplets, why cartridges have chips and how ink levels are estimated, thermal receipt and label printers, how a printer detects a jam, printer security and the hidden yellow dots, pull printing at the office, three D printing from mesh to slicer to G code, stepper motors and thermal runaway protection, resin printers that expose a whole layer at once, and one morning traced from tapping Print on a phone to a boarding pass in hand.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep111-printers.mp3"></audio>
+  <p><a href="episodes/ep111-printers.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Gray from black dots</span><audio controls preload="none" src="clips/ep111-clip1-gray-from-black-dots.mp3"></audio></li>
+    <li><span>Twenty two million dots a second</span><audio controls preload="none" src="clips/ep111-clip2-twenty-two-million-dots-a-second.mp3"></audio></li>
+    <li><span>Printing with no driver</span><audio controls preload="none" src="clips/ep111-clip3-printing-with-no-driver.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 112: Google Translate</strong> · 40 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart Google Translate: why translation is hard for a computer, from ambiguity and word order to idioms and context across sentences, the 1954 Georgetown and IBM demonstration and the ALPAC report, rule based systems and Systran, Babel Fish on the early web, IBM&#x27;s statistical models learning word matches from the Canadian parliament&#x27;s records with a toy example worked step by step, Google Translate&#x27;s statistical launch in 2006, n gram language models, the BLEU score worked out, the 2016 switch to neural translation, word vectors and what they capture, attention worked out with real numbers, the Transformer, subwords and byte pair encoding, beam search with toy probabilities, back translation and multilingual models with zero shot translation, the expansion past 240 languages, gendered and formal choices the source doesn&#x27;t make, hallucinated numbers, detecting the language, camera translation and right to left and vertical text, conversation mode, shrinking models for offline use, page and document translation, translators and machines working together, how quality is checked and protected, and one lunch in Lisbon traced from a chalkboard menu to a dessert called bacon from heaven.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep112-google-translate.mp3"></audio>
+  <p><a href="episodes/ep112-google-translate.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A dictionary nobody wrote</span><audio controls preload="none" src="clips/ep112-clip1-a-dictionary-nobody-wrote.mp3"></audio></li>
+    <li><span>Why translators keep more than one guess</span><audio controls preload="none" src="clips/ep112-clip2-why-translators-keep-more-than-one-guess.mp3"></audio></li>
+    <li><span>Bacon from heaven</span><audio controls preload="none" src="clips/ep112-clip3-bacon-from-heaven.mp3"></audio></li>
   </ul>
   </div>
 </details>
