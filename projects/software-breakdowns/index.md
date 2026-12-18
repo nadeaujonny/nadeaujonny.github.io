@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 98 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 100 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 98 episodes so far, from what a computer is up to Dating apps.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 100 episodes so far, from what a computer is up to Toll roads and parking.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 98 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 100 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1588,6 +1588,38 @@ stack:
     <li><span>The algorithm that won a Nobel</span><audio controls preload="none" src="clips/ep98-clip1-the-algorithm-that-won-a-nobel.mp3"></audio></li>
     <li><span>Why compatibility uses a square root</span><audio controls preload="none" src="clips/ep98-clip2-why-compatibility-uses-a-square-root.mp3"></audio></li>
     <li><span>How a stranger could find you</span><audio controls preload="none" src="clips/ep98-clip3-how-a-stranger-could-find-you.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 99: 911 calls</strong> · 39 min</summary>
+
+  <div>
+  <p>When you dial 911, software has to work out where you are, which center should answer, and who should be sent, usually in under a minute. Maya and Theo take apart emergency calling: landline E911 and the address database, internet phone calls and registered locations, wireless Phase I and Phase II location, indoor accuracy and the phone&#x27;s barometer, device based location, routing by location, the circle on the dispatcher&#x27;s map worked with its 50 and 90 percent radii, premise history, structured call scripts and telephone CPR, choosing units, the queueing math behind how many ambulances and call takers a center needs, worked with Erlang B and Erlang C, response time percentiles, text to 911, Next Generation 911, crash calling from cars, the April 2014 counter outage, swatting, the July 2024 outage, trunked radio, wireless emergency alerts and the 2018 Hawaii false alert, and one cardiac arrest call traced from dial tone to the first compression.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep99-911-calls.mp3"></audio>
+  <p><a href="episodes/ep99-911-calls.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The counter that broke 911</span><audio controls preload="none" src="clips/ep99-clip1-the-counter-that-broke-911.mp3"></audio></li>
+    <li><span>How 911 knows your floor</span><audio controls preload="none" src="clips/ep99-clip2-how-911-knows-your-floor.mp3"></audio></li>
+    <li><span>How many people it takes to answer</span><audio controls preload="none" src="clips/ep99-clip3-how-many-people-it-takes-to-answer.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 100: Toll roads and parking</strong> · 40 min</summary>
+
+  <div>
+  <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep100-toll-roads-and-parking.mp3"></audio>
+  <p><a href="episodes/ep100-toll-roads-and-parking.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
+    <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
+    <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
   </ul>
   </div>
 </details>
