@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 76 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 77 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 76 episodes so far, from what a computer is up to AI chatbots, part 2: how they're trained.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 77 episodes so far, from what a computer is up to Multiplayer games, part 1: netcode.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 76 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 77 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1236,6 +1236,22 @@ stack:
     <li><span>Within ten percent</span><audio controls preload="none" src="clips/ep76-clip1-within-ten-percent.mp3"></audio></li>
     <li><span>Which answer is better?</span><audio controls preload="none" src="clips/ep76-clip2-which-answer-is-better.mp3"></audio></li>
     <li><span>Model collapse</span><audio controls preload="none" src="clips/ep76-clip3-model-collapse.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 77: Multiplayer games, part 1: netcode</strong> · 43 min</summary>
+
+  <div>
+  <p>You reach cover, and a moment later you&#x27;re dead anyway. That isn&#x27;t a bug. Maya and Theo take apart how online games keep players in sync. The speed of light, worked from Los Angeles to New York. Lockstep, where strategy games send only commands and run identical simulations. The authoritative server that owns the truth. Client side prediction and reconciliation, interpolation worked with numbers, and lag compensation, including why you die behind the wall (about 1.1 meters). Hitboxes, clock sync, the fixed time step, why games use UDP, squeezing positions into two bytes, tick rates from 20 to 128 and Counter-Strike 2&#x27;s sub tick, bullet drop, time dilation in EVE Online, rollback for fighting games, replays and kill cams, cloud gaming, and a traced action: one trigger pull, from your mouse to the kill feed.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep77-multiplayer-games-part-1.mp3"></audio>
+  <p><a href="episodes/ep77-multiplayer-games-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Shot behind the wall</span><audio controls preload="none" src="clips/ep77-clip1-shot-behind-the-wall.mp3"></audio></li>
+    <li><span>The speed of light problem</span><audio controls preload="none" src="clips/ep77-clip2-the-speed-of-light-problem.mp3"></audio></li>
+    <li><span>Two bytes per position</span><audio controls preload="none" src="clips/ep77-clip3-two-bytes-per-position.mp3"></audio></li>
   </ul>
   </div>
 </details>
