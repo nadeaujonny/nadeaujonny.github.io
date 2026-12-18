@@ -627,7 +627,7 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>Research · Scriptwriting · Python</h2>
         <h3>Software Breakdowns – Podcast</h3>
-        <p>Seventy-eight hour-long episodes on how software really works, from what a computer is to the internet, operating systems, phones, Google Search, Spotify, Netflix, YouTube, X, Instagram, Facebook, TikTok, Snapchat, barcodes, the grocery checkout, store inventory, restaurant delivery apps and card payments, Zoom part two, email part two, banks, subscriptions and billing, stock exchanges, Bitcoin, Google Maps, directions and traffic, Google Maps search and places, car software, traffic lights, self-driving cars, AI chatbots, AI training, multiplayer netcode, multiplayer backend, each tracing one everyday action end to end. Full episodes and 234 short clips.</p>
+        <p>Eighty hour-long episodes on how software really works, from what a computer is to the internet, operating systems, phones, Google Search, Spotify, Netflix, YouTube, X, Instagram, Facebook, TikTok, Snapchat, barcodes, the grocery checkout, store inventory, restaurant delivery apps and card payments, Zoom part two, email part two, banks, subscriptions and billing, stock exchanges, Bitcoin, Google Maps, directions and traffic, Google Maps search and places, car software, traffic lights, self-driving cars, AI chatbots, AI training, multiplayer netcode, multiplayer backend, game graphics, game physics and AI, each tracing one everyday action end to end. Full episodes and 240 short clips.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

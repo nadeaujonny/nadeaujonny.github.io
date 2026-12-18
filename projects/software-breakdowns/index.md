@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 78 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 80 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 78 episodes so far, from what a computer is up to Multiplayer games, part 2: matchmaking, anti cheat and the backend.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 80 episodes so far, from what a computer is up to Physics, game AI and open worlds.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 78 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 80 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1268,6 +1268,38 @@ stack:
     <li><span>Three games out of four</span><audio controls preload="none" src="clips/ep78-clip1-three-games-out-of-four.mp3"></audio></li>
     <li><span>The one percent skin</span><audio controls preload="none" src="clips/ep78-clip2-the-one-percent-skin.mp3"></audio></li>
     <li><span>Eleven standard deviations</span><audio controls preload="none" src="clips/ep78-clip3-eleven-standard-deviations.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 79: How a game draws a frame</strong> · 45 min</summary>
+
+  <div>
+  <p>Sixty times a second, your computer paints a complete new picture with millions of pixels, each finished in 16.7 milliseconds. Maya and Theo go inside the graphics card. What a frame is in bytes, tearing, vertical sync and variable refresh. Triangles and the math that moves them: matrices, homogeneous coordinates and perspective worked by hand. Culling, level of detail and Nanite. Why a graphics card has thousands of small cores, warps, and hiding memory delays. Filling a triangle with edge tests, the depth buffer, shaders, draw calls and instancing, and shader compilation stutter. Lighting with a dot product, physically based materials, textures and mipmaps (one third more memory), normal maps, shadow maps and deferred rendering. HDR and tone mapping, ray tracing through a tree of boxes, denoising, upscaling, frame generation and anti aliasing. Frame pacing and the one percent low, consoles, and a traced action: one frame of a shooter, from mouse to screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep79-how-a-game-draws-a-frame.mp3"></audio>
+  <p><a href="episodes/ep79-how-a-game-draws-a-frame.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>One division</span><audio controls preload="none" src="clips/ep79-clip1-one-division.mp3"></audio></li>
+    <li><span>The depth buffer</span><audio controls preload="none" src="clips/ep79-clip2-the-depth-buffer.mp3"></audio></li>
+    <li><span>Smooth beats fast</span><audio controls preload="none" src="clips/ep79-clip3-smooth-beats-fast.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 80: Physics, game AI and open worlds</strong> · 44 min</summary>
+
+  <div>
+  <p>A grenade bounces off a crate, rolls under a car, and two soldiers run for cover while a new neighborhood loads in ahead of you. Maya and Theo take apart the three systems behind it. Physics engines: stepping motion forward worked by hand, why the obvious method makes springs explode, finding collisions without checking fifty million pairs, tunneling, bounces with restitution, stacks and iterative solvers, ragdolls, cloth and car suspensions. Game AI: state machines, Halo 2&#x27;s behavior trees, F.E.A.R.&#x27;s planner, utility AI and The Sims, A star on navigation meshes worked, perception and the Left 4 Dead director. Engines, entity component systems, motion matching and 3D sound. Then open worlds: streaming cells off the drive worked with speeds, solid state drives and decompression, worlds grown from a seed, and why things shake far from the center of the map. And a traced action: one grenade, from throw to explosion.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep80-physics-game-ai-and-open-worlds.mp3"></audio>
+  <p><a href="episodes/ep80-physics-game-ai-and-open-worlds.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Through the wall</span><audio controls preload="none" src="clips/ep80-clip1-through-the-wall.mp3"></audio></li>
+    <li><span>The far lands</span><audio controls preload="none" src="clips/ep80-clip2-the-far-lands.mp3"></audio></li>
+    <li><span>How enemies find you</span><audio controls preload="none" src="clips/ep80-clip3-how-enemies-find-you.mp3"></audio></li>
   </ul>
   </div>
 </details>
