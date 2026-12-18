@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 82 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 84 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 82 episodes so far, from what a computer is up to Smart speakers and voice assistants.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 84 episodes so far, from what a computer is up to Airline fares and flight search.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 82 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 84 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1332,6 +1332,38 @@ stack:
     <li><span>Aiming without moving</span><audio controls preload="none" src="clips/ep82-clip1-aiming-without-moving.mp3"></audio></li>
     <li><span>&quot;Ten, not tin&quot;</span><audio controls preload="none" src="clips/ep82-clip2-ten-not-tin.mp3"></audio></li>
     <li><span>Fifteen minutes a year</span><audio controls preload="none" src="clips/ep82-clip3-fifteen-minutes-a-year.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 83: The phone camera</strong> · 44 min</summary>
+
+  <div>
+  <p>You tap once in a dim restaurant, and the photo looks better than what your eyes saw. Maya and Theo take apart the camera in your pocket. A sensor of tiny buckets that count photons, why light arriving in random lumps makes dim photos grainy, and the range one small pixel can hold. Color filters, binning, phase detection focus and the rolling shutter. The image pipeline: guessing missing colors, white balance worked with numbers, color matrices and tone mapping, and the camera app that orders every frame. Then computational photography: short dark bursts, frames from before you tapped, tile by tile alignment, night mode, and zoom from the shake of your hand. Faces and skin tones, portrait mode depth worked from two views, video data rates and stabilization, brighter than white HDR photos, AI edits and content credentials, and one photo traced from tap to file.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep83-the-phone-camera.mp3"></audio>
+  <p><a href="episodes/ep83-the-phone-camera.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Light comes in lumps</span><audio controls preload="none" src="clips/ep83-clip1-light-comes-in-lumps.mp3"></audio></li>
+    <li><span>Zoom from a shaky hand</span><audio controls preload="none" src="clips/ep83-clip2-zoom-from-a-shaky-hand.mp3"></audio></li>
+    <li><span>Fifty seven pixels</span><audio controls preload="none" src="clips/ep83-clip3-fifty-seven-pixels.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 84: Airline fares and flight search</strong> · 42 min</summary>
+
+  <div>
+  <p>Two people in the same row paid very different prices, and neither was cheated. Maya and Theo take apart how airlines price seats and how a flight search finds a fare. The 1960s reservation systems still underneath, the six character booking code, and seat inventory split into lettered booking classes. What a fare really is: a price plus rules that act as fences, and a one way ticket&#x27;s taxes worked to the dollar. Revenue management with Littlewood&#x27;s rule worked to forty four protected seats, the forecasting trap called spiral down, and overbooking priced with probabilities. Why flight search is one of the hardest searches in everyday software, why the price changes when you click, and whether cookies matter. Then direct airline offers, bag fees and basic economy, codeshares, tickets and what your boarding pass gives away, storm recovery and miles, and one search and booking traced end to end.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep84-airline-fares-and-flight-search.mp3"></audio>
+  <p><a href="episodes/ep84-airline-fares-and-flight-search.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Forty four seats</span><audio controls preload="none" src="clips/ep84-clip1-forty-four-seats.mp3"></audio></li>
+    <li><span>Why airlines overbook</span><audio controls preload="none" src="clips/ep84-clip2-why-airlines-overbook.mp3"></audio></li>
+    <li><span>The price changed</span><audio controls preload="none" src="clips/ep84-clip3-the-price-changed.mp3"></audio></li>
   </ul>
   </div>
 </details>
