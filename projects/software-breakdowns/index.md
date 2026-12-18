@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 92 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 94 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 92 episodes so far, from what a computer is up to Air traffic control.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 94 episodes so far, from what a computer is up to Hotels.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 92 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 94 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1492,6 +1492,38 @@ stack:
     <li><span>Nineteen seconds</span><audio controls preload="none" src="clips/ep92-clip1-nineteen-seconds.mp3"></audio></li>
     <li><span>Follow the cockpit</span><audio controls preload="none" src="clips/ep92-clip2-follow-the-cockpit.mp3"></audio></li>
     <li><span>Wait at the gate</span><audio controls preload="none" src="clips/ep92-clip3-wait-at-the-gate.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 93: The airport</strong> · 43 min</summary>
+
+  <div>
+  <p>Your suitcase rides miles of conveyor, gets a 3D scan and drops down the right chute, all keyed to a ten digit number on its tag. Maya and Theo take apart the airport: the departure control system, Secure Flight and the bar coded boarding pass, a weight and balance load sheet worked to percent MAC, the bag tag license plate and the baggage source message, IATA Resolution 753 tracking and RFID tags, sorters and the Denver and Heathrow Terminal 5 baggage failures, CT screening of checked bags, the checkpoint with credential readers, CT scanners and automatic target recognition, queue math with Little&#x27;s law, overbooking worked with the binomial distribution, boarding methods, positive passenger bag matching, gate assignment and collaborative decision making, the turnaround as a critical path, the Southwest 2022 and CrowdStrike 2024 meltdowns, the dispatcher&#x27;s fuel plan, tankering and cost index, common use kiosks and bag drops, biometric exit, and one passenger and one bag traced on Meridian 2417 from Denver to Chicago.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep93-the-airport.mp3"></audio>
+  <p><a href="episodes/ep93-the-airport.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Where the bags go</span><audio controls preload="none" src="clips/ep93-clip1-where-the-bags-go.mp3"></audio></li>
+    <li><span>The security line math</span><audio controls preload="none" src="clips/ep93-clip2-the-security-line-math.mp3"></audio></li>
+    <li><span>The bag that can&#x27;t fly alone</span><audio controls preload="none" src="clips/ep93-clip3-the-bag-that-cant-fly-alone.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 94: Hotels</strong> · 41 min</summary>
+
+  <div>
+  <p>A hotel lock has no wire to anything, yet your first tap locks out the guest before you. Maya and Theo take apart the hotel: the property management system and late room assignment, channel managers and availability messages, Littlewood&#x27;s rule worked with a bell curve, occupancy, ADR and RevPAR, bid prices and minimum stays, overbooking as a newsvendor problem, key card encoding and sequence numbers, the Onity and Unsaflok lock research, mobile keys, housekeeping schedules, preauthorization holds, tokenized cards, the folio and night audit, the FTC total price rule, loyalty points and breakage, the Marriott and Starwood breach and the MGM attack, group blocks and attrition, meta search bidding and rate parity, Wi-Fi, TVs and thermostats, short term rentals, and one guest&#x27;s two night stay traced from booking to checkout.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep94-hotels.mp3"></audio>
+  <p><a href="episodes/ep94-hotels.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Your first tap locks them out</span><audio controls preload="none" src="clips/ep94-clip1-your-first-tap-locks-them-out.mp3"></audio></li>
+    <li><span>Why Saturday alone costs more</span><audio controls preload="none" src="clips/ep94-clip2-why-saturday-alone-costs-more.mp3"></audio></li>
+    <li><span>Save the room or sell it now</span><audio controls preload="none" src="clips/ep94-clip3-save-the-room-or-sell-it-now.mp3"></audio></li>
   </ul>
   </div>
 </details>
