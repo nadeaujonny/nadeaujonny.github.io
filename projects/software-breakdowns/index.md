@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 88 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 90 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 88 episodes so far, from what a computer is up to Ride hailing apps.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 90 episodes so far, from what a computer is up to Car insurance.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 88 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 90 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1428,6 +1428,38 @@ stack:
     <li><span>Not the nearest driver</span><audio controls preload="none" src="clips/ep88-clip1-not-the-nearest-driver.mp3"></audio></li>
     <li><span>Why hexagons</span><audio controls preload="none" src="clips/ep88-clip2-why-hexagons.mp3"></audio></li>
     <li><span>The wild goose chase</span><audio controls preload="none" src="clips/ep88-clip3-the-wild-goose-chase.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 89: Credit scores</strong> · 45 min</summary>
+
+  <div>
+  <p>A lender sees a three digit number before it sees you. Maya and Theo take apart how a credit score is made: lenders reporting every account each month in the Metro 2 format, three bureaus matching records into one file without a universal ID, and the published FICO weights for payment history, amounts owed, length of history, new credit and credit mix. Then a scorecard built step by step: weight of evidence, logistic regression, and scaling where every forty points doubles the odds, ending in a worked score of 722. Also how a bureau answers in two seconds, synthetic identity fraud, rate shopping windows, score versions, medical debt and buy now pay later changes, trended data, disputes through e-OSCAR, free freezes, the 2017 Equifax breach, adverse action reasons, model monitoring with a worked population stability index, reject inference, and one used car loan traced from the dealer&#x27;s desk to the lender&#x27;s books.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep89-credit-scores.mp3"></audio>
+  <p><a href="episodes/ep89-credit-scores.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Forty points doubles the odds</span><audio controls preload="none" src="clips/ep89-clip1-forty-points-doubles-the-odds.mp3"></audio></li>
+    <li><span>&quot;Paid in full, still forty percent&quot;</span><audio controls preload="none" src="clips/ep89-clip2-paid-in-full-still-forty-percent.mp3"></audio></li>
+    <li><span>One unpatched server</span><audio controls preload="none" src="clips/ep89-clip3-one-unpatched-server.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 90: Car insurance</strong> · 45 min</summary>
+
+  <div>
+  <p>Two drivers with the same age, car and clean record can pay very different prices four miles apart. Maya and Theo take apart how car insurance software turns you into a price and a crash into a payment. Pure premium worked from frequency and severity, expenses added by dividing, and a multiplicative rating plan worked step by step. A rate indication worked with trend and expenses, generalized linear models with Poisson and gamma distributions, a VIN check digit worked mod eleven, telematics hard braking worked from speed samples, and the state rules that limit which factors can be used. Then the claim: photo estimates, sensor calibration, why repairs got so expensive, the combined ratio, total loss math, subrogation, a chain ladder reserve worked on a small triangle, fraud rings found with graphs, hail, deductibles worked as expected value, price optimization, self driving liability, and one rear end collision traced from the app to the final recovery.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep90-car-insurance.mp3"></audio>
+  <p><a href="episodes/ep90-car-insurance.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;Four miles, one multiplier&quot;</span><audio controls preload="none" src="clips/ep90-clip1-four-miles-one-multiplier.mp3"></audio></li>
+    <li><span>Nine miles an hour per second</span><audio controls preload="none" src="clips/ep90-clip2-nine-miles-an-hour-per-second.mp3"></audio></li>
+    <li><span>Twelve three is more than twelve</span><audio controls preload="none" src="clips/ep90-clip3-twelve-three-is-more-than-twelve.mp3"></audio></li>
   </ul>
   </div>
 </details>
