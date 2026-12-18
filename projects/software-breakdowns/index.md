@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 77 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 78 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 77 episodes so far, from what a computer is up to Multiplayer games, part 1: netcode.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 78 episodes so far, from what a computer is up to Multiplayer games, part 2: matchmaking, anti cheat and the backend.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 77 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 78 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1252,6 +1252,22 @@ stack:
     <li><span>Shot behind the wall</span><audio controls preload="none" src="clips/ep77-clip1-shot-behind-the-wall.mp3"></audio></li>
     <li><span>The speed of light problem</span><audio controls preload="none" src="clips/ep77-clip2-the-speed-of-light-problem.mp3"></audio></li>
     <li><span>Two bytes per position</span><audio controls preload="none" src="clips/ep77-clip3-two-bytes-per-position.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 78: Multiplayer games, part 2: matchmaking, anti cheat and the backend</strong> · 46 min</summary>
+
+  <div>
+  <p>You press Find Match, and twelve seconds later you&#x27;re on a server that didn&#x27;t exist a minute ago. Maya and Theo take apart everything around an online match. Skill ratings from chess: the Elo formula worked by hand, Glicko&#x27;s uncertainty, and TrueSkill for teams. Matchmaking: pools, search windows that widen as you wait, choosing a data center by ping, balancing teams by swapping players, parties, hidden ratings versus visible ranks, smurfs, and what Activision published about skill based matchmaking. Game server fleets sized with numbers, login queues and attacks. Anti cheat: aimbots, wallhacks, kernel drivers, hardware cheats, and catching cheaters with statistics and machine learning. Then the backend: inventories and exactly once purchases, loot box odds worked, leaderboards, voice chat, patches, crossplay and bots. And a traced action: one press of Find Match, followed to the rating change after the game.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep78-multiplayer-games-part-2.mp3"></audio>
+  <p><a href="episodes/ep78-multiplayer-games-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Three games out of four</span><audio controls preload="none" src="clips/ep78-clip1-three-games-out-of-four.mp3"></audio></li>
+    <li><span>The one percent skin</span><audio controls preload="none" src="clips/ep78-clip2-the-one-percent-skin.mp3"></audio></li>
+    <li><span>Eleven standard deviations</span><audio controls preload="none" src="clips/ep78-clip3-eleven-standard-deviations.mp3"></audio></li>
   </ul>
   </div>
 </details>
