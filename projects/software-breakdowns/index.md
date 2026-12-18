@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 96 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 98 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 96 episodes so far, from what a computer is up to Theme parks.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 98 episodes so far, from what a computer is up to Dating apps.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 96 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 98 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1556,6 +1556,38 @@ stack:
     <li><span>Why the sign says sixty</span><audio controls preload="none" src="clips/ep96-clip1-why-the-sign-says-sixty.mp3"></audio></li>
     <li><span>Who pays for the line skip</span><audio controls preload="none" src="clips/ep96-clip2-who-pays-for-the-line-skip.mp3"></audio></li>
     <li><span>Why a coaster stops everything</span><audio controls preload="none" src="clips/ep96-clip3-why-a-coaster-stops-everything.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 97: Concert and stadium tickets</strong> · 40 min</summary>
+
+  <div>
+  <p>Two million people, forty seven thousand seats, and a place in line of one hundred eighty thousand. Maya and Theo take apart concert and stadium ticketing: seats as database rows and atomic holds, best available seat search, the arithmetic of a giant on sale, why sites fall over and how backoff and jitter help, virtual waiting rooms and the random lobby, Verified Fan and presales, ticket bots and the BOTS Act, dynamic pricing from the Giants to Oasis, resale and face value caps, the rotating barcode worked like an authenticator code, fraud and the 2024 breach, gate throughput, stadium networks and light up wristbands, and one fan&#x27;s night traced from registration to encore.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep97-concert-and-stadium-tickets.mp3"></audio>
+  <p><a href="episodes/ep97-concert-and-stadium-tickets.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why almost everyone misses out</span><audio controls preload="none" src="clips/ep97-clip1-why-almost-everyone-misses-out.mp3"></audio></li>
+    <li><span>Why a screenshot ticket fails</span><audio controls preload="none" src="clips/ep97-clip2-why-a-screenshot-ticket-fails.mp3"></audio></li>
+    <li><span>Why refreshing makes it worse</span><audio controls preload="none" src="clips/ep97-clip3-why-refreshing-makes-it-worse.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 98: Dating apps</strong> · 40 min</summary>
+
+  <div>
+  <p>A right swipe, a match, and the question of why that profile was in your stack at all. Maya and Theo take apart dating apps: the swipe and the atomic match check, the Elo style desirability score worked by hand, geohashes and Bloom filters, Gale and Shapley&#x27;s stable matching traced round by round, OkCupid&#x27;s compatibility percentage and why it uses a geometric mean, reciprocal ranking and sharing out attention, learning taste from swipes with embeddings, the trilateration attack and the grid that stops it, photo verification and liveness, filtering unwanted images, catching romance scammers with Bayes&#x27; rule, freemium money, AI photo pickers, and one match traced from signup to first date.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep98-dating-apps.mp3"></audio>
+  <p><a href="episodes/ep98-dating-apps.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The algorithm that won a Nobel</span><audio controls preload="none" src="clips/ep98-clip1-the-algorithm-that-won-a-nobel.mp3"></audio></li>
+    <li><span>Why compatibility uses a square root</span><audio controls preload="none" src="clips/ep98-clip2-why-compatibility-uses-a-square-root.mp3"></audio></li>
+    <li><span>How a stranger could find you</span><audio controls preload="none" src="clips/ep98-clip3-how-a-stranger-could-find-you.mp3"></audio></li>
   </ul>
   </div>
 </details>
