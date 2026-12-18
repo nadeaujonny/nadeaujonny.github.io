@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 102 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 104 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 102 episodes so far, from what a computer is up to Live sports.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 104 episodes so far, from what a computer is up to How votes are counted.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 102 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 104 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -228,6 +228,118 @@ stack:
     <li><span>A square wave sets the amps</span><audio controls preload="none" src="clips/ep101-clip1-a-square-wave-sets-the-amps.mp3"></audio></li>
     <li><span>Why charging slows after eighty percent</span><audio controls preload="none" src="clips/ep101-clip2-why-charging-slows-after-eighty-percent.mp3"></audio></li>
     <li><span>Why eight hundred volts</span><audio controls preload="none" src="clips/ep101-clip3-why-eight-hundred-volts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 100: Toll roads and parking</strong> · 40 min</summary>
+
+  <div>
+  <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep100-toll-roads-and-parking.mp3"></audio>
+  <p><a href="episodes/ep100-toll-roads-and-parking.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
+    <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
+    <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 101: Charging electric cars</strong> · 41 min</summary>
+
+  <div>
+  <p>Before a single watt flows, your car and the charger have a conversation. Maya and Theo take apart electric car charging: AC and DC charging and where the converter sits, the plugs from J1772 and CCS to NACS, the control pilot square wave and its duty cycle rule, the digital conversation behind fast charging with its cable check and precharge, why charging slows near full, 400 and 800 volt systems worked with cable heat, how the battery computer estimates charge, how batteries wear and the square root aging rule, plug and charge with certificates, OCPP and why a green dot in an app can be wrong, uptime math, roaming and an idle fee bill worked to the cent, sharing power across a site and demand charges, home charging by time of day, what a neighborhood transformer sees, security, how the car predicts energy use from drag, tires and hills, and one road trip charge traced from planning to bill.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep101-charging-electric-cars.mp3"></audio>
+  <p><a href="episodes/ep101-charging-electric-cars.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A square wave sets the amps</span><audio controls preload="none" src="clips/ep101-clip1-a-square-wave-sets-the-amps.mp3"></audio></li>
+    <li><span>Why charging slows after eighty percent</span><audio controls preload="none" src="clips/ep101-clip2-why-charging-slows-after-eighty-percent.mp3"></audio></li>
+    <li><span>Why eight hundred volts</span><audio controls preload="none" src="clips/ep101-clip3-why-eight-hundred-volts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 102: Live sports</strong> · 39 min</summary>
+
+  <div>
+  <p>Your phone buzzes, your neighbors cheer, and half a minute later your stream shows the goal. Maya and Theo take apart live sports: the production truck and the vision switcher, SDI and SMPTE 2110, precision time and the 59.94 frame rate, drop frame timecode, replay servers and slow motion worked frame by frame, the yellow first down line, player tracking and a speed worked from positions, Hawk-Eye, contribution links and remote production, why streams lag worked as a delay budget, Low Latency HLS, adaptive quality ladders, sixty five million concurrent streams worked in terabits, server side ad insertion with SCTE-35, blackouts, betting data feeds and the vig worked from minus 110 odds, A/B watermarking against pirate streams, stadium video boards and Wi-Fi, the official clock feed, automatic highlights, semi-automated offside, audio sync and live captions, the Heidi Game, and one goal traced from the net to every screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep102-live-sports.mp3"></audio>
+  <p><a href="episodes/ep102-live-sports.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why your stream is behind</span><audio controls preload="none" src="clips/ep102-clip1-why-your-stream-is-behind.mp3"></audio></li>
+    <li><span>How the yellow line works</span><audio controls preload="none" src="clips/ep102-clip2-how-the-yellow-line-works.mp3"></audio></li>
+    <li><span>Tracing a pirate stream</span><audio controls preload="none" src="clips/ep102-clip3-tracing-a-pirate-stream.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 100: Toll roads and parking</strong> · 40 min</summary>
+
+  <div>
+  <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep100-toll-roads-and-parking.mp3"></audio>
+  <p><a href="episodes/ep100-toll-roads-and-parking.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
+    <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
+    <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 101: Charging electric cars</strong> · 41 min</summary>
+
+  <div>
+  <p>Before a single watt flows, your car and the charger have a conversation. Maya and Theo take apart electric car charging: AC and DC charging and where the converter sits, the plugs from J1772 and CCS to NACS, the control pilot square wave and its duty cycle rule, the digital conversation behind fast charging with its cable check and precharge, why charging slows near full, 400 and 800 volt systems worked with cable heat, how the battery computer estimates charge, how batteries wear and the square root aging rule, plug and charge with certificates, OCPP and why a green dot in an app can be wrong, uptime math, roaming and an idle fee bill worked to the cent, sharing power across a site and demand charges, home charging by time of day, what a neighborhood transformer sees, security, how the car predicts energy use from drag, tires and hills, and one road trip charge traced from planning to bill.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep101-charging-electric-cars.mp3"></audio>
+  <p><a href="episodes/ep101-charging-electric-cars.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A square wave sets the amps</span><audio controls preload="none" src="clips/ep101-clip1-a-square-wave-sets-the-amps.mp3"></audio></li>
+    <li><span>Why charging slows after eighty percent</span><audio controls preload="none" src="clips/ep101-clip2-why-charging-slows-after-eighty-percent.mp3"></audio></li>
+    <li><span>Why eight hundred volts</span><audio controls preload="none" src="clips/ep101-clip3-why-eight-hundred-volts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 102: Live sports</strong> · 39 min</summary>
+
+  <div>
+  <p>Your phone buzzes, your neighbors cheer, and half a minute later your stream shows the goal. Maya and Theo take apart live sports: the production truck and the vision switcher, SDI and SMPTE 2110, precision time and the 59.94 frame rate, drop frame timecode, replay servers and slow motion worked frame by frame, the yellow first down line, player tracking and a speed worked from positions, Hawk-Eye, contribution links and remote production, why streams lag worked as a delay budget, Low Latency HLS, adaptive quality ladders, sixty five million concurrent streams worked in terabits, server side ad insertion with SCTE-35, blackouts, betting data feeds and the vig worked from minus 110 odds, A/B watermarking against pirate streams, stadium video boards and Wi-Fi, the official clock feed, automatic highlights, semi-automated offside, audio sync and live captions, the Heidi Game, and one goal traced from the net to every screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep102-live-sports.mp3"></audio>
+  <p><a href="episodes/ep102-live-sports.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why your stream is behind</span><audio controls preload="none" src="clips/ep102-clip1-why-your-stream-is-behind.mp3"></audio></li>
+    <li><span>How the yellow line works</span><audio controls preload="none" src="clips/ep102-clip2-how-the-yellow-line-works.mp3"></audio></li>
+    <li><span>Tracing a pirate stream</span><audio controls preload="none" src="clips/ep102-clip3-tracing-a-pirate-stream.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 103: Filing taxes online</strong> · 39 min</summary>
+
+  <div>
+  <p>Well over a hundred fifty million individual returns reach the IRS each year, and most arrive electronically. Maya and Theo take apart filing taxes online in the US: how payroll software withholds from each paycheck, W-2s and 1099s, tax software as an interview over a graph of rules, the 2024 brackets worked to the dollar and the raise myth, the tax table&#x27;s midpoint rule, standard versus itemized deductions, credit phase outs, stock basis and wash sales, estimated tax and the safe harbor, Modernized e-File and business rule rejections, signing with a PIN and the identity protection PIN, the Individual Master File, refund fraud filters worked with base rates, the matching program and CP2000 notices, audit selection, amended returns, Free File and Direct File, state returns, payroll reconciliation, scams, and one return traced from the first question to the refund. This episode explains how the systems work and is not tax advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep103-filing-taxes-online.mp3"></audio>
+  <p><a href="episodes/ep103-filing-taxes-online.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Can a raise cost you money</span><audio controls preload="none" src="clips/ep103-clip1-can-a-raise-cost-you-money.mp3"></audio></li>
+    <li><span>Why the software is three dollars off</span><audio controls preload="none" src="clips/ep103-clip2-why-the-software-is-three-dollars-off.mp3"></audio></li>
+    <li><span>Why honest people get fraud letters</span><audio controls preload="none" src="clips/ep103-clip3-why-honest-people-get-fraud-letters.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -1700,6 +1812,38 @@ stack:
     <li><span>Why your stream is behind</span><audio controls preload="none" src="clips/ep102-clip1-why-your-stream-is-behind.mp3"></audio></li>
     <li><span>How the yellow line works</span><audio controls preload="none" src="clips/ep102-clip2-how-the-yellow-line-works.mp3"></audio></li>
     <li><span>Tracing a pirate stream</span><audio controls preload="none" src="clips/ep102-clip3-tracing-a-pirate-stream.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 103: Filing taxes online</strong> · 39 min</summary>
+
+  <div>
+  <p>Well over a hundred fifty million individual returns reach the IRS each year, and most arrive electronically. Maya and Theo take apart filing taxes online in the US: how payroll software withholds from each paycheck, W-2s and 1099s, tax software as an interview over a graph of rules, the 2024 brackets worked to the dollar and the raise myth, the tax table&#x27;s midpoint rule, standard versus itemized deductions, credit phase outs, stock basis and wash sales, estimated tax and the safe harbor, Modernized e-File and business rule rejections, signing with a PIN and the identity protection PIN, the Individual Master File, refund fraud filters worked with base rates, the matching program and CP2000 notices, audit selection, amended returns, Free File and Direct File, state returns, payroll reconciliation, scams, and one return traced from the first question to the refund. This episode explains how the systems work and is not tax advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep103-filing-taxes-online.mp3"></audio>
+  <p><a href="episodes/ep103-filing-taxes-online.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Can a raise cost you money</span><audio controls preload="none" src="clips/ep103-clip1-can-a-raise-cost-you-money.mp3"></audio></li>
+    <li><span>Why the software is three dollars off</span><audio controls preload="none" src="clips/ep103-clip2-why-the-software-is-three-dollars-off.mp3"></audio></li>
+    <li><span>Why honest people get fraud letters</span><audio controls preload="none" src="clips/ep103-clip3-why-honest-people-get-fraud-letters.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 104: How votes are counted</strong> · 38 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart how votes are counted in the US: why lever machines and punch cards gave way to paper after the Help America Vote Act, ballot design and ballot styles, how a scanner finds timing marks and measures each oval, overvotes and undervotes, ballot marking devices, mail ballots with signature matching and curing, statewide voter lists and why the birthday problem makes name and birthday matching unreliable, provisional ballots and same day registration, electronic poll books that sync between sites, air gapped tabulation, the math behind election night calls, federal voting system guidelines and logic and accuracy testing, election security in layers, risk limiting audits worked with real numbers, comparison audits, military and overseas ballots, keeping results websites up, the canvass and certification, recounts, ranked choice counting, accessible voting, and one ballot traced from the pen to the audit. This episode explains how the systems work, stays neutral, and describes common patterns, since rules differ between states and counties.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep104-how-votes-are-counted.mp3"></audio>
+  <p><a href="episodes/ep104-how-votes-are-counted.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Checking an election with a few hundred ballots</span><audio controls preload="none" src="clips/ep104-clip1-checking-an-election-with-a-few-hundred-ballots.mp3"></audio></li>
+    <li><span>How a scanner reads your oval</span><audio controls preload="none" src="clips/ep104-clip2-how-a-scanner-reads-your-oval.mp3"></audio></li>
+    <li><span>The birthday problem in voter lists</span><audio controls preload="none" src="clips/ep104-clip3-the-birthday-problem-in-voter-lists.mp3"></audio></li>
   </ul>
   </div>
 </details>
