@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 74 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 75 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 74 episodes so far, from what a computer is up to Self-driving cars, part 2: predicting, planning and proving it's safe.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 75 episodes so far, from what a computer is up to AI chatbots, part 1: how a language model writes.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 74 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 75 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1204,6 +1204,22 @@ stack:
     <li><span>&quot;The two second rule, proved&quot;</span><audio controls preload="none" src="clips/ep74-clip1-the-two-second-rule-proved.mp3"></audio></li>
     <li><span>Driving past what you can&#x27;t see</span><audio controls preload="none" src="clips/ep74-clip2-driving-past-what-you-cant-see.mp3"></audio></li>
     <li><span>How many miles to prove it?</span><audio controls preload="none" src="clips/ep74-clip3-how-many-miles-to-prove-it.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 75: AI chatbots, part 1: how a language model writes</strong> · 45 min</summary>
+
+  <div>
+  <p>Ask a chatbot for the capital of France, and before the first word appears your question has been chopped into pieces, turned into thousands of numbers each, and pushed through dozens of layers of math. Then the model writes just one small piece of a word, and starts over. Maya and Theo take apart how a large language model writes. Tokens and byte pair encoding, run by hand (and why chatbots struggled to count the r&#x27;s in strawberry). Embeddings and the dot product. Attention worked with real numbers: how &quot;it&quot; finds &quot;the cat&quot;. Layers, heads, and where knowledge seems to live. Softmax and temperature, worked for Paris versus Lyon, and why models sometimes make things up. Then the machinery of serving millions: why the bottleneck is memory, not math, the key value cache worked out in gigabytes, batching, quantization, mixtures of experts and speculative decoding. Plus images as tokens, thinking before answering, and a traced action from pressing send to the first word on your screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep75-ai-chatbots-part-1.mp3"></audio>
+  <p><a href="episodes/ep75-ai-chatbots-part-1.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>One piece at a time</span><audio controls preload="none" src="clips/ep75-clip1-one-piece-at-a-time.mp3"></audio></li>
+    <li><span>The strawberry problem</span><audio controls preload="none" src="clips/ep75-clip2-the-strawberry-problem.mp3"></audio></li>
+    <li><span>&quot;Memory, not math&quot;</span><audio controls preload="none" src="clips/ep75-clip3-memory-not-math.mp3"></audio></li>
   </ul>
   </div>
 </details>
