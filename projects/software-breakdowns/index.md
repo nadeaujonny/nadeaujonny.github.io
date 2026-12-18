@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 86 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 88 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 86 episodes so far, from what a computer is up to The power grid.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 88 episodes so far, from what a computer is up to Ride hailing apps.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 86 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 88 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1396,6 +1396,38 @@ stack:
     <li><span>The grid reads its own speed</span><audio controls preload="none" src="clips/ep86-clip1-the-grid-reads-its-own-speed.mp3"></audio></li>
     <li><span>Only the guilty area acts</span><audio controls preload="none" src="clips/ep86-clip2-only-the-guilty-area-acts.mp3"></audio></li>
     <li><span>&quot;Two prices, one grid&quot;</span><audio controls preload="none" src="clips/ep86-clip3-two-prices-one-grid.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 87: Weather forecasts</strong> · 42 min</summary>
+
+  <div>
+  <p>Seventy percent chance of rain at three. Maya and Theo take apart how that number is computed. Weather balloons, stations, aircraft and satellites, and what a satellite really measures. The model: the atmosphere cut into hundreds of millions of grid points, worked with numbers, stepped forward minutes at a time, with simplified schemes for clouds too small to see. Data assimilation worked from one weather balloon, four dimensional fitting and reanalysis. Chaos, Lorenz&#x27;s rounded numbers and the two week limit, ensembles, and the official meaning of a chance of rain. Then statistics that correct the models for your town, the new machine learning forecasts, radar worked from echo to rain rate, the hurricane cone, why two apps disagree, seasonal outlooks, and one morning weather check traced from balloon launch to your phone.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep87-weather-forecasts.mp3"></audio>
+  <p><a href="episodes/ep87-weather-forecasts.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>What seventy percent means</span><audio controls preload="none" src="clips/ep87-clip1-what-seventy-percent-means.mp3"></audio></li>
+    <li><span>Twenty or twenty two</span><audio controls preload="none" src="clips/ep87-clip2-twenty-or-twenty-two.mp3"></audio></li>
+    <li><span>Inside the cone</span><audio controls preload="none" src="clips/ep87-clip3-inside-the-cone.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 88: Ride hailing apps</strong> · 42 min</summary>
+
+  <div>
+  <p>You tap request and a car two streets away turns toward you within seconds. Maya and Theo take apart how a ride hailing app matches you with a driver, picks the route and sets the price. Noisy phone positions snapped to roads, and a hexagon grid covering the Earth, worked to find nearby drivers. Arrival times from a routing engine plus a machine learning correction, worked segment by segment. Why the nearest driver isn&#x27;t always the right one, with batched matching worked for two riders. The fare worked from a rate card and a surge multiplier, and the wild goose chase that surge pricing exists to stop. Then shared rides, pickup pins, driver pay, cancellations and ratings, driverless fleets, safety and fraud, idempotency keys, switchback tests, and one Friday night request traced end to end.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep88-ride-hailing-apps.mp3"></audio>
+  <p><a href="episodes/ep88-ride-hailing-apps.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Not the nearest driver</span><audio controls preload="none" src="clips/ep88-clip1-not-the-nearest-driver.mp3"></audio></li>
+    <li><span>Why hexagons</span><audio controls preload="none" src="clips/ep88-clip2-why-hexagons.mp3"></audio></li>
+    <li><span>The wild goose chase</span><audio controls preload="none" src="clips/ep88-clip3-the-wild-goose-chase.mp3"></audio></li>
   </ul>
   </div>
 </details>
