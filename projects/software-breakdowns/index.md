@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 75 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 76 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 75 episodes so far, from what a computer is up to AI chatbots, part 1: how a language model writes.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 76 episodes so far, from what a computer is up to AI chatbots, part 2: how they're trained.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 75 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 76 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1220,6 +1220,22 @@ stack:
     <li><span>One piece at a time</span><audio controls preload="none" src="clips/ep75-clip1-one-piece-at-a-time.mp3"></audio></li>
     <li><span>The strawberry problem</span><audio controls preload="none" src="clips/ep75-clip2-the-strawberry-problem.mp3"></audio></li>
     <li><span>&quot;Memory, not math&quot;</span><audio controls preload="none" src="clips/ep75-clip3-memory-not-math.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 76: AI chatbots, part 2: how they&#x27;re trained</strong> · 46 min</summary>
+
+  <div>
+  <p>On day one of training, a language model answers &quot;The capital of France is&quot; with random noise. Months later it knows the answer but just keeps writing a quiz. Then a much smaller round of training turns it into an assistant. Maya and Theo take apart how chatbots are trained. The data: trillions of tokens, cleaned and mixed. Pretraining worked by hand: the loss, gradient descent on one weight, backpropagation, and the computing for a published model estimated from a rule of thumb and checked against the company&#x27;s own number (within ten percent). Scaling laws and the twenty tokens per parameter rule, thousands of chips failing every few hours, sixteen bit numbers, memorization and copyright, synthetic data and model collapse, and the electricity. Then turning a predictor into an assistant: fine tuning, learning from human preferences with a reward model worked out, and when the reward goes wrong. Then tools, retrieval worked with cosine similarity, benchmarks and chess style ratings, coding agents, open weights and LoRA, and a traced action: one training step on one sentence.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep76-ai-chatbots-part-2.mp3"></audio>
+  <p><a href="episodes/ep76-ai-chatbots-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Within ten percent</span><audio controls preload="none" src="clips/ep76-clip1-within-ten-percent.mp3"></audio></li>
+    <li><span>Which answer is better?</span><audio controls preload="none" src="clips/ep76-clip2-which-answer-is-better.mp3"></audio></li>
+    <li><span>Model collapse</span><audio controls preload="none" src="clips/ep76-clip3-model-collapse.mp3"></audio></li>
   </ul>
   </div>
 </details>
