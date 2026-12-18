@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 80 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 82 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 80 episodes so far, from what a computer is up to Physics, game AI and open worlds.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 82 episodes so far, from what a computer is up to Smart speakers and voice assistants.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 80 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 82 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1300,6 +1300,38 @@ stack:
     <li><span>Through the wall</span><audio controls preload="none" src="clips/ep80-clip1-through-the-wall.mp3"></audio></li>
     <li><span>The far lands</span><audio controls preload="none" src="clips/ep80-clip2-the-far-lands.mp3"></audio></li>
     <li><span>How enemies find you</span><audio controls preload="none" src="clips/ep80-clip3-how-enemies-find-you.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 81: How a blockbuster game is made</strong> · 45 min</summary>
+
+  <div>
+  <p>One gun in a modern Call of Duty takes a modeler, a material artist, a sound team, animators and a designer, and the game ships yearly on several platforms in many languages. Maya and Theo take apart the factory behind a blockbuster game. The yearly rhythm and rotating studios, and an engine that grew from Quake III. The content pipeline: photogrammetry and motion capture, with a scanned rock shrunk to a fiftieth of its size, real time cutscenes and adaptive music. Graybox maps and many artists on one map. Terabytes in source control, compiling and cooking on build farms, baked lighting and many platforms. Iteration time, profilers, memory budgets and nightly tests. Crash reports grouped by call stack, console certification, forty languages, accessibility, playtests and leaks. Then launch: betas as load tests, the login wave worked, day one patches, configuration fixes, time to kill worked, seasons and the battle pass. And a traced action: one crash, from a player&#x27;s console to the patch that fixed it.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep81-how-a-blockbuster-game-is-made.mp3"></audio>
+  <p><a href="episodes/ep81-how-a-blockbuster-game-is-made.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;Twelve percent, a third slower&quot;</span><audio controls preload="none" src="clips/ep81-clip1-twelve-percent-a-third-slower.mp3"></audio></li>
+    <li><span>Fix from the top</span><audio controls preload="none" src="clips/ep81-clip2-fix-from-the-top.mp3"></audio></li>
+    <li><span>Five testers</span><audio controls preload="none" src="clips/ep81-clip3-five-testers.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 82: Smart speakers and voice assistants</strong> · 46 min</summary>
+
+  <div>
+  <p>You say the wake word and &quot;set a timer for ten minutes,&quot; and about a second later a voice answers. Maya and Theo take apart everything in that second, while carefully not saying any wake words on air. A ring of microphones that aims at you using delays of a fifth of a millisecond, and a filter that subtracts the speaker&#x27;s own music. The small detector that listens all day on the device, and the arithmetic of waking for the television. Speech recognition that streams while you talk, decides when you&#x27;ve finished, and picks &quot;ten&quot; over &quot;tin.&quot; Intents, slots and voice apps, timers that run on the device&#x27;s own clock, and neural voices. Then the new generation built on large language models, the smart home with and without the cloud, what&#x27;s recorded and who has listened, and the whole timer traced with a time budget.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep82-smart-speakers-and-voice-assistants.mp3"></audio>
+  <p><a href="episodes/ep82-smart-speakers-and-voice-assistants.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Aiming without moving</span><audio controls preload="none" src="clips/ep82-clip1-aiming-without-moving.mp3"></audio></li>
+    <li><span>&quot;Ten, not tin&quot;</span><audio controls preload="none" src="clips/ep82-clip2-ten-not-tin.mp3"></audio></li>
+    <li><span>Fifteen minutes a year</span><audio controls preload="none" src="clips/ep82-clip3-fifteen-minutes-a-year.mp3"></audio></li>
   </ul>
   </div>
 </details>
