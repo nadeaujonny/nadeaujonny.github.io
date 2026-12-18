@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 100 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 102 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 100 episodes so far, from what a computer is up to Toll roads and parking.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 102 episodes so far, from what a computer is up to Live sports.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 100 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 102 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -180,6 +180,54 @@ stack:
     <li><span>Just a hobby</span><audio controls preload="none" src="clips/ep10-clip1-just-a-hobby.mp3"></audio></li>
     <li><span>Ten days</span><audio controls preload="none" src="clips/ep10-clip2-ten-days.mp3"></audio></li>
     <li><span>Hypocrite commits</span><audio controls preload="none" src="clips/ep10-clip3-hypocrite-commits.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 100: Toll roads and parking</strong> · 40 min</summary>
+
+  <div>
+  <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep100-toll-roads-and-parking.mp3"></audio>
+  <p><a href="episodes/ep100-toll-roads-and-parking.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
+    <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
+    <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 100: Toll roads and parking</strong> · 40 min</summary>
+
+  <div>
+  <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep100-toll-roads-and-parking.mp3"></audio>
+  <p><a href="episodes/ep100-toll-roads-and-parking.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
+    <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
+    <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 101: Charging electric cars</strong> · 41 min</summary>
+
+  <div>
+  <p>Before a single watt flows, your car and the charger have a conversation. Maya and Theo take apart electric car charging: AC and DC charging and where the converter sits, the plugs from J1772 and CCS to NACS, the control pilot square wave and its duty cycle rule, the digital conversation behind fast charging with its cable check and precharge, why charging slows near full, 400 and 800 volt systems worked with cable heat, how the battery computer estimates charge, how batteries wear and the square root aging rule, plug and charge with certificates, OCPP and why a green dot in an app can be wrong, uptime math, roaming and an idle fee bill worked to the cent, sharing power across a site and demand charges, home charging by time of day, what a neighborhood transformer sees, security, how the car predicts energy use from drag, tires and hills, and one road trip charge traced from planning to bill.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep101-charging-electric-cars.mp3"></audio>
+  <p><a href="episodes/ep101-charging-electric-cars.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A square wave sets the amps</span><audio controls preload="none" src="clips/ep101-clip1-a-square-wave-sets-the-amps.mp3"></audio></li>
+    <li><span>Why charging slows after eighty percent</span><audio controls preload="none" src="clips/ep101-clip2-why-charging-slows-after-eighty-percent.mp3"></audio></li>
+    <li><span>Why eight hundred volts</span><audio controls preload="none" src="clips/ep101-clip3-why-eight-hundred-volts.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -1620,6 +1668,38 @@ stack:
     <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
     <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
     <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 101: Charging electric cars</strong> · 41 min</summary>
+
+  <div>
+  <p>Before a single watt flows, your car and the charger have a conversation. Maya and Theo take apart electric car charging: AC and DC charging and where the converter sits, the plugs from J1772 and CCS to NACS, the control pilot square wave and its duty cycle rule, the digital conversation behind fast charging with its cable check and precharge, why charging slows near full, 400 and 800 volt systems worked with cable heat, how the battery computer estimates charge, how batteries wear and the square root aging rule, plug and charge with certificates, OCPP and why a green dot in an app can be wrong, uptime math, roaming and an idle fee bill worked to the cent, sharing power across a site and demand charges, home charging by time of day, what a neighborhood transformer sees, security, how the car predicts energy use from drag, tires and hills, and one road trip charge traced from planning to bill.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep101-charging-electric-cars.mp3"></audio>
+  <p><a href="episodes/ep101-charging-electric-cars.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A square wave sets the amps</span><audio controls preload="none" src="clips/ep101-clip1-a-square-wave-sets-the-amps.mp3"></audio></li>
+    <li><span>Why charging slows after eighty percent</span><audio controls preload="none" src="clips/ep101-clip2-why-charging-slows-after-eighty-percent.mp3"></audio></li>
+    <li><span>Why eight hundred volts</span><audio controls preload="none" src="clips/ep101-clip3-why-eight-hundred-volts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 102: Live sports</strong> · 39 min</summary>
+
+  <div>
+  <p>Your phone buzzes, your neighbors cheer, and half a minute later your stream shows the goal. Maya and Theo take apart live sports: the production truck and the vision switcher, SDI and SMPTE 2110, precision time and the 59.94 frame rate, drop frame timecode, replay servers and slow motion worked frame by frame, the yellow first down line, player tracking and a speed worked from positions, Hawk-Eye, contribution links and remote production, why streams lag worked as a delay budget, Low Latency HLS, adaptive quality ladders, sixty five million concurrent streams worked in terabits, server side ad insertion with SCTE-35, blackouts, betting data feeds and the vig worked from minus 110 odds, A/B watermarking against pirate streams, stadium video boards and Wi-Fi, the official clock feed, automatic highlights, semi-automated offside, audio sync and live captions, the Heidi Game, and one goal traced from the net to every screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep102-live-sports.mp3"></audio>
+  <p><a href="episodes/ep102-live-sports.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why your stream is behind</span><audio controls preload="none" src="clips/ep102-clip1-why-your-stream-is-behind.mp3"></audio></li>
+    <li><span>How the yellow line works</span><audio controls preload="none" src="clips/ep102-clip2-how-the-yellow-line-works.mp3"></audio></li>
+    <li><span>Tracing a pirate stream</span><audio controls preload="none" src="clips/ep102-clip3-tracing-a-pirate-stream.mp3"></audio></li>
   </ul>
   </div>
 </details>
