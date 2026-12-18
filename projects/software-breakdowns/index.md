@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 73 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 74 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 73 episodes so far, from what a computer is up to Self-driving cars, part 1: seeing and knowing where you are.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 74 episodes so far, from what a computer is up to Self-driving cars, part 2: predicting, planning and proving it's safe.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 73 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (67 episodes in 11 arcs) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 74 are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -1188,6 +1188,22 @@ stack:
     <li><span>Four hundred nanoseconds</span><audio controls preload="none" src="clips/ep73-clip1-four-hundred-nanoseconds.mp3"></audio></li>
     <li><span>&quot;One pixel, fifteen meters&quot;</span><audio controls preload="none" src="clips/ep73-clip2-one-pixel-fifteen-meters.mp3"></audio></li>
     <li><span>Eighteen meters in a minute</span><audio controls preload="none" src="clips/ep73-clip3-eighteen-meters-in-a-minute.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 74: Self-driving cars, part 2: predicting, planning and proving it&#x27;s safe</strong> · 45 min</summary>
+
+  <div>
+  <p>A robotaxi waits to turn left with no arrow. An oncoming car, a cyclist, and someone on a phone near the crosswalk. Maya and Theo take apart how a driverless car decides what to do. First prediction: why simple physics fails, why the car keeps six possible futures instead of averaging them, and how everyone is predicting everyone else. Then planning, scored by hand: three ways to pass a cyclist, a safe following distance worked from a published formula (it lands on the two second rule), how fast to pass a parked van when a child might step out, the left turn gap, and a highway lane change. Then control: pure pursuit steering worked out, model predictive control, and backup systems. Then the hardest question: proving it&#x27;s safe, including the arithmetic of how many miles it takes, safety standards, simulation, robotaxis that freeze or honk at each other, and the Cruise incident. Finally, a traced action: that left turn, followed through a hundred planning cycles.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep74-self-driving-cars-part-2.mp3"></audio>
+  <p><a href="episodes/ep74-self-driving-cars-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;The two second rule, proved&quot;</span><audio controls preload="none" src="clips/ep74-clip1-the-two-second-rule-proved.mp3"></audio></li>
+    <li><span>Driving past what you can&#x27;t see</span><audio controls preload="none" src="clips/ep74-clip2-driving-past-what-you-cant-see.mp3"></audio></li>
+    <li><span>How many miles to prove it?</span><audio controls preload="none" src="clips/ep74-clip3-how-many-miles-to-prove-it.mp3"></audio></li>
   </ul>
   </div>
 </details>
