@@ -183,22 +183,18 @@ function layout() {
   World.resize(W, H, Math.min(ratio, lite ? .75 : COARSE ? [1.25, 1, .8, .66][quality] : [1.5, 1.25, 1, .8][quality]), { cx: W / 2, hitY: H * (tall ? .8 : .8), vanY: H * (tall ? .33 : .37), lane: laneW });
   back = ((V.hitY - V.vanY) / (H + 60 - V.vanY) - 1) / K;
 }
-const scale = d => 1 / Math.max(.12, 1 + K * d);
-const X = (u, s) => V.cx + u * laneW * s + V.bend * (1 - s) * (1 - s);
-const Y = s => V.vanY + (V.hitY - V.vanY) * s;
+const P = World.place;                                       // (lanes from the middle, distance) -> [x, y, size] on screen
 function slab(l, r, far, near, lift, round) {
-  const sf = scale(far), sn = scale(near), p = [[X(l, sf), Y(sf) - lift * sf], [X(r, sf), Y(sf) - lift * sf], [X(r, sn), Y(sn) - lift * sn], [X(l, sn), Y(sn) - lift * sn]];
+  const p = [P(l, far), P(r, far), P(r, near), P(l, near)].map(([x, y, s]) => [x, y - lift * s, s]);
   g.beginPath(); if (!round) { p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); return; }
-  const cap = Math.max(0, (p[3][1] - p[0][1]) * .48); g.moveTo((p[0][0] + p[1][0]) / 2, p[0][1]);
-  for (let i = 1; i <= 4; i++) { const a = p[i % 4], b = p[(i + 1) % 4]; g.arcTo(a[0], a[1], b[0], b[1], Math.min(cap, round * (i % 4 < 2 ? sf : sn))); } g.closePath();
-}
-function block(l, r, d, lift, round) {                       // the front face of a tile, from its top edge down to the ground
-  const s = scale(d), a = X(l, s), b = X(r, s), y = Y(s), t = y - lift * s, q = Math.min(round * s, lift * s * .9); g.beginPath(); g.moveTo(a, t - q); g.lineTo(a, y - q); g.quadraticCurveTo(a, y, a + q, y); g.lineTo(b - q, y); g.quadraticCurveTo(b, y, b, y - q); g.lineTo(b, t - q); g.closePath();
+  let area = 0, long = 1; p.forEach((a, i) => { const b = p[(i + 1) % 4]; area += a[0] * b[1] - b[0] * a[1]; long = Math.max(long, Math.hypot(a[0] - b[0], a[1] - b[1])); });
+  const cap = Math.abs(area) / 2 / long * .45; g.moveTo((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2);
+  for (let i = 1; i <= 4; i++) { const a = p[i % 4], b = p[(i + 1) % 4]; g.arcTo(a[0], a[1], b[0], b[1], Math.min(cap, round * a[2])); } g.closePath();
 }
 function ribbon(lane, from, to, w) {
-  const N = 7, u = lane - 1.5; g.beginPath();
-  for (let i = 0; i <= N; i++) { const s = scale(from + (to - from) * i / N); g.lineTo(X(u - w, s), Y(s)); }
-  for (let i = N; i >= 0; i--) { const s = scale(from + (to - from) * i / N); g.lineTo(X(u + w, s), Y(s)); } g.closePath();
+  const N = Math.max(3, Math.min(14, Math.ceil((to - from) * 12))), u = lane - 1.5; g.beginPath();
+  for (let i = 0; i <= N; i++) { const p = P(u - w, from + (to - from) * i / N); g.lineTo(p[0], p[1]); }
+  for (let i = N; i >= 0; i--) { const p = P(u + w, from + (to - from) * i / N); g.lineTo(p[0], p[1]); } g.closePath();
 }
 function chalk(lane, n) { if (lite) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) run.puffs.push({ x: V.cx + (lane - 1.5 + (Math.random() - .5) * .8) * laneW, y: V.hitY, vx: (Math.random() - .5) * 240, vy: -60 - Math.random() * 230, r: 3 + Math.random() * 7, t: 0, c: i % 3 ? '#ffffff' : LANES[lane] }); }
 function say(lane, s, good) { run.words = run.words.filter(w => w.lane !== lane); run.words.push({ lane, s, good, t: 0 }); }
@@ -212,7 +208,7 @@ function draw(beat, dt) {
   for (let l = 0; l < 4; l++) {
     const on = held(l), f = Math.max(run.glow[l], on ? .55 : 0), bad = state === 'ending' && run.fallLane === l;
     if (f > .02 || bad) { ribbon(l, -.14, on ? .5 : .25, .5); g.globalAlpha = bad ? .85 : f * .5; g.fillStyle = bad ? INK : LANES[l]; g.fill(); g.globalAlpha = 1; }
-    if (!COARSE) { const s = scale(-.088), y = Math.min(H - 12, Y(s)); g.save(); g.translate(X(l - 1.5, s), y); g.scale(1, .72); g.font = `900 ${Math.round(laneW * .42)}px Archivo, Arial Black, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = World.venue.line; g.fillText('FGHJ'[l], 0, 0); g.restore(); }
+    if (!COARSE) { const [x, y] = P(l - 1.5, -.088); g.save(); g.translate(x, Math.min(H - 12, y)); g.scale(1, .72); g.font = `900 ${Math.round(laneW * .42)}px Archivo, Arial Black, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = World.venue.line; g.fillText('FGHJ'[l], 0, 0); g.restore(); }
     run.glow[l] *= Math.exp(-dt * 9);
   }
   // tiles, far ones first
@@ -220,13 +216,15 @@ function draw(beat, dt) {
   for (let i = seen.length - 1; i >= 0; i--) {
     const n = seen[i], miss = n.state === 3; let d = n.state === 2 ? 0 : dB(n.beat); const e = dB(n.endBeat), u = n.lane - 1.5, far = Math.min(1, (1.6 - d) * 4);
     if (Math.max(d, e) < back + .04 || far <= 0) continue; d = Math.max(d, back + .04);
-    g.globalAlpha = far * (miss ? .35 : 1); const s = scale(d), lw = Math.max(.8, 3 * s);
+    g.globalAlpha = far * (miss ? .35 : 1); const s = P(u, d)[2], lw = Math.max(.8, 3 * s);
     if (n.hold && e > d) { ribbon(n.lane, d, Math.min(e, 1.6), .25); g.fillStyle = SHADE[n.lane]; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
       if (!lite) { g.fillStyle = LANES[n.lane]; for (let b = Math.ceil(n.beat * 2) / 2; b < n.endBeat; b += .5) { const q = dB(b); if (q > d && q < 1.4) { ribbon(n.lane, q, Math.min(q + .24 / L, e), .2); g.fill(); } } } else { ribbon(n.lane, d, Math.min(e, 1.6), .12); g.fillStyle = LANES[n.lane]; g.fill(); } }
-    if (n.pair && n.state === 0) { const a = Math.min(n.lane, n.pair.lane) - 1.5, b = Math.max(n.lane, n.pair.lane) - 1.5; g.strokeStyle = INK; g.lineWidth = 9 * s; g.beginPath(); g.moveTo(X(a, s), Y(s) - up * s * .5); g.lineTo(X(b, s), Y(s) - up * s * .5); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 4 * s; g.stroke(); }
+    if (n.pair && n.state === 0) { const a = Math.min(n.lane, n.pair.lane) - 1.5, b = Math.max(n.lane, n.pair.lane) - 1.5; g.strokeStyle = INK; g.lineWidth = 9 * s; g.beginPath(); const A = P(a, d), B = P(b, d); g.moveTo(A[0], A[1] - up * s * .5); g.lineTo(B[0], B[1] - up * s * .5); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 4 * s; g.stroke(); }
     const l = u - .41, r = u + .41;
     slab(l + .02, r + .05, d + TH, d - TH * 1.25, 0, 9); g.fillStyle = 'rgba(15,12,40,.32)'; g.fill();
-    block(l, r, d - TH, up, 9); g.fillStyle = SHADE[n.lane]; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+    const layers = Math.max(1, Math.ceil(up * s / 2.5)); g.strokeStyle = INK; g.lineWidth = lw * 2; g.fillStyle = SHADE[n.lane];   // a solid block: outline every layer, then fill every layer
+    for (let k = 0; k <= layers; k++) { slab(l, r, d + TH, d - TH, up * k / layers, 9); g.stroke(); }
+    for (let k = 0; k < layers; k++) { slab(l, r, d + TH, d - TH, up * k / layers, 9); g.fill(); } g.lineWidth = lw;
     slab(l, r, d + TH, d - TH, up, 9); g.fillStyle = LANES[n.lane]; g.fill(); g.stroke();
   }
   g.globalAlpha = 1;

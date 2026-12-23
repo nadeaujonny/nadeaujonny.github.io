@@ -5,12 +5,15 @@ const World = (() => {
   const gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   const DEPTH = 3.4;                       // how fast things shrink with distance; tiles use the same number
   const view = { W: 1, H: 1, cx: 0, hitY: 0, vanY: 0, lane: 0 };
-  let px = 1, bg = 0, crowd = 0.3, cur = null, uni = null, texBack, texBoard, texNum;
+  let px = 1, crowd = 0.3, cur = null, uni = null, texBack, texBoard, texNum;
 
+  // The track is a real oval, measured in lane widths: two straights joined by two half circles, run anticlockwise.
+  const EYE = 5, RADIUS = 26, HALF = 22, LAP = 4 * HALF + 2 * Math.PI * RADIUS;
   const VERT = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const FRAG = `
 precision highp float;
-uniform vec2 R; uniform float px,cx,hy,vy,lw,look,beat,bend,bg,lift,dusk,sun,wave,big;
+const float EYE=${EYE.toFixed(1)},RADIUS=${RADIUS.toFixed(1)},HALF=${HALF.toFixed(1)};
+uniform vec2 R,cam,dir; uniform float px,cx,hy,vy,lw,lpb,pos,beat,bg,lift,dusk,sun,wave,big;
 uniform vec3 cT,cL,cG1,cG2,cS1,cS2,cp[4];
 uniform sampler2D back,board,num;
 float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -20,16 +23,25 @@ void main(){
   vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/px; float W=R.x/px,H=R.y/px; vec3 c;
   float boardH=clamp(H*.034,16.,30.), standH=clamp(H*.15,70.,150.)*big, top=vy-boardH-standH;
   if(p.y>=vy){
-    float s=max((p.y-vy)/(hy-vy),.004), d=(1./s-1.)/${DEPTH.toFixed(1)}, z=d*look+beat;
-    float u=(p.x-cx-bend*(1.-s)*(1.-s))/(s*lw), au=1.4/(s*lw), az=1.4*look/(${DEPTH.toFixed(1)}*s*s*(hy-vy));
+    // where this pixel is on the ground, first from the runner's eyes, then on the plan of the oval
+    float s=max((p.y-vy)/(hy-vy),.004), F=EYE*(1./s-1.), S=(p.x-cx)/(s*lw);
+    vec2 g=cam+vec2(dir.x,dir.y)*S+vec2(-dir.y,dir.x)*F;
+    float cy=clamp(g.y,-HALF,HALF); vec2 q=vec2(g.x,g.y-cy); float rr=max(length(q),.001), u=rr-RADIUS; vec2 n=q/rr;
+    float ang=atan(q.y,q.x), bendL=3.14159265*RADIUS, arc;
+    if(q.y>0.) arc=2.*HALF+RADIUS*ang; else if(q.y<0.) arc=4.*HALF+bendL+RADIUS*(ang+3.14159265);
+    else arc=g.x>0.?g.y+HALF:3.*HALF+bendL-g.y;
+    float lap=4.*HALF+2.*bendL, da=mod(arc-pos+lap*.5,lap)-lap*.5, z=beat+da/lpb;
+    // how much ground one pixel covers, across the lanes and along them
+    vec2 foot=vec2(1./(s*lw),EYE/(s*s*(hy-vy))), nc=vec2(dot(n,dir),dot(n,vec2(-dir.y,dir.x)));
+    float au=1.4*length(nc*foot), az=1.4*length(vec2(nc.y,nc.x)*foot)/lpb;
     float far=smoothstep(.03,.16,s);
-    c=mix(cG1,cG2,mix(.5,step(.5,fract(z/8.)),smoothstep(6.,1.,az)));
-    c*=1.+(hash(floor(vec2(u*70.,z*90.)))-.5)*.07*smoothstep(.35,.9,s);
+    c=mix(cG1,cG2,mix(.5,step(.5,fract(g.y/14.)),smoothstep(9.,2.,foot.y)));
+    c*=1.+(hash(floor(g*34.))-.5)*.07*smoothstep(.35,.9,s);
     float on=1.-smoothstep(2.17,2.17+au,abs(u));
     vec3 t=cT*(1.+(hash(floor(vec2(u*90.,z*110.)))-.5)*.10*smoothstep(.3,.8,s));
     t*=1.-.05*step(.5,fract((u+4.)*.5));
     float ln=0.; for(int i=-2;i<=2;i++) ln=max(ln,band(u-float(i),.018,au));
-    ln=max(ln,.42*band(abs(fract(z/4.+.5)-.5)*4.,.03,az)*smoothstep(3.,.4,az));
+    ln=max(ln,.42*band(abs(fract(z/4.+.5)-.5)*4.,.03,az)*step(abs(da),lap*.3)*smoothstep(3.,.4,az));
     float zz=mod(z,16.); if(zz>1.1&&zz<2.9&&abs(u)<2.){ vec2 q=vec2((u+2.)/4.,(zz-1.1)/1.8); ln=max(ln,texture2D(num,vec2(q.x,1.-q.y)).a*.85); }
     t=mix(t,cL,ln*mix(.55,1.,far));
     float curb=band(abs(u)-2.11,.05,au); t=mix(t,mix(cL,cp[2],step(.5,fract(z*.5))*smoothstep(1.6,.3,az)),curb);
@@ -40,14 +52,14 @@ void main(){
     vec2 sp=p-vec2(W*.76,mix(vy*.2,vy*.8,sun)); float sr=clamp(min(W,H)*.06,24.,56.);
     c=mix(c,vec3(1.,.96,.83),1.-smoothstep(sr-1.,sr+.6,length(sp)));
     float bh=max(standH*1.5,90.);
-    float by=(top-p.y)/bh; if(by<1.&&by>-.08){ vec4 b=texture2D(back,vec2((p.x+bg*.25)/(bh*4.),1.-max(by,.004))); c=mix(c,b.rgb/max(b.a,.001),b.a); }
+    float by=(top-p.y)/bh; if(by<1.&&by>-.08){ vec4 b=texture2D(back,vec2((p.x+bg*.6)/(bh*4.),1.-max(by,.004))); c=mix(c,b.rgb/max(b.a,.001),b.a); }
     if(p.y>top){
       float y=vy-boardH-p.y;
       if(y<0.){ vec4 b=texture2D(board,vec2((p.x+bg)/(boardH*32.),(p.y-vy+boardH)/boardH)); c=b.rgb; }
       else{
         float n=big>.8?6.:5., rh=standH/(n+.55), row=floor(y/rh); c=cp[2]*(.42+.05*row);
         if(row<n){
-          float cw=rh*.86; vec2 q=vec2(p.x+bg*(.96-.05*row),y-row*rh); float xx=q.x/cw+.5*mod(row,2.), id=floor(xx);
+          float cw=rh*.86; vec2 q=vec2(p.x+bg,y-row*rh); float xx=q.x/cw+.5*mod(row,2.), id=floor(xx);
           float h=hash(vec2(id,row+3.)),h2=hash(vec2(id+17.,row));
           float hop=lift*abs(sin(3.14159*(beat*.5+floor(h*2.)*.5)))*(.4+.6*h2);
           hop=max(hop,1.2*exp(-pow((p.x/W-wave)*9.,2.)));
@@ -148,16 +160,32 @@ void main(){
     if (gl) { gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uni('R'), cv.width, cv.height); gl.uniform1f(uni('px'), dpr);
       for (const [n, k] of [['cx', 'cx'], ['hy', 'hitY'], ['vy', 'vanY'], ['lw', 'lane']]) gl.uniform1f(uni(n), view[k]); gl.uniform1f(uni('big'), H < 520 ? .7 : 1); }
   }
-  // A lap has two straights and two left-hand bends, 16 beats each.
-  const ease = x => x * x * (3 - 2 * x);
-  function bendAt(beat) { const p = ((beat % 32) + 32) % 32; return p < 16 ? 0 : p < 20 ? ease((p - 16) / 4) : p < 28 ? 1 : 1 - ease((p - 28) / 4); }
+  function heading(a) {                    // which way the track points, `a` lane widths into the run
+    const laps = Math.floor(a / LAP), p = a - laps * LAP, bend = Math.PI * RADIUS, h = 2 * HALF;
+    return laps * 2 * Math.PI + (p < h ? 0 : p < h + bend ? (p - h) / RADIUS : p < 2 * h + bend ? Math.PI : Math.PI + (p - 2 * h - bend) / RADIUS);
+  }
+  function plan(u, a) {                    // lane position and distance -> point on the plan
+    const p = ((a % LAP) + LAP) % LAP, bend = Math.PI * RADIUS, h = 2 * HALF, r = RADIUS + u;
+    if (p < h) return [r, p - HALF];
+    if (p < h + bend) { const t = (p - h) / RADIUS; return [r * Math.cos(t), HALF + r * Math.sin(t)]; }
+    if (p < 2 * h + bend) return [-r, HALF - (p - h - bend)];
+    const t = Math.PI + (p - 2 * h - bend) / RADIUS; return [r * Math.cos(t), -HALF + r * Math.sin(t)];
+  }
+  const cam = { x: 0, y: 0, c: 1, s: 0, at: 0 };
+  function place(u, d) {                   // u: lanes from the middle, d: distance ahead (0 is the finish line) -> [x, y, size]
+    const [x, y] = plan(u, cam.at + d * DEPTH * EYE), dx = x - cam.x, dy = y - cam.y, side = dx * cam.c + dy * cam.s, ahead = Math.max(-EYE * .8, dy * cam.c - dx * cam.s), s = EYE / (EYE + ahead);
+    return [view.cx + side * view.lane * s, view.vanY + (view.hitY - view.vanY) * s, s];
+  }
   function draw({ beat, look, mood, progress, dt, wave }) {
     crowd += (mood - crowd) * Math.min(1, dt * 3);
-    const bend = bendAt(beat); view.bend = -bend * Math.min(view.W * .34, view.lane * 2.6); bg -= bend * dt * 90;
+    const perBeat = DEPTH * EYE / look; cam.at = beat * perBeat + 4;
+    let h = 0; for (let i = -4; i <= 4; i++) h += heading(cam.at + i) / 9;          // lean into the turn a stride early
+    [cam.x, cam.y] = plan(0, cam.at); cam.c = Math.cos(h); cam.s = Math.sin(h);
     if (!gl) return;
     const u = (n, v) => gl.uniform1f(uni(n), v), d = cur.dusk;
-    u('beat', beat % 1024); u('look', look); u('bend', view.bend); u('bg', bg); u('lift', crowd); u('dusk', d[0] + (d[1] - d[0]) * progress); u('sun', progress); u('wave', wave == null ? -9 : wave);
+    gl.uniform2f(uni('cam'), cam.x, cam.y); gl.uniform2f(uni('dir'), cam.c, cam.s); u('pos', ((cam.at % LAP) + LAP) % LAP); u('lpb', perBeat);
+    u('beat', beat % 1024); u('bg', -h * EYE * view.lane); u('lift', crowd); u('dusk', d[0] + (d[1] - d[0]) * progress); u('sun', progress); u('wave', wave == null ? -9 : wave);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  return { visit, resize, draw, view, DEPTH, ok: !!gl, get venue() { return cur; } };
+  return { visit, resize, draw, place, view, DEPTH, ok: !!gl, get venue() { return cur; } };
 })();
