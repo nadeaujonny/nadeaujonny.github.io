@@ -1,6 +1,6 @@
 # Music credits
 
-All 40 recordings are CC0 (no rights reserved) or in the public domain. None were made for this game. Songs over about two and a half minutes are faded out early, and levels are evened out; nothing else is changed.
+All 60 recordings are CC0 (no rights reserved) or in the public domain. None were made for this game. Songs over about two and a half minutes are faded out early, and levels are evened out; nothing else is changed.
 
 | Songs | Artist | Source | Licence |
 |---|---|---|---|
@@ -20,6 +20,25 @@ All 40 recordings are CC0 (no rights reserved) or in the public domain. None wer
 | Midnight Cruiser, Rhythm Factory | Zane Little Music | OpenGameArt: [1](https://opengameart.org/content/midnight-cruiser), [2](https://opengameart.org/content/rhythm-factory) | CC0 |
 | Funked Up | Joth | [OpenGameArt](https://opengameart.org/content/funked-up) | CC0 |
 | Action Track | LushoGames | [OpenGameArt](https://opengameart.org/content/action-track) | CC0 |
+| Megasong | Emma_MA | [OpenGameArt](https://opengameart.org/content/megasong) | CC0 |
+| Fight for a Better Future | nene | [OpenGameArt](https://opengameart.org/content/fight-for-better-future-rockmetal) | CC0 |
+| Boss Battle 6 (alternate) | nene | [OpenGameArt](https://opengameart.org/content/boss-battle-6-metal-alternate) | CC0 |
+| Spaghetti Western | Spring Spring | [OpenGameArt](https://opengameart.org/content/spaghetti-western) | CC0 |
+| Jazzy Blues | LushoGames | [OpenGameArt](https://opengameart.org/content/jazzy-blues) | CC0 |
+| Gone Fishin' | You're Perfect Studio | [OpenGameArt](https://opengameart.org/content/gone-fishin) | CC0 |
+| Apple Cider | Zane Little Music | [OpenGameArt](https://opengameart.org/content/apple-cider) | CC0 |
+| Two Left Socks | congusbongus | [OpenGameArt](https://opengameart.org/content/two-left-socks) | CC0 |
+| Raspberry Jam | congusbongus | [OpenGameArt](https://opengameart.org/content/raspberry-jam) | CC0 |
+| 8bit Bossa | Joth | [OpenGameArt](https://opengameart.org/content/bossa-nova) | CC0 |
+| Party Sector | Joth | [OpenGameArt](https://opengameart.org/content/party-sector) | CC0 |
+| Cyberpunk Moonlight Sonata (after Beethoven) | Joth | [OpenGameArt](https://opengameart.org/content/cyberpunk-moonlight-sonata) | CC0 |
+| Enchanted Tiki 86 | cynicmusic | [OpenGameArt](https://opengameart.org/content/enchanted-tiki-86) | CC0 |
+| Battle Theme A | cynicmusic | [OpenGameArt](https://opengameart.org/content/battle-theme-a) | CC0 |
+| Can't Stop Waiting | yd | [OpenGameArt](https://opengameart.org/content/cant-stop-waiting) | CC0 |
+| The Rush | Thomas Bruno (tebruno99) | [OpenGameArt](https://opengameart.org/content/the-rush) | CC0 |
+| Level 1, Level 2 | Juhani Junkala (SubspaceAudio) | [OpenGameArt](https://opengameart.org/content/5-chiptunes-action) | CC0 |
+| Summer Sunday | celestialghost8 | [OpenGameArt](https://opengameart.org/content/summer-sunday) | CC0 |
+| Winning the Race | section31 | [OpenGameArt](https://opengameart.org/content/winning-the-race) | CC0 |
 | The Entertainer | Scott Joplin, 1902 piano roll | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Scott_Joplin_-_04_-_The_Entertainer_1902_piano_roll.mp3) | Public domain |
 | Maple Leaf Rag | US Air Force Band, Strolling Strings | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Maple_Leaf_Rag_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3) | Public domain |
 | Tiger Rag | US Air Force Heritage of America Band, Dixie Players | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tiger_Rag_-_Dixie_Players_-_United_States_Air_Force_Heritage_of_America_Band.mp3) | Public domain |

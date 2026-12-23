@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Track Master</title>
-<meta name="description" content="A four-lane rhythm game set on a running track. 40 songs by real bands and musicians, on your phone or your keyboard.">
+<meta name="description" content="A four-lane rhythm game set on a running track. 60 songs by real bands and musicians, on your phone or your keyboard.">
 <meta property="og:title" content="Track Master">
-<meta property="og:description" content="A four-lane rhythm game set on a running track. 40 songs, phone or keyboard.">
+<meta property="og:description" content="A four-lane rhythm game set on a running track. 60 songs, phone or keyboard.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nadeaujonny.github.io/track-master/">
 <meta property="og:image" content="https://nadeaujonny.github.io/assets/track-master.png">
@@ -42,6 +42,7 @@
       <fieldset id="modes"><legend class="sr">Mode</legend>
         <label><input type="radio" name="mode" value="perf"><span>Performance</span></label>
         <label><input type="radio" name="mode" value="survival"><span>Survival</span></label>
+        <label><input type="radio" name="mode" value="practice"><span>Practice</span></label>
       </fieldset>
       <fieldset id="diffs"><legend class="sr">Difficulty</legend>
         <label><input type="radio" name="diff" value="easy"><span>Easy</span></label>
@@ -50,11 +51,16 @@
       </fieldset>
     </div>
     <p id="modeNote"></p>
+    <div id="drill" hidden>
+      <label>Speed <select id="slowTo"><option value="0.5">50%</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option></select></label>
+      <label>Play <select id="part"><option value="0">the whole song</option><option value="1">1st quarter on repeat</option><option value="2">2nd quarter on repeat</option><option value="3">3rd quarter on repeat</option><option value="4">last quarter on repeat</option></select></label>
+    </div>
     <div class="go-row"><button id="startBtn" class="go" type="button">Start</button><p id="bestLine"></p></div>
   </section>
   <section id="sheet" aria-label="Songs">
     <p id="tally"></p>
     <button type="button" id="daily"><b></b><span></span></button>
+    <nav id="jump" aria-label="Jump to a group"></nav>
     <div id="list"></div>
     <footer><button type="button" class="text" id="settingsBtn">Settings</button><button type="button" class="text" id="creditsBtn">Who made the music</button><a href="/projects/track-master/">About the game</a></footer>
   </section>

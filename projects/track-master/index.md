@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Track Master – Browser Rhythm Game
-description: "Track Master: a four-lane rhythm game set on a running track, for phone and computer. 40 public-domain and CC0 recordings, three difficulty levels and two game modes. Built with JavaScript, WebGL and Web Audio, with charts made by a Python audio-analysis pipeline."
+description: "Track Master: a four-lane rhythm game set on a running track, for phone and computer. 60 public-domain and CC0 recordings, three difficulty levels and three game modes. Built with JavaScript, WebGL and Web Audio, with charts made by a Python audio-analysis pipeline."
 image: /assets/track-master.png
 stack:
   - JavaScript
@@ -31,7 +31,7 @@ stack:
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 1.5em">
   <img src="/assets/track-master/menu.jpg" alt="The song menu: a race bib with the chosen song, over a desert stadium" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:6px">
   <img src="/assets/track-master/shot1.jpg" alt="Playing Thunder and Blazes at the fairground pier" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:6px">
-  <img src="/assets/track-master/shot2.jpg" alt="Playing Awake! at the moon base" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:6px">
+  <img src="/assets/track-master/shot3.jpg" alt="Playing Gone Fishin at the coral reef" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:6px">
 </div>
 </div>
 
@@ -40,9 +40,9 @@ stack:
 
   <div>
   <ul>
-    <li><strong>40 songs</strong>, all CC0 or public domain, with every artist <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/blob/main/track-master/CREDITS.md">credited and linked</a>.</li>
-    <li><strong>Ten stadiums</strong>, from a harbour to a moon base. The track is a real oval, so you see each bend coming, the sun goes down as the song plays, and the crowd gets livelier with the music and your streak.</li>
-    <li><strong>Two modes:</strong> Performance (the whole song, scored on accuracy, with medals) and Survival (one miss ends it, and every lap is faster).</li>
+    <li><strong>60 songs</strong>, all CC0 or public domain, with every artist <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/blob/main/track-master/CREDITS.md">credited and linked</a>.</li>
+    <li><strong>Twelve stadiums</strong>, from a harbour to a moon base to a coral reef. The track is a real oval, so you see each bend coming, the sun goes down as the song plays, and the crowd gets livelier with the music and your streak.</li>
+    <li><strong>Three modes:</strong> Performance (the whole song, scored on accuracy, with medals), Survival (one miss ends it, and every lap is faster) and Practice (slowed down, with any quarter of the song on repeat).</li>
     <li><strong>Easy, Normal and Hard</strong> charts for every song, each with its own best score.</li>
     <li><strong>Today's race:</strong> one song a day, the same for everyone, with a count of how many days in a row you've run it.</li>
     <li><strong>Timing feedback:</strong> a chart after each run shows how early or late you tap, and can correct for headphone delay.</li>
