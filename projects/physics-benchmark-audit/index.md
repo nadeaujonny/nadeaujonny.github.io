@@ -17,6 +17,7 @@ stack:
 
 <blockquote>
   <p>AI labs report how well their models do on physics benchmarks, but a model graded against a wrong answer key is marked wrong for being right. I screened eight public physics and science benchmarks (about 11,000 problems) for answer keys that contradict their own worked solutions, their units, or the same problem in another benchmark. After hand-checking every flag: <strong>205 wrong answer keys</strong>, each with a correction, and <strong>175 UGPhysics problems whose worked solution belongs to a different problem</strong>. All eight maintainers have been notified.</p>
+  <p><strong>Outcome:</strong> two benchmarks have been corrected and re-released because of this audit. On December 14, 2026 the HKUST team released <a href="https://huggingface.co/datasets/UGPhysics/ugphysics/tree/v1.1">UGPhysics v1.1</a>, which corrects all 57 answer keys reported here in both languages and replaces 179 reused solutions (<a href="https://github.com/YangLabHKUST/UGPhysics/issues/6#issuecomment-7700635058">their reply</a>), and <a href="https://huggingface.co/datasets/UGMathBench/ugmathbench/tree/v1.1">UGMathBench v1.1</a>, which fixes all 42 reported problems; they used the screening script from this project to confirm that no flags remain (<a href="https://github.com/YangLabHKUST/UGMathBench/issues/1#issuecomment-7700097946">their reply</a>). An MMLU-Redux annotator has confirmed the two astronomy problems he reviewed, and a fix has been requested there (<a href="https://github.com/aryopg/mmlu-redux/issues/9">issue #9</a>).</p>
 </blockquote>
 
 <div>
@@ -158,7 +159,7 @@ Reported as <a href="https://github.com/fajri91/IndoMMLU/issues/1">IndoMMLU #1</
   <table>
     <tbody>
       <tr><th scope="row">My role</th><td>Chose the target from a survey of checkable physics problems, directed the screens, reviewed the findings and the reports; code and re-derivations done with Claude (Anthropic).</td></tr>
-      <tr><th scope="row">Status</th><td>Started 2026-12-04. Reported to all five maintainers 2026-12-05 (PhysReason and OlympiadBench added the same day), with a follow-up on the UGPhysics–PHYSICS cross-check; UGMathBench (math), SciBench and TheoremQA added and reported the same day; awaiting replies.</td></tr>
+      <tr><th scope="row">Status</th><td>Started 2026-12-04. Reported to all five maintainers 2026-12-05 (PhysReason and OlympiadBench added the same day), with a follow-up on the UGPhysics–PHYSICS cross-check; UGMathBench (math), SciBench and TheoremQA added and reported the same day. UGPhysics v1.1 and UGMathBench v1.1, with the reported problems fixed, were released 2026-12-14; replies from the other maintainers are tracked in the issues above.</td></tr>
       <tr><th scope="row">Budget</th><td>$0</td></tr>
     </tbody>
   </table>
