@@ -285,12 +285,13 @@ function showResult() {
   if (state !== 'ending') return; state = 'result'; const perf = mode !== 'survival', drill = mode === 'practice', old = drill ? null : store.get(bestKey(), null); $('hud').hidden = true;
   $('resTop').textContent = (drill ? 'Practice: ' : '') + song.title; const acc = perf ? Math.floor(1000 * run.hits / run.total) / 10 : 0, value = perf ? acc : run.hits, better = !BOT && !drill && value > 0 && (!old || value > old.v || (value === old.v && run.points > old.p)); if (better) store.set(bestKey(), { v: value, p: run.points });
   const name = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[diff], m = perf && !drill ? medalFor(acc) : '';
-  $('resBig').textContent = perf ? (acc === 100 ? '100' : acc.toFixed(1)) + '%' : run.hits; $('resUnit').textContent = (perf ? `${run.points.toLocaleString('en-US')} points` : run.hits === 1 ? 'tile' : 'tiles') + (better ? (old ? ', your best yet' : ', first time on the board') : '');
+  $('resBig').textContent = perf ? (acc === 100 ? '100' : acc.toFixed(1)) + '%' : run.hits; $('resUnit').textContent = (perf ? `${run.points.toLocaleString('en-US')} points` : run.hits === 1 ? 'tile' : 'tiles') + (better ? (old ? ', your best yet' : ', your first finish') : '');
   $('medal').innerHTML = m ? `<svg viewBox="0 0 100 130" role="img" aria-label="${MEDALS[m][0]} medal"><path d="M22 0h22l16 46-14 12z" fill="var(--track)"/><path d="M78 0H56L40 46l14 12z" fill="${INK}"/><circle cx="50" cy="88" r="38" fill="${MEDALS[m][1]}" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="88" r="28" fill="none" stroke="${MEDALS[m][2]}" stroke-width="3"/><text x="50" y="102" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="38" fill="${INK}">${{ gold: 1, silver: 2, bronze: 3 }[m]}</text></svg>` : '';
   const why = { missed: 'You missed one in lane', dropped: 'You let go early in lane', stray: 'You tapped with nothing there in lane' }[run.why];
   $('resLine').textContent = perf ? `${name}. ${run.hits} of ${run.total} tiles, longest streak ${run.bestStreak}.` + (drill ? (acc >= 90 ? (slowTo < .9 ? ' That’s clean. Go up a notch.' : ' That’s clean. Try it at full speed.') : ` That was ${Math.round(slowTo * 100)}% speed.`) : m || acc < 60 ? '' : ' Bronze starts at 75%.') : `${name}. ${why} ${run.fallLane + 1}, on lap ${run.lap + 1}.` + (!better && old ? ` Your best is ${old.v}.` : '');
   $('shareBtn').hidden = drill; if (perf && !BOT && isDaily()) { const n = dayNo(), d = store.get('daily', {}); store.set('daily', { day: n, v: d.day === n ? Math.max(d.v, acc) : acc, run: d.day === n ? d.run : d.day === n - 1 ? d.run + 1 : 1 }); $('resTop').textContent = 'Today’s race: ' + song.title; }
   if (!BOT) store.set('runs', store.get('runs', 0) + 1);
+  $('standing').hidden = !Board.on || BOT || drill || !run.hits; if (!$('standing').hidden) { run.card = { song: song.id, mode, diff, hits: run.hits, points: perf ? run.points : 0, day: isDaily() ? isoDay() : null }; standing(); }
   $('shareBtn').textContent = 'Share this run'; timing(); $('result').hidden = false; $('againBtn').focus({ preventScroll: true });
 }
 function timing() {                                           // like a photo finish: where every tap landed around the beat
@@ -302,6 +303,32 @@ function timing() {                                           // like a photo fi
 $('shareBtn').onclick = async () => { const perf = mode === 'perf', acc = Math.floor(1000 * run.hits / run.total) / 10, m = perf && medalFor(acc), url = 'https://nadeaujonny.github.io/track-master/?song=' + song.id;
   const text = perf ? `${isDaily() ? 'Today’s race: ' : ''}${acc}%${m ? ' and a ' + m + ' medal' : ''} on ${song.title} in Track Master (${diff}).` : `${run.hits} tiles without a miss on ${song.title} in Track Master (${diff}).`, b = $('shareBtn');
   try { if (COARSE && navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); b.textContent = 'Copied. Paste it anywhere.'; } } catch (e) { if (e.name !== 'AbortError') b.textContent = 'Couldn’t copy'; } };
+/* leaderboard: only here when leaderboard.js has an address */
+const isoDay = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+async function standing() {
+  const me = Board.me, p = $('standing').firstElementChild, card = run.card, mine = run; $('joinBtn').hidden = $('dealBtn').hidden = me.join; $('seeBtn').hidden = !me.join;
+  if (!me.join) { p.textContent = 'You’d be on the leaderboard as ' + Board.name(me) + '.'; return; }
+  p.textContent = 'Sending your run…';
+  try {
+    const b = await Board.post(card.song, card.mode, card.diff, card.hits, card.points), d = card.day ? await Board.post(card.song, card.mode, card.diff, card.hits, card.points, card.day) : null; if (run !== mine) return;
+    p.textContent = (d ? `${Board.name(me)} is ${nth(d.you.place)} of ${d.runners} in today’s race and ` : `${Board.name(me)} is `) + `${nth(b.you.place)} of ${b.runners} on this song.`;
+  } catch (e) { if (run === mine) p.textContent = 'Couldn’t reach the leaderboard. Your best is still saved here.'; }
+}
+$('joinBtn').onclick = () => { Board.join(); standing(); }; $('dealBtn').onclick = () => { Board.redeal(); standing(); };
+let boardAsk = 0;
+async function showBoard(today) {
+  const id = ++boardAsk, list = $('boardList'), note = $('boardNote'); $('boardTitle').textContent = song.title; const m = mode === 'survival' ? 'survival' : 'perf';
+  $('boardWhat').textContent = `${m === 'perf' ? 'Performance' : 'Survival'}, ${diff}`; $('boardDay').hidden = !isDaily(); for (const r of $('boardDay').querySelectorAll('input')) r.checked = (r.value === 'today') === !!today;
+  list.textContent = ''; note.textContent = 'Loading…'; if (!$('board2').open) $('board2').showModal();
+  try {
+    const b = await Board.top(song.id, m, diff, today ? isoDay() : null); if (id !== boardAsk) return;
+    const rows = [...b.top]; if (b.you && !rows.some(r => r.you)) rows.push({ ...b.you, you: true });
+    for (const r of rows) { const li = document.createElement('li'); li.className = r.you ? 'you' : ''; for (const [tag, text] of [['b', r.place], ['span', Board.name(r) + (r.you ? ' (you)' : '')], ['span', m === 'perf' ? (+r.points).toLocaleString('en-US') : ''], ['b', m === 'perf' ? (+r.value).toFixed(1).replace('100.0', '100') + '%' : +r.value + ' tiles']]) { const e = document.createElement(tag); e.textContent = text; li.append(e); } list.append(li); }
+    note.textContent = b.runners ? (b.runners === 1 ? '1 runner so far' : `${b.runners} runners so far`) : 'Nobody has run this one yet. Go first.';
+  } catch (e) { if (id === boardAsk) note.textContent = 'Couldn’t reach the leaderboard. Try again in a minute.'; }
+}
+$('boardBtn').hidden = !Board.on; $('boardBtn').onclick = () => showBoard(isDaily()); $('seeBtn').onclick = () => showBoard(!!run.card.day); $('boardDay').onchange = e => showBoard(e.target.value === 'today');
 function toMenu() { closeBus(.1); clearInterval(pumpId); if (ac && ac.state === 'suspended') ac.resume(); state = 'menu'; run = null; $('call').textContent = ''; for (const id of ['result', 'paused', 'hud']) $(id).hidden = true; $('menu').hidden = false; drawList(); showSong(); }
 function pause() { if (state !== 'playing') return; run.frozen = songNow(performance.now()); state = 'paused'; ac.suspend(); $('paused').hidden = false; $('resumeBtn').focus({ preventScroll: true }); }
 function resume() { if (state !== 'paused' || resume.busy) return; resume.busy = true; $('paused').hidden = true; let n = 3; const go = () => { if (state !== 'paused') { resume.busy = false; return; } if (n) { call(String(n--)); setTimeout(go, 600); return; }
@@ -341,7 +368,7 @@ function showSong() {
 
 /* -------------------------------------------------------------- inputs */
 addEventListener('keydown', e => {
-  const l = KEYS.indexOf(e.code); if ($('settings').open || $('credits').open) return;
+  const l = KEYS.indexOf(e.code); if (document.querySelector('dialog[open]')) return;
   if (l >= 0 && !e.ctrlKey && !e.metaKey && state !== 'menu') { e.preventDefault(); if (!e.repeat) { down[l] |= 1; press(l, e.timeStamp || performance.now()); } return; }
   if (e.code === 'Escape') { if (state === 'playing') pause(); else if (state === 'paused') resume(); else if (state === 'result') toMenu(); }
   if (state === 'menu' && !/INPUT|SELECT/.test(e.target.tagName) && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) { e.preventDefault(); const i = (ALL.indexOf(song) + (e.code === 'ArrowDown' ? 1 : -1) + ALL.length) % ALL.length; choose(ALL[i], true); const b = document.querySelector(`.song[data-id="${song.id}"]`); b.scrollIntoView({ block: 'nearest' }); b.focus({ preventScroll: true }); }

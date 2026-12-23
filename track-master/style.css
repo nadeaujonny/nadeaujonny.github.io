@@ -136,3 +136,16 @@ dialog>.go{margin-top:18px}
   #drill{flex-wrap:nowrap;gap:12px;font-size:14px;font-stretch:90%}#drill label{white-space:nowrap}#drill select{padding:4px 2px;margin-left:2px}
 }
 @media (max-height:480px) and (orientation:landscape){#bib .bib-top{display:none}#bib{padding-top:12px}#bib::before,#bib::after{display:none}#bib .go{padding:8px 26px 7px;font-size:18px}#tally{display:none}#daily{padding:7px 18px}#daily span{display:none}}
+
+/* leaderboard */
+#standing{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#standing p{flex:1 1 100%;font-weight:600}
+#standing .plain{padding:7px 14px 6px}
+#boardWhat{color:var(--soft);margin:-8px 0 10px}
+#boardList{list-style:none;margin:10px 0 0;padding:0}
+#boardList li{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:0 14px;align-items:baseline;padding:8px 10px 7px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}
+#boardList li b{font-weight:800;font-stretch:112%}
+#boardList li span:nth-of-type(2){color:var(--soft);font-size:14px}
+#boardList li.you{background:var(--yellow);border-color:var(--yellow)}#boardList li.you span:nth-of-type(2){color:var(--ink)}
+#boardNote{margin-top:12px;color:var(--soft);min-height:1.4em}
+@media (max-width:520px){#boardList li{grid-template-columns:26px minmax(0,1fr) auto}#boardList li span:nth-of-type(2){display:none}}

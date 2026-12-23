@@ -62,7 +62,7 @@
     <button type="button" id="daily"><b></b><span></span></button>
     <nav id="jump" aria-label="Jump to a group"></nav>
     <div id="list"></div>
-    <footer><button type="button" class="text" id="settingsBtn">Settings</button><button type="button" class="text" id="creditsBtn">Who made the music</button><a href="/projects/track-master/">About the game</a></footer>
+    <footer><button type="button" class="text" id="boardBtn" hidden>Leaderboard</button><button type="button" class="text" id="settingsBtn">Settings</button><button type="button" class="text" id="creditsBtn">Who made the music</button><a href="/projects/track-master/">About the game</a></footer>
   </section>
 </main>
 
@@ -70,6 +70,7 @@
   <p class="bib-top" id="resTop"></p>
   <div class="res-main"><div><p id="resBig"></p><p id="resUnit"></p></div><div id="medal"></div></div>
   <p id="resLine"></p>
+  <div id="standing" hidden><p></p><button type="button" class="plain" id="joinBtn">Put me on the board</button><button type="button" class="text" id="dealBtn">Deal another name</button><button type="button" class="text" id="seeBtn">See the board</button></div>
   <div id="timing"><svg id="timingPlot" viewBox="0 0 300 56" aria-hidden="true"></svg><p id="timingLine"></p><button type="button" class="text" id="timingFix" hidden></button></div>
   <div class="go-row"><button class="go" id="againBtn" type="button">Run it again</button><button class="plain" id="menuBtn" type="button">Pick another song</button><button class="text" id="shareBtn" type="button">Share this run</button></div>
 </section>
@@ -89,6 +90,14 @@
   <div class="set"><label for="lite">Simpler graphics (for slower phones)</label><input id="lite" type="checkbox"></div>
   <button type="button" class="go" data-close>Done</button>
 </dialog>
+<dialog id="board2">
+  <h2 id="boardTitle"></h2>
+  <p id="boardWhat"></p>
+  <fieldset id="boardDay" hidden><legend class="sr">Which board</legend><label><input type="radio" name="bday" value="today"><span>Today’s race</span></label><label><input type="radio" name="bday" value="all"><span>All time</span></label></fieldset>
+  <ol id="boardList"></ol>
+  <p id="boardNote" aria-live="polite"></p>
+  <button type="button" class="go" data-close>Done</button>
+</dialog>
 <dialog id="credits">
   <h2>Who made the music</h2>
   <p>Everything here was given away by the people who made it, under CC0 or as public domain. They didn’t have to do that. If you like a song, go and find more of their work.</p>
@@ -99,6 +108,7 @@
 <script src="venues.js"></script>
 <script src="songs.js"></script>
 <script src="world.js"></script>
+<script src="leaderboard.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
