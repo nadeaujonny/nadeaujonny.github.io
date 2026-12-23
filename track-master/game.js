@@ -7,7 +7,6 @@ const COARSE = matchMedia('(pointer: coarse)').matches;
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INK = '#17183b';
 const LANES = ['#ffd02b', '#ffffff', '#3dbbff', '#ff77b7'], SHADE = ['#d79a00', '#b9bdd0', '#1580c4', '#cf3f86'];
-const KEYS = ['KeyF', 'KeyG', 'KeyH', 'KeyJ'];
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem('trackmaster2.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -18,7 +17,7 @@ ALL.forEach(s => Object.assign(s, FACTS[s.id]));
 let song = ALL.find(s => s.id === (query.get('song') || store.get('song', 'surf'))) || ALL[0];
 let slowTo = store.get('slowTo', .7), part = 0;
 let mode = store.get('mode', 'perf'), diff = store.get('diff', 'normal');
-let speed = store.get('speed', 5), sync = store.get('sync', 0), ticks = store.get('ticks', false), lite = store.get('lite', false);
+let speed = store.get('speed', 5), sync = store.get('sync', 0), ticks = store.get('ticks', false), vol = store.get('vol', 100), keys = store.get('keys', 'FGHJ'), lite = store.get('lite', false);
 
 /* ---------------------------------------------------------------- time */
 // Positions are counted in beats. Beat 0 of a run is the first of four count-in beats; the song's first bar starts at LEAD.
@@ -41,12 +40,13 @@ function beatOf(t) {
 }
 
 /* --------------------------------------------------------------- sound */
+const loud = () => (vol / 100) ** 2;                          // ears hear loudness as a curve, so the slider is one too
 let ac = null, out, songBus, muffle, noise, cheer = null, pumpId = 0;
 function wakeAudio() {
   if (ac) { ac.resume(); return; }
   ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  out = ac.createGain(); out.connect(ac.destination);
+  out = ac.createGain(); out.gain.value = loud(); out.connect(ac.destination);
   noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   fetch('applause.mp3').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { cheer = b; }).catch(() => {});
   ac.resume();
@@ -75,7 +75,7 @@ async function loadSong(s) { if (s.buffer) return; const [c, bytes] = await fetc
 const preview = new Audio(); preview.preload = 'none'; let previewId = 0;
 function playPreview(s) { clearInterval(previewId); preview.pause(); preview.src = `songs/${s.id}.mp3`; preview.volume = 0; const from = s.preview || 20;
   preview.addEventListener('loadedmetadata', () => { preview.currentTime = from; }, { once: true });
-  preview.play().then(() => { previewId = setInterval(() => { const at = preview.currentTime - from, v = at > 20 ? 0 : at > 18 ? (20 - at) / 2 : Math.min(1, at / .5); preview.volume = Math.max(0, Math.min(1, v)) * .7; if (at > 20.2) preview.currentTime = from; }, 40); }).catch(() => {}); }
+  preview.play().then(() => { previewId = setInterval(() => { const at = preview.currentTime - from, v = at > 20 ? 0 : at > 18 ? (20 - at) / 2 : Math.min(1, at / .5); preview.volume = Math.max(0, Math.min(1, v)) * .7 * loud(); if (at > 20.2) preview.currentTime = from; }, 40); }).catch(() => {}); }
 function stopPreview() { clearInterval(previewId); preview.pause(); }
 
 function playLap(k) {
@@ -215,7 +215,7 @@ function draw(beat, dt) {
   for (let l = 0; l < 4; l++) {
     const on = held(l), f = Math.max(run.glow[l], on ? .55 : 0), bad = state === 'ending' && run.fallLane === l;
     if (f > .02 || bad) { ribbon(l, -.14, on ? .5 : .25, .5); g.globalAlpha = bad ? .85 : f * .5; g.fillStyle = bad ? INK : LANES[l]; g.fill(); g.globalAlpha = 1; }
-    if (!COARSE) { const [x, y] = P(l - 1.5, -.088); g.save(); g.translate(x, Math.min(H - 12, y)); g.scale(1, .72); g.font = `900 ${Math.round(laneW * .42)}px Archivo, Arial Black, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = World.venue.line; g.fillText('FGHJ'[l], 0, 0); g.restore(); }
+    if (!COARSE) { const [x, y] = P(l - 1.5, -.088); g.save(); g.translate(x, Math.min(H - laneW * .15 - 4, y)); g.scale(1, .72); g.font = `900 ${Math.round(laneW * .42)}px Archivo, Arial Black, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = World.venue.line; g.fillText(keys[l], 0, 0); g.restore(); }
     run.glow[l] *= Math.exp(-dt * 9);
   }
   // tiles, far ones first
@@ -244,7 +244,7 @@ function draw(beat, dt) {
 // First run only: say what to do, at the moment it matters.
 function coach(beat) {
   const long = run.notes.find(n => n.hold && (n.state === 0 || n.state === 2) && n.beat - beat < 5);
-  const s = long ? 'Long ones: hold until the end' : beat < LEAD + 10 ? (COARSE ? 'Tap a lane when its tile hits the line' : 'Press F, G, H or J when a tile hits the line') : ''; if (!s) return;
+  const s = long ? 'Long ones: hold until the end' : beat < LEAD + 10 ? (COARSE ? 'Tap a lane when its tile hits the line' : `Press ${keys[0]}, ${keys[1]}, ${keys[2]} or ${keys[3]} when a tile hits the line`) : ''; if (!s) return;
   g.font = `800 ${Math.min(30, W / 20)}px Archivo, Arial Black, sans-serif`; const y = V.vanY + (V.hitY - V.vanY) * .16; g.strokeStyle = INK; g.lineWidth = 7; g.strokeText(s, W / 2, y); g.fillStyle = '#fff'; g.fillText(s, W / 2, y);
 }
 const flakes = Array.from({ length: 46 }, () => [Math.random(), Math.random(), 1.5 + Math.random() * 3, .04 + Math.random() * .07]);
@@ -292,6 +292,7 @@ function showResult() {
   $('shareBtn').hidden = drill; if (perf && !BOT && isDaily()) { const n = dayNo(), d = store.get('daily', {}); store.set('daily', { day: n, v: d.day === n ? Math.max(d.v, acc) : acc, run: d.day === n ? d.run : d.day === n - 1 ? d.run + 1 : 1 }); $('resTop').textContent = 'Today’s race: ' + song.title; }
   if (!BOT) store.set('runs', store.get('runs', 0) + 1);
   $('standing').hidden = !Board.on || BOT || drill || !run.hits; if (!$('standing').hidden) { run.card = { song: song.id, mode, diff, hits: run.hits, points: perf ? run.points : 0, day: isDaily() ? isoDay() : null }; standing(); }
+  $('newTrophy').hidden = true; if (!BOT && !drill) award();
   $('shareBtn').textContent = 'Share this run'; timing(); $('result').hidden = false; $('againBtn').focus({ preventScroll: true });
 }
 function timing() {                                           // like a photo finish: where every tap landed around the beat
@@ -303,6 +304,37 @@ function timing() {                                           // like a photo fi
 $('shareBtn').onclick = async () => { const perf = mode === 'perf', acc = Math.floor(1000 * run.hits / run.total) / 10, m = perf && medalFor(acc), url = 'https://nadeaujonny.github.io/track-master/?song=' + song.id;
   const text = perf ? `${isDaily() ? 'Today’s race: ' : ''}${acc}%${m ? ' and a ' + m + ' medal' : ''} on ${song.title} in Track Master (${diff}).` : `${run.hits} tiles without a miss on ${song.title} in Track Master (${diff}).`, b = $('shareBtn');
   try { if (COARSE && navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); b.textContent = 'Copied. Paste it anywhere.'; } } catch (e) { if (e.name !== 'AbortError') b.textContent = 'Couldn’t copy'; } };
+/* trophies */
+const medals = () => { const n = { gold: 0, any: 0, hard: 0, full: 0, songs: new Set() }; for (const s of ALL) for (const d of ['easy', 'normal', 'hard']) { const b = store.get(bestKey(s, 'perf', d), null), m = b && medalFor(b.v); if (!m) continue; n.any++; n.songs.add(s.id); if (m === 'gold') n.gold++; if (d === 'hard') n.hard++; if (b.v === 100) n.full++; } return n; };
+const TROPHIES = [                                            // name, how to get it, how far along, how far to go
+  ['Off the blocks', 'Finish a song in Performance', s => s.done, 1],
+  ['On the podium', 'Win a medal', (s, m) => m.any, 1],
+  ['Hard yards', 'Win a medal on Hard', (s, m) => m.hard, 1],
+  ['Century', 'Hit 100 tiles in a row', s => s.streak, 100],
+  ['Not a foot wrong', 'Finish a song with 100%', (s, m) => m.full, 1],
+  ['Second wind', 'Reach lap 2 in Survival', s => s.lap, 2],
+  ['Iron legs', 'Hit 500 tiles in one Survival run', s => s.surv, 500],
+  ['Regular', 'Run today’s race seven days in a row', s => s.days, 7],
+  ['All-rounder', 'Win a medal in every section', (s, m) => SETLIST.filter(g => g.songs.some(x => m.songs.has(x.id))).length, SETLIST.length],
+  ['Gold rush', 'Win ten golds', (s, m) => m.gold, 10],
+  ['Long haul', 'Hit 10,000 tiles in all', s => s.tiles, 10000],
+  ['Grand slam', 'Win a medal on every song', (s, m) => m.songs.size, ALL.length],
+];
+const stats = () => ({ done: 0, streak: 0, lap: 0, surv: 0, days: 0, tiles: 0, ...store.get('stats', {}) });
+function award() {                                            // after a run: note it down, and say if anything was won
+  const s = stats(), had = store.get('trophies', []); s.tiles += run.hits; s.streak = Math.max(s.streak, run.bestStreak);
+  if (mode === 'survival') { s.lap = Math.max(s.lap, run.lap + 1); s.surv = Math.max(s.surv, run.hits); } else if (mode === 'perf') s.done++;
+  s.days = Math.max(s.days, store.get('daily', {}).run || 0); store.set('stats', s);
+  const m = medals(), won = TROPHIES.filter(t => t[2](s, m) >= t[3]).map(t => t[0]), fresh = won.filter(t => !had.includes(t)); if (fresh.length) store.set('trophies', [...had, ...fresh]);
+  $('newTrophy').hidden = !fresh.length; $('newTrophy').textContent = (fresh.length > 1 ? 'New trophies: ' : 'New trophy: ') + fresh.join(', ');
+}
+$('trophyBtn').onclick = () => {
+  const s = stats(), m = medals(), had = store.get('trophies', []), list = $('trophyList'); $('trophyCount').textContent = `${had.length} of ${TROPHIES.length} won`; list.textContent = '';
+  for (const [name, how, got, need] of TROPHIES) { const li = document.createElement('li'), done = had.includes(name); li.className = done ? 'got' : ''; li.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v3h5c0 7-3 10-7 11-1 2-2 3-4 3v4h5v3H10v-3h5v-4c-2 0-3-1-4-3-4-1-7-4-7-11h5zM9 10H7c0 3 1 4 3 5zM23 10l-1 5c2-1 3-2 3-5z" fill-rule="evenodd"/></svg><b></b><span></span><i></i>';
+    li.children[1].textContent = name; li.children[2].textContent = how; li.children[3].textContent = done ? 'Won' : need > 1 ? `${Math.min(got(s, m), need).toLocaleString('en-US')} / ${need.toLocaleString('en-US')}` : ''; list.append(li); }
+  $('trophies').showModal();
+};
+
 /* leaderboard: only here when leaderboard.js has an address */
 const isoDay = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -362,19 +394,19 @@ function showSong() {
   const e = [...song.shape].map(Number), lo = Math.min(...e), hi = Math.max(...e, lo + 1); $('bibShape').firstElementChild.setAttribute('d', 'M0 20' + e.map((c, i) => `L${(i / (e.length - 1) * 100).toFixed(1)} ${(16 - 15 * (c - lo) / (hi - lo)).toFixed(1)}`).join('') + 'L100 20Z');
   $('drill').hidden = mode !== 'practice'; $('slowTo').value = slowTo; $('part').value = part; $('modeNote').hidden = mode === 'practice';
   $('modeNote').textContent = mode !== 'survival' ? 'The whole song at one speed. A miss costs you the streak, not the run.' : 'Miss once and it’s over. Every lap is faster, with more tiles.';
-  const b = store.get(bestKey(), null); $('bestLine').textContent = mode === 'practice' ? 'Not saved' : b ? 'Your best: ' + (mode === 'perf' ? b.v + '%' : b.v + ' tiles') : COARSE ? 'Tap the four lanes' : 'Keys F G H J';
+  const b = store.get(bestKey(), null); $('bestLine').textContent = mode === 'practice' ? 'Not saved' : b ? 'Your best: ' + (mode === 'perf' ? b.v + '%' : b.v + ' tiles') : COARSE ? 'Tap the four lanes' : 'Keys ' + [...keys].join(' ');
   for (const r of document.querySelectorAll('#modes input')) r.checked = r.value === mode; for (const r of document.querySelectorAll('#diffs input')) r.checked = r.value === diff;
 }
 
 /* -------------------------------------------------------------- inputs */
 addEventListener('keydown', e => {
-  const l = KEYS.indexOf(e.code); if (document.querySelector('dialog[open]')) return;
+  const l = keys.indexOf(e.code.replace(/^Key(?=.$)/, '')); if (document.querySelector('dialog[open]')) return;
   if (l >= 0 && !e.ctrlKey && !e.metaKey && state !== 'menu') { e.preventDefault(); if (!e.repeat) { down[l] |= 1; press(l, e.timeStamp || performance.now()); } return; }
   if (e.code === 'Escape') { if (state === 'playing') pause(); else if (state === 'paused') resume(); else if (state === 'result') toMenu(); }
   if (state === 'menu' && !/INPUT|SELECT/.test(e.target.tagName) && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) { e.preventDefault(); const i = (ALL.indexOf(song) + (e.code === 'ArrowDown' ? 1 : -1) + ALL.length) % ALL.length; choose(ALL[i], true); const b = document.querySelector(`.song[data-id="${song.id}"]`); b.scrollIntoView({ block: 'nearest' }); b.focus({ preventScroll: true }); }
   if (state === 'menu' && e.code === 'Enter' && !/BUTTON|A|SELECT/.test(e.target.tagName) || (state === 'menu' && e.code === 'Enter' && e.target.classList.contains('song'))) { e.preventDefault(); start(); }
 });
-addEventListener('keyup', e => { const l = KEYS.indexOf(e.code); if (l >= 0) down[l] &= ~1; });
+addEventListener('keyup', e => { const l = /^Key.$/.test(e.code) ? keys.indexOf(e.code[3]) : -1; if (l >= 0) down[l] &= ~1; });
 const laneOf = x => Math.max(0, Math.min(3, Math.floor((x - V.cx) / laneW + 2)));
 cv.addEventListener('pointerdown', e => { if (state !== 'playing') return; e.preventDefault(); const l = laneOf(e.clientX); pointers.set(e.pointerId, l); down[l] += 2; press(l, e.timeStamp || performance.now()); });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { const l = pointers.get(e.pointerId); if (l != null) { pointers.delete(e.pointerId); down[l] = Math.max(0, down[l] - 2); } });
@@ -386,8 +418,9 @@ $('modes').onchange = e => { mode = e.target.value; store.set('mode', mode); sho
 $('diffs').onchange = e => { diff = e.target.value; store.set('diff', diff); drawList(); showSong(); };
 
 /* settings */
-function showSettings() { $('speed').value = speed; $('speedOut').textContent = speed; $('sync').value = sync; $('syncOut').textContent = sync + ' ms'; $('ticks').checked = ticks; $('lite').checked = lite; }
+function showSettings() { $('vol').value = vol; $('volOut').textContent = vol + '%'; $('keys').value = keys; $('speed').value = speed; $('speedOut').textContent = speed; $('sync').value = sync; $('syncOut').textContent = sync + ' ms'; $('ticks').checked = ticks; $('lite').checked = lite; }
 $('settingsBtn').onclick = () => { showSettings(); $('calOut').textContent = ''; $('settings').showModal(); };
+$('vol').oninput = e => { vol = +e.target.value; store.set('vol', vol); if (out) out.gain.value = loud(); showSettings(); }; $('keys').onchange = e => { keys = e.target.value; store.set('keys', keys); down.fill(0); showSong(); };
 $('speed').oninput = e => { speed = +e.target.value; store.set('speed', speed); showSettings(); }; $('sync').oninput = e => { sync = +e.target.value; store.set('sync', sync); showSettings(); };
 $('ticks').onchange = e => { ticks = e.target.checked; store.set('ticks', ticks); }; $('lite').onchange = e => { lite = e.target.checked; store.set('lite', lite); layout(); };
 let cal = null;
@@ -395,10 +428,11 @@ $('calBtn').addEventListener('pointerdown', () => { if (!cal) return; tick(true)
 $('calBtn').onclick = () => { if (cal) return; stopPreview(); wakeAudio(); cal = { t0: ac.currentTime + .7, taps: [] }; for (let i = 0; i < 16; i++) woodblock(cal.t0 + i * .6, i % 4 ? 900 : 1250, .5); $('calBtn').textContent = 'Tap here'; $('calOut').textContent = 'Tap on every click';
   setTimeout(() => { const t = cal.taps.slice(3).sort((a, b) => a - b); cal = null; $('calBtn').textContent = 'Listen'; if (t.length < 6) { $('calOut').textContent = 'Not enough taps. Try once more.'; return; } sync = Math.max(-150, Math.min(250, Math.round(t[t.length >> 1] / 5) * 5)); store.set('sync', sync); showSettings(); $('calOut').textContent = 'Set.'; }, 11000); };
 $('creditsBtn').onclick = () => { const by = {}; for (const s of ALL) (by[s.by] = by[s.by] || []).push(s); $('creditList').innerHTML = ''; for (const k in by) { const h = document.createElement('h3'), p = document.createElement('p'); h.textContent = k; by[k].forEach((s, i) => { const a = document.createElement('a'); a.href = s.from; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.title; p.append(i ? ', ' : '', a); }); $('creditList').append(h, p); } $('credits').showModal(); };
+for (const d of document.querySelectorAll('dialog')) { const open = d.showModal.bind(d); d.showModal = () => { open(); d.scrollTop = 0; }; }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
 
 layout(); drawList(); showSong(); document.querySelector('.song[aria-pressed=true]').scrollIntoView({ block: 'center' });
 document.fonts && document.fonts.load('800 40px Archivo').then(() => { World.visit(song.venue, [song.by.split(',')[0], 'Track Master', song.title, song.style, '']); });
 requestAnimationFrame(frame);
-if (BOT || query.has('debug')) window.trackmaster = () => ({ film(t, dt) { filming = true; run.frozen = t; step(t); const b = beatOf(t), p = (b - LEAD) / lapBeats, e = +chart.energy[Math.floor(Math.max(0, b - LEAD))] / 9 || 0; if (run.wave != null && (run.wave += dt * 1.1) > 1.4) run.wave = null; World.draw({ beat: b, look: look(), mood: .2 + .5 * e + .13 * (multOf(run.streak) - 1), progress: Math.max(0, p), dt, wave: run.wave }); draw(b, dt); if (World.venue.snow) snow(dt); return b < LEAD ? 0 : fileTime(b - LEAD); }, state, run, song, mult: 0, hits: run && run.hits, misses: run && run.misses, total: run && run.total, why: run && run.why, beat: run && beatOf(songNow(performance.now())), quality, ema, clock: ac && ac.currentTime, now: run && songNow(performance.now()), t0: run && run.t0, warp0: warp && warp[0], pad: song.pad, audioLap: run && run.audioLap, lap: run && run.lap });
+if (BOT || query.has('debug')) window.trackmaster = () => ({ sim(t) { filming = true; run.frozen = t; step(t); return state; }, film(t, dt) { filming = true; run.frozen = t; step(t); const b = beatOf(t), p = (b - LEAD) / lapBeats, e = +chart.energy[Math.floor(Math.max(0, b - LEAD))] / 9 || 0; if (run.wave != null && (run.wave += dt * 1.1) > 1.4) run.wave = null; World.draw({ beat: b, look: look(), mood: .2 + .5 * e + .13 * (multOf(run.streak) - 1), progress: Math.max(0, p), dt, wave: run.wave }); draw(b, dt); if (World.venue.snow) snow(dt); return b < LEAD ? 0 : fileTime(b - LEAD); }, state, run, song, mult: 0, hits: run && run.hits, misses: run && run.misses, total: run && run.total, why: run && run.why, beat: run && beatOf(songNow(performance.now())), quality, ema, clock: ac && ac.currentTime, now: run && songNow(performance.now()), t0: run && run.t0, warp0: warp && warp[0], pad: song.pad, audioLap: run && run.audioLap, lap: run && run.lap });
 })();

@@ -62,7 +62,7 @@
     <button type="button" id="daily"><b></b><span></span></button>
     <nav id="jump" aria-label="Jump to a group"></nav>
     <div id="list"></div>
-    <footer><button type="button" class="text" id="boardBtn" hidden>Leaderboard</button><button type="button" class="text" id="settingsBtn">Settings</button><button type="button" class="text" id="creditsBtn">Who made the music</button><a href="/projects/track-master/">About the game</a></footer>
+    <footer><button type="button" class="text" id="boardBtn" hidden>Leaderboard</button><button type="button" class="text" id="trophyBtn">Trophies</button><button type="button" class="text" id="settingsBtn">Settings</button><button type="button" class="text" id="creditsBtn">Who made the music</button><a href="/projects/track-master/">About the game</a></footer>
   </section>
 </main>
 
@@ -71,6 +71,7 @@
   <div class="res-main"><div><p id="resBig"></p><p id="resUnit"></p></div><div id="medal"></div></div>
   <p id="resLine"></p>
   <div id="standing" hidden><p></p><button type="button" class="plain" id="joinBtn">Put me on the board</button><button type="button" class="text" id="dealBtn">Deal another name</button><button type="button" class="text" id="seeBtn">See the board</button></div>
+  <p id="newTrophy" hidden></p>
   <div id="timing"><svg id="timingPlot" viewBox="0 0 300 56" aria-hidden="true"></svg><p id="timingLine"></p><button type="button" class="text" id="timingFix" hidden></button></div>
   <div class="go-row"><button class="go" id="againBtn" type="button">Run it again</button><button class="plain" id="menuBtn" type="button">Pick another song</button><button class="text" id="shareBtn" type="button">Share this run</button></div>
 </section>
@@ -82,6 +83,8 @@
 
 <dialog id="settings">
   <h2>Settings</h2>
+  <div class="set"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" step="5"><output id="volOut"></output></div>
+  <div class="set key-row"><label for="keys">Keys</label><select id="keys"><option>FGHJ</option><option>DFJK</option><option>ASKL</option></select></div>
   <div class="set"><label for="speed">Tile speed</label><input id="speed" type="range" min="1" max="9" step="1"><output id="speedOut"></output></div>
   <div class="set"><label for="sync">Timing offset</label><input id="sync" type="range" min="-150" max="250" step="5"><output id="syncOut"></output></div>
   <p class="help">Headphones and TVs add delay. Press Listen, then tap the button on every click and the offset sets itself.</p>
@@ -96,6 +99,12 @@
   <fieldset id="boardDay" hidden><legend class="sr">Which board</legend><label><input type="radio" name="bday" value="today"><span>Today’s race</span></label><label><input type="radio" name="bday" value="all"><span>All time</span></label></fieldset>
   <ol id="boardList"></ol>
   <p id="boardNote" aria-live="polite"></p>
+  <button type="button" class="go" data-close>Done</button>
+</dialog>
+<dialog id="trophies">
+  <h2>Trophies</h2>
+  <p id="trophyCount"></p>
+  <ul id="trophyList"></ul>
   <button type="button" class="go" data-close>Done</button>
 </dialog>
 <dialog id="credits">

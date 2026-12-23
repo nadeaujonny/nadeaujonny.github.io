@@ -117,7 +117,7 @@ const SETLIST = [
   bleu: {"bpm":129.2,"length":150,"level":{"easy":2,"normal":3,"hard":7},"preview":114.4,"shape":"57564355655546665566676566655423453656354555","from":"https://archive.org/details/Komikuitstimeforadventure"},
   bearingwall: {"bpm":180.0,"length":150,"level":{"easy":2,"normal":4,"hard":7},"preview":121.33,"shape":"44766787887787888878788778756566677877887887","from":"https://archive.org/details/Komiku-Its_Time_For_Adventure_Vol4"},
   carchase: {"bpm":140.0,"length":124,"level":{"easy":2,"normal":4,"hard":8},"preview":48.85,"shape":"88888888898888888888888887877778778888888886","from":"https://archive.org/details/Komiku-the-girl-with-the-baseball-bat"},
-  bullies: {"bpm":120.0,"length":129,"level":{"easy":2,"normal":4,"hard":7},"preview":80.0,"shape":"77877787787777778878787778788767776676644444","from":"https://archive.org/details/Komiku-the-girl-with-the-baseball-bat"},
+  bullies: {"bpm":120.0,"length":114,"level":{"easy":2,"normal":4,"hard":7},"preview":80.0,"shape":"77777778778877777788888887778788877777766765","from":"https://archive.org/details/Komiku-the-girl-with-the-baseball-bat"},
   pirates: {"bpm":130.0,"length":149,"level":{"easy":2,"normal":4,"hard":7},"preview":128.35,"shape":"65455545105677677776867777787757687766777778","from":"https://archive.org/details/Komikuitstimeforadventure"},
   catcity: {"bpm":120.0,"length":128,"level":{"easy":2,"normal":2,"hard":4},"preview":73.99,"shape":"66556666566566654444455555565433532423433335","from":"https://archive.org/details/Komiku-Poupis_incredible_adventures"},
   battletheme: {"bpm":146.0,"length":96,"level":{"easy":2,"normal":4,"hard":7},"preview":26.84,"shape":"66665576776677877777677787786786876877766774","from":"https://opengameart.org/content/battle-theme-a"},

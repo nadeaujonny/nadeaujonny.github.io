@@ -149,3 +149,14 @@ dialog>.go{margin-top:18px}
 #boardList li.you{background:var(--yellow);border-color:var(--yellow)}#boardList li.you span:nth-of-type(2){color:var(--ink)}
 #boardNote{margin-top:12px;color:var(--soft);min-height:1.4em}
 @media (max-width:520px){#boardList li{grid-template-columns:26px minmax(0,1fr) auto}#boardList li span:nth-of-type(2){display:none}}
+
+/* trophies, volume, keys */
+#newTrophy{margin-top:14px;padding:9px 13px 8px;background:var(--yellow);border-radius:4px;font-weight:700}
+#trophyCount{color:var(--soft);margin:-8px 0 12px}
+#trophyList{list-style:none;margin:0;padding:0}
+#trophyList li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:9px 0 8px;border-top:1px solid var(--rule)}
+#trophyList svg{width:30px;grid-row:1/3;fill:#d9dae3}
+#trophyList .got svg{fill:#eeb111;stroke:var(--ink);stroke-width:1.6}
+#trophyList b{font-weight:750}#trophyList span{grid-column:2;color:var(--soft);font-size:15px}#trophyList i{grid-column:3;grid-row:1/3;font-style:normal;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.set select{font:inherit;color:inherit;font-weight:500;background:#fff;border:2px solid var(--ink);border-radius:4px;padding:5px 6px;grid-column:2/4;justify-self:end;letter-spacing:.12em}
+@media (pointer:coarse){.key-row{display:none}}
