@@ -7,5 +7,7 @@ const VENUES = {
   desert:  { track: '#1f7f63', line: '#fff6df', grass: ['#e3bd6d', '#d9b05e'], sky: ['#27a7bd', '#c9ecdf'], crowd: ['#fff6df', '#e65b34', '#14526b', '#f4a72c'], dusk: [0, .35],  back: 'mesas' },
   dusk:    { track: '#932f49', line: '#ffeeda', grass: ['#2f6470', '#285863'], sky: ['#e8553b', '#fbc765'], crowd: ['#ffeeda', '#f6a52f', '#4a2352', '#2f8f9d'], dusk: [.05, .6], back: 'city' },
   night:   { track: '#b93a2c', line: '#ffffff', grass: ['#23744b', '#1d6641'], sky: ['#15215c', '#3f56a8'], crowd: ['#ffffff', '#ffd02b', '#233a86', '#e2513a'], dusk: [.1, .1],  back: 'floodlights' },
+  moon:    { track: '#5b4bc4', line: '#ffffff', grass: ['#b7b5c8', '#a9a7bd'], sky: ['#0c0f2e', '#2a3170'], crowd: ['#ffffff', '#ffd02b', '#2b2a63', '#ff7a4d'], dusk: [0, 0],    back: 'moon' },
+  pier:    { track: '#e2582c', line: '#fff8e6', grass: ['#f0d08c', '#e8c57c'], sky: ['#45b8c0', '#fdf0cf'], crowd: ['#fff8e6', '#ffd02b', '#1b4f72', '#e2446e'], dusk: [0, .35],  back: 'pier' },
   alpine:  { track: '#d24b2b', line: '#ffffff', grass: ['#eef3f5', '#dfe8ed'], sky: ['#7fa6cf', '#e9f0f4'], crowd: ['#c43a31', '#f2b632', '#264a7a', '#ffffff'], dusk: [0, .45],  back: 'alps', snow: true },
 };

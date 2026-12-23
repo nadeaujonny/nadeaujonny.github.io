@@ -1,7 +1,8 @@
 ---
 layout: default
 title: Track Master – Browser Rhythm Game
-description: "Track Master: a four-lane rhythm game set on a running track, for phone and computer. 26 public-domain and CC0 recordings, three difficulty levels and two game modes. Built with JavaScript, WebGL and Web Audio, with charts made by a Python audio-analysis pipeline."
+description: "Track Master: a four-lane rhythm game set on a running track, for phone and computer. 40 public-domain and CC0 recordings, three difficulty levels and two game modes. Built with JavaScript, WebGL and Web Audio, with charts made by a Python audio-analysis pipeline."
+image: /assets/track-master.png
 stack:
   - JavaScript
   - Web Audio
@@ -16,7 +17,7 @@ stack:
 <h1>Track Master – Browser Rhythm Game</h1>
 
 <blockquote>
-  <p>A rhythm game set on a running track, for a phone or a keyboard. Tiles come down four lanes in time with the music; tap the lanes or press F G H J. The songs are real recordings by musicians who released them for anyone to use, from surf rock and punk to flamenco, funk and a 1902 Joplin piano roll.</p>
+  <p>A rhythm game set on a running track, for a phone or a keyboard. Tiles come down four lanes in time with the music; tap the lanes or press F G H J. The songs are real recordings by musicians who released them for anyone to use, from surf rock and punk to flamenco, funk, a circus march and a 1902 Joplin piano roll.</p>
 </blockquote>
 
 <div>
@@ -24,13 +25,23 @@ stack:
 {% include project-callout.html label="Play" text="<a href='/track-master/'>Play Track Master in your browser</a> · works on phone and PC, no install" %}
 </div>
 
+<div>
+<video controls playsinline preload="metadata" poster="/assets/track-master/poster.jpg" width="1280" height="720" style="width:100%;height:auto;border-radius:6px;display:block" aria-label="26 seconds of Track Master gameplay across four stadiums"><source src="/assets/track-master/gameplay.mp4" type="video/mp4"></video>
+<p><small>Four songs, four stadiums. The game's demo bot is playing, so every hit is perfect.</small></p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 1.5em">
+  <img src="/assets/track-master/menu.jpg" alt="The song menu: a race bib with the chosen song, over a desert stadium" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:6px">
+  <img src="/assets/track-master/shot1.jpg" alt="Playing Thunder and Blazes at the fairground pier" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:6px">
+  <img src="/assets/track-master/shot2.jpg" alt="Playing Awake! at the moon base" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:6px">
+</div>
+</div>
+
 <details open>
   <summary><strong>What's in it</strong></summary>
 
   <div>
   <ul>
-    <li><strong>26 songs</strong>, all CC0 or public domain, with every artist <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/blob/main/track-master/CREDITS.md">credited and linked</a>.</li>
-    <li><strong>Eight stadiums</strong>, each with its own colours and scenery. The track bends, the sun goes down as the song plays, and the crowd gets livelier with the music and your streak.</li>
+    <li><strong>40 songs</strong>, all CC0 or public domain, with every artist <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/blob/main/track-master/CREDITS.md">credited and linked</a>.</li>
+    <li><strong>Ten stadiums</strong>, from a harbour to a moon base. The track is a real oval, so you see each bend coming, the sun goes down as the song plays, and the crowd gets livelier with the music and your streak.</li>
     <li><strong>Two modes:</strong> Performance (the whole song, scored on accuracy, with medals) and Survival (one miss ends it, and every lap is faster).</li>
     <li><strong>Easy, Normal and Hard</strong> charts for every song, each with its own best score.</li>
     <li><strong>Timing feedback:</strong> a chart after each run shows how early or late you tap, and can correct for headphone delay.</li>
@@ -42,9 +53,9 @@ stack:
 
   <div>
   <ul>
-    <li><strong>Game:</strong> plain JavaScript with no libraries. One WebGL shader draws the stadium; tiles are drawn on a canvas on top; Web Audio keeps time.</li>
+    <li><strong>Game:</strong> plain JavaScript with no libraries. One WebGL shader draws the stadium and works out, for every pixel, where it sits on the oval; tiles are drawn on a canvas on top; Web Audio keeps time.</li>
     <li><strong>Finding the beat:</strong> a Python pipeline measures each recording's tempo. Most lock to an exact BPM; the live bands drift, so those are followed beat by beat.</li>
-    <li><strong>Charts:</strong> the notes are transcribed from the audio, the strongest ones become tiles, lanes follow the rise and fall of the melody, and bars that repeat in the song repeat in the chart. In a check against detected note starts, 94% or more of the tiles in every song landed within 30 milliseconds.</li>
+    <li><strong>Charts:</strong> the notes are transcribed from the audio, the strongest ones become tiles, lanes follow the rise and fall of the melody, and bars that repeat in the song repeat in the chart. In a check against detected note starts, more than 90% of the tiles in every song landed within 30 milliseconds.</li>
     <li><strong>Testing:</strong> a simulated player with imperfect timing plays full runs in both modes on phone and computer screen sizes.</li>
   </ul>
   </div>

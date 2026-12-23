@@ -4,7 +4,7 @@ A four-lane rhythm game set on a running track. Plain HTML, CSS and JavaScript w
 
 - `game.js`: timing, input, scoring, tiles, menus
 - `world.js`: the stadium, drawn by one WebGL fragment shader
-- `venues.js`: colours and scenery for the eight stadiums
+- `venues.js`: colours and scenery for the ten stadiums
 - `songs.js`: the setlist
 - `songs/`: one MP3 and one chart per song
 - `tools/chart.py`: turns a recording into a chart (needs librosa, basic-pitch and ffmpeg)

@@ -237,9 +237,9 @@ function draw(beat, dt) {
 const flakes = Array.from({ length: 46 }, () => [Math.random(), Math.random(), 1.5 + Math.random() * 3, .04 + Math.random() * .07]);
 function snow(dt) { g.fillStyle = '#fff'; for (const f of flakes) { f[1] += f[3] * dt * 1.6; f[0] += Math.sin(f[1] * 9 + f[2]) * dt * .02; if (f[1] > 1) { f[1] = -.02; f[0] = Math.random(); } g.globalAlpha = .9; g.beginPath(); g.arc(f[0] * W, f[1] * H, f[2], 0, 7); g.fill(); } g.globalAlpha = 1; }
 
-let last = performance.now(), idle = 0, ovalAt = -1;
+let filming = false, last = performance.now(), idle = 0, ovalAt = -1;
 function frame(ms) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (document.hidden) return;
+  if (filming) return; requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (document.hidden) return;
   let beat, L = 6, mood = .25, progress = .1;
   if (run && state !== 'menu') {
     if (state === 'playing') { tick(false); step(songNow(ms)); }
@@ -276,7 +276,7 @@ function showResult() {
   $('medal').innerHTML = m ? `<svg viewBox="0 0 100 130" role="img" aria-label="${MEDALS[m][0]} medal"><path d="M22 0h22l16 46-14 12z" fill="var(--track)"/><path d="M78 0H56L40 46l14 12z" fill="${INK}"/><circle cx="50" cy="88" r="38" fill="${MEDALS[m][1]}" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="88" r="28" fill="none" stroke="${MEDALS[m][2]}" stroke-width="3"/><text x="50" y="102" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="38" fill="${INK}">${{ gold: 1, silver: 2, bronze: 3 }[m]}</text></svg>` : '';
   const why = { missed: 'You missed one in lane', dropped: 'You let go early in lane', stray: 'You tapped with nothing there in lane' }[run.why];
   $('resLine').textContent = perf ? `${name}. ${run.hits} of ${run.total} tiles, longest streak ${run.bestStreak}.` + (m || acc < 60 ? '' : ' Bronze starts at 75%.') : `${name}. ${why} ${run.fallLane + 1}, on lap ${run.lap + 1}.` + (!better && old ? ` Your best is ${old.v}.` : '');
-  timing(); $('result').hidden = false; $('againBtn').focus({ preventScroll: true });
+  $('shareBtn').textContent = 'Share this run'; timing(); $('result').hidden = false; $('againBtn').focus({ preventScroll: true });
 }
 function timing() {                                           // like a photo finish: where every tap landed around the beat
   const o = run.offs, box = $('timing'); box.hidden = o.length < 8; if (box.hidden) return; const N = 31, bins = Array(N).fill(0); for (const v of o) bins[Math.max(0, Math.min(N - 1, Math.round(v / 10) + 15))]++;
@@ -284,6 +284,9 @@ function timing() {                                           // like a photo fi
   const mid = [...o].sort((a, b) => a - b)[o.length >> 1], ms = Math.round(Math.abs(mid)); $('timingLine').textContent = ms < 8 ? 'Your taps are centred right on the beat.' : `You tap about ${ms} milliseconds ${mid > 0 ? 'late' : 'early'}. Early is left, late is right.`;
   const fix = $('timingFix'); fix.hidden = !(o.length >= 40 && ms >= 20); if (!fix.hidden) { const to = Math.max(-150, Math.min(250, Math.round((sync + mid) / 5) * 5)); fix.textContent = 'Adjust the game to match'; fix.onclick = () => { sync = to; store.set('sync', sync); fix.hidden = true; $('timingLine').textContent = 'Done. The next run will line up with your taps.'; }; }
 }
+$('shareBtn').onclick = async () => { const perf = mode === 'perf', acc = Math.floor(1000 * run.hits / run.total) / 10, m = perf && medalFor(acc), url = 'https://nadeaujonny.github.io/track-master/?song=' + song.id;
+  const text = perf ? `${acc}%${m ? ' and a ' + m + ' medal' : ''} on ${song.title} in Track Master (${diff}).` : `${run.hits} tiles without a miss on ${song.title} in Track Master (${diff}).`, b = $('shareBtn');
+  try { if (COARSE && navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); b.textContent = 'Copied. Paste it anywhere.'; } } catch (e) { if (e.name !== 'AbortError') b.textContent = 'Couldn’t copy'; } };
 function toMenu() { closeBus(.1); clearInterval(pumpId); if (ac && ac.state === 'suspended') ac.resume(); state = 'menu'; run = null; $('call').textContent = ''; for (const id of ['result', 'paused', 'hud']) $(id).hidden = true; $('menu').hidden = false; drawList(); showSong(); }
 function pause() { if (state !== 'playing') return; run.frozen = songNow(performance.now()); state = 'paused'; ac.suspend(); $('paused').hidden = false; $('resumeBtn').focus({ preventScroll: true }); }
 function resume() { if (state !== 'paused' || resume.busy) return; resume.busy = true; $('paused').hidden = true; let n = 3; const go = () => { if (state !== 'paused') { resume.busy = false; return; } if (n) { call(String(n--)); setTimeout(go, 600); return; }
@@ -296,6 +299,8 @@ function drawList() {
       b.innerHTML = '<b></b><span></span><i><em></em><u style="text-decoration:none"></u></i>'; b.children[0].textContent = s.title; b.children[1].textContent = s.by; b.querySelector('u').textContent = s.length ? mmss(s.length) : ''; if (best && medalFor(best.v)) { b.querySelector('em').className = medalFor(best.v); b.querySelector('em').title = MEDALS[medalFor(best.v)][0] + ' on ' + diff; }
       b.onclick = () => choose(s, true); b.ondblclick = start; box.append(b); } }
   box.scrollTop = at;
+  const won = { gold: 0, silver: 0, bronze: 0 }; for (const s of ALL) { const b = store.get(bestKey(s, 'perf'), null), m = b && medalFor(b.v); if (m) won[m]++; }
+  $('tally').innerHTML = `<span>${ALL.length} songs</span>` + (won.gold + won.silver + won.bronze ? Object.keys(won).map(m => `<span><em class="${m}"></em>${won[m]} ${m}</span>`).join('') : '<span style="font-weight:400">Win a medal on each one</span>');
 }
 function choose(s, listen) { song = s; store.set('song', s.id); for (const b of document.querySelectorAll('.song')) b.setAttribute('aria-pressed', b.dataset.id === s.id); showSong(); fetchSong(s).catch(() => {}); if (listen) playPreview(s); }
 function showSong() {
@@ -340,5 +345,5 @@ for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.c
 layout(); drawList(); showSong(); document.querySelector('.song[aria-pressed=true]').scrollIntoView({ block: 'center' });
 document.fonts && document.fonts.load('800 40px Archivo').then(() => { World.visit(song.venue, [song.by.split(',')[0], 'Track Master', song.title, song.style, '']); });
 requestAnimationFrame(frame);
-if (BOT || query.has('debug')) window.trackmaster = () => ({ state, run, song, mult: 0, hits: run && run.hits, misses: run && run.misses, total: run && run.total, why: run && run.why, beat: run && beatOf(songNow(performance.now())), quality, ema, clock: ac && ac.currentTime, now: run && songNow(performance.now()), t0: run && run.t0, warp0: warp && warp[0], pad: song.pad, audioLap: run && run.audioLap, lap: run && run.lap });
+if (BOT || query.has('debug')) window.trackmaster = () => ({ film(t, dt) { filming = true; run.frozen = t; step(t); const b = beatOf(t), p = (b - LEAD) / lapBeats, e = +chart.energy[Math.floor(Math.max(0, b - LEAD))] / 9 || 0; if (run.wave != null && (run.wave += dt * 1.1) > 1.4) run.wave = null; World.draw({ beat: b, look: look(), mood: .2 + .5 * e + .13 * (multOf(run.streak) - 1), progress: Math.max(0, p), dt, wave: run.wave }); draw(b, dt); if (World.venue.snow) snow(dt); return b < LEAD ? 0 : fileTime(b - LEAD); }, state, run, song, mult: 0, hits: run && run.hits, misses: run && run.misses, total: run && run.total, why: run && run.why, beat: run && beatOf(songNow(performance.now())), quality, ema, clock: ac && ac.currentTime, now: run && songNow(performance.now()), t0: run && run.t0, warp0: warp && warp[0], pad: song.pad, audioLap: run && run.audioLap, lap: run && run.lap });
 })();

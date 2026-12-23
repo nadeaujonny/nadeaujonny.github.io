@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Track Master</title>
-<meta name="description" content="A four-lane rhythm game set on a running track. 26 songs by real bands and musicians, on your phone or your keyboard.">
+<meta name="description" content="A four-lane rhythm game set on a running track. 40 songs by real bands and musicians, on your phone or your keyboard.">
 <meta property="og:title" content="Track Master">
-<meta property="og:description" content="A four-lane rhythm game set on a running track. 26 songs, phone or keyboard.">
+<meta property="og:description" content="A four-lane rhythm game set on a running track. 40 songs, phone or keyboard.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nadeaujonny.github.io/track-master/">
+<meta property="og:image" content="https://nadeaujonny.github.io/assets/track-master.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17183b">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -45,6 +49,7 @@
     <div class="go-row"><button id="startBtn" class="go" type="button">Start</button><p id="bestLine"></p></div>
   </section>
   <section id="sheet" aria-label="Songs">
+    <p id="tally"></p>
     <div id="list"></div>
     <footer><button type="button" class="text" id="settingsBtn">Settings</button><button type="button" class="text" id="creditsBtn">Who made the music</button><a href="/projects/track-master/">About the game</a></footer>
   </section>
@@ -55,7 +60,7 @@
   <div class="res-main"><div><p id="resBig"></p><p id="resUnit"></p></div><div id="medal"></div></div>
   <p id="resLine"></p>
   <div id="timing"><svg id="timingPlot" viewBox="0 0 300 56" aria-hidden="true"></svg><p id="timingLine"></p><button type="button" class="text" id="timingFix" hidden></button></div>
-  <div class="go-row"><button class="go" id="againBtn" type="button">Run it again</button><button class="plain" id="menuBtn" type="button">Pick another song</button></div>
+  <div class="go-row"><button class="go" id="againBtn" type="button">Run it again</button><button class="plain" id="menuBtn" type="button">Pick another song</button><button class="text" id="shareBtn" type="button">Share this run</button></div>
 </section>
 
 <section id="paused" class="bib centre" hidden aria-label="Paused">
