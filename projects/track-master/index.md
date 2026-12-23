@@ -44,6 +44,7 @@ stack:
     <li><strong>Ten stadiums</strong>, from a harbour to a moon base. The track is a real oval, so you see each bend coming, the sun goes down as the song plays, and the crowd gets livelier with the music and your streak.</li>
     <li><strong>Two modes:</strong> Performance (the whole song, scored on accuracy, with medals) and Survival (one miss ends it, and every lap is faster).</li>
     <li><strong>Easy, Normal and Hard</strong> charts for every song, each with its own best score.</li>
+    <li><strong>Today's race:</strong> one song a day, the same for everyone, with a count of how many days in a row you've run it.</li>
     <li><strong>Timing feedback:</strong> a chart after each run shows how early or late you tap, and can correct for headphone delay.</li>
   </ul>
   </div>

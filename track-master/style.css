@@ -48,6 +48,9 @@ fieldset input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3p
 #tally{padding:calc(14px + var(--st)) 24px 12px;border-bottom:2.5px solid var(--ink);font-size:15px;font-weight:600;display:flex;gap:6px 16px;flex-wrap:wrap}
 #tally span{display:inline-flex;align-items:center;gap:6px}#tally em{width:13px;height:13px;border-radius:50%;display:inline-block}
 #tally .gold{background:#eeb111}#tally .silver{background:#a9b0bd}#tally .bronze{background:#bf7433}
+#daily{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;width:100%;text-align:left;border:0;border-bottom:2.5px solid var(--ink);background:var(--yellow);padding:11px 24px 10px}
+#daily b{font-weight:800;font-stretch:90%}
+#daily:focus-visible{outline-offset:-5px}
 #list h3{padding:22px 24px 7px;font-size:23px;font-weight:850;font-stretch:112%;letter-spacing:-.02em}
 .song{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);background:none;padding:9px 24px 8px}
 .song:last-child{border-bottom:1px solid var(--rule)}
@@ -105,7 +108,7 @@ dialog>.go{margin-top:18px}
   #menu{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
   h1{padding:calc(14px + var(--st)) 0 18px 18px;font-size:min(19vw,92px)}
   #sheet{grid-column:1;grid-row:2;border-top:3px solid var(--ink)}
-  #tally{padding:9px 18px 8px;font-size:14px}#list h3{padding:15px 18px 5px;font-size:20px}.song{padding-inline:18px}
+  #tally{display:none}#daily{padding:9px 18px 8px;font-size:15px}#list h3{padding:15px 18px 5px;font-size:20px}.song{padding-inline:18px}
   #sheet footer{padding:9px 18px;border-top:1px solid var(--rule);font-size:14px;gap:6px 18px}
   #bib{grid-row:3;margin:0;width:100%;border-radius:0;padding:0 18px calc(14px + var(--sb));box-shadow:none;border-top:3px solid var(--ink)}
   #bib::before,#bib::after,#bibShape,#modeNote{display:none}

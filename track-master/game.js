@@ -120,7 +120,7 @@ async function start() {
     let ok = true; try { await loadSong(song); } catch (e) { ok = false; }
     start.busy = false; $('startBtn').disabled = $('againBtn').disabled = false; $('startBtn').textContent = ok ? 'Start' : 'Didn’t load. Try again'; if (!ok) return; }
   closeBus(0); openBus(); useChart(song.chart, mode === 'survival');
-  run = { notes: [], sources: [], bot: [0, 0, 0, 0], glow: [0, 0, 0, 0], puffs: [], flyers: [], words: [], offs: [], audioLap: 0, laps: 0, lap: 0, points: 0, hits: 0, misses: 0, streak: 0, bestStreak: 0, total: 0, end: 0, frozen: null, wave: null, mood: .3, called: 0 };
+  run = { notes: [], sources: [], bot: [0, 0, 0, 0], glow: [0, 0, 0, 0], puffs: [], flyers: [], words: [], offs: [], audioLap: 0, laps: 0, lap: 0, points: 0, hits: 0, misses: 0, streak: 0, bestStreak: 0, total: 0, end: 0, frozen: null, wave: null, called: 0, coach: !BOT && store.get('runs', 0) < 1 };
   if (mode === 'perf') { layLap(0); run.laps = 1; run.end = LEAD + lapBeats; run.total = run.notes.length; }
   run.t0 = ac.currentTime + .25; tick(true); state = 'playing';
   const b = beatLen(0); for (let i = 0; i < 4; i++) woodblock(run.t0 + i * b, i % 2 ? 900 : 1200); gun(run.t0 + LEAD * b);
@@ -231,8 +231,14 @@ function draw(beat, dt) {
   for (const f of run.flyers) { f.t += dt; const p = f.t / .38; g.save(); g.translate(V.cx + (f.lane - 1.5) * laneW + f.dx * p, V.hitY - up - laneW * (2.1 * p - 1.5 * p * p)); g.rotate(f.spin * p); g.scale(1 - p * .45, (1 - p * .45) * (.42 + .5 * Math.abs(Math.cos(p * 7)))); g.globalAlpha = Math.min(1, (1 - p) * 2.5);
     g.beginPath(); g.rect(-laneW * .41, -laneW * .2, laneW * .82, laneW * .4); g.fillStyle = LANES[f.lane]; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); g.restore(); } run.flyers = run.flyers.filter(f => f.t < .38);
   for (const p of run.puffs) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 620 * dt; g.globalAlpha = .85; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r * Math.max(0, 1 - p.t / .45), 0, 7); g.fill(); } run.puffs = run.puffs.filter(p => p.t < .45); g.globalAlpha = 1;
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; if (run.coach) coach(beat);
   for (const w of run.words) { w.t += dt; const pop = CALM ? 0 : Math.max(0, 1 - w.t / .09); g.globalAlpha = Math.min(1, (.55 - w.t) * 6); g.font = `850 ${Math.round(Math.min(24, laneW * .23) * (1 + pop * .3))}px Archivo, Arial Black, sans-serif`; const x = V.cx + (w.lane - 1.5) * laneW, y = V.hitY + laneW * .36; g.strokeStyle = INK; g.lineWidth = 5; g.strokeText(w.s, x, y); g.fillStyle = w.good ? '#ffd02b' : '#fff'; g.fillText(w.s, x, y); } run.words = run.words.filter(w => w.t < .55); g.globalAlpha = 1;
+}
+// First run only: say what to do, at the moment it matters.
+function coach(beat) {
+  const long = run.notes.find(n => n.hold && (n.state === 0 || n.state === 2) && n.beat - beat < 5);
+  const s = long ? 'Long ones: hold until the end' : beat < LEAD + 10 ? (COARSE ? 'Tap a lane when its tile hits the line' : 'Press F, G, H or J when a tile hits the line') : ''; if (!s) return;
+  g.font = `800 ${Math.min(30, W / 20)}px Archivo, Arial Black, sans-serif`; const y = V.vanY + (V.hitY - V.vanY) * .16; g.strokeStyle = INK; g.lineWidth = 7; g.strokeText(s, W / 2, y); g.fillStyle = '#fff'; g.fillText(s, W / 2, y);
 }
 const flakes = Array.from({ length: 46 }, () => [Math.random(), Math.random(), 1.5 + Math.random() * 3, .04 + Math.random() * .07]);
 function snow(dt) { g.fillStyle = '#fff'; for (const f of flakes) { f[1] += f[3] * dt * 1.6; f[0] += Math.sin(f[1] * 9 + f[2]) * dt * .02; if (f[1] > 1) { f[1] = -.02; f[0] = Math.random(); } g.globalAlpha = .9; g.beginPath(); g.arc(f[0] * W, f[1] * H, f[2], 0, 7); g.fill(); } g.globalAlpha = 1; }
@@ -276,6 +282,8 @@ function showResult() {
   $('medal').innerHTML = m ? `<svg viewBox="0 0 100 130" role="img" aria-label="${MEDALS[m][0]} medal"><path d="M22 0h22l16 46-14 12z" fill="var(--track)"/><path d="M78 0H56L40 46l14 12z" fill="${INK}"/><circle cx="50" cy="88" r="38" fill="${MEDALS[m][1]}" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="88" r="28" fill="none" stroke="${MEDALS[m][2]}" stroke-width="3"/><text x="50" y="102" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="38" fill="${INK}">${{ gold: 1, silver: 2, bronze: 3 }[m]}</text></svg>` : '';
   const why = { missed: 'You missed one in lane', dropped: 'You let go early in lane', stray: 'You tapped with nothing there in lane' }[run.why];
   $('resLine').textContent = perf ? `${name}. ${run.hits} of ${run.total} tiles, longest streak ${run.bestStreak}.` + (m || acc < 60 ? '' : ' Bronze starts at 75%.') : `${name}. ${why} ${run.fallLane + 1}, on lap ${run.lap + 1}.` + (!better && old ? ` Your best is ${old.v}.` : '');
+  if (perf && !BOT && isDaily()) { const n = dayNo(), d = store.get('daily', {}); store.set('daily', { day: n, v: d.day === n ? Math.max(d.v, acc) : acc, run: d.day === n ? d.run : d.day === n - 1 ? d.run + 1 : 1 }); $('resTop').textContent = 'Today’s race: ' + song.title; }
+  if (!BOT) store.set('runs', store.get('runs', 0) + 1);
   $('shareBtn').textContent = 'Share this run'; timing(); $('result').hidden = false; $('againBtn').focus({ preventScroll: true });
 }
 function timing() {                                           // like a photo finish: where every tap landed around the beat
@@ -285,14 +293,24 @@ function timing() {                                           // like a photo fi
   const fix = $('timingFix'); fix.hidden = !(o.length >= 40 && ms >= 20); if (!fix.hidden) { const to = Math.max(-150, Math.min(250, Math.round((sync + mid) / 5) * 5)); fix.textContent = 'Adjust the game to match'; fix.onclick = () => { sync = to; store.set('sync', sync); fix.hidden = true; $('timingLine').textContent = 'Done. The next run will line up with your taps.'; }; }
 }
 $('shareBtn').onclick = async () => { const perf = mode === 'perf', acc = Math.floor(1000 * run.hits / run.total) / 10, m = perf && medalFor(acc), url = 'https://nadeaujonny.github.io/track-master/?song=' + song.id;
-  const text = perf ? `${acc}%${m ? ' and a ' + m + ' medal' : ''} on ${song.title} in Track Master (${diff}).` : `${run.hits} tiles without a miss on ${song.title} in Track Master (${diff}).`, b = $('shareBtn');
+  const text = perf ? `${isDaily() ? 'Today’s race: ' : ''}${acc}%${m ? ' and a ' + m + ' medal' : ''} on ${song.title} in Track Master (${diff}).` : `${run.hits} tiles without a miss on ${song.title} in Track Master (${diff}).`, b = $('shareBtn');
   try { if (COARSE && navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); b.textContent = 'Copied. Paste it anywhere.'; } } catch (e) { if (e.name !== 'AbortError') b.textContent = 'Couldn’t copy'; } };
 function toMenu() { closeBus(.1); clearInterval(pumpId); if (ac && ac.state === 'suspended') ac.resume(); state = 'menu'; run = null; $('call').textContent = ''; for (const id of ['result', 'paused', 'hud']) $(id).hidden = true; $('menu').hidden = false; drawList(); showSong(); }
 function pause() { if (state !== 'playing') return; run.frozen = songNow(performance.now()); state = 'paused'; ac.suspend(); $('paused').hidden = false; $('resumeBtn').focus({ preventScroll: true }); }
 function resume() { if (state !== 'paused' || resume.busy) return; resume.busy = true; $('paused').hidden = true; let n = 3; const go = () => { if (state !== 'paused') { resume.busy = false; return; } if (n) { call(String(n--)); setTimeout(go, 600); return; }
   ac.resume().then(() => { resume.busy = false; run.frozen = null; tick(true); state = 'playing'; }); }; go(); }
 
+// One song a day, the same for everybody. Days are counted in the player's own time zone.
+const dayNo = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 22)) / 864e5); };
+const dailySong = n => ALL[((n * 17 + 3) % ALL.length + ALL.length) % ALL.length];           // 17 and 40 share no factor, so all 40 come up before a repeat
+const isDaily = () => song === dailySong(dayNo()) && mode === 'perf' && diff === 'normal';
+function drawDaily() {
+  const n = dayNo(), s = dailySong(n), d = store.get('daily', {}), b = $('daily'); b.children[0].textContent = 'Today’s race: ' + s.title;
+  b.children[1].textContent = d.day === n ? `${d.v}%${d.run > 1 ? `, ${d.run} days running` : ', done'}` : d.day === n - 1 ? `Keep your ${d.run}-day run going` : 'New song every day';
+}
+$('daily').onclick = () => { mode = 'perf'; diff = 'normal'; store.set('mode', mode); store.set('diff', diff); choose(dailySong(dayNo()), true); drawList(); document.querySelector('.song[aria-pressed=true]').scrollIntoView({ block: 'center' }); };
 function drawList() {
+  drawDaily();
   const box = $('list'), at = box.scrollTop; box.textContent = '';
   for (const grp of SETLIST) { const h = document.createElement('h3'); h.textContent = grp.name; box.append(h);
     for (const s of grp.songs) { const b = document.createElement('button'), best = store.get(bestKey(s, 'perf'), null); b.type = 'button'; b.className = 'song'; b.dataset.id = s.id; b.setAttribute('aria-pressed', s === song);
