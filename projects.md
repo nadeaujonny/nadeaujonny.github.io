@@ -614,9 +614,9 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
   <div class="col-6">
     <a class="project-card-link system-card trackmaster-card" href="/projects/track-master/" aria-label="Open Games and Media project: Track Master rhythm game">
       <div class="project-card-content">
-        <h2>JavaScript · Web Audio · Canvas</h2>
+        <h2>JavaScript · WebGL · Python</h2>
         <h3>Track Master – Browser Rhythm Game</h3>
-        <p>A four-lane rhythm game for phone and PC with 36 songs composed for it or arranged from public-domain classics, Easy, Normal and Hard charts generated from the music, and Survival and Performance modes. Live and playable.</p>
+        <p>A four-lane rhythm game set on a running track, for phone and PC. 26 real recordings, all free to use, with charts made from the audio, three difficulty levels, and Survival and Performance modes. Live and playable.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

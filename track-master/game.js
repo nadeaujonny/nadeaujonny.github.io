@@ -1,0 +1,346 @@
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const BOT = query.has('auto');                               // ?auto: a bot plays, nothing is saved
+const COARSE = matchMedia('(pointer: coarse)').matches;
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INK = '#17183b';
+const LANES = ['#ffd02b', '#ffffff', '#3dbbff', '#ff77b7'], SHADE = ['#d79a00', '#b9bdd0', '#1580c4', '#cf3f86'];
+const KEYS = ['KeyF', 'KeyG', 'KeyH', 'KeyJ'];
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('trackmaster2.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('trackmaster2.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const ALL = SETLIST.flatMap(g => g.songs);
+ALL.forEach(s => Object.assign(s, FACTS[s.id]));
+let song = ALL.find(s => s.id === (query.get('song') || store.get('song', 'surf'))) || ALL[0];
+let mode = store.get('mode', 'perf'), diff = store.get('diff', 'normal');
+let speed = store.get('speed', 5), sync = store.get('sync', 0), ticks = store.get('ticks', false), lite = store.get('lite', false);
+
+/* ---------------------------------------------------------------- time */
+// Positions are counted in beats. Beat 0 of a run is the first of four count-in beats; the song's first bar starts at LEAD.
+const LEAD = 4, GROW = 1.07, MAX_RATE = 2.2;
+const HIT_MIN = 0.14, HIT_MAX = 0.2, LETGO = 0.18;           // seconds either side
+let chart = null, warp = null, lapBeats = 0, grow = 1, lapAt = [];
+const rate = k => Math.min(MAX_RATE, Math.pow(grow, k));
+const beatLen = k => 60 / (chart.bpm * rate(k));
+function useChart(c, survival) { chart = c; warp = c.beats; lapBeats = warp.length - 1; grow = survival ? GROW : 1; lapAt = [LEAD * beatLen(0)]; }
+function lapStart(k) { while (lapAt.length <= k) { const j = lapAt.length - 1; lapAt.push(lapAt[j] + (warp[lapBeats] - warp[0]) / rate(j)); } return lapAt[k]; }
+function fileTime(p) { const i = Math.max(0, Math.min(lapBeats - 1, Math.floor(p))); return warp[i] + (p - i) * (warp[i + 1] - warp[i]); }
+function timeOf(b) { if (b < LEAD) return b * beatLen(0); const k = Math.floor((b - LEAD) / lapBeats); return lapStart(k) + (fileTime(b - LEAD - k * lapBeats) - warp[0]) / rate(k); }
+function beatOf(t) {
+  if (t < lapAt[0]) return t / beatLen(0);
+  let k = 0; while (lapStart(k + 1) <= t) k++;
+  const f = warp[0] + (t - lapStart(k)) * rate(k); let lo = 0, hi = lapBeats;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (warp[m] <= f) lo = m; else hi = m; }
+  return LEAD + k * lapBeats + lo + (f - warp[lo]) / (warp[lo + 1] - warp[lo]);
+}
+
+/* --------------------------------------------------------------- sound */
+let ac = null, out, songBus, muffle, noise, cheer = null, pumpId = 0;
+function wakeAudio() {
+  if (ac) { ac.resume(); return; }
+  ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  out = ac.createGain(); out.connect(ac.destination);
+  noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  fetch('applause.mp3').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { cheer = b; }).catch(() => {});
+  ac.resume();
+}
+function woodblock(t, f = 1100, v = 0.35) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .7, t + .04);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(g).connect(out); o.start(t); o.stop(t + .08); }
+function gun(t) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = 'lowpass'; f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(300, t + .22);
+  g.gain.setValueAtTime(.42, t); g.gain.exponentialRampToValueAtTime(.001, t + .26); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + .3); }
+function clap(v) { if (!cheer) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = cheer; g.gain.value = v; s.connect(g).connect(out); s.start(); if (run) run.sources.push(s); }
+function openBus() { songBus = ac.createGain(); muffle = ac.createBiquadFilter(); muffle.type = 'lowpass'; muffle.frequency.value = 20000; songBus.gain.value = .92; songBus.connect(muffle).connect(out); }
+function closeBus(fade) { if (!songBus) return; const b = songBus, src = run ? run.sources : [], t = ac.currentTime; b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(0, t, fade / 4);
+  setTimeout(() => { b.disconnect(); src.forEach(s => { try { s.stop(); } catch (e) {} }); }, fade * 1000 + 60); songBus = null; }
+function duck() { if (!muffle) return; const f = muffle.frequency, t = ac.currentTime; f.cancelScheduledValues(t); f.setValueAtTime(600, t); f.setValueAtTime(600, t + .16); f.exponentialRampToValueAtTime(20000, t + .5); }
+
+// Browsers pad the start of an MP3 differently. The chart stores when the song's running energy crosses a few levels; compare and shift.
+function padding(buf, marks) {
+  const sr = buf.sampleRate, a = buf.getChannelData(0), b = buf.numberOfChannels > 1 ? buf.getChannelData(1) : a, off = []; let sum = 0, m = 0;
+  for (let i = 0; i < Math.min(a.length, sr * 90) && m < marks.length; i++) { const x = (a[i] + b[i]) / 2; sum += x * x / sr; while (m < marks.length && sum >= marks[m][0]) off.push(i / sr - marks[m++][1]); }
+  off.sort((x, y) => x - y); const d = off.length ? off[off.length >> 1] : 0; return Math.abs(d) < .25 ? d : 0;
+}
+const grab = url => fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r; });
+function fetchSong(s) { if (!s.raw) { s.raw = Promise.all([grab(`songs/${s.id}.json`).then(r => r.json()), grab(`songs/${s.id}.mp3`).then(r => r.arrayBuffer())]); s.raw.catch(() => { s.raw = null; }); } return s.raw; }
+async function loadSong(s) { if (s.buffer) return; const [c, bytes] = await fetchSong(s), buf = await ac.decodeAudioData(bytes.slice(0));
+  ALL.forEach(o => { if (o !== s) o.buffer = null; }); s.chart = c; s.pad = padding(buf, c.marks); s.buffer = buf; }
+
+const preview = new Audio(); preview.preload = 'none'; let previewId = 0;
+function playPreview(s) { clearInterval(previewId); preview.pause(); preview.src = `songs/${s.id}.mp3`; preview.volume = 0; const from = s.preview || 20;
+  preview.addEventListener('loadedmetadata', () => { preview.currentTime = from; }, { once: true });
+  preview.play().then(() => { previewId = setInterval(() => { const at = preview.currentTime - from, v = at > 20 ? 0 : at > 18 ? (20 - at) / 2 : Math.min(1, at / .5); preview.volume = Math.max(0, Math.min(1, v)) * .7; if (at > 20.2) preview.currentTime = from; }, 40); }).catch(() => {}); }
+function stopPreview() { clearInterval(previewId); preview.pause(); }
+
+function playLap(k) {
+  const r = rate(k), s = ac.createBufferSource(); s.buffer = song.buffer; s.playbackRate.value = r;
+  const zero = run.t0 + lapStart(k) - warp[0] / r - song.pad / r;       // when the file's own 0:00 would sound
+  const when = Math.max(zero, ac.currentTime + .01), at = Math.max(0, (when - zero) * r);
+  s.connect(songBus); if (k && at > 0) { s.start(Math.max(when, run.t0 + lapStart(k)), Math.max(0, (Math.max(when, run.t0 + lapStart(k)) - zero) * r)); }
+  else if (k) s.start(run.t0 + lapStart(k), Math.max(0, (run.t0 + lapStart(k) - zero) * r)); else s.start(when, at);
+  if (!run.end) s.stop(run.t0 + lapStart(k + 1) + .02);
+  run.sources.push(s);
+}
+function pump() {
+  if (state !== 'playing') return;
+  while (run.t0 + lapStart(run.audioLap) < ac.currentTime + 1.5 + warp[0] && (!run.end || run.audioLap === 0)) playLap(run.audioLap++);
+}
+
+// performance.now() is smoother than the audio clock, so follow the difference between them.
+let offset = 0, delay = -1;
+const outDelay = () => Math.min(.3, Math.max(0, ac.outputLatency || ac.baseLatency || 0));
+function tick(force) { const raw = ac.currentTime - performance.now() / 1000; if (force || Math.abs(raw - offset) > .15) { offset = raw; delay = outDelay(); } else { offset += (raw - offset) * .02; delay += (outDelay() - delay) * .01; } }
+const songNow = ms => run.frozen != null ? run.frozen : ms / 1000 + offset - run.t0 - delay - sync / 1000;
+
+/* ----------------------------------------------------------------- run */
+let state = 'menu', run = null;                               // menu | playing | paused | ending | result
+const down = [0, 0, 0, 0], pointers = new Map();
+const held = l => down[l] > 0 || (run && run.bot[l]);
+const multOf = n => Math.min(4, 1 + Math.floor(n / 10));
+
+function layLap(k) {
+  const base = LEAD + k * lapBeats, add = [];
+  const top = b => mode === 'perf' ? { easy: 1, normal: 2, hard: 3 }[diff] : diff === 'easy' ? 1 : Math.min(3, (diff === 'hard' ? 2 : 1) + Math.floor((k * lapBeats + b) / 64));
+  for (const [b, lane, hold, tier] of chart.notes) if (tier <= top(b)) {
+    const beat = base + b; add.push({ beat, lane, hold, time: timeOf(beat), endBeat: beat + hold, endTime: timeOf(beat + hold), state: 0 }); }   // 0 coming, 1 done, 2 being held, 3 missed
+  add.sort((a, b) => a.time - b.time);
+  for (let i = 1; i < add.length; i++) if (add[i].beat - add[i - 1].beat < .02) add[i].pair = add[i - 1];
+  run.notes.push(...add);
+}
+const windowOf = n => n.win || (n.win = Math.min(HIT_MAX, Math.max(HIT_MIN, .42 * (timeOf(n.beat + .5) - timeOf(n.beat - .5)))));
+
+async function start() {
+  if (state === 'playing' || state === 'ending' || start.busy) return;
+  wakeAudio(); stopPreview();
+  if (!song.buffer) { start.busy = true; $('startBtn').disabled = $('againBtn').disabled = true; $('startBtn').textContent = 'Warming up…';
+    let ok = true; try { await loadSong(song); } catch (e) { ok = false; }
+    start.busy = false; $('startBtn').disabled = $('againBtn').disabled = false; $('startBtn').textContent = ok ? 'Start' : 'Didn’t load. Try again'; if (!ok) return; }
+  closeBus(0); openBus(); useChart(song.chart, mode === 'survival');
+  run = { notes: [], sources: [], bot: [0, 0, 0, 0], glow: [0, 0, 0, 0], puffs: [], flyers: [], words: [], offs: [], audioLap: 0, laps: 0, lap: 0, points: 0, hits: 0, misses: 0, streak: 0, bestStreak: 0, total: 0, end: 0, frozen: null, wave: null, mood: .3, called: 0 };
+  if (mode === 'perf') { layLap(0); run.laps = 1; run.end = LEAD + lapBeats; run.total = run.notes.length; }
+  run.t0 = ac.currentTime + .25; tick(true); state = 'playing';
+  const b = beatLen(0); for (let i = 0; i < 4; i++) woodblock(run.t0 + i * b, i % 2 ? 900 : 1200); gun(run.t0 + LEAD * b);
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  for (const id of ['menu', 'result', 'paused']) $(id).hidden = true; $('hud').hidden = false;
+  scoreboard(); clearInterval(pumpId); pumpId = setInterval(pump, 40); pump();
+}
+function hit(n, late) {                                      // late: seconds, negative when early
+  const a = Math.abs(late), before = multOf(run.streak);
+  n.state = n.hold ? 2 : 1; run.hits++; run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak); run.points += (a < .045 ? 100 : a < .09 ? 75 : 50) * before;
+  if (!BOT) run.offs.push(late * 1000); run.bot[n.lane] = BOT && n.hold ? 1 : 0;
+  run.glow[n.lane] = 1; chalk(n.lane, 7); if (!lite && !CALM && !n.hold) run.flyers.push({ lane: n.lane, t: 0, spin: (Math.random() - .5) * 5, dx: (Math.random() - .5) * 90 });
+  say(n.lane, a < .045 ? 'Perfect' : late < 0 ? 'Early' : 'Late', a < .045);
+  if (ticks) woodblock(ac.currentTime, 1700, .16);
+  const m = multOf(run.streak); if (mode === 'perf' && m > before) { call('Times ' + ['two', 'three', 'four'][m - 2]); run.wave = -.2; }
+  if (mode === 'survival' && run.hits % 100 === 0) { call(run.hits + ' tiles'); run.wave = -.2; }
+  scoreboard();
+}
+function slip(lane, word) { if (run.streak >= 10) duck(); run.streak = 0; if (word) say(lane, word, false); scoreboard(); }
+function fall(why, lane, now) { run.frozen = now; run.why = why; run.fallLane = lane; state = 'ending'; clearInterval(pumpId); if (navigator.vibrate) try { navigator.vibrate(90); } catch (e) {}
+  const s = run.sources[run.sources.length - 1]; if (s) try { s.playbackRate.linearRampToValueAtTime(.05, ac.currentTime + .55); } catch (e) {} closeBus(.6); setTimeout(showResult, 900); }
+function step(now) {
+  const beat = beatOf(now), surv = mode === 'survival';
+  const calls = [[0, 'On your marks'], [2, 'Set']]; while (run.called < 2 && beat >= calls[run.called][0]) call(calls[run.called++][1]);
+  if (surv) while (LEAD + run.laps * lapBeats < beat + look() * 1.5 + 4) layLap(run.laps++);
+  else if (beat >= run.end + 2 && !run.notes.some(n => n.state === 2)) { run.frozen = now; state = 'ending'; clearInterval(pumpId); const a = run.hits / run.total; clap(a >= .75 ? .9 : .4); run.wave = -.2; setTimeout(showResult, 700); return; }
+  const lap = Math.max(0, Math.floor((beat - LEAD) / lapBeats)); if (surv && lap !== run.lap) { run.lap = lap; call('Lap ' + (lap + 1)); run.wave = -.2; scoreboard(); }
+  for (const n of run.notes) {
+    if (n.state === 0) {
+      if (BOT) { if (now >= n.time) hit(n, 0); else break; }
+      else if (now > n.time + windowOf(n)) { n.state = 3; if (surv) return fall('missed', n.lane, now); run.misses++; slip(n.lane, 'Missed'); }
+      else if (n.time - now > .5) break;
+    } else if (n.state === 2) {
+      const done = now >= n.endTime - .03 || (!held(n.lane) && now >= n.endTime - LETGO);
+      if (done) { n.state = 1; run.bot[n.lane] = 0; run.points += 50 * multOf(run.streak); run.glow[n.lane] = 1; chalk(n.lane, 10); scoreboard(); }
+      else if (!held(n.lane)) { n.state = 3; if (surv) return fall('dropped', n.lane, now); slip(n.lane, 'Let go'); }
+      else if (Math.random() < .25) chalk(n.lane, 1);
+    }
+  }
+  while (run.notes.length && (run.notes[0].state === 1 || run.notes[0].state === 3) && run.notes[0].endTime < now - 1.5) run.notes.shift();
+}
+function press(lane, ms) {
+  if (state !== 'playing' || BOT) return;
+  run.glow[lane] = Math.max(run.glow[lane], .6);
+  const t = songNow(ms); let best = null;
+  for (const n of run.notes) { if (n.time - t > HIT_MAX) break; if (n.lane === lane && n.state === 0 && Math.abs(n.time - t) <= windowOf(n)) { best = n; break; } }
+  if (best) return hit(best, t - best.time);
+  if (beatOf(t) < LEAD - .5) return;
+  if (mode === 'survival') fall('stray', lane, t); else if (run.streak) slip(lane, '');
+}
+
+/* ------------------------------------------------------------- drawing */
+const cv = $('play'), g = cv.getContext('2d'), V = World.view, K = World.DEPTH;
+let W, H, dpr, laneW, back = -.2, quality = 0, slow = 0, ema = 16;
+const look = () => Math.max(2.5, (2.75 - speed * .19) * (chart ? chart.bpm / 60 : 2));    // beats of track in view
+function layout() {
+  W = innerWidth; H = innerHeight; const caps = COARSE ? [1.75, 1.4, 1.1, .9] : [2, 1.5, 1.2, 1], ratio = window.devicePixelRatio || 1;
+  dpr = Math.min(ratio, lite ? 1.1 : caps[quality]); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const tall = H > W, road = Math.min(W * (tall ? .92 : .8), 680, tall || !COARSE ? H * .86 : 1e4); laneW = road / 4;
+  World.resize(W, H, Math.min(ratio, lite ? .75 : COARSE ? [1.25, 1, .8, .66][quality] : [1.5, 1.25, 1, .8][quality]), { cx: W / 2, hitY: H * (tall ? .8 : .8), vanY: H * (tall ? .33 : .37), lane: laneW });
+  back = ((V.hitY - V.vanY) / (H + 60 - V.vanY) - 1) / K;
+}
+const scale = d => 1 / Math.max(.12, 1 + K * d);
+const X = (u, s) => V.cx + u * laneW * s + V.bend * (1 - s) * (1 - s);
+const Y = s => V.vanY + (V.hitY - V.vanY) * s;
+function slab(l, r, far, near, lift, round) {
+  const sf = scale(far), sn = scale(near), p = [[X(l, sf), Y(sf) - lift * sf], [X(r, sf), Y(sf) - lift * sf], [X(r, sn), Y(sn) - lift * sn], [X(l, sn), Y(sn) - lift * sn]];
+  g.beginPath(); if (!round) { p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); return; }
+  const cap = Math.max(0, (p[3][1] - p[0][1]) * .48); g.moveTo((p[0][0] + p[1][0]) / 2, p[0][1]);
+  for (let i = 1; i <= 4; i++) { const a = p[i % 4], b = p[(i + 1) % 4]; g.arcTo(a[0], a[1], b[0], b[1], Math.min(cap, round * (i % 4 < 2 ? sf : sn))); } g.closePath();
+}
+function block(l, r, d, lift, round) {                       // the front face of a tile, from its top edge down to the ground
+  const s = scale(d), a = X(l, s), b = X(r, s), y = Y(s), t = y - lift * s, q = Math.min(round * s, lift * s * .9); g.beginPath(); g.moveTo(a, t - q); g.lineTo(a, y - q); g.quadraticCurveTo(a, y, a + q, y); g.lineTo(b - q, y); g.quadraticCurveTo(b, y, b, y - q); g.lineTo(b, t - q); g.closePath();
+}
+function ribbon(lane, from, to, w) {
+  const N = 7, u = lane - 1.5; g.beginPath();
+  for (let i = 0; i <= N; i++) { const s = scale(from + (to - from) * i / N); g.lineTo(X(u - w, s), Y(s)); }
+  for (let i = N; i >= 0; i--) { const s = scale(from + (to - from) * i / N); g.lineTo(X(u + w, s), Y(s)); } g.closePath();
+}
+function chalk(lane, n) { if (lite) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) run.puffs.push({ x: V.cx + (lane - 1.5 + (Math.random() - .5) * .8) * laneW, y: V.hitY, vx: (Math.random() - .5) * 240, vy: -60 - Math.random() * 230, r: 3 + Math.random() * 7, t: 0, c: i % 3 ? '#ffffff' : LANES[lane] }); }
+function say(lane, s, good) { run.words = run.words.filter(w => w.lane !== lane); run.words.push({ lane, s, good, t: 0 }); }
+
+function draw(beat, dt) {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if (state === 'menu' || !run || !chart) return;
+  const L = look(), dB = b => (b - beat) / L; g.lineJoin = 'round';
+  // finish line and keys
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 24; i++) { slab(-2 + i / 6, -2 + (i + 1) / 6, r ? 0 : .026, r ? -.026 : 0, 0); g.fillStyle = (i + r) % 2 ? '#fff' : INK; g.fill(); }
+  for (let l = 0; l < 4; l++) {
+    const on = held(l), f = Math.max(run.glow[l], on ? .55 : 0), bad = state === 'ending' && run.fallLane === l;
+    if (f > .02 || bad) { ribbon(l, -.14, on ? .5 : .25, .5); g.globalAlpha = bad ? .85 : f * .5; g.fillStyle = bad ? INK : LANES[l]; g.fill(); g.globalAlpha = 1; }
+    if (!COARSE) { const s = scale(-.088), y = Math.min(H - 12, Y(s)); g.save(); g.translate(X(l - 1.5, s), y); g.scale(1, .72); g.font = `900 ${Math.round(laneW * .42)}px Archivo, Arial Black, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = World.venue.line; g.fillText('FGHJ'[l], 0, 0); g.restore(); }
+    run.glow[l] *= Math.exp(-dt * 9);
+  }
+  // tiles, far ones first
+  const TH = .034, up = laneW * .13, seen = []; for (const n of run.notes) { if (n.beat - beat > L * 1.6) break; if (n.state !== 1) seen.push(n); }
+  for (let i = seen.length - 1; i >= 0; i--) {
+    const n = seen[i], miss = n.state === 3; let d = n.state === 2 ? 0 : dB(n.beat); const e = dB(n.endBeat), u = n.lane - 1.5, far = Math.min(1, (1.6 - d) * 4);
+    if (Math.max(d, e) < back + .04 || far <= 0) continue; d = Math.max(d, back + .04);
+    g.globalAlpha = far * (miss ? .35 : 1); const s = scale(d), lw = Math.max(.8, 3 * s);
+    if (n.hold && e > d) { ribbon(n.lane, d, Math.min(e, 1.6), .25); g.fillStyle = SHADE[n.lane]; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+      if (!lite) { g.fillStyle = LANES[n.lane]; for (let b = Math.ceil(n.beat * 2) / 2; b < n.endBeat; b += .5) { const q = dB(b); if (q > d && q < 1.4) { ribbon(n.lane, q, Math.min(q + .24 / L, e), .2); g.fill(); } } } else { ribbon(n.lane, d, Math.min(e, 1.6), .12); g.fillStyle = LANES[n.lane]; g.fill(); } }
+    if (n.pair && n.state === 0) { const a = Math.min(n.lane, n.pair.lane) - 1.5, b = Math.max(n.lane, n.pair.lane) - 1.5; g.strokeStyle = INK; g.lineWidth = 9 * s; g.beginPath(); g.moveTo(X(a, s), Y(s) - up * s * .5); g.lineTo(X(b, s), Y(s) - up * s * .5); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 4 * s; g.stroke(); }
+    const l = u - .41, r = u + .41;
+    slab(l + .02, r + .05, d + TH, d - TH * 1.25, 0, 9); g.fillStyle = 'rgba(15,12,40,.32)'; g.fill();
+    block(l, r, d - TH, up, 9); g.fillStyle = SHADE[n.lane]; g.fill(); g.strokeStyle = INK; g.lineWidth = lw; g.stroke();
+    slab(l, r, d + TH, d - TH, up, 9); g.fillStyle = LANES[n.lane]; g.fill(); g.stroke();
+  }
+  g.globalAlpha = 1;
+  for (const f of run.flyers) { f.t += dt; const p = f.t / .38; g.save(); g.translate(V.cx + (f.lane - 1.5) * laneW + f.dx * p, V.hitY - up - laneW * (2.1 * p - 1.5 * p * p)); g.rotate(f.spin * p); g.scale(1 - p * .45, (1 - p * .45) * (.42 + .5 * Math.abs(Math.cos(p * 7)))); g.globalAlpha = Math.min(1, (1 - p) * 2.5);
+    g.beginPath(); g.rect(-laneW * .41, -laneW * .2, laneW * .82, laneW * .4); g.fillStyle = LANES[f.lane]; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); g.restore(); } run.flyers = run.flyers.filter(f => f.t < .38);
+  for (const p of run.puffs) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 620 * dt; g.globalAlpha = .85; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r * Math.max(0, 1 - p.t / .45), 0, 7); g.fill(); } run.puffs = run.puffs.filter(p => p.t < .45); g.globalAlpha = 1;
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  for (const w of run.words) { w.t += dt; const pop = CALM ? 0 : Math.max(0, 1 - w.t / .09); g.globalAlpha = Math.min(1, (.55 - w.t) * 6); g.font = `850 ${Math.round(Math.min(24, laneW * .23) * (1 + pop * .3))}px Archivo, Arial Black, sans-serif`; const x = V.cx + (w.lane - 1.5) * laneW, y = V.hitY + laneW * .36; g.strokeStyle = INK; g.lineWidth = 5; g.strokeText(w.s, x, y); g.fillStyle = w.good ? '#ffd02b' : '#fff'; g.fillText(w.s, x, y); } run.words = run.words.filter(w => w.t < .55); g.globalAlpha = 1;
+}
+const flakes = Array.from({ length: 46 }, () => [Math.random(), Math.random(), 1.5 + Math.random() * 3, .04 + Math.random() * .07]);
+function snow(dt) { g.fillStyle = '#fff'; for (const f of flakes) { f[1] += f[3] * dt * 1.6; f[0] += Math.sin(f[1] * 9 + f[2]) * dt * .02; if (f[1] > 1) { f[1] = -.02; f[0] = Math.random(); } g.globalAlpha = .9; g.beginPath(); g.arc(f[0] * W, f[1] * H, f[2], 0, 7); g.fill(); } g.globalAlpha = 1; }
+
+let last = performance.now(), idle = 0, ovalAt = -1;
+function frame(ms) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000); last = ms; if (document.hidden) return;
+  let beat, L = 6, mood = .25, progress = .1;
+  if (run && state !== 'menu') {
+    if (state === 'playing') { tick(false); step(songNow(ms)); }
+    beat = beatOf(songNow(ms)); L = look(); const p = Math.max(0, (beat - LEAD) / lapBeats), e = +chart.energy[Math.floor(Math.max(0, beat - LEAD) % lapBeats)] / 9 || 0;
+    mood = state === 'playing' ? .15 + .5 * e + .13 * (multOf(run.streak) - 1) : state === 'paused' ? 0 : run.why ? 0 : 1; progress = mode === 'perf' ? Math.min(1, p) : (p % 2 < 1 ? p % 1 : 1 - p % 1);
+    const o = Math.round((mode === 'perf' ? Math.min(1, p) : p % 1) * 200) / 2; if (o !== ovalAt) { ovalAt = o; $('ovalRun').style.strokeDasharray = o ? o + ' 200' : '0 200'; }
+    if (run.wave != null) { run.wave += dt * 1.1; if (run.wave > 1.4) run.wave = null; }
+  } else beat = idle += dt * (song.bpm || 120) / 60 * .5;
+  World.draw({ beat, look: L, mood, progress, dt, wave: run && run.wave });
+  draw(beat, dt); if (World.venue.snow && !lite) snow(dt);
+  if (state === 'playing') { ema += (dt * 1000 - ema) * .05; slow = ema > 21 ? slow + dt : 0; if (slow > 1.5 && quality < 3) { quality++; slow = 0; ema = 16; layout(); } }
+}
+
+/* ---------------------------------------------------------- scoreboard */
+const FONT = { 0: '0E1113151911 0E'.replace(' ', ''), 1: '040C040404040E', 2: '0E11010204081F', 3: '1F02040201110E', 4: '02060A121F0202', 5: '1F101E0101110E', 6: '0608101E11110E', 7: '1F010204080808', 8: '0E11110E11110E', 9: '0E11110F01020C' };
+const dots = $('digits').getContext('2d'); let shown = '';
+function bulbs(n) { const s = String(n).padStart(6, ' '); if (s === shown) return; shown = s; const c = dots, step = 11; c.clearRect(0, 0, 400, 92);
+  for (let i = 0; i < 6; i++) for (let y = 0; y < 7; y++) { const row = s[i] === ' ' ? 0 : parseInt(FONT[s[i]].substr(y * 2, 2), 16); for (let x = 0; x < 5; x++) { c.fillStyle = row >> (4 - x) & 1 ? '#ffc42e' : '#2b2d5c'; c.beginPath(); c.arc(8 + (i * 6 + x) * step + 3, 9 + y * 12.3, 4.7, 0, 7); c.fill(); } } }
+function scoreboard() { const perf = mode === 'perf', judged = run.hits + run.misses; bulbs(perf ? run.points : run.hits);
+  const [l, r] = perf ? [`${run.streak} in a row, ×${multOf(run.streak)}`, (judged ? Math.round(100 * run.hits / judged) : 100) + '%'] : [`Lap ${run.lap + 1}`, `${Math.round(chart.bpm * rate(run.lap))} bpm`]; $('boardLine').children[0].textContent = l; $('boardLine').children[1].textContent = r; }
+let callAnim = null;
+function call(s) { const e = $('call'); e.textContent = s; if (callAnim) callAnim.cancel(); callAnim = e.animate([{ opacity: 1, transform: CALM ? 'none' : 'scale(1.12)' }, { opacity: 1, transform: 'none', offset: .12 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 950 }); }
+
+/* --------------------------------------------------------------- pages */
+const MEDALS = { gold: ['Gold', '#eeb111', '#b98000'], silver: ['Silver', '#b4bac6', '#7f8797'], bronze: ['Bronze', '#c67c3a', '#8d5020'] };
+const medalFor = a => a >= 95 ? 'gold' : a >= 88 ? 'silver' : a >= 75 ? 'bronze' : '';
+const bestKey = (s = song, m = mode, d = diff) => `best.${s.id}.${m}.${d}`;
+const mmss = t => Math.floor(t / 60) + ':' + String(Math.round(t % 60)).padStart(2, '0');
+function showResult() {
+  if (state !== 'ending') return; state = 'result'; const perf = mode === 'perf', old = store.get(bestKey(), null); $('hud').hidden = true;
+  $('resTop').textContent = song.title; const acc = perf ? Math.floor(1000 * run.hits / run.total) / 10 : 0, value = perf ? acc : run.hits, better = !BOT && value > 0 && (!old || value > old.v || (value === old.v && run.points > old.p)); if (better) store.set(bestKey(), { v: value, p: run.points });
+  const name = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[diff], m = perf ? medalFor(acc) : '';
+  $('resBig').textContent = perf ? (acc === 100 ? '100' : acc.toFixed(1)) + '%' : run.hits; $('resUnit').textContent = (perf ? `${run.points.toLocaleString('en-US')} points` : run.hits === 1 ? 'tile' : 'tiles') + (better ? (old ? ', your best yet' : ', first time on the board') : '');
+  $('medal').innerHTML = m ? `<svg viewBox="0 0 100 130" role="img" aria-label="${MEDALS[m][0]} medal"><path d="M22 0h22l16 46-14 12z" fill="var(--track)"/><path d="M78 0H56L40 46l14 12z" fill="${INK}"/><circle cx="50" cy="88" r="38" fill="${MEDALS[m][1]}" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="88" r="28" fill="none" stroke="${MEDALS[m][2]}" stroke-width="3"/><text x="50" y="102" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="38" fill="${INK}">${{ gold: 1, silver: 2, bronze: 3 }[m]}</text></svg>` : '';
+  const why = { missed: 'You missed one in lane', dropped: 'You let go early in lane', stray: 'You tapped with nothing there in lane' }[run.why];
+  $('resLine').textContent = perf ? `${name}. ${run.hits} of ${run.total} tiles, longest streak ${run.bestStreak}.` + (m || acc < 60 ? '' : ' Bronze starts at 75%.') : `${name}. ${why} ${run.fallLane + 1}, on lap ${run.lap + 1}.` + (!better && old ? ` Your best is ${old.v}.` : '');
+  timing(); $('result').hidden = false; $('againBtn').focus({ preventScroll: true });
+}
+function timing() {                                           // like a photo finish: where every tap landed around the beat
+  const o = run.offs, box = $('timing'); box.hidden = o.length < 8; if (box.hidden) return; const N = 31, bins = Array(N).fill(0); for (const v of o) bins[Math.max(0, Math.min(N - 1, Math.round(v / 10) + 15))]++;
+  const top = Math.max(...bins), col = getComputedStyle(document.documentElement).getPropertyValue('--track'); $('timingPlot').innerHTML = bins.map((b, i) => `<rect x="${i * 300 / N + 1}" y="${50 - 46 * b / top}" width="${300 / N - 2}" height="${46 * b / top}" fill="${Math.abs(i - 15) <= 4 ? col : '#b9bacb'}"/>`).join('') + `<path d="M150 0V56" stroke="${INK}" stroke-width="1.5"/>`;
+  const mid = [...o].sort((a, b) => a - b)[o.length >> 1], ms = Math.round(Math.abs(mid)); $('timingLine').textContent = ms < 8 ? 'Your taps are centred right on the beat.' : `You tap about ${ms} milliseconds ${mid > 0 ? 'late' : 'early'}. Early is left, late is right.`;
+  const fix = $('timingFix'); fix.hidden = !(o.length >= 40 && ms >= 20); if (!fix.hidden) { const to = Math.max(-150, Math.min(250, Math.round((sync + mid) / 5) * 5)); fix.textContent = 'Adjust the game to match'; fix.onclick = () => { sync = to; store.set('sync', sync); fix.hidden = true; $('timingLine').textContent = 'Done. The next run will line up with your taps.'; }; }
+}
+function toMenu() { closeBus(.1); clearInterval(pumpId); if (ac && ac.state === 'suspended') ac.resume(); state = 'menu'; run = null; $('call').textContent = ''; for (const id of ['result', 'paused', 'hud']) $(id).hidden = true; $('menu').hidden = false; drawList(); showSong(); }
+function pause() { if (state !== 'playing') return; run.frozen = songNow(performance.now()); state = 'paused'; ac.suspend(); $('paused').hidden = false; $('resumeBtn').focus({ preventScroll: true }); }
+function resume() { if (state !== 'paused' || resume.busy) return; resume.busy = true; $('paused').hidden = true; let n = 3; const go = () => { if (state !== 'paused') { resume.busy = false; return; } if (n) { call(String(n--)); setTimeout(go, 600); return; }
+  ac.resume().then(() => { resume.busy = false; run.frozen = null; tick(true); state = 'playing'; }); }; go(); }
+
+function drawList() {
+  const box = $('list'), at = box.scrollTop; box.textContent = '';
+  for (const grp of SETLIST) { const h = document.createElement('h3'); h.textContent = grp.name; box.append(h);
+    for (const s of grp.songs) { const b = document.createElement('button'), best = store.get(bestKey(s, 'perf'), null); b.type = 'button'; b.className = 'song'; b.dataset.id = s.id; b.setAttribute('aria-pressed', s === song);
+      b.innerHTML = '<b></b><span></span><i><em></em><u style="text-decoration:none"></u></i>'; b.children[0].textContent = s.title; b.children[1].textContent = s.by; b.querySelector('u').textContent = s.length ? mmss(s.length) : ''; if (best && medalFor(best.v)) { b.querySelector('em').className = medalFor(best.v); b.querySelector('em').title = MEDALS[medalFor(best.v)][0] + ' on ' + diff; }
+      b.onclick = () => choose(s, true); b.ondblclick = start; box.append(b); } }
+  box.scrollTop = at;
+}
+function choose(s, listen) { song = s; store.set('song', s.id); for (const b of document.querySelectorAll('.song')) b.setAttribute('aria-pressed', b.dataset.id === s.id); showSong(); fetchSong(s).catch(() => {}); if (listen) playPreview(s); }
+function showSong() {
+  const v = VENUES[song.venue]; document.documentElement.style.setProperty('--track', v.track); World.visit(song.venue, [song.by.split(',')[0], 'Track Master', song.title, song.style]);
+  $('bibBy').textContent = song.by; $('bibTitle').textContent = song.title; $('bibFacts').textContent = `${song.style}, ${Math.round(song.bpm)} beats a minute, ${mmss(song.length)}`;
+  const e = [...song.shape].map(Number), lo = Math.min(...e), hi = Math.max(...e, lo + 1); $('bibShape').firstElementChild.setAttribute('d', 'M0 20' + e.map((c, i) => `L${(i / (e.length - 1) * 100).toFixed(1)} ${(16 - 15 * (c - lo) / (hi - lo)).toFixed(1)}`).join('') + 'L100 20Z');
+  $('modeNote').textContent = mode === 'perf' ? 'The whole song at one speed. A miss costs you the streak, not the run.' : 'Miss once and it’s over. Every lap is faster, with more tiles.';
+  const b = store.get(bestKey(), null); $('bestLine').textContent = b ? 'Your best: ' + (mode === 'perf' ? b.v + '%' : b.v + ' tiles') : COARSE ? 'Tap the four lanes' : 'Keys F G H J';
+  for (const r of document.querySelectorAll('#modes input')) r.checked = r.value === mode; for (const r of document.querySelectorAll('#diffs input')) r.checked = r.value === diff;
+}
+
+/* -------------------------------------------------------------- inputs */
+addEventListener('keydown', e => {
+  const l = KEYS.indexOf(e.code); if ($('settings').open || $('credits').open) return;
+  if (l >= 0 && !e.ctrlKey && !e.metaKey && state !== 'menu') { e.preventDefault(); if (!e.repeat) { down[l] |= 1; press(l, e.timeStamp || performance.now()); } return; }
+  if (e.code === 'Escape') { if (state === 'playing') pause(); else if (state === 'paused') resume(); else if (state === 'result') toMenu(); }
+  if (state === 'menu' && !/INPUT/.test(e.target.tagName) && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) { e.preventDefault(); const i = (ALL.indexOf(song) + (e.code === 'ArrowDown' ? 1 : -1) + ALL.length) % ALL.length; choose(ALL[i], true); const b = document.querySelector(`.song[data-id="${song.id}"]`); b.scrollIntoView({ block: 'nearest' }); b.focus({ preventScroll: true }); }
+  if (state === 'menu' && e.code === 'Enter' && !/BUTTON|A/.test(e.target.tagName) || (state === 'menu' && e.code === 'Enter' && e.target.classList.contains('song'))) { e.preventDefault(); start(); }
+});
+addEventListener('keyup', e => { const l = KEYS.indexOf(e.code); if (l >= 0) down[l] &= ~1; });
+const laneOf = x => Math.max(0, Math.min(3, Math.floor((x - V.cx) / laneW + 2)));
+cv.addEventListener('pointerdown', e => { if (state !== 'playing') return; e.preventDefault(); const l = laneOf(e.clientX); pointers.set(e.pointerId, l); down[l] += 2; press(l, e.timeStamp || performance.now()); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { const l = pointers.get(e.pointerId); if (l != null) { pointers.delete(e.pointerId); down[l] = Math.max(0, down[l] - 2); } });
+addEventListener('blur', () => { down.fill(0); pointers.clear(); pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); stopPreview(); } });
+addEventListener('resize', layout); addEventListener('contextmenu', e => { if (state !== 'menu') e.preventDefault(); });
+$('startBtn').onclick = $('againBtn').onclick = start; $('menuBtn').onclick = $('quitBtn').onclick = toMenu; $('pauseBtn').onclick = pause; $('resumeBtn').onclick = resume;
+$('modes').onchange = e => { mode = e.target.value; store.set('mode', mode); showSong(); }; $('diffs').onchange = e => { diff = e.target.value; store.set('diff', diff); drawList(); showSong(); };
+
+/* settings */
+function showSettings() { $('speed').value = speed; $('speedOut').textContent = speed; $('sync').value = sync; $('syncOut').textContent = sync + ' ms'; $('ticks').checked = ticks; $('lite').checked = lite; }
+$('settingsBtn').onclick = () => { showSettings(); $('calOut').textContent = ''; $('settings').showModal(); };
+$('speed').oninput = e => { speed = +e.target.value; store.set('speed', speed); showSettings(); }; $('sync').oninput = e => { sync = +e.target.value; store.set('sync', sync); showSettings(); };
+$('ticks').onchange = e => { ticks = e.target.checked; store.set('ticks', ticks); }; $('lite').onchange = e => { lite = e.target.checked; store.set('lite', lite); layout(); };
+let cal = null;
+$('calBtn').addEventListener('pointerdown', () => { if (!cal) return; tick(true); const t = performance.now() / 1000 + offset - outDelay() - cal.t0, n = Math.round(t / .6); if (n >= 0 && n < 16) cal.taps.push((t - n * .6) * 1000); });
+$('calBtn').onclick = () => { if (cal) return; stopPreview(); wakeAudio(); cal = { t0: ac.currentTime + .7, taps: [] }; for (let i = 0; i < 16; i++) woodblock(cal.t0 + i * .6, i % 4 ? 900 : 1250, .5); $('calBtn').textContent = 'Tap here'; $('calOut').textContent = 'Tap on every click';
+  setTimeout(() => { const t = cal.taps.slice(3).sort((a, b) => a - b); cal = null; $('calBtn').textContent = 'Listen'; if (t.length < 6) { $('calOut').textContent = 'Not enough taps. Try once more.'; return; } sync = Math.max(-150, Math.min(250, Math.round(t[t.length >> 1] / 5) * 5)); store.set('sync', sync); showSettings(); $('calOut').textContent = 'Set.'; }, 11000); };
+$('creditsBtn').onclick = () => { const by = {}; for (const s of ALL) (by[s.by] = by[s.by] || []).push(s); $('creditList').innerHTML = ''; for (const k in by) { const h = document.createElement('h3'), p = document.createElement('p'); h.textContent = k; by[k].forEach((s, i) => { const a = document.createElement('a'); a.href = s.from; a.target = '_blank'; a.rel = 'noopener'; a.textContent = s.title; p.append(i ? ', ' : '', a); }); $('creditList').append(h, p); } $('credits').showModal(); };
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
+
+layout(); drawList(); showSong(); document.querySelector('.song[aria-pressed=true]').scrollIntoView({ block: 'center' });
+document.fonts && document.fonts.load('800 40px Archivo').then(() => { World.visit(song.venue, [song.by.split(',')[0], 'Track Master', song.title, song.style, '']); });
+requestAnimationFrame(frame);
+if (BOT || query.has('debug')) window.trackmaster = () => ({ state, run, song, mult: 0, hits: run && run.hits, misses: run && run.misses, total: run && run.total, why: run && run.why, beat: run && beatOf(songNow(performance.now())), quality, ema, clock: ac && ac.currentTime, now: run && songNow(performance.now()), t0: run && run.t0, warp0: warp && warp[0], pad: song.pad, audioLap: run && run.audioLap, lap: run && run.lap });
+})();

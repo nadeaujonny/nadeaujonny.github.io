@@ -1,7 +1,12 @@
 # Track Master
 
-A four-lane rhythm game that runs in any modern browser on phone or computer. It's a static site with no server code.
+A four-lane rhythm game set on a running track. Plain HTML, CSS and JavaScript with no build step and no dependencies; put the folder on any static host.
 
-Host it by putting this folder on any static host. For example, with GitHub Pages, copy the folder into a Pages repository as `track-master/`, and it will be served at `https://<user>.github.io/track-master/`.
+- `game.js`: timing, input, scoring, tiles, menus
+- `world.js`: the stadium, drawn by one WebGL fragment shader
+- `venues.js`: colours and scenery for the eight stadiums
+- `songs.js`: the setlist
+- `songs/`: one MP3 and one chart per song
+- `tools/chart.py`: turns a recording into a chart (needs librosa, basic-pitch and ffmpeg)
 
-Play: tap the lanes, or press F G H J. Pick Easy, Normal or Hard on the menu. Phones start with light effects for smooth play; switch with "Effects" on the menu. Add `?fx=full` or `?fx=lite` to force one. Add `?auto` to the address to watch a bot play.
+Play with F G H J or by tapping the lanes. Add `?auto` to the address to watch a bot play.
