@@ -12,7 +12,7 @@ create table if not exists public.tm_runs (
   player uuid not null, song text not null, mode text not null, diff text not null, day date not null default '2000-01-01',   -- 2000-01-01 is the all-time board
   a smallint not null, b smallint not null, n smallint not null, hits int not null, value numeric(6,1) not null, points int not null, at timestamptz not null default now(),
   primary key (player, song, mode, diff, day));
-create index if not exists tm_runs_rank on public.tm_runs (song, mode, diff, day, value desc, points desc, at);
+create index if not exists tm_runs_rank on public.tm_runs (song, mode, diff, day, points desc, value desc, at);
 
 -- Nobody touches the tables directly. The two functions below are the only way in.
 alter table public.tm_charts enable row level security;
@@ -21,7 +21,7 @@ revoke all on public.tm_charts, public.tm_runs from anon, authenticated;
 
 create or replace function public.top_runs(p_player uuid, p_song text, p_mode text, p_diff text, p_day date default null) returns json
 language sql stable security definer set search_path = '' as $$
-  with r as (select player, a, b, n, value, points, rank() over (order by value desc, points desc) as place
+  with r as (select player, a, b, n, value, points, rank() over (order by points desc, value desc) as place
              from public.tm_runs where song = p_song and mode = p_mode and diff = p_diff and day = coalesce(p_day, '2000-01-01'))
   select json_build_object('runners', (select count(*) from r),
     'top', coalesce((select json_agg(json_build_object('place', place, 'a', a, 'b', b, 'n', n, 'value', value, 'points', points, 'you', player = p_player) order by place) from (select * from r order by place limit 10) t), '[]'::json),
@@ -45,7 +45,7 @@ begin
   if (select count(*) from public.tm_runs where player = p_player and at > now() - interval '1 minute') >= 6 then raise exception 'slow down'; end if;
   insert into public.tm_runs as t (player, song, mode, diff, day, a, b, n, hits, value, points) values (p_player, p_song, p_mode, p_diff, d, p_a, p_b, p_n, p_hits, v, pts)
   on conflict (player, song, mode, diff, day) do update set a = excluded.a, b = excluded.b, n = excluded.n, hits = excluded.hits, value = excluded.value, points = excluded.points, at = now()
-    where (excluded.value, excluded.points) > (t.value, t.points);
+    where (excluded.points, excluded.value) > (t.points, t.value);
   return public.top_runs(p_player, p_song, p_mode, p_diff, p_day);
 end $$;
 

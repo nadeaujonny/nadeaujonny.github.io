@@ -51,7 +51,7 @@ fieldset input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3p
 #daily{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;width:100%;text-align:left;border:0;border-bottom:2.5px solid var(--ink);background:var(--yellow);padding:11px 24px 10px}
 #daily b{font-weight:800;font-stretch:90%}
 #daily:focus-visible{outline-offset:-5px}
-#jump{display:flex;gap:18px;padding:10px 24px 9px;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none;font-size:15px;white-space:nowrap}
+#jump{display:flex;flex-wrap:wrap;gap:4px 18px;padding:10px 24px 9px;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none;font-size:15px;white-space:nowrap}
 #drill{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 18px;font-weight:600}
 #drill select{font:inherit;font-weight:500;color:inherit;background:#fff;border:2px solid var(--ink);border-radius:4px;padding:5px 6px;margin-left:4px;max-width:100%}
 #list h3{padding:22px 24px 7px;font-size:23px;font-weight:850;font-stretch:112%;letter-spacing:-.02em}
@@ -111,7 +111,7 @@ dialog>.go{margin-top:18px}
   #menu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
   h1{padding:calc(14px + var(--st)) 0 18px 18px;font-size:min(19vw,92px)}
   #sheet{grid-column:1;grid-row:2;border-top:3px solid var(--ink)}
-  #tally{display:none}#daily{padding:9px 18px 8px;font-size:15px}#jump{padding:8px 18px 7px;font-size:14px}#drill{margin:2px 0 12px;font-size:15px}#list h3{padding:15px 18px 5px;font-size:20px}.song{padding-inline:18px}
+  #tally{display:none}#daily{padding:9px 18px 8px;font-size:15px}#jump{padding:8px 18px 7px;font-size:14px;flex-wrap:nowrap}#drill{margin:2px 0 12px;font-size:15px}#list h3{padding:15px 18px 5px;font-size:20px}.song{padding-inline:18px}
   #sheet footer{padding:9px 18px;border-top:1px solid var(--rule);font-size:14px;gap:6px 18px}
   #bib{grid-row:3;margin:0;width:100%;border-radius:0;padding:0 18px calc(14px + var(--sb));box-shadow:none;border-top:3px solid var(--ink)}
   #bib::before,#bib::after,#bibShape,#modeNote{display:none}

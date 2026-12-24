@@ -1,16 +1,49 @@
-"""Chart a recording. Usage: chart.py <raw id> <slug> <bpm or 0=follow the band> [max_seconds]
-Writes songs/<slug>.mp3 and songs/<slug>.json"""
-import sys,os,json,subprocess,warnings,logging; warnings.filterwarnings('ignore'); logging.disable(50)
-import numpy as np, librosa, soundfile as sf
-RAW=os.environ.get('RAW','raw/');OUT=os.environ.get('OUT','songs/');os.makedirs(OUT,exist_ok=True)
-SR=22050;H=128;LANES=4;BIAS=.012   # attacks sit this far after the onset peak; the limiter adds 5 ms more
+"""Track Master chart maker.
+  chart.py prepare <recording> <song id> <bpm> steady|live     levels, trims and encodes the song, and finds its beats
+  chart.py build <song id> [...]                               separates it (once) and writes songs/<song id>.json
+  chart.py tempo <recording>                                   suggests a bpm; steadiness near 1 means "steady"
+Songs in FORCE count in three, or in triplets, and need telling. Needs librosa, basic-pitch, onnxruntime, scipy and ffmpeg.
+"""
+import sys,os,json,glob,subprocess,importlib.util
+import numpy as np,tune as c
+from separate import decode,run as separate
+SR=c.SR;HERE=os.path.dirname(os.path.abspath(__file__));SONGS=HERE+'/../songs/';WORK=os.environ.get('WORK','work/');os.makedirs(WORK,exist_ok=True)
+FORCE={'carolbells': {'bar': 3}, 'pirates': {'bar': 3}, 'moonlight': {'dv': 3}, 'garryowen': {'dv': 3}}
+
+# --- tempo and beats
+def tempo(y):
+    """steady tempo, to a hundredth of a beat a minute, and how steady it is"""
+    M=c.spec(y,512);e=c.rise(M,30,10000);e=e/e.std();t=np.arange(len(e))*c.H/SR
+    k=8;m=len(e)//k*k;ec=e[:m].reshape(-1,k).sum(1);tc=t[:m].reshape(-1,k).mean(1)
+    f=np.arange(70,185,.02)/60
+    def P(mult):
+        out=np.zeros(len(f),complex)
+        # chirp by blocks
+        for i in range(0,len(f),400): out[i:i+400]=np.exp(-2j*np.pi*np.outer(f[i:i+400]*mult,tc))@ec
+        return np.abs(out)/len(ec)
+    p1,p2,p4=P(1),P(2),P(4);bp=f*60;prior=np.exp(-.5*(np.log2(bp/125)/.55)**2)
+    s=(p1+.9*p2+.6*p4)*prior;i=int(s.argmax())
+    # steadiness: does each 8 s stretch keep the same phase?
+    fb=f[i];ph=[]
+    for a in range(0,len(tc),int(8/(tc[1]-tc[0]))):
+        w=slice(a,a+int(8/(tc[1]-tc[0])));z=(np.exp(-2j*np.pi*2*fb*tc[w])*ec[w]).sum()/(np.abs(ec[w]).sum()+1e-9);ph.append(z)
+    ph=np.array(ph);coh=abs((ph).sum())/np.abs(ph).sum()
+    o=np.argsort(-s)[:4000];alts=[]
+    for q in o:
+        if all(abs(bp[q]/a-1)>.03 for a in alts): alts.append(round(float(bp[q]),2))
+        if len(alts)>=4: break
+    return float(bp[i]),float(coh),alts
+def grid_steady(y,bpm):
+    M=c.spec(y,512);e=c.rise(M,60,10000);lo=c.rise(M,30,140);t=np.arange(len(e))*c.H/SR;sp=60/bpm;n=np.arange(int(t[-1]/sp)-1)
+    x=np.arange(0,sp,.002);g=lambda v,q:np.interp(q,t,v)
+    es=np.convolve(e,np.ones(5)/5,'same');ls=np.convolve(lo,np.ones(5)/5,'same')
+    s=np.array([.6*g(es,a+n*sp).sum()+1.0*g(ls,a+n*sp).sum()+.5*g(es,a+(n+.5)*sp).sum() for a in x]);t0=x[s.argmax()]
+    return np.arange(t0,t[-1]+sp,sp)
+
+H=128
 def flux(S,sel):
     L=np.log1p(30*S[sel]/(np.percentile(S,99)+1e-9)); d=np.maximum(0,np.diff(L,axis=1,prepend=L[:,:1])).mean(0)
     k=SR//H; return np.maximum(0,d-np.convolve(d,np.ones(k)/k,'same'))
-def peakat(e,t,w=.03):
-    i=np.round(np.atleast_1d(t)*SR/H).astype(int);r=int(w*SR/H);out=np.zeros(len(i))
-    for o in range(-r,r+1): out=np.maximum(out,e[np.clip(i+o,0,len(e)-1)]*(1-.4*abs(o)/r))
-    return out
 def follow(e,lo,hi):
     """beats of a live band: tempo path by Viterbi, then dynamic programming"""
     hop=int(.5*SR/H);n=int(6*SR/H);w=np.hanning(n);bs=np.geomspace(lo,hi,120);t=np.arange(n)*H/SR
@@ -31,135 +64,85 @@ def follow(e,lo,hi):
     i=len(e)-int(per[-1])+C[-int(per[-1]):].argmax();b=[]
     while i>=0: b.append(i);i=bk[i]
     return np.array(b[::-1])*H/SR
-def main(rid,slug,bpm,maxs=150):
-    wav=RAW+rid+'.wav';y,_=librosa.load(wav,sr=SR,mono=True)
-    rms=librosa.feature.rms(y=y,hop_length=H)[0];act=np.where(rms>.03*rms.max())[0];t_in,t_out=act[0]*H/SR,act[-1]*H/SR
-    S=np.abs(librosa.stft(y,n_fft=1024,hop_length=H));f=librosa.fft_frequencies(sr=SR,n_fft=1024)
-    e=flux(S,f>0);lo=flux(S,f<150);mid=flux(S,(f>1500)&(f<6000));t=np.arange(len(e))*H/SR
-    live=not bpm
+def dev(m,d,beats,dv=4):
+    """median distance from the grid to the attack that belongs to it, over the song in quarters"""
+    M=c.spec(m,256);e=c.rise(M,60,10000);D=c.spec(d,256);eD=c.rise(D,60,10000)
+    src=eD if d.std()>.12*m.std() else e
+    nb=len(beats)-1;T=np.interp(np.arange(nb*2)/2,np.arange(nb+1),beats);r=int(.04*c.SR/c.H);out=[];th=np.percentile(src,97)*.5
+    for t in T:
+        i=int(round(t*c.SR/c.H));a=max(0,i-r);w=src[a:i+r+1]
+        if len(w)<5 or w.max()<th: out.append(np.nan);continue
+        out.append(((a+w.argmax())*c.H/c.SR-t)*1000)
+    out=np.array(out);q=np.array_split(out,4);return np.nanmedian(out),[round(float(np.nanmedian(x)),1) if np.isfinite(x).sum()>5 else None for x in q],np.nanmean(abs(out-np.nanmedian(out))<12)
+
+# --- a new song
+def prepare(src,slug,bpm,live,maxs=150,skip=0.):
+    y=decode(src,SR,1)[0]
+    if skip: y=y[int(skip*SR):]
+    k=SR//50;r=np.sqrt((y[:len(y)//k*k].reshape(-1,k)**2).mean(1));act=np.where(r>.03*np.percentile(r,98))[0]/50;tin,tout=act[0],act[-1]
     if live:
-        lohi=(88,178) if rid!='39' else (70,190); beats=follow(e,*lohi)
-        bpm=60/np.median(np.diff(beats)); beats=beats[beats>=max(0,t_in-.05)]
-    else:
-        spb=60/bpm
-        n=np.arange(int(t[-1]/spb)-1);c=np.arange(0,spb,.001)
-        sc=np.array([.6*peakat(e,x+n*spb,.012).sum()+1.0*peakat(lo,x+n*spb,.012).sum()+.5*peakat(e,x+(n+.5)*spb,.012).sum() for x in c])
-        t0=c[sc.argmax()]; fine=np.arange(t0-.015,t0+.015,.0005); q=np.arange(int(t[-1]/spb*4)-4)*spb/4
-        ei=lambda x:np.interp(x,t,e)
-        t0=fine[np.argmax([ei(x+q).sum() for x in fine])]; beats=np.arange(t0%spb,t[-1],spb)
-    # downbeat: kick plus harmony change
-    chroma=librosa.feature.chroma_stft(S=S**2,sr=SR,n_fft=1024);bi=np.clip((beats*SR/H).astype(int),0,S.shape[1]-1)
-    C=np.array([chroma[:,a:max(b,a+1)].mean(1) for a,b in zip(bi[:-1],bi[1:])]);C/=np.linalg.norm(C,axis=1,keepdims=True)+1e-9
-    ch=np.r_[0,1-(C[1:]*C[:-1]).sum(1)];lb=peakat(lo,beats)[:len(ch)];eb=peakat(e,beats)[:len(ch)]
-    z=lambda v:(v-v.mean())/(v.std()+1e-9);sc=[(z(ch)*1.2+z(lb)+.5*z(eb))[k::4].mean() for k in range(4)];d=int(np.argmax(sc))
-    beats=beats[d:]
-    while beats[0]<t_in-.06 and len(beats)>8: beats=beats[4:]
-    # length: whole song when short, else stop on an 8-bar line with a fade
-    end=t_out;fade=False
-    if t_out-beats[0]>maxs+12:
-        k=np.searchsorted(beats,beats[0]+maxs)//32*32;end=beats[k];fade=True
-    nb=int(np.searchsorted(beats,end+.05));nb=max(4,int(round(nb/4))*4)
-    while len(beats)<=nb: beats=np.r_[beats,2*beats[-1]-beats[-2]]
-    beats=beats[:nb+1]
-    # subdivision: straight 16ths or triplets
-    B=lambda fr:np.interp(np.arange(nb)+fr,np.arange(nb+1),beats)
-    tri=np.mean([peakat(e,B(x),.012).mean() for x in (1/3,2/3)]);st=np.mean([peakat(e,B(x),.012).mean() for x in (.25,.5,.75)]);half=peakat(e,B(.5),.012).mean();dv=3 if tri>1.15*st and tri>half else 4
-    pos=np.arange(nb*dv)/dv;T=np.interp(pos,np.arange(nb+1),beats)
-    # transcription
-    from basic_pitch.inference import predict,Model
-    import basic_pitch
-    cut=f'/tmp/{slug}_c.wav';sf.write(cut,y[:int((beats[-1]+3)*SR)],SR)
-    so=sys.stdout;sys.stdout=open(os.devnull,'w')
-    _,_,ev=predict(cut,Model(os.path.dirname(basic_pitch.__file__)+'/saved_models/icassp_2022/nmp.onnx'),onset_threshold=.5,frame_threshold=.3,minimum_note_length=70);sys.stdout=so
-    ev=[x[:4] for x in ev];sal=np.zeros(len(pos));pit=np.full(len(pos),np.nan);dur=np.zeros(len(pos))
-    for a,b,p,amp in ev:
-        if p<43 or p>96: continue
-        k=int(np.argmin(np.abs(T-a)))
-        if abs(T[k]-a)>.06: continue
-        s=amp*(1+.018*(p-55))              # lead lines sit on top
-        if s>sal[k]: sal[k]=s;pit[k]=p;dur[k]=b-a
-    on=peakat(e,T,.035 if live else .022);kick=peakat(lo,T);sn=peakat(mid,T)
-    def local(v,w=16*dv):                    # louder than its surroundings, so quiet parts still get notes
-        m=np.array([np.percentile(v[max(0,i-w):i+w],92) for i in range(len(v))]);return v/np.maximum(m,.35*np.percentile(v,95)+1e-9)
-    s=.95*np.minimum(1.3,local(on))+.8*np.minimum(1.3,local(sal))+.25*np.minimum(1.2,local(kick))
-    s=s*np.minimum(1,on/(.25*np.percentile(on,85)+1e-9))   # nothing audible starts here: no note
-    slot=np.arange(len(pos))%dv;s=s*np.where(slot==0,1.18,np.where(slot*2==dv,1.05,.86))
-    er=np.interp(T,t,rms);s[er<.06*np.percentile(rms,90)]=0
-    # bars that repeat share one chart
-    bl=4*dv;nbar=nb//4;Sb=s.reshape(nbar,bl);Pb=pit.reshape(nbar,bl);ref=list(range(nbar))
-    def feat(i): v=Sb[i]-Sb[i].mean();return v/(np.linalg.norm(v)+1e-9)
-    def pc(i): h=np.zeros((bl,12));k=~np.isnan(Pb[i]);h[np.where(k)[0],(Pb[i][k]%12).astype(int)]=1;return h.ravel()/(np.sqrt(k.sum())+1e-9)
-    for i in range(nbar):
-        c=[(.5*feat(i)@feat(j)+.5*pc(i)@pc(j),j) for j in range(i) if ref[j]==j and (i-j)%2==0]
-        if c and max(c)[0]>.72: ref[i]=max(c)[1]
-    energy=np.array([er[i*bl:(i+1)*bl].mean() for i in range(nbar)]);en=np.clip(energy/np.percentile(energy,90),.2,1.1)
-    tier=np.zeros(len(pos),int);sec=lambda b:beats[b*4+4]-beats[b*4]
-    rate=[(1.55,.40),(2.75,.55),(4.1,.75)]
-    for i in range(nbar):
-        if ref[i]!=i: continue
-        for tr,(r,gap) in enumerate(rate):
-            want=int(round(r*sec(i)*(.55+.45*en[i])));mg=[.34,.21,.135][tr]
-            for k in np.argsort(-Sb[i]):
-                have=np.where(tier[i*bl:(i+1)*bl]>0)[0]
-                if len(have)>=want or Sb[i][k]<[.55,.5,.45][tr]: break
-                if tier[i*bl+k]: continue
-                if all(abs(T[i*bl+k]-T[i*bl+h])>=mg for h in have): tier[i*bl+k]=tr+1
-    for i in range(nbar):
-        if ref[i]!=i:
-            a=tier[ref[i]*bl:(ref[i]+1)*bl].copy();a[(Sb[i]<=0.12)]=0;tier[i*bl:(i+1)*bl]=a
-    # lanes: follow the tune, phrase by phrase
-    lane=np.full(len(pos),-1);idx=np.where(tier>0)[0];alt=0;lastk=-9;ll=1;lp=np.nan
-    for i in range(nbar):
-        if ref[i]!=i:
-            src=lane[ref[i]*bl:(ref[i]+1)*bl];lane[i*bl:(i+1)*bl]=np.where(tier[i*bl:(i+1)*bl]>0,src,-1);k=np.where(lane[i*bl:(i+1)*bl]>=0)[0]
-            if len(k): lastk=i*bl+k[-1];ll=lane[lastk];lp=pit[lastk]
-            continue
-        w=[pit[k] for k in idx if (i//2*2-1)*bl<=k<(i//2*2+3)*bl and not np.isnan(pit[k])]
-        qs=np.quantile(w,[.25,.5,.75]) if len(w)>=4 else None
-        for k in idx[(idx>=i*bl)&(idx<(i+1)*bl)]:
-            dt=T[k]-T[lastk] if lastk>=0 else 9
-            if qs is not None and not np.isnan(pit[k]):
-                p=pit[k];L=int(np.searchsorted(qs,p,side='left')+np.searchsorted(qs,p,side='right'));L=(L+(alt%2))//2
-                if not np.isnan(lp) and dt<1.2:
-                    if p>lp and L<=ll: L=min(3,ll+1)
-                    elif p<lp and L>=ll: L=max(0,ll-1)
-                    elif p==lp and dt>=.3: L=ll
-                lp=p
-            else:
-                L=[1,2,0,3][alt%4] if kick[k]>sn[k] else [2,1,3,0][alt%4];alt+=1
-            if L==ll and dt<.24: L=L+1 if (L<2 and alt%2==0) or L==0 else L-1;alt+=1
-            lane[k]=int(np.clip(L,0,3));ll=lane[k];lastk=k
-    # holds: a long lead note with room after it
-    notes=[];keys=np.where(tier>0)[0];hold={}
-    for n,k in enumerate(keys):
-        if tier[k]>1: continue
-        nx=[j for j in keys[n+1:n+40] if tier[j]==1];g=(pos[nx[0]]-pos[k]) if nx else 0;db=dur[k]/(T[min(k+dv,len(T)-1)]-T[k]+1e-9)
-        if g>=1.5 and db>=1.1: hold[k]=round(min(g-.75 if g<2.5 else g-1,db,6)*2)/2
-    for k in keys:                           # nothing else in that lane, and no quick notes on Normal, while a hold is down
-        for h,L in hold.items():
-            if h<k and pos[k]<=pos[h]+L+.25 and k not in hold:
-                if lane[k]==lane[h]: lane[k]=(lane[h]+2)%4
-                if tier[k]==2: tier[k]=3
-    acc=s*np.where(np.arange(len(pos))%bl==0,1.3,np.where(np.arange(len(pos))%dv==0,1,.7));th=np.quantile(acc[keys],.88) if len(keys) else 9
-    for k in keys:
-        p=float(pos[k])
-        if live:                             # put the tile on the real attack, not on the ruler
-            i0=int(T[k]*SR/H);r=int(.035*SR/H);j=i0-r+int(np.argmax(e[max(0,i0-r):i0+r+1]));p=float(np.interp(j*H/SR,beats,np.arange(nb+1)))
-        p=max(0,p);notes.append([round(p,4),int(lane[k]),hold.get(k,0),int(tier[k])])
-        if acc[k]>=th and k not in hold and k%dv==0 and not any(h<=k and pos[k]<=pos[h]+L+.3 for h,L in hold.items()): notes.append([round(p,4),3-int(lane[k]) if lane[k] in(0,3) else int(lane[k]+2)%4,0,3])
-    notes.sort()
-    # audio out: same clock as the chart, tidy level
-    dur_out=beats[-1]+(.4 if fade else 2.5);dur_out=min(dur_out,len(y)/SR);fd=beats[-1]-beats[-9] if fade else .3
-    mp=OUT+slug+'.mp3'
-    ln=subprocess.run(['ffmpeg','-i',wav,'-t',str(dur_out),'-af','loudnorm=I=-14:TP=-1.5:print_format=json','-f','null','-'],capture_output=True,text=True).stderr;m=json.loads(ln[ln.rindex('{'):ln.rindex('}')+1])
+        import librosa
+        Q=np.abs(librosa.stft(y,n_fft=1024,hop_length=H));e=flux(Q,librosa.fft_frequencies(sr=SR,n_fft=1024)>0);beats=follow(e,bpm*.84,bpm*1.19);beats=beats[beats>=max(0,tin-.08)]
+    else: beats=grid_steady(y,bpm);beats=beats[beats>=max(0,tin-.06)]
+    lead=max(0,min(beats[0]-.6,tin-.05));lead=lead if lead>1.2 else 0        # no long silence at the start
+    y=y[int(lead*SR):];beats=beats-lead;tout-=lead
+    end=tout;fade=False
+    if tout-beats[0]>maxs+12: q=np.searchsorted(beats,beats[0]+maxs)//32*32;end=beats[q];fade=True
+    durout=min(end+(.4 if fade else 2.5),len(y)/SR);fd=beats[-1]*0+8*60/bpm if fade else .3
+    pre=['-ss',f'{skip+lead:.4f}','-i',src,'-t',f'{durout:.3f}']
+    ln=subprocess.run(['ffmpeg']+pre+['-af','loudnorm=I=-14:TP=-1.5:print_format=json','-f','null','-'],capture_output=True,text=True).stderr;m=json.loads(ln[ln.rindex('{'):ln.rindex('}')+1])
     g=min(-14-float(m['input_i']),-1.0-float(m['input_tp'])+2.5)
-    subprocess.run(['ffmpeg','-v','error','-y','-i',wav,'-t',str(dur_out),'-af',f'volume={g:.2f}dB,alimiter=limit=0.9:level=0,afade=t=out:st={dur_out-fd:.3f}:d={fd:.3f}','-ar','44100','-c:a','libmp3lame','-b:a','128k','-map_metadata','-1',mp],check=True)
-    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',mp,'-ac','1','-ar','44100','-f','f32le','-'],capture_output=True).stdout,np.float32)
-    cum=np.cumsum(x[:44100*90].astype(float)**2)/44100;marks=[[float(round(c,4)),round(float(np.searchsorted(cum,c)/44100),4)] for c in cum[-1]*np.array([.05,.15,.3,.45,.6,.8])]
-    en8=np.array([energy[i:i+8].mean() for i in range(max(1,nbar-8))]);pv=int(en8.argmax());be=np.interp(np.linspace(0,nb*dv-1,nb).astype(int),np.arange(len(er)),er);be=np.clip(be/np.percentile(be,95)*9,0,9).round().astype(int)
-    cnt=[sum(n[3]<=k for n in notes) for k in(1,2,3)];sp=beats[-1]-beats[0]
-    json.dump(dict(bpm=round(float(bpm),2),dur=round(float(dur_out),2),preview=round(float(beats[pv*4]),2),beats=[round(float(b)+BIAS+.005,4) for b in beats],energy=''.join(map(str,be)),notes=notes,marks=marks),open(OUT+slug+'.json','w'),separators=(',',':'))
-    # how close do tiles land to an attack?
-    pk=librosa.util.peak_pick(e,pre_max=4,post_max=4,pre_avg=20,post_avg=20,delta=.15*e.std(),wait=6)*H/SR;nt=np.interp([n[0] for n in notes],np.arange(nb+1),beats);df=np.array([pk[np.argmin(abs(pk-q))]-q for q in nt])*1000
-    print(f"{slug:18s} bpm {bpm:6.1f} dv{dv} {sp:5.0f}s first {beats[0]:.2f} | n/s {cnt[0]/sp:.2f} {cnt[1]/sp:.2f} {cnt[2]/sp:.2f} holds {len(hold)} reuse {sum(r!=i for i,r in enumerate(ref))}/{nbar} lanes {np.bincount([n[1] for n in notes],minlength=4)} | err med {np.median(df):+.0f}ms within30 {np.mean(abs(df)<30):.0%} pitched {np.mean(~np.isnan(pit[keys])):.0%} {os.path.getsize(mp)/1e6:.1f}MB",flush=True)
-if __name__=='__main__': main(sys.argv[1],sys.argv[2],float(sys.argv[3]),*(float(x) for x in sys.argv[4:]))
+    subprocess.run(['ffmpeg','-v','error','-y']+pre+['-af',f'volume={g:.2f}dB,alimiter=limit=0.9:level=0,afade=t=out:st={durout-fd:.3f}:d={fd:.3f}','-ar','44100','-ac','2','-c:a','libmp3lame','-b:a','128k','-map_metadata','-1',SONGS+slug+'.mp3'],check=True)
+    nb=int(np.searchsorted(beats,end+.05))
+    while len(beats)<=nb+4: beats=np.r_[beats,2*beats[-1]-beats[-2]]
+    json.dump(dict(bpm=round(bpm if not live else 60/float(np.median(np.diff(beats[:nb]))),2),live=live,dur=round(durout,2),end=round(float(end),3),beats=beats[:nb+1].round(4).tolist()),open(WORK+slug+'.grid.json','w'))
+    print(slug,'nb',nb,'first %.2f'%beats[0],'dur %.0f'%durout,'sd %.4f'%np.diff(beats[:nb]).std(),flush=True)
+
+# --- the chart
+def build(k):
+    mp=SONGS+k+'.mp3';st=WORK+k+'.npz'
+    if not os.path.exists(st): separate(mp,st)
+    z=np.load(st);m,d,r=(z[q].astype(np.float32)/32768 for q in('mix','drums','rest'))
+    g=WORK+k+'.grid.json';j=json.load(open(g if os.path.exists(g) else SONGS+k+'.json'))        # an existing chart can be rebuilt from its own beats
+    B=np.array(j['beats']);live=np.diff(B).std()>.0015;bpm=j['bpm'];dur=j['dur'];fo=FORCE.get(k,{})
+    full=len(m)/SR;assert abs(full-dur)<.3 or full>dur-.3,(k,full,dur)
+    sh=0;M=fo.get('bar',4)
+    if not live:
+        for _ in range(4):
+            q=dev(m,d,B)[0]
+            if not np.isfinite(q) or abs(q)<.8 or abs(sh+q)>60: break
+            sh+=float(q);B=B+q/1000
+    one=fo.get('one',c.downbeat(B[:(len(B)-1)//M*M+1],r,d,M))
+    sp0=B[1]-B[0]
+    if one:
+        add=M-one
+        if B[0]-add*sp0>=0: B=np.r_[B[0]-sp0*np.arange(add,0,-1),B]
+        else: B=B[one:]
+    while B[0]<-.004: B=B[M:]
+    B[0]=max(0,B[0])
+    en_=np.sqrt(np.convolve(m**2,np.ones(2048)/2048,'same')+1e-12)[::512];ten=np.arange(len(en_))*512/SR;er=np.interp((B[:-1]+B[1:])/2,ten,en_)
+    # drop silent bars at either end, finish on a whole bar
+    thr=.05*np.percentile(er,90)
+    while len(B)>40 and er[:M].max()<thr: B=B[M:];er=er[M:]
+    nb=(len(B)-1)//M*M;rem=len(B)-1-nb
+    if rem>=2 and er[nb:].max()>.25*np.median(er):
+        while len(B)-1<nb+M: B=np.r_[B,2*B[-1]-B[-2]]
+        nb+=M
+    B=B[:nb+1]
+    while nb>40 and np.interp((B[nb-M:nb]+B[nb-M+1:nb+1])/2,ten,en_).max()<thr: nb-=M;B=B[:nb+1]
+    notes,info=c.analyse(m,d,r,B,live=live,dv=fo.get('dv'),M=M)
+    last=max(n[0]+n[2] for n in notes);cut=int(np.ceil((last+M)/M)*M)          # don't run on through a long fade with nothing to do
+    if cut<nb: nb=cut;B=B[:nb+1]
+    er=np.interp((B[:-1]+B[1:])/2,ten,en_);be=np.clip(er/np.percentile(er,95)*9,0,9).round().astype(int)
+    nbar=nb//M;eb=er.reshape(nbar,M).mean(1);e8=np.array([eb[i:i+8].mean() for i in range(max(1,nbar-8))]);pv=int(e8.argmax())
+    x=decode(mp,44100,1)[0];cum=np.cumsum(x[:44100*90].astype(float)**2)/44100;marks=[[float(round(q,4)),round(float(np.searchsorted(cum,q)/44100),4)] for q in cum[-1]*np.array([.05,.15,.3,.45,.6,.8])]
+    json.dump(dict(bpm=round(float(bpm),2),dur=dur,preview=round(float(B[pv*M]),2),beats=[round(float(b),4) for b in B],**({'bar':M} if M!=4 else {}),energy=''.join(map(str,be)),notes=notes,marks=marks),open(SONGS+k+'.json','w'),separators=(',',':'))
+    pi=info.pop('pitch');json.dump(dict(pitch=pi,**info,one=one,live=bool(live)),open(WORK+k+'.info','w'));sec=B[-1]-B[0]
+    print(f"{k:15s} {bpm:6.1f} {'live' if live else 'dawn'[:4]} one {one} shift {sh:+5.1f}ms dv{info['dv']} n/s {' '.join('%.2f'%(q/sec) for q in info['n'])} tune {info['mel']:.0%} holds {info['holds']} grp {info['groups']}/{info['units']} lanes {info['lanes']}",flush=True)
+
+if __name__=='__main__':
+    a=sys.argv[1:]
+    if a[:1]==['prepare']: prepare(a[1],a[2],float(a[3]),a[4]=='live')
+    elif a[:1]==['build']: [build(k) for k in a[1:]]
+    elif a[:1]==['tempo']: print(tempo(decode(a[1],SR,1)[0]))
+    else: print(__doc__)

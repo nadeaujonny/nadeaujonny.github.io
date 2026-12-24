@@ -1,6 +1,6 @@
 // Online leaderboard. Leave url empty and the game simply runs without one.
 // The key is Supabase's publishable key: it is meant to be public, and can only call the two functions in tools/leaderboard.sql.
-const BOARD = { url: '', key: '' };
+const BOARD = { url: 'https://zwdohcdxcoipxxbgmgnb.supabase.co', key: 'sb_publishable_7hF3L7fyuJPWXNvsD__4ew_jcbRG-rN' };
 
 // Runner names are dealt, never typed, so the board can't be used to write anything on the site.
 const FIRST = ['Quick', 'Sleepy', 'Mighty', 'Lucky', 'Sneaky', 'Dusty', 'Brave', 'Bouncy', 'Cosmic', 'Gentle', 'Rusty', 'Sunny', 'Turbo', 'Wobbly', 'Zippy', 'Grumpy', 'Lanky', 'Merry', 'Nimble', 'Quiet', 'Salty', 'Spicy', 'Stormy', 'Tiny'];

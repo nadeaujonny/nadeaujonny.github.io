@@ -117,7 +117,7 @@ const windowOf = n => n.win || (n.win = Math.min(HIT_MAX, Math.max(HIT_MIN, .42 
 
 // One quarter of a chart, cut on a four-bar line, so practice can go round and round it.
 function quarter(c, q) {
-  const n = c.beats.length - 1, cut = i => i === 4 ? n : Math.round(n * i / 4 / 16) * 16, a = cut(q - 1), b = cut(q);
+  const n = c.beats.length - 1, four = 4 * (c.bar || 4), cut = i => i === 4 ? n : Math.round(n * i / 4 / four) * four, a = cut(q - 1), b = cut(q);
   return { ...c, beats: c.beats.slice(a, b + 1), energy: c.energy.slice(a, b), notes: c.notes.filter(([t, , hold]) => t >= a - .1 && t + hold < b - .1).map(([t, ...rest]) => [Math.max(0, t - a), ...rest]) };
 }
 async function start() {
@@ -212,6 +212,8 @@ function draw(beat, dt) {
   const L = look(), dB = b => (b - beat) / L; g.lineJoin = 'round';
   // finish line and keys
   for (let r = 0; r < 2; r++) for (let i = 0; i < 24; i++) { slab(-2 + i / 6, -2 + (i + 1) / 6, r ? 0 : .026, r ? -.026 : 0, 0); g.fillStyle = (i + r) % 2 ? '#fff' : INK; g.fill(); }
+  if (state === 'playing') { const f = beat - Math.floor(beat), one = (Math.floor(beat) - LEAD) % (chart.bar || 4) === 0, a = Math.exp(-f * 5) * (one ? .95 : .5) * (CALM ? .4 : 1);   // the line beats with the song, hardest on one
+    if (a > .04) { g.globalAlpha = a; g.fillStyle = '#ffd02b'; for (const [q, r] of [[.026, .042], [-.042, -.026]]) { slab(-2.1, 2.1, r, q, 0); g.fill(); } g.globalAlpha = 1; } }
   for (let l = 0; l < 4; l++) {
     const on = held(l), f = Math.max(run.glow[l], on ? .55 : 0), bad = state === 'ending' && run.fallLane === l;
     if (f > .02 || bad) { ribbon(l, -.14, on ? .5 : .25, .5); g.globalAlpha = bad ? .85 : f * .5; g.fillStyle = bad ? INK : LANES[l]; g.fill(); g.globalAlpha = 1; }
@@ -261,7 +263,7 @@ function frame(ms) {
     const o = Math.round((!run.loop ? Math.min(1, p) : p % 1) * 200) / 2; if (o !== ovalAt) { ovalAt = o; $('ovalRun').style.strokeDasharray = o ? o + ' 200' : '0 200'; }
     if (run.wave != null) { run.wave += dt * 1.1; if (run.wave > 1.4) run.wave = null; }
   } else beat = idle += dt * (song.bpm || 120) / 60 * .5;
-  World.draw({ beat, look: L, mood, progress, dt, wave: run && run.wave });
+  World.draw({ beat, bar: chart && chart.bar, look: L, mood, progress, dt, wave: run && run.wave });
   draw(beat, dt); if (World.venue.snow && !lite) snow(dt);
   if (state === 'playing') { ema += (dt * 1000 - ema) * .05; slow = ema > 21 ? slow + dt : 0; if (slow > 1.5 && quality < 3) { quality++; slow = 0; ema = 16; layout(); } }
 }
@@ -299,7 +301,11 @@ function timing() {                                           // like a photo fi
   const o = run.offs, box = $('timing'); box.hidden = o.length < 8; if (box.hidden) return; const N = 31, bins = Array(N).fill(0); for (const v of o) bins[Math.max(0, Math.min(N - 1, Math.round(v / 10) + 15))]++;
   const top = Math.max(...bins), col = getComputedStyle(document.documentElement).getPropertyValue('--track'); $('timingPlot').innerHTML = bins.map((b, i) => `<rect x="${i * 300 / N + 1}" y="${50 - 46 * b / top}" width="${300 / N - 2}" height="${46 * b / top}" fill="${Math.abs(i - 15) <= 4 ? col : '#b9bacb'}"/>`).join('') + `<path d="M150 0V56" stroke="${INK}" stroke-width="1.5"/>`;
   const mid = [...o].sort((a, b) => a - b)[o.length >> 1], ms = Math.round(Math.abs(mid)); $('timingLine').textContent = ms < 8 ? 'Your taps are centred right on the beat.' : `You tap about ${ms} milliseconds ${mid > 0 ? 'late' : 'early'}. Early is left, late is right.`;
-  const fix = $('timingFix'); fix.hidden = !(o.length >= 40 && ms >= 20); if (!fix.hidden) { const to = Math.max(-150, Math.min(250, Math.round((sync + mid) / 5) * 5)); fix.textContent = 'Adjust the game to match'; fix.onclick = () => { sync = to; store.set('sync', sync); fix.hidden = true; $('timingLine').textContent = 'Done. The next run will line up with your taps.'; }; }
+  const fix = $('timingFix'), was = sync, to = Math.max(-150, Math.min(250, Math.round((sync + mid) / 5) * 5)), s = [...o].sort((x, y) => x - y), tight = s[Math.floor(o.length * .75)] - s[Math.floor(o.length * .25)] < 70;
+  const line = v => { sync = v; store.set('sync', v); }; fix.hidden = !(o.length >= 40 && ms >= 20); if (fix.hidden) return;
+  if (tight && store.get('sync', null) == null) {              // never set by hand: line the game up by itself, once, and say so
+    line(to); $('timingLine').textContent = `You tapped about ${ms} milliseconds ${mid > 0 ? 'late' : 'early'}, so the next run is shifted to match.`; fix.textContent = 'Put it back'; fix.onclick = () => { line(was); fix.hidden = true; $('timingLine').textContent = 'Back to how it was. You can change it in Settings.'; };
+  } else { fix.textContent = 'Adjust the game to match'; fix.onclick = () => { line(to); fix.hidden = true; $('timingLine').textContent = 'Done. The next run will line up with your taps.'; }; }
 }
 $('shareBtn').onclick = async () => { const perf = mode === 'perf', acc = Math.floor(1000 * run.hits / run.total) / 10, m = perf && medalFor(acc), url = 'https://nadeaujonny.github.io/track-master/?song=' + song.id;
   const text = perf ? `${isDaily() ? 'Today’s race: ' : ''}${acc}%${m ? ' and a ' + m + ' medal' : ''} on ${song.title} in Track Master (${diff}).` : `${run.hits} tiles without a miss on ${song.title} in Track Master (${diff}).`, b = $('shareBtn');

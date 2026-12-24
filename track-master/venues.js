@@ -1,4 +1,4 @@
-// Eight places to run. Colours are flat on purpose: think screen-printed sports poster, not neon.
+// Sixteen places to run. Colours are flat on purpose: think screen-printed sports poster, not neon.
 const VENUES = {
   sunday:  { track: '#c8402a', line: '#fff7ea', grass: ['#4c9a45', '#418a3d'], sky: ['#6fbfe3', '#d8efe6'], crowd: ['#ffffff', '#ffd02b', '#1e2a6b', '#e2513a'], dusk: [0, .25],  back: 'poplars' },
   harbour: { track: '#2466ad', line: '#ffffff', grass: ['#79ab4c', '#6b9c42'], sky: ['#f5bd4a', '#fbe8b4'], crowd: ['#ffffff', '#e2513a', '#173a6e', '#f7b733'], dusk: [0, .3],   back: 'cranes' },
@@ -12,4 +12,8 @@ const VENUES = {
   reef:    { track: '#1c4f86', line: '#f2fbff', grass: ['#e9d7a4', '#dfcb94'], sky: ['#0f86b5', '#8fdcdc'], crowd: ['#ffffff', '#ffd02b', '#144a78', '#ff7d5c'], dusk: [0, .15],  back: 'reef' },
   volcano: { track: '#34405e', line: '#fff6e0', grass: ['#3fa35c', '#379552'], sky: ['#ff9a5a', '#ffe3ab'], crowd: ['#fff6e0', '#ffc22e', '#1f3a4d', '#f0523a'], dusk: [0, .45],  back: 'volcano' },
   alpine:  { track: '#d24b2b', line: '#ffffff', grass: ['#eef3f5', '#dfe8ed'], sky: ['#7fa6cf', '#e9f0f4'], crowd: ['#c43a31', '#f2b632', '#264a7a', '#ffffff'], dusk: [0, .45],  back: 'alps', snow: true },
+  village: { track: '#a8323e', line: '#ffffff', grass: ['#f1f5f8', '#e2eaf0'], sky: ['#26406f', '#8fb3d6'], crowd: ['#c43a31', '#ffd02b', '#1f3a63', '#ffffff'], dusk: [.05, .3],  back: 'village', snow: true },
+  rink:    { track: '#8a3fa8', line: '#ffffff', grass: ['#2b2456', '#322a63'], sky: ['#21184a', '#6a3a94'], crowd: ['#ffffff', '#ffd02b', '#2b1c5c', '#ff7a4d'], dusk: [0, .12],  back: 'rink' },
+  parade:  { track: '#3b5fa8', line: '#fff7ea', grass: ['#8fb65a', '#82a94f'], sky: ['#79c3e0', '#f7efd8'], crowd: ['#fff7ea', '#ffd02b', '#1c3768', '#d8452f'], dusk: [0, .25],  back: 'parade' },
+  camp:    { track: '#a8552d', line: '#fff3cf', grass: ['#3d7a55', '#366e4c'], sky: ['#1f2f5c', '#d98a6a'], crowd: ['#fff3cf', '#f0b93a', '#1d3b52', '#e2583a'], dusk: [.05, .4],  back: 'camp' },
 };

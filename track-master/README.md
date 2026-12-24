@@ -4,10 +4,10 @@ A four-lane rhythm game set on a running track. Plain HTML, CSS and JavaScript w
 
 - `game.js`: timing, input, scoring, tiles, menus
 - `world.js`: the stadium, drawn by one WebGL fragment shader
-- `venues.js`: colours and scenery for the twelve stadiums
+- `venues.js`: colours and scenery for the sixteen stadiums
 - `songs.js`: the setlist
 - `songs/`: one MP3 and one chart per song
-- `tools/chart.py`: turns a recording into a chart (needs librosa, basic-pitch and ffmpeg)
-- `leaderboard.js`: the online leaderboard; off until it has a Supabase address and publishable key. The database is `tools/leaderboard.sql`
+- `tools/chart.py`: turns a recording into a chart: splits off the drums (`separate.py`), finds the tune, beat and bars, and writes tiles that follow them. `tools/bench.py` scores it on made-up songs where the right answer is known
+- `leaderboard.js`: the online leaderboard; on, backed by a free Supabase project (the publishable key in it is meant to be public). The database is `tools/leaderboard.sql`
 
 Play with F G H J or by tapping the lanes. Add `?auto` to the address to watch a bot play.
