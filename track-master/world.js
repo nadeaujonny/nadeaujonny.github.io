@@ -13,7 +13,7 @@ const World = (() => {
   const FRAG = `
 precision highp float;
 const float EYE=${EYE.toFixed(1)},RADIUS=${RADIUS.toFixed(1)},HALF=${HALF.toFixed(1)};
-uniform vec2 R,cam,dir; uniform float px,cx,hy,vy,lw,lpb,pos,beat,bg,lift,dusk,sun,wave,big;
+uniform vec2 R,cam,dir; uniform float px,cx,hy,vy,lw,lpb,pos,beat,bg,lift,dusk,sun,wave,big,bar;
 uniform vec3 cT,cL,cG1,cG2,cS1,cS2,cp[4];
 uniform sampler2D back,board,num;
 float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -41,8 +41,9 @@ void main(){
     vec3 t=cT*(1.+(hash(floor(vec2(u*90.,z*110.)))-.5)*.10*smoothstep(.3,.8,s));
     t*=1.-.05*step(.5,fract((u+4.)*.5));
     float ln=0.; for(int i=-2;i<=2;i++) ln=max(ln,band(u-float(i),.018,au));
-    ln=max(ln,.42*band(abs(fract(z/4.+.5)-.5)*4.,.03,az)*step(abs(da),lap*.3)*smoothstep(3.,.4,az));
-    float zz=mod(z,16.); if(zz>1.1&&zz<2.9&&abs(u)<2.){ vec2 q=vec2((u+2.)/4.,(zz-1.1)/1.8); ln=max(ln,texture2D(num,vec2(q.x,1.-q.y)).a*.85); }
+    ln=max(ln,.6*band(abs(fract((z-4.)/bar+.5)-.5)*bar,.034,az)*step(abs(da),lap*.3)*smoothstep(3.,.4,az));   // a line on every bar,
+    ln=max(ln,.2*band(abs(fract(z+.5)-.5),.016,az)*step(abs(da),lap*.3)*smoothstep(.9,.2,az));           // and a fainter one on every beat
+    float zz=mod(z-4.,bar*4.); if(zz>1.1&&zz<2.9&&abs(u)<2.){ vec2 q=vec2((u+2.)/4.,(zz-1.1)/1.8); ln=max(ln,texture2D(num,vec2(q.x,1.-q.y)).a*.85); }
     t=mix(t,cL,ln*mix(.55,1.,far));
     float curb=band(abs(u)-2.11,.05,au); t=mix(t,mix(cL,cp[2],step(.5,fract(z*.5))*smoothstep(1.6,.3,az)),curb);
     c=mix(c,t,on);
@@ -138,6 +139,23 @@ void main(){
     alps(c, v) { for (const [x, w, h, t] of [[-60, 420, 190, .45], [260, 380, 150, .3], [540, 460, 220, .4], [964, 420, 190, .45]]) { c.fillStyle = mix('#264a7a', v.sky[1], t); c.beginPath(); c.moveTo(x, 256); c.lineTo(x + w / 2, 256 - h); c.lineTo(x + w, 256); c.fill();
       c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x + w / 2, 256 - h); c.lineTo(x + w * .37, 256 - h * .74); c.lineTo(x + w * .44, 256 - h * .79); c.lineTo(x + w * .5, 256 - h * .68); c.lineTo(x + w * .57, 256 - h * .8); c.lineTo(x + w * .63, 256 - h * .74); c.fill(); }
       for (let i = 0; i < 30; i++) { c.fillStyle = i % 2 ? '#1f4a45' : '#2d5f55'; const x = i * 35, h = 38 + i * 17 % 26; c.beginPath(); c.moveTo(x, 256); c.lineTo(x + 14, 256 - h); c.lineTo(x + 28, 256); c.fill(); } },
+    village(c, v) { c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(0, 256); for (let x = 0; x <= 1024; x += 8) c.lineTo(x, 196 - 26 * Math.sin(x / 1024 * Math.PI * 4 + 1)); c.lineTo(1024, 256); c.fill();
+      const tree = (x, h) => { c.fillStyle = '#7a4a2b'; c.fillRect(x - 5, 244, 10, 12); for (let i = 0; i < 3; i++) { c.fillStyle = i % 2 ? '#1f6b4c' : '#185a40'; const y = 246 - i * h * .25, w = h * (.36 - i * .08); c.beginPath(); c.moveTo(x - w, y); c.lineTo(x, y - h * .46); c.lineTo(x + w, y); c.fill(); } };
+      [[60, 120], [236, 90], [452, 140], [650, 96], [806, 128], [968, 100]].forEach(t => tree(...t));
+      [[96, 104, 74, '#c43a31'], [300, 110, 92, '#e8a13a'], [500, 100, 70, '#2f6f9f'], [690, 84, 98, '#8d2f4c'], [850, 92, 72, '#d2603a']].forEach(([x, w, h, q], i) => { c.fillStyle = q; c.fillRect(x, 256 - h, w, h); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x - 12, 258 - h); c.lineTo(x + w / 2, 256 - h - 46); c.lineTo(x + w + 12, 258 - h); c.fill(); c.fillStyle = mix(q, '#000000', .35); c.beginPath(); c.moveTo(x + 4, 258 - h); c.lineTo(x + w / 2, 256 - h - 32); c.lineTo(x + w - 4, 258 - h); c.fill();
+        c.fillStyle = '#ffd97a'; for (let k = 0; k < 3; k++) for (let r = 0; r < Math.floor(h / 36); r++) c.fillRect(x + w * (.14 + k * .28), 266 - h + r * 32, w * .16, 19); });
+      const L = ['#e2513a', '#ffd02b', '#3dbbff', '#5cb56b']; for (let s = 0; s < 4; s++) { const x0 = s * 256, x1 = x0 + 256; c.strokeStyle = '#264a7a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, 70); c.quadraticCurveTo(x0 + 128, 128, x1, 70); c.stroke(); for (let i = 0; i < 9; i++) { const t = (i + .5) / 9; c.fillStyle = L[i % 4]; c.beginPath(); c.arc(x0 + 256 * t, 70 + 116 * t * (1 - t) + 7, 6, 0, 7); c.fill(); } c.fillStyle = '#264a7a'; c.fillRect(x0 - 3, 64, 6, 192); } },
+    rink(c) { c.fillStyle = '#3a1f66'; for (let i = 0; i < 16; i++) { c.beginPath(); c.moveTo(i * 64, 256); c.lineTo(i * 64, 92 + (i % 2) * 26); c.lineTo(i * 64 + 64, 92 + (i % 2) * 26); c.lineTo(i * 64 + 64, 256); c.fill(); }
+      const R = ['#ffd02b', '#ff7ab8', '#3dc7d9', '#ff7a4d']; for (const X of [256, 768]) { c.globalAlpha = .26; for (let i = 0; i < 8; i++) { const a = Math.PI * (.08 + i * .12); c.fillStyle = R[i % 4]; c.beginPath(); c.moveTo(X, 70); c.lineTo(X + 420 * Math.cos(a), 70 + 420 * Math.sin(a)); c.lineTo(X + 420 * Math.cos(a + .13), 70 + 420 * Math.sin(a + .13)); c.fill(); } c.globalAlpha = 1;
+        c.fillStyle = '#17183b'; c.fillRect(X - 2, 0, 4, 30); c.fillStyle = '#e9e6f7'; c.beginPath(); c.arc(X, 70, 46, 0, 7); c.fill(); c.save(); c.clip(); for (let y = 0; y < 8; y++) for (let x = 0; x < 9; x++) { c.fillStyle = ['#b9b2dd', '#ffffff', '#8f86c4', '#ffd9ec', '#cfeef2'][(x * 3 + y * 7 + (X > 500 ? 2 : 0)) % 5]; c.fillRect(X - 48 + x * 11, 23 + y * 12, 9.5, 10.5); } c.restore(); c.strokeStyle = '#17183b'; c.lineWidth = 4; c.beginPath(); c.arc(X, 70, 46, 0, 7); c.stroke(); }
+      const star = (x, y, r, q) => { c.fillStyle = q; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .45 : r; c.lineTo(x + k * Math.cos(a), y + k * Math.sin(a)); } c.fill(); }; [[60, 150, 26], [430, 176, 20], [520, 132, 28], [610, 182, 18], [948, 160, 26], [130, 206, 16], [890, 214, 15]].forEach(([x, y, r], i) => star(x, y, r, R[i % 4])); },
+    parade(c, v) { [['#d9654a', 150], ['#f0dcb4', 118], ['#4f86a8', 164], ['#e9a94b', 132], ['#a9484f', 154], ['#f4ead2', 112], ['#5a9a78', 146], ['#c98352', 126]].forEach(([q, h], i) => { const x = i * 128, y = 256 - h, k = mix(q, '#17183b', .45); c.fillStyle = q; c.fillRect(x, y, 128, h); c.fillStyle = k; c.fillRect(x - 3, y - 9, 134, 12); c.fillRect(x + 126, y, 3, h);
+        for (let r = 0; r < Math.floor((h - 44) / 44); r++) for (let w = 0; w < 3; w++) { c.fillStyle = k; c.fillRect(x + 16 + w * 36, y + 16 + r * 44, 22, 28); c.fillStyle = '#fdf3d3'; c.fillRect(x + 19 + w * 36, y + 19 + r * 44, 16, 10); }
+        for (let s = 0; s < 8; s++) { c.fillStyle = s % 2 ? '#fff7ea' : i % 2 ? '#1e4d8c' : '#c8402a'; c.fillRect(x + 8 + s * 14, 214, 14, 16); c.beginPath(); c.arc(x + 15 + s * 14, 230, 7, 0, Math.PI); c.fill(); } });
+      for (let s = 0; s < 4; s++) { const x0 = s * 256; c.strokeStyle = '#17183b'; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, 52); c.quadraticCurveTo(x0 + 128, 118, x0 + 256, 52); c.stroke(); for (let i = 0; i < 10; i++) { const t = (i + .5) / 10, x = x0 + 256 * t, y = 52 + 132 * t * (1 - t); c.fillStyle = ['#c8402a', '#fff7ea', '#1e4d8c'][i % 3]; c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineTo(x, y + 21); c.fill(); } } },
+    camp(c, v) { c.fillStyle = '#fff3cf'; for (let i = 0; i < 46; i++) c.fillRect(i * 173 % 1024, i * 47 % 120, 2 + i % 2, 2 + i % 2); for (let k = 0; k < 2; k++) for (let i = 0; i < 20; i++) { const x = i * 52 + k * 25, h = (k ? 78 : 128) + i * 37 % 46; c.fillStyle = k ? '#173f43' : mix('#245a5a', v.sky[1], .3); for (let q = 0; q < 3; q++) { c.beginPath(); c.moveTo(x - h * (.27 - q * .06), 256 - q * h * .27); c.lineTo(x, 256 - h * (.5 + q * .25)); c.lineTo(x + h * (.27 - q * .06), 256 - q * h * .27); c.fill(); } }
+      for (const [x, s, q] of [[170, 1, '#e8703a'], [430, .8, '#f0b93a'], [700, 1.05, '#3f9fb0'], [930, .82, '#d9534f']]) { c.fillStyle = q; c.beginPath(); c.moveTo(x - 74 * s, 256); c.lineTo(x, 256 - 88 * s); c.lineTo(x + 74 * s, 256); c.fill(); c.fillStyle = mix(q, '#17183b', .5); c.beginPath(); c.moveTo(x - 22 * s, 256); c.lineTo(x, 256 - 88 * s); c.lineTo(x + 22 * s, 256); c.fill(); c.fillStyle = '#ffe6a0'; c.beginPath(); c.moveTo(x - 9 * s, 256); c.lineTo(x, 256 - 44 * s); c.lineTo(x + 9 * s, 256); c.fill(); }
+      for (const x of [300, 815]) { c.fillStyle = '#6b3d22'; c.fillRect(x - 32, 247, 64, 9); for (const [r, q] of [[27, '#f0523a'], [18, '#ffa22e'], [9, '#ffe27a']]) { c.fillStyle = q; c.beginPath(); c.moveTo(x - r, 246); c.quadraticCurveTo(x - r, 246 - r * 1.3, x, 246 - r * 2.7); c.quadraticCurveTo(x + r, 246 - r * 1.3, x + r, 246); c.fill(); } } },
   };
   function paintBack(v) { const c = canvas(1024, 256), g = c.getContext('2d'); SCENES[v.back](g, v); return c; }
 
@@ -194,14 +212,14 @@ void main(){
     const [x, y] = plan(u, cam.at + d * DEPTH * EYE), dx = x - cam.x, dy = y - cam.y, side = dx * cam.c + dy * cam.s, ahead = Math.max(-EYE * .8, dy * cam.c - dx * cam.s), s = EYE / (EYE + ahead);
     return [view.cx + side * view.lane * s, view.vanY + (view.hitY - view.vanY) * s, s];
   }
-  function draw({ beat, look, mood, progress, dt, wave }) {
+  function draw({ beat, bar, look, mood, progress, dt, wave }) {
     crowd += (mood - crowd) * Math.min(1, dt * 3);
     const perBeat = DEPTH * EYE / look; cam.at = beat * perBeat + 4;
     let h = 0; for (let i = -4; i <= 4; i++) h += heading(cam.at + i) / 9;          // lean into the turn a stride early
     [cam.x, cam.y] = plan(0, cam.at); cam.c = Math.cos(h); cam.s = Math.sin(h);
     if (!gl) return;
     const u = (n, v) => gl.uniform1f(uni(n), v), d = cur.dusk;
-    gl.uniform2f(uni('cam'), cam.x, cam.y); gl.uniform2f(uni('dir'), cam.c, cam.s); u('pos', ((cam.at % LAP) + LAP) % LAP); u('lpb', perBeat);
+    gl.uniform2f(uni('cam'), cam.x, cam.y); gl.uniform2f(uni('dir'), cam.c, cam.s); u('pos', ((cam.at % LAP) + LAP) % LAP); u('lpb', perBeat); u('bar', bar || 4);
     u('beat', beat % 1024); u('bg', -h * EYE * view.lane); u('lift', crowd); u('dusk', d[0] + (d[1] - d[0]) * progress); u('sun', progress); u('wave', wave == null ? -9 : wave);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

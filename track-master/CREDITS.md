@@ -1,6 +1,6 @@
 # Music credits
 
-All 60 recordings are CC0 (no rights reserved) or in the public domain. None were made for this game. Songs over about two and a half minutes are faded out early, and levels are evened out; nothing else is changed.
+All 95 recordings are CC0 (no rights reserved) or in the public domain. None were made for this game. Songs over about two and a half minutes are faded out early, and levels are evened out; nothing else is changed.
 
 | Songs | Artist | Source | Licence |
 |---|---|---|---|
@@ -49,5 +49,31 @@ All 60 recordings are CC0 (no rights reserved) or in the public domain. None wer
 | The Toreador Song ("Votre toast", from Carmen) | US Air Force Band, Singing Sergeants | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%22Votre_Toast%22_from_Carmen_-_Singing_Sergeants_-_United_States_Air_Force_Band.mp3) | Public domain |
 | Swing Low | US Air Force Academy Band, Wild Blue Country | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Swing_Low_-_Wild_Blue_Country_-_United_States_Air_Force_Academy_Band.mp3) | Public domain |
 | Thunder and Blazes | US Marine Band | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%22Thunder_and_Blazes%22_performed_by_the_United_States_Marine_Band.opus) | Public domain |
+| Snowboard Rock, Hyper Jingle Bells, Carol of the Internet | Loyalty Freak Music | [Holiday Season Songs](https://archive.org/details/loyalty-freak-music-holiday-season-songs) | CC0 |
+| Carol of the Bells | US Air Force Heritage of America Band | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Carol_of_the_Bells,_Ukrainian_-_Concert_Band_-_United_States_Air_Force_Heritage_of_America_Band.mp3) | Public domain |
+| Parade of the Wooden Soldiers | US Air Force Band of Mid-America | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Parade_of_the_Wooden_Soldiers_-_Concert_Band_-_United_States_Air_Force_Band_of_Mid-America.mp3) | Public domain |
+| Super Metal | Loyalty Freak Music | [Hyper Metal](https://archive.org/details/LoyaltyFreakMusicHYPERMETAL2017122060804395) | CC0 |
+| Pogo Spot of the Pride | Loyalty Freak Music | [You Heard It Somewhere](https://archive.org/details/loyalty-freak-music-you-heard-it-somewhere) | CC0 |
+| Roller Fever, I’m on Fire, Can’t Stop My Feet! | Loyalty Freak Music | [Roller Disco Dance Dance](https://archive.org/details/LoyaltyFreakMusic-ROLLERDISCODANCEDANCE) | CC0 |
+| Danse Danse Dinosaure, Youpi Puppy Cross! | Loyalty Freak Music | [Best Of 4 4 Kodek](https://archive.org/details/loyalty-freak-music-best-of-4-4-kodek) | CC0 |
+| Halloween Ghost Party | Loyalty Freak Music | [Witchy, Batty, Spooky, Halloween in September](https://archive.org/details/LoyaltyFreakMusic-WitchyBattySpookyHalloweenInSeptember) | CC0 |
+| Hug Convoy, Yippee! | Loyalty Freak Music | [Positive Attitude](https://archive.org/details/LoyaltyFreakMusicPOSITIVEATTITUDE20170920175908839) | CC0 |
+| Beach, Shoepop | Loyalty Freak Music | [Melodies with a Beat](https://archive.org/details/LoyaltyFreakMusicMELODIESWITHABEAT2018030251947223) | CC0 |
+| Sunglasses | Loyalty Freak Music | [Instrumental R&B Beats to Sing or Rap On](https://archive.org/details/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON) | CC0 |
+| Tonight, We Feast!, Fight for Your Life | Komiku | [The Adventure Goes On, vol. 1](https://archive.org/details/komiku-the-adventure-goes-on-vol.-1) | CC0 |
+| The Mini Game | Komiku | [The Adventure Goes On, vol. 2](https://archive.org/details/komiku-the-adventure-goes-on-vol.-2) | CC0 |
+| Run Against the Universe, The Challenge | Komiku | [Poupi's Incredible Adventures](https://archive.org/details/Komiku-Poupis_incredible_adventures) | CC0 |
+| The Liberty Bell | US Marine Band | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sousa's_%22The_Liberty_Bell%22_-_United_States_Marine_Band_(2017).mp3) | Public domain |
+| The Washington Post | US Marine Band | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sousa's_%22The_Washington_Post%22_-_United_States_Marine_Band_(2017).mp3) | Public domain |
+| Anchors Aweigh | US Naval Academy Band | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%22Anchors_Aweigh%22_by_the_US_Naval_Academy_Band.mp3) | Public domain |
+| When Johnny Comes Marching Home | West Point Band | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:When_Johnny_Comes_Marching_Home_-_USMA_Band.ogg) | Public domain |
+| Johnny Comes Marching Home, on Drums | US Air Force Band percussion | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:When_Johnny_Comes_Marching_Home_-_Percussion_-_United_States_Air_Force_Band.opus) | Public domain |
+| Garryowen | US Army Strings | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:U.S._Army_Band_-_Garryowen.ogg) | Public domain |
+| The Circus Bee | US Air Force Heritage of America Band | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Circus_Bee_-_Concert_Band_-_United_States_Air_Force_Heritage_of_America_Band.mp3) | Public domain |
+| The Melody Shop | US Air Force Heritage of America Band | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Melody_Shop_-_Concert_Band_-_United_States_Air_Force_Heritage_of_America_Band.mp3) | Public domain |
+| Carmen Prelude | Musopen Symphony | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Carmen_-_Prelude_to_Act_1.ogg) | CC0 |
+| Canon | US Air Force Strolling Strings | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Canon_(2004)_-_Strolling_Strings_-_United_States_Air_Force_Band.mp3) | Public domain |
+| Tarantella | US Air Force Strings | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tarantella_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3) | Public domain |
+| Sunflower Slow Drag | US Marine Band | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%22Sunflower_Slow_Drag%22_performed_by_the_United_States_Marine_Band_in_May_1994.mp3) | Public domain |
 
 The applause is [Slow starting applause](https://commons.wikimedia.org/wiki/File:Slow_starting_applause.ogg) by stephan, public domain. The typeface is Archivo by Omnibus-Type, under the SIL Open Font License (fonts/OFL.txt).
