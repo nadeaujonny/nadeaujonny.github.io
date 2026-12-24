@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 153 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 147 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 153 episodes so far, from what a computer is up to washing machines and dryers.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 147 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (153 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. Episodes 1 to 153 are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (147 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 147 episodes are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -2120,22 +2120,6 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 132: City water systems</strong> · 41 min</summary>
-
-  <div>
-  <p>Maya and Theo follow water from the river to the tap and back: the scale of public water supply, coagulation, flocculation, settling and filtration, jar tests and coagulant dosing worked out, filter backwash sequences and turbidity limits, the Milwaukee Cryptosporidium outbreak, chlorine dosing and disinfection byproducts, C T and the baffle factor worked out, feedforward and feedback dosing with a delayed analyzer, chlorine decay and water age, chloramine and nitrification, pressure zones, pumps and tanks, pump power and energy-aware pump scheduling, the pump affinity laws, water hammer and the Joukowsky equation, telemetry, Modbus and DNP3, historians and swinging door compression, failing safe when the radio drops, seawater reverse osmosis and membrane fouling, hydraulic models with EPANET, Hazen-Williams head loss worked out, the Hardy Cross method and the global gradient algorithm, extended period simulation and calibration, demand forecasting, non-revenue water, district metered areas and minimum night flow worked out, acoustic leak correlation worked out, satellite and smart meter leak detection, online water quality sensors and event detection, corrosion control and lead, wastewater lift stations and aeration control, combined sewer overflows, cyberattacks on water systems and how utilities defend them, and one main break traced through a summer evening.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep132-city-water-systems.mp3"></audio>
-  <p><a href="episodes/ep132-city-water-systems.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Finding a leak at three in the morning</span><audio controls preload="none" src="clips/ep132-clip1-finding-a-leak-at-three-in-the-morning.mp3"></audio></li>
-    <li><span>How long chlorine needs</span><audio controls preload="none" src="clips/ep132-clip2-how-long-chlorine-needs.mp3"></audio></li>
-    <li><span>Why pumps start slowly</span><audio controls preload="none" src="clips/ep132-clip3-why-pumps-start-slowly.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
   <summary><strong>Episode 133: Shipping containers and ports</strong> · 40 min</summary>
 
   <div>
@@ -2180,22 +2164,6 @@ stack:
     <li><span>A decade on one battery</span><audio controls preload="none" src="clips/ep135-clip1-a-decade-on-one-battery.mp3"></audio></li>
     <li><span>The math before a meal</span><audio controls preload="none" src="clips/ep135-clip2-the-math-before-a-meal.mp3"></audio></li>
     <li><span>A false low at three in the morning</span><audio controls preload="none" src="clips/ep135-clip3-a-false-low-at-three-in-the-morning.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 136: Wind and solar farms</strong> · 53 min</summary>
-
-  <div>
-  <p>Maya and Theo go inside wind and solar farms: the power in the wind and the Betz limit worked out, the cube law, power curve regions, tip speed ratio and the torque law that finds the best rotor speed without measuring the wind, gain scheduled pitch control above rated, tower damping, individual pitch control and the Coleman transform, nacelle lidar, yaw control and cable unwinding, generators and converters, the safety chain, IEC 61400, condition monitoring by bearing frequencies, curtailment for bats, shadow flicker and the grid, wake losses worked out with the Jensen model, wake steering with Gaussian wake models and FLORIS, solar cell curves and temperature, perturb and observe and incremental conductance, shade and bypass diodes, anti islanding and IEEE 1547, trackers and backtracking, clipping and DC to AC ratios, probabilistic forecasts and the pinball loss, sky camera nowcasting, battery management and state of charge, arbitrage worked out, frequency response, and one illustrated afternoon at a hybrid plant.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep136-wind-and-solar-farms.mp3"></audio>
-  <p><a href="episodes/ep136-wind-and-solar-farms.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>How a turbine finds its best speed</span><audio controls preload="none" src="clips/ep136-clip1-how-a-turbine-finds-its-best-speed.mp3"></audio></li>
-    <li><span>Turbines steal wind from each other</span><audio controls preload="none" src="clips/ep136-clip2-turbines-steal-wind-from-each-other.mp3"></audio></li>
-    <li><span>Why solar farms cap noon on purpose</span><audio controls preload="none" src="clips/ep136-clip3-why-solar-farms-cap-noon-on-purpose.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -2312,38 +2280,6 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 144: The International Space Station</strong> · 63 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software of the International Space Station: two linked segments and their control centers, tiers of redundant command and control computers built around 386 class processors, MIL-STD-1553 data buses, Ada flight software and crew laptops, the Russian segment&#x27;s voting computers and the 2007 computer failure, control moment gyroscopes and momentum, torque equilibrium attitude, the zero propellant maneuver, orbit decay and reboosts, conjunction screening and collision probability, debris avoidance maneuvers and shielding, solar array tracking and the damaged rotary joint, battery replacement, ammonia and water cooling loops, oxygen from electrolysis worked out, the Sabatier reactor, zeolite carbon dioxide removal, water recovery reaching about 98 percent, leak detection math worked out, exercise and vibration isolation, radiation monitoring, remote guided ultrasound, approach ellipsoids and keep out spheres, automated docking with Kurs and Crew Dragon, berthing with Canadarm2, Dextre and Astrobee, relay satellite communications, crew timelines, updating software without turning anything off, the three defined emergencies, spacesuit computers and the SAFER jet pack, the station network and remote desktop internet, science racks, the planned deorbit, and one illustrated day aboard.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep144-the-international-space-station.mp3"></audio>
-  <p><a href="episodes/ep144-the-international-space-station.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Turning a space station without fuel</span><audio controls preload="none" src="clips/ep144-clip1-turning-a-space-station-without-fuel.mp3"></audio></li>
-    <li><span>Breathing air made from water</span><audio controls preload="none" src="clips/ep144-clip2-breathing-air-made-from-water.mp3"></audio></li>
-    <li><span>Dodging space junk by a few seconds</span><audio controls preload="none" src="clips/ep144-clip3-dodging-space-junk-by-a-few-seconds.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 145: Cruise ships</strong> · 58 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software of cruise ships: the safety convention, flag states and classification societies, cyber rules for new ships from 2024, segregated bridge, machinery and hotel networks, electronic chart systems with vector charts, safety contours, route checks and look ahead alarms, chart updates and the coming S-101 format, track control autopilots, radar target tracking with Kalman filters, a closest point of approach worked out, the collision regulations and trial maneuvers, automatic identification transponders and their time slots, diesel electric power plants, a generator trip and load shedding worked out, emergency generators and blackout recovery, the Viking Sky incident, pods and thrust allocation, dynamic positioning and wind force worked out, metacentric height and a heel angle worked out, loading computers and damage stability, fin stabilizers and anti heeling, fire zones, addressable detection and water mist, watertight doors, safe return to port, voyage data recorders and bridge watch alarms, embarkation and persons on board counts, cashless folios, wearable tokens and indoor location, provisioning, electronic muster, evacuation simulation, man overboard detection, satellite internet from geostationary to low orbit with the latency worked out, bonding and caching, speed and fuel worked out, weather routing, emission control areas, scrubbers, liquefied natural gas, shore power, carbon intensity ratings, and one night at sea traced.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep145-cruise-ships.mp3"></audio>
-  <p><a href="episodes/ep145-cruise-ships.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Will that ship hit us?</span><audio controls preload="none" src="clips/ep145-clip1-will-that-ship-hit-us.mp3"></audio></li>
-    <li><span>When every engine protects itself</span><audio controls preload="none" src="clips/ep145-clip2-when-every-engine-protects-itself.mp3"></audio></li>
-    <li><span>Why ship internet used to be so slow</span><audio controls preload="none" src="clips/ep145-clip3-why-ship-internet-used-to-be-so-slow.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
   <summary><strong>Episode 146: Subway turnstiles and transit fare cards</strong> · 64 min</summary>
 
   <div>
@@ -2372,22 +2308,6 @@ stack:
     <li><span>Sorting a mail route with radix sort</span><audio controls preload="none" src="clips/ep147-clip1-sorting-a-mail-route-with-radix-sort.mp3"></audio></li>
     <li><span>How a machine reads handwriting</span><audio controls preload="none" src="clips/ep147-clip2-how-a-machine-reads-handwriting.mp3"></audio></li>
     <li><span>The letter and its answer travel separately</span><audio controls preload="none" src="clips/ep147-clip3-the-letter-and-its-answer-travel-separately.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 148: Fast food kitchens and the drive thru</strong> · 60 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software of fast food: the point of sale and every order channel, centrally managed menus and dayparts, drive thru timing with inductive loops and cameras, Little&#x27;s law applied to the lane, crew headsets and the audio base station, dual lanes and merge sequencing with car photos, mobile orders released by geofence, delivery throttling, demand forecasts in fifteen minute buckets, the newsvendor problem worked out with a Poisson model, real time forecast updates and waste logs, holding cabinets and food safety logging, fryers that compensate cook time for the temperature drop, oil quality sensors measuring total polar materials, clamshell grills and recipe data pushed to equipment, the soft serve machine&#x27;s heat treatment cycle and the 2024 repair exemption, connected equipment, network segmentation and staged software rollouts, voice ordering pipelines and the public trials, fairness across accents, digital menu boards driven by weather and lane length, kiosks, loyalty and pricing, labor standards turned into staffing worked out, shift scheduling and predictable scheduling laws, kitchen robots, and one lunch rush traced.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep148-fast-food-kitchens-and-the-drive-thru.mp3"></audio>
-  <p><a href="episodes/ep148-fast-food-kitchens-and-the-drive-thru.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>How many fillets to cook before anyone orders</span><audio controls preload="none" src="clips/ep148-clip1-how-many-fillets-to-cook-before-anyone-orders.mp3"></audio></li>
-    <li><span>&quot;Two lanes, one window, the right bag&quot;</span><audio controls preload="none" src="clips/ep148-clip2-two-lanes-one-window-the-right-bag.mp3"></audio></li>
-    <li><span>Why the soft serve machine is always down</span><audio controls preload="none" src="clips/ep148-clip3-why-the-soft-serve-machine-is-always-down.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -2452,22 +2372,6 @@ stack:
     <li><span>How a machine knows your quarter is real</span><audio controls preload="none" src="clips/ep152-clip1-how-a-machine-knows-your-quarter-is-real.mp3"></audio></li>
     <li><span>The beams that catch a falling snack</span><audio controls preload="none" src="clips/ep152-clip2-the-beams-that-catch-a-falling-snack.mp3"></audio></li>
     <li><span>How a smart fridge knows what you took</span><audio controls preload="none" src="clips/ep152-clip3-how-a-smart-fridge-knows-what-you-took.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 153: Washing machines and dryers</strong> · 41 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the computers inside washing machines and dryers: brushless motors with field oriented control and layered control loops, weighing the load by measuring torque while spinning up and the inertia worked out, sensing absorption from the water fill, pressure sensors that read water level and the pressure of ten centimeters worked out, heating energy worked out for forty and sixty degrees, the Sinner circle and why eco programs run long, tumble patterns and the speed where clothes stick to the drum worked out, programs as state machines and why the time estimate jumps, steam generators, detergent drawers and siphons, automatic dosing by pump strokes, turbidity sensors that decide on extra rinses, detecting foam from measurements that disagree, unbalanced loads and the forces at ninety and fourteen hundred revolutions per minute worked out, finding the heavy side from speed ripple, redistribution and capped spins, resonance, the spin&#x27;s acceleration and remaining moisture worked out, drain pumps and suspension, door locks, power failures, leak trays and burst hose valves, error codes and child locks, the latent heat floor for drying worked out, vented dryers, moisture sensing bars, cool down and thermal fuses, condenser and heat pump dryers and coefficient of performance worked out, energy label test procedures, connected appliances and demand response, and one load of towels and jeans traced through both machines.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep153-washing-machines-and-dryers.mp3"></audio>
-  <p><a href="episodes/ep153-washing-machines-and-dryers.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Weighing laundry without a scale</span><audio controls preload="none" src="clips/ep153-clip1-weighing-laundry-without-a-scale.mp3"></audio></li>
-    <li><span>Why your washer refuses to spin fast</span><audio controls preload="none" src="clips/ep153-clip2-why-your-washer-refuses-to-spin-fast.mp3"></audio></li>
-    <li><span>The cheapest way to dry clothes</span><audio controls preload="none" src="clips/ep153-clip3-the-cheapest-way-to-dry-clothes.mp3"></audio></li>
   </ul>
   </div>
 </details>
