@@ -1624,7 +1624,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 101: Charging electric cars</strong> · 41 min</summary>
+  <summary><strong>Episode 101: Charging electric cars</strong> · 60 min</summary>
 
   <div>
   <p>Before a single watt flows, your car and the charger have a conversation. Maya and Theo take apart electric car charging: AC and DC charging and where the converter sits, the plugs from J1772 and CCS to NACS, the control pilot square wave and its duty cycle rule, the digital conversation behind fast charging with its cable check and precharge, why charging slows near full, 400 and 800 volt systems worked with cable heat, how the battery computer estimates charge, how batteries wear and the square root aging rule, plug and charge with certificates, OCPP and why a green dot in an app can be wrong, uptime math, roaming and an idle fee bill worked to the cent, sharing power across a site and demand charges, home charging by time of day, what a neighborhood transformer sees, security, how the car predicts energy use from drag, tires and hills, and one road trip charge traced from planning to bill.</p>
@@ -1640,7 +1640,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 102: Live sports</strong> · 39 min</summary>
+  <summary><strong>Episode 102: Live sports</strong> · 58 min</summary>
 
   <div>
   <p>Your phone buzzes, your neighbors cheer, and half a minute later your stream shows the goal. Maya and Theo take apart live sports: the production truck and the vision switcher, SDI and SMPTE 2110, precision time and the 59.94 frame rate, drop frame timecode, replay servers and slow motion worked frame by frame, the yellow first down line, player tracking and a speed worked from positions, Hawk-Eye, contribution links and remote production, why streams lag worked as a delay budget, Low Latency HLS, adaptive quality ladders, sixty five million concurrent streams worked in terabits, server side ad insertion with SCTE-35, blackouts, betting data feeds and the vig worked from minus 110 odds, A/B watermarking against pirate streams, stadium video boards and Wi-Fi, the official clock feed, automatic highlights, semi-automated offside, audio sync and live captions, the Heidi Game, and one goal traced from the net to every screen.</p>
@@ -1656,7 +1656,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 103: Filing taxes online</strong> · 39 min</summary>
+  <summary><strong>Episode 103: Filing taxes online</strong> · 57 min</summary>
 
   <div>
   <p>Well over a hundred fifty million individual returns reach the IRS each year, and most arrive electronically. Maya and Theo take apart filing taxes online in the US: how payroll software withholds from each paycheck, W-2s and 1099s, tax software as an interview over a graph of rules, the 2024 brackets worked to the dollar and the raise myth, the tax table&#x27;s midpoint rule, standard versus itemized deductions, credit phase outs, stock basis and wash sales, estimated tax and the safe harbor, Modernized e-File and business rule rejections, signing with a PIN and the identity protection PIN, the Individual Master File, refund fraud filters worked with base rates, the matching program and CP2000 notices, audit selection, amended returns, Free File and Direct File, state returns, payroll reconciliation, scams, and one return traced from the first question to the refund. This episode explains how the systems work and is not tax advice.</p>
@@ -1672,7 +1672,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 104: How votes are counted</strong> · 38 min</summary>
+  <summary><strong>Episode 104: How votes are counted</strong> · 57 min</summary>
 
   <div>
   <p>Maya and Theo take apart how votes are counted in the US: why lever machines and punch cards gave way to paper after the Help America Vote Act, ballot design and ballot styles, how a scanner finds timing marks and measures each oval, overvotes and undervotes, ballot marking devices, mail ballots with signature matching and curing, statewide voter lists and why the birthday problem makes name and birthday matching unreliable, provisional ballots and same day registration, electronic poll books that sync between sites, air gapped tabulation, the math behind election night calls, federal voting system guidelines and logic and accuracy testing, election security in layers, risk limiting audits worked with real numbers, comparison audits, military and overseas ballots, keeping results websites up, the canvass and certification, recounts, ranked choice counting, accessible voting, and one ballot traced from the pen to the audit. This episode explains how the systems work, stays neutral, and describes common patterns, since rules differ between states and counties.</p>
@@ -1688,7 +1688,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 105: Smartwatches and fitness trackers</strong> · 38 min</summary>
+  <summary><strong>Episode 105: Smartwatches and fitness trackers</strong> · 57 min</summary>
 
   <div>
   <p>Maya and Theo take apart smartwatches and fitness trackers: what&#x27;s inside, a power budget worked down to about 24 milliwatts, the low power sensor hub and always on screens, counting steps from accelerometer peaks, measuring your pulse with green light and a signal that changes by about one percent, keeping your running cadence from being counted as your heart rate, heart rate variability worked by hand, sleep tracking versus a lab sleep study, blood oxygen and the ratio of ratios, the single lead ECG, fall and crash detection, GPS on the wrist and why distance comes out short or long, calorie and VO2 max estimates and how accurate they are, heart rate zones and training load, syncing over Bluetooth, notifications and watch apps, paying with your watch, privacy and the 2018 Strava heat map, how regulators decide what&#x27;s a medical device, and one morning run traced from wake up to sync. This episode explains how the technology works and is not medical advice.</p>
@@ -1704,7 +1704,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 106: Wikipedia</strong> · 40 min</summary>
+  <summary><strong>Episode 106: Wikipedia</strong> · 59 min</summary>
 
   <div>
   <p>Maya and Theo take apart Wikipedia: how a website anyone can edit is built on MediaWiki, how every revision of every page is stored forever, wikitext, templates and the parser cache, saving an edit and three way merges for edit conflicts, how a difference view is computed, caching worked out for billions of page views, search and redirects, recent changes patrol and watchlists, the ClueBot NG vandalism bot and its one in a thousand false positive target, machine learning edit scores, edit filters and protection levels, new article review and deletion, sockpuppets and CheckUser, live edit streams and the apps, the editor community, the core content policies and the three revert rule, citations and rescuing dead links, Wikidata, images and the 2025 rise in scraper traffic, three hundred languages, article quality grades, how accuracy has been measured, running on donations, and one edit traced from the click to a reader on the other side of the world.</p>
@@ -1720,7 +1720,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 107: Cloud file sync</strong> · 39 min</summary>
+  <summary><strong>Episode 107: Cloud file sync</strong> · 58 min</summary>
 
   <div>
   <p>Maya and Theo take apart cloud file sync, the software behind services like Dropbox, Google Drive, OneDrive and iCloud Drive: how your computer reports a saved file, why modification times can&#x27;t be trusted, splitting files into blocks and naming them by SHA-256 fingerprints, the rsync rolling checksum worked by hand, content defined chunking, deduplication and its privacy catch, the server&#x27;s journal and cursors, the three trees inside a sync engine, LAN sync and photo backup, conflicts and conflicted copies, files on demand, Google Docs that aren&#x27;t really files, version history and ransomware, erasure coding at exabyte scale, checking sync with Merkle trees, end to end encryption and recovery, sharing, operational transformation for live editing, the edge cases that make sync hard, and one save traced from a laptop to a phone in about ten seconds.</p>
@@ -1736,7 +1736,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 108: Game downloads and updates</strong> · 39 min</summary>
+  <summary><strong>Episode 108: Game downloads and updates</strong> · 58 min</summary>
 
   <div>
   <p>Maya and Theo take apart how games get to your computer, console and phone: why games grew to a hundred gigabytes, Steam&#x27;s depots, manifests and hashed one megabyte chunks, launch day traffic worked out in terabits per second, content delivery networks and caches inside internet providers, preloading with encryption keys released at launch, why a one word fix can mean a twelve gigabyte patch, binary diffs, why updates need extra free space, why download speeds jump around, licenses, DLC and language depots, hardware decompression on the PlayStation 5 and Xbox Series consoles, playing before the download finishes, shader compilation and shared shader caches, verifying files, mobile asset delivery, copy protection, beta branches, staged rollouts and rollbacks, console certification, server side fixes with no download, peer to peer delivery, and one launch night traced from preload to the first match.</p>
@@ -1752,7 +1752,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 109: Smart thermostats and smart locks</strong> · 38 min</summary>
+  <summary><strong>Episode 109: Smart thermostats and smart locks</strong> · 57 min</summary>
 
   <div>
   <p>Maya and Theo take apart the smart thermostat and the smart lock: the low voltage wires behind a thermostat and the C wire power problem, power stealing, deadbands and compressor protection, heat pumps and backup heat, how a thermostat learns a schedule and times its warm up, occupancy sensors and geofencing, how energy savings are measured with degree days, demand response across thousands of homes worked out in megawatts, the power budget of a battery lock, Bluetooth, Wi-Fi, Zigbee, Thread and Matter, sleepy devices and border routers, what&#x27;s inside a smart lock, challenge and response and why a recording can&#x27;t open the door, relay attacks and ultra wideband, humidity and dew point, what your home&#x27;s data reveals, keypad codes and lockouts, auto unlock and its risks, phone keys, what happens when the internet or the company goes away, signed updates and new security rules, and one evening traced from a geofence at 5:40 to an unlocked door at 6:00.</p>
@@ -1768,7 +1768,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 110: Hospital bedside monitors</strong> · 39 min</summary>
+  <summary><strong>Episode 110: Hospital bedside monitors</strong> · 59 min</summary>
 
   <div>
   <p>Maya and Theo take apart the machines next to a hospital bed: how chest electrodes turn a heartbeat into a millivolt signal, filtering out muscle noise, breathing drift and power line hum, pacemaker spikes, the Pan and Tompkins beat detector step by step, heart rate from the gaps between beats, spotting dangerous rhythms and the artifact that mimics them, pulse oximetry with red and infrared light and the ratio of ratios, why oximeter accuracy can differ by skin tone, automated blood pressure cuffs and arterial lines, breathing rate and carbon dioxide, why monitors sound so many alarms and what hospitals do about alarm fatigue, central stations, telemetry and the radio bands set aside for it, alarms sent to nurses&#x27; phones, the hospital bed as a computer, getting vital signs into the chart, smart infusion pumps and drug libraries, the standards and security rules behind medical device software, and one night on a ward traced from a slipped sensor to a nurse at the bedside. This episode explains how the technology works and isn&#x27;t medical advice.</p>
@@ -1784,7 +1784,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 111: Printers</strong> · 38 min</summary>
+  <summary><strong>Episode 111: Printers</strong> · 58 min</summary>
 
   <div>
   <p>Maya and Theo take apart printers: the path from your screen to paper through the spooler, CUPS and the printer&#x27;s own computer, page description languages from PostScript and PCL to PDF and raster formats, driverless printing with multicast DNS discovery and the Internet Printing Protocol, rasterizing a page into tens of millions of dots, font outlines and hints, halftoning with ordered dithering and Floyd and Steinberg error diffusion worked step by step, subtractive color, black ink and color profiles, the laser printer&#x27;s drum, spinning mirror and fuser with the timing worked out, thermal and piezoelectric inkjet heads and picoliter droplets, why cartridges have chips and how ink levels are estimated, thermal receipt and label printers, how a printer detects a jam, printer security and the hidden yellow dots, pull printing at the office, three D printing from mesh to slicer to G code, stepper motors and thermal runaway protection, resin printers that expose a whole layer at once, and one morning traced from tapping Print on a phone to a boarding pass in hand.</p>
@@ -1816,7 +1816,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 113: Robot vacuums</strong> · 38 min</summary>
+  <summary><strong>Episode 113: Robot vacuums</strong> · 57 min</summary>
 
   <div>
   <p>Maya and Theo take apart the robot vacuum: the first Roomba&#x27;s simple behaviors and why random bouncing covers most of a room, cliff sensors, bumpers and wheel drop sensors, the two computers inside one robot and how behaviors are ranked, odometry worked out from wheel ticks and why it drifts, blending wheels and gyroscope with a Kalman filter, spinning lasers and the glass and mirrors that fool them, camera navigation, simultaneous localization and mapping with occupancy grids, scan matching, particle filters and loop closure, splitting the map into rooms, planning back and forth lanes, recognizing socks, cords and pet messes, getting stuck and getting free, finding the dock, planning the shortest way home, brushes, airflow, hair and dirt detection, carpet and mopping, the app and smart home standards, how robot vacuums are tested, privacy and the map of your home, robot lawn mowers, and one cleaning run traced from undocking to a mid run recharge.</p>
@@ -2008,7 +2008,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 125: Video editing software</strong> · 40 min</summary>
+  <summary><strong>Episode 125: Video editing software</strong> · 59 min</summary>
 
   <div>
   <p>Maya and Theo break down how video editing software works: the timeline as a list of references and in and out points, edit decision lists, frame rates of 24000/1001 and drop frame timecode worked out, 3:2 pulldown and reverse telecine, why decoding long groups of pictures makes scrubbing hard, intra frame editing codecs, proxies and relinking, the playback engine with sound as the master clock, hardware decoders, GPU effects and render caches, cross dissolves in linear light, frame blending versus optical flow slow motion, log footage, the ASC CDL formula worked out, lift, gamma and gain, waveforms and vectorscopes, audio sync by cross correlation, broadcast loudness targets, stabilization and rolling shutter, multicam editing, peak files and thumbnail caches, captions from line 21 to SRT, title rendering, point and planar tracking, green screen keying and spill worked out, video range and reference monitors, scene detection, transcript editing, automatic reframing, dialogue cleanup, shared storage and bin locking, interchange formats, export bit rate math, two pass encoding, codec choices, smart rendering, delivery specs, and one short documentary traced from import to upload.</p>
@@ -2024,7 +2024,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 126: Airplane autopilot and fly by wire</strong> · 40 min</summary>
+  <summary><strong>Episode 126: Airplane autopilot and fly by wire</strong> · 59 min</summary>
 
   <div>
   <p>Maya and Theo break down the software that flies airliners: the move from cables to fly by wire, PID control and nested loops with an altitude capture worked out, air data and inertial sensors, three way voting with the median, common mode failures, command and monitor computers, dissimilar processors and software, the limits of independent versions, Byzantine faults, control laws that command g instead of elevator angle, Airbus envelope protection and degraded laws, Boeing&#x27;s soft limits, side stick dual inputs, the Qantas 72 and 737 MAX MCAS investigations, autopilot modes and the autothrottle, the yaw damper, autopilot disconnects, ILS approaches and the three degree glide path worked out, flare and rollout, fail operational autoland, the flight management computer&#x27;s navigation database and backward planned descents, sensor blending, great circle routes, TCAS coordination, FADEC engine control and acceleration schedules, alert prioritization, DO-178C software levels, MC/DC coverage worked out, model based code generation and static analysis, worst case timing and ARINC 653 partitioning, iron bird and simulation testing, and one foggy autoland traced end to end.</p>
@@ -2040,7 +2040,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 127: Railway signaling and train control</strong> · 40 min</summary>
+  <summary><strong>Episode 127: Railway signaling and train control</strong> · 60 min</summary>
 
   <div>
   <p>Maya and Theo break down how railways keep trains apart: stopping distances worked out for trains and cars, air brake signals traveling down a long freight train, track circuits that fail toward showing occupied, axle counters, fixed blocks and multi aspect signals with headway arithmetic, in cab signaling, interlockings from steel levers to software with a junction&#x27;s conflict table, route locking, approach locking and flank protection, points detection, relay and solid state interlocking, two out of three voting, the B method on Paris Métro line 14, safety integrity levels, train protection and braking curves worked out, odometry uncertainty and balises, the European Train Control System and movement authorities, positive train control in the United States, moving block metros and driverless lines, constant warning time level crossings, dispatching conflicts on single track, wayside bearing detectors, railway cybersecurity, the Santiago de Compostela derailment and protection boundaries, earthquake early warning on the Shinkansen, and one train&#x27;s journey traced through a junction.</p>
@@ -2056,7 +2056,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 128: Factory robots and assembly lines</strong> · 47 min</summary>
+  <summary><strong>Episode 128: Factory robots and assembly lines</strong> · 66 min</summary>
 
   <div>
   <p>Maya and Theo break down the software that runs a factory: the first industrial robot, forward kinematics worked out for a two link arm and with Denavit-Hartenberg matrices, inverse kinematics with the law of cosines and the eight solutions of a six axis arm, wrist singularities, joint, linear and circular moves, trapezoidal and S curve motion profiles worked out, blend zones, payload and dynamic models, servo motors, strain wave gears, absolute encoders and the arithmetic of joint error, cascaded control with feedforward and collision detection, repeatability versus accuracy and robot calibration, tool and work object frames, the programmable logic controller and its scan cycle with worst case reaction time, ladder logic and the seal in circuit, timers and the IEC 61131-3 languages, EtherCAT and synchronized motion, the automation pyramid and OPC UA, Stuxnet and industrial security, machine vision lighting, blob analysis, sub pixel gauging and hand eye calibration, bin picking, safety PLCs and performance levels, stop categories, the light curtain safety distance formula worked out, collaborative robots with speed and separation monitoring and power and force limiting, takt time, line balancing and OEE worked out, PackML, virtual commissioning and digital twins, and one spot weld traced from conveyor to downtime report.</p>
@@ -2072,7 +2072,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 129: 3D printers and CNC machines</strong> · 40 min</summary>
+  <summary><strong>Episode 129: 3D printers and CNC machines</strong> · 60 min</summary>
 
   <div>
   <p>Maya and Theo break down how a digital design becomes a physical part: the birth of numerical control at MIT and the G code language, stereolithography, fused deposition modeling and RepRap, exact CAD surfaces versus STL and 3MF meshes with chord tolerance worked out, watertight and manifold meshes, slicing with plane intersections and loop stitching, perimeters by polygon offsetting, infill patterns and variable width walls, overhangs, supports and bridges, travel ordering, retraction and seams, G code commands and extrusion volume worked out, Marlin and Klipper firmware, stepper motors and steps per millimeter worked out, layer shifts and homing, lookahead motion planning with junction deviation and stopping distance worked out, input shaping and pressure advance, PID temperature control and thermal runaway protection, bed mesh leveling and baby stepping, masked resin printing and its timing worked out, metal powder bed fusion, CAM and feeds and speeds worked out, adaptive clearing, inside corner radii, drop cutter and scallop height worked out, cutter radius compensation, five axis machining and simulation, closed loop servos, linear scales and thermal growth worked out, lookahead and spline smoothing, chatter and stability lobes, work offsets and probing, lathe threading, MTConnect and STEP-NC, and one bracket traced from a printed prototype to a machined part.</p>
@@ -2088,7 +2088,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 130: Medical imaging, CT and MRI scanners</strong> · 41 min</summary>
+  <summary><strong>Episode 130: Medical imaging, CT and MRI scanners</strong> · 60 min</summary>
 
   <div>
   <p>Maya and Theo break down the software inside CT and MRI scanners: Hounsfield, Cormack and Radon, the Beer-Lambert law and line integrals worked out, detectors, scatter and sinograms, back projection and its blur, the central slice theorem and filtered back projection, reconstruction kernels, Hounsfield units and display windows worked out, helical scanning and pitch, cone beam reconstruction, beam hardening, metal and motion artifacts and ECG gating, automatic exposure control, iterative and deep learning reconstruction and dose indexes, photon counting CT, the data pipeline off a spinning ring and daily quality checks, proton spins and the Larmor frequency worked out, T1 and T2 contrast worked out, slice selection, frequency and phase encoding and k space, scan time arithmetic and fast imaging, magnet uniformity, shimming and fat suppression, parallel imaging with SENSE and GRAPPA, compressed sensing and fastMRI, diffusion imaging, tractography and functional MRI statistics, MRI safety limits enforced by software, DICOM and PACS, reformatting and volume rendering, AI triage with its positive predictive value worked out, and one stroke patient&#x27;s scans traced end to end. This is how the technology works, not medical advice.</p>
@@ -2104,7 +2104,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 131: Chip design</strong> · 42 min</summary>
+  <summary><strong>Episode 131: Chip design</strong> · 61 min</summary>
 
   <div>
   <p>Maya and Theo break down the software that turns code into silicon: the Intel 4004 and rubylith, Mead and Conway, Verilog, VHDL and SystemVerilog, register transfer level code and the clock as heartbeat, event driven simulation, emulators and FPGA prototypes, UVM testbenches with constrained random stimulus and reference models, waveform debugging, coverage, the Pentium division bug and formal verification with SAT solvers, logic synthesis with and inverter graphs and technology mapping to standard cells, timing constraints, SPICE characterization of cell libraries and Pelgrom&#x27;s law, floorplanning, analytical placement and half perimeter wire length worked out, clock tree synthesis and clock gating, global and detailed routing with Lee&#x27;s maze router, static timing analysis with setup and hold worked out, timing corners and on chip variation, dynamic power worked out, power gating and voltage drop, design rule and layout versus schematic checks, equivalence checking and engineering change orders, photolithography, optical proximity correction, inverse lithography and multiple patterning as graph coloring, chiplets and yield worked out, scan chains, ATPG and the defect level shipped worked out, memory self test and repair, first silicon, errata and microcode, open source silicon, and one chip traced from a filter&#x27;s code to production.</p>
@@ -2120,7 +2120,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 133: Shipping containers and ports</strong> · 40 min</summary>
+  <summary><strong>Episode 133: Shipping containers and ports</strong> · 59 min</summary>
 
   <div>
   <p>Maya and Theo follow a steel box across an ocean: Malcom McLean and the Ideal X, ISO container sizes and TEUs, the ISO 6346 container number and its check digit worked out, size and type codes and seals, bookings and UN/EDIFACT messages like BAPLIE, COPRAR, CODECO, COARRI and VERMAS, the verified gross mass rule, DCSA standards and electronic bills of lading, bay, row and tier coordinates, the rules of stowage planning from port order to dangerous goods and bridge visibility, ship stability and GM worked out, trim, list and hull bending, master plans and terminal plans, restows, the terminal operating system, berth allocation, quay crane scheduling worked out, dual cycling and anti sway control, yard stacking and rehandles worked out, truck appointments and pre-marshaling, dispatching with the Hungarian algorithm, OCR gates, automated terminals and vehicle deadlock, slow steaming and the cube law worked out, the carbon intensity indicator, weather routing and parametric rolling, just in time arrival, AIS and the Ever Given, empty container repositioning as minimum cost flow and street turns, tracking events, reefer controllers and smart containers, customs targeting with advance data and the base rate worked out, scanning, NotPetya at Maersk, release code fraud, and one box of tiles traced from Valencia to Toronto.</p>
@@ -2136,7 +2136,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 135: Pacemakers and insulin pumps</strong> · 42 min</summary>
+  <summary><strong>Episode 135: Pacemakers and insulin pumps</strong> · 61 min</summary>
 
   <div>
   <p>Maya and Theo break down the software in medical devices people carry: the heart&#x27;s own timing and what a pacemaker adds, the pacing mode code, VVI and DDD logic, blanking and refractory periods, PVARP and pacemaker mediated tachycardia, upper tracking rate, Wenckebach and 2:1 behavior worked out, mode switching, sensing millivolt signals and noise reversion, pulse energy and a battery budget worked out, automatic capture management, rate response sensors, cardiac resynchronization therapy, stored episodes and diagnostics, implantable defibrillators with rate zones and discriminators, antitachycardia pacing and shocks, the MADIT-RIT programming lesson, automated external defibrillators and their sensitivity and specificity goals, programmers and remote monitoring, device cybersecurity, IEC 62304 and ISO 14971, testing against simulated hearts, continuous glucose sensors, lag, compression lows and MARD, the bolus calculator worked out, insulin on board and exercise settings, predictive low glucose suspend, PID and model predictive closed loop control, time in range, do it yourself looping and Tidepool Loop, interoperable device categories, leadless pacemakers and MRI conditional modes, alarm fatigue, and one night traced for two people. Everything is about how devices work, not medical advice.</p>
@@ -2152,7 +2152,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 138: Earthquake early warning</strong> · 42 min</summary>
+  <summary><strong>Episode 138: Earthquake early warning</strong> · 60 min</summary>
 
   <div>
   <p>Maya and Theo break down earthquake early warning: P and S wave speeds and warning time worked out, the blind zone, STA/LTA triggers worked out and neural network pickers, association, grid search location with not yet triggered stations, magnitude from tau c and peak displacement worked out, magnitude saturation and the 2011 Tohoku estimates, FinDer and geodetic methods, ground motion models and intensity thresholds, PLUM, cell broadcast and app delivery, Mexico&#x27;s SASMEX, Japan&#x27;s warnings and UrEDAS, ShakeAlert, the Android Earthquake Alerts System, false and missed alerts, fiber optic sensing, automatic actions for trains and elevators, tsunami physics worked out, DART buoys and SIFT forecasts, the station to phone latency budget, moment magnitude worked out, replay testing and scoring, and one illustrated morning.</p>
@@ -2168,7 +2168,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 142: Movie theaters and digital cinema</strong> · 43 min</summary>
+  <summary><strong>Episode 142: Movie theaters and digital cinema</strong> · 62 min</summary>
 
   <div>
   <p>Maya and Theo break down the software between a movie studio and the screen: the move from thirty five millimeter prints to digital, Digital Cinema Initiatives and virtual print fees, what is inside a digital cinema package (MXF track files, composition playlists, packing lists and hashes), ingest and verification, why cinema uses JPEG 2000 with every frame compressed on its own, the compression ratio and file size worked out, wavelets and resolution scalability, XYZ color and the brightness reference, uncompressed audio, AES encryption, key delivery messages tied to one media block&#x27;s certificate and a time window, tamper responsive media blocks and signed security logs, opening night key failures, forensic watermarking that survives a phone recording, compliance testing, micromirror projectors and bit plane timing, laser light sources, polarized three D with triple flash and ghost busting, channel based and object based sound, constant power panning worked out, vector base amplitude panning, room equalization and reference levels, theater management systems, show playlists and automation cues, accessibility devices, network operations centers, premium formats, LED cinema screens, high frame rates, mastering many versions, and one illustrated opening night.</p>
@@ -2216,7 +2216,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 149: Car keys and garage door openers</strong> · 42 min</summary>
+  <summary><strong>Episode 149: Car keys and garage door openers</strong> · 64 min</summary>
 
   <div>
   <p>Maya and Theo break down the software inside car keys and garage door openers: fixed code remotes set by dip switches, why a de Bruijn sequence tries every twelve bit code in about eight seconds, rolling codes with a shared counter and an acceptance window, the KeeLoq cipher and the 2008 side channel attack that recovered a manufacturer key, the jam, record and replay later attack, challenge and response, immobilizer transponders powered by the reader&#x27;s field, the broken DST40 and Megamos ciphers, the 2022 wave of thefts of cars sold without immobilizers, passive keyless entry with low frequency wake up and ultra high frequency replies, the battery budget that lets a fob last years, relay attacks and why signal strength can&#x27;t stop them, ultra wideband ranging worked out with nanoseconds and clock drift, double sided two way ranging and scrambled timestamp sequences, phones as car keys with secure elements and the Digital Key standard, theft by injecting messages into the car&#x27;s internal network, cybersecurity regulations for new cars, garage door safety reversal and photo eyes, smart openers, and one evening traced.</p>
