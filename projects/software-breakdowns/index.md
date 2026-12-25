@@ -1832,7 +1832,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 114: Smart TVs and streaming sticks</strong> · 48 min</summary>
+  <summary><strong>Episode 114: Smart TVs and streaming sticks</strong> · 67 min</summary>
 
   <div>
   <p>Maya and Theo take apart the smart TV and the streaming stick: the system on a chip behind the panel, the operating systems from Tizen, webOS and Google TV to Roku OS, Fire OS, Vega OS and tvOS, how a stick the size of a lighter is powered and kept cool, why 4K video needs its own decoding hardware and how it is squeezed about a hundred sixty to one, codecs from H.264 to AV1, adaptive streaming from the television&#x27;s side, Widevine security levels and HDCP, high dynamic range with the PQ curve, HDR10, Dolby Vision and HLG, tone mapping worked step by step, local dimming and OLED aging, 3:2 pulldown, judder and motion interpolation, upscaling with interpolation and small neural networks, infrared remote codes bit by bit, Bluetooth remotes and HDMI-CEC, how the home screen is ranked and paid for, automatic content recognition fingerprints, casting, ATSC 3.0, game mode and HDMI 2.1, A/B updates, standby power, and one evening traced from button press to first frame.</p>
@@ -1848,7 +1848,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 115: Package delivery</strong> · 39 min</summary>
+  <summary><strong>Episode 115: Package delivery</strong> · 58 min</summary>
 
   <div>
   <p>Maya and Theo follow a package from click to doorstep: tracking number formats and how a check digit catches typos, MaxiCode and other two dimensional codes, the scan events behind every tracking page, carrier interfaces, webhooks and tracking aggregators, slotting, picking and packing in the warehouse, the arithmetic of hub and spoke networks and how networks are designed, singulation, six sided scan tunnels and cross belt sorters timed to the millisecond, dimensional weight worked on a shoe box, address standardization, the Intelligent Mail barcode and geocoding, packing trailers, the traveling salesperson problem and the 2-opt trick for a two hundred stop route, UPS ORION and left turns, the driver&#x27;s handheld, predicting delivery windows, lockers and missing packages, customs data and the end of the US de minimis exemption, returns, peak season, missorts and weather, drones and warehouse robots, and one pair of shoes traced through twenty one scans.</p>
@@ -1864,7 +1864,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 116: Video doorbells and home security cameras</strong> · 50 min</summary>
+  <summary><strong>Episode 116: Video doorbells and home security cameras</strong> · 69 min</summary>
 
   <div>
   <p>Maya and Theo take apart the camera on the front door: the two processor design that lets a battery camera sleep, how a video doorbell draws power through an old chime circuit, a battery budget worked out to seventy four days, Wi-Fi power save and beacon timing, infrared cut filters and night vision wavelengths, wide dynamic range and fisheye dewarping, passive infrared sensors and radar, background subtraction on a shrunken grid and motion zones, person and package detection with quantized neural networks, intersection over union and non maximum suppression worked out, pre-roll buffers and keyframes, the path from the porch to a push notification, WebRTC live view and its latency budget, two-way audio and feedback cancellation, the storage math of cloud and local recording, end-to-end encryption and its tradeoffs, account takeovers, the Mirai botnet and the laws that followed, Wi-Fi deauthentication attacks, burglar alarm sensors and the Contact ID checksum, privacy rules, and one delivery traced from the driver&#x27;s first step to a push notification.</p>
@@ -1880,7 +1880,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 117: Spreadsheets</strong> · 40 min</summary>
+  <summary><strong>Episode 117: Spreadsheets</strong> · 59 min</summary>
 
   <div>
   <p>Maya and Theo open up the spreadsheet: VisiCalc, Lotus 1-2-3 and Excel, column letters worked out to XFD and the size of a modern sheet, sparse storage and relative references, how a formula is tokenized, parsed and run on a tiny stack machine, why minus two squared is four in Excel, the dependency graph, topological order and Excel&#x27;s calculation chain, volatile functions and multithreaded recalculation, circular references and iteration worked to convergence, floating point and the Excel 2007 display bug, dates as day counts and the leap day that never happened, gene names turned into dates, binary search behind lookups and why unsorted data fails quietly, dynamic arrays, LAMBDA and Python in Excel, pivot tables as group by queries, what&#x27;s inside an XLSX file, collaborative editing, macro security, goal seek and solver, three famous spreadsheet errors, how careful people check a workbook, and one price change traced through a bakery&#x27;s costing sheet.</p>
@@ -1896,7 +1896,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 118: Antivirus and malware</strong> · 41 min</summary>
+  <summary><strong>Episode 118: Antivirus and malware</strong> · 60 min</summary>
 
   <div>
   <p>Maya and Theo explain how malicious software gets onto computers and how security software fights it: a short history from Creeper and the Morris worm to SQL Slammer and WannaCry, the four main ways in, persistence, hiding and command and control, domain generation algorithms, email authentication and link rewriting, the exploit mitigations that make bugs harder to use, hash and pattern signatures matched with the Aho-Corasick algorithm, the EICAR test file, entropy worked out to spot packed programs, emulators and sandboxes and the tricks malware uses to detect them, kernel callbacks and script scanning for behavior monitoring, machine learning with gradient boosted trees and the false positive problem, how ransomware uses hybrid encryption and how it&#x27;s caught, stolen session cookies, botnet takedowns, the SolarWinds and xz supply chain attacks, shared threat intelligence, Macs, phones and Linux servers, the July 19, 2024 outage, and one phishing attachment traced from inbox to block.</p>
@@ -1912,7 +1912,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 119: Online advertising</strong> · 41 min</summary>
+  <summary><strong>Episode 119: Online advertising</strong> · 60 min</summary>
 
   <div>
   <p>Maya and Theo follow the auction that runs every time a page loads: the first banner ads, AdWords and the search ad auction, the generalized second price auction worked out with and without quality scores, the move to first price auctions and bid shading worked out, OpenRTB bid requests and the hundred millisecond deadline, indexes that filter campaigns, header bidding and Prebid.js, publisher floors and guaranteed deals, click prediction with logistic regression, the hashing trick and calibration, pacing budgets with feedback controllers, frequency caps, automated bidding, feed ads and ad load, cookies and cookie syncing, Safari, Firefox and Chrome&#x27;s cookie decisions, mobile advertising IDs and App Tracking Transparency, consent strings and privacy laws, retargeting, contextual targeting, hashed emails, clean rooms and lookalike audiences, viewability, attribution and lift tests worked out, ad fraud and ads.txt, ad blockers and Manifest V3, malvertising, video ad tags, and one ad slot on a recipe page traced from page load to pixel.</p>
@@ -1928,7 +1928,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 120: Song recognition</strong> · 39 min</summary>
+  <summary><strong>Episode 120: Song recognition</strong> · 58 min</summary>
 
   <div>
   <p>Maya and Theo take apart the app that names a song from a few seconds of sound: Shazam&#x27;s start as a dial-in service in 2002, Avery Wang&#x27;s 2003 paper, recording and downsampling to 8 kHz, the spectrogram and the fast Fourier transform with the time and frequency tradeoff worked out, picking a constellation of peaks, pairing peaks into 32-bit hashes, the size of an index for fifty million songs, matching by time offset with a histogram worked out, the arithmetic of why wrong songs almost never win, how the method survives bars, rooms, phone microphones and voice codecs, what it can&#x27;t handle, the Philips bit fingerprint and its bit error rate threshold worked out, Chromaprint and AcoustID, on-device recognition with neural embeddings, hum to search, cover song detection with chroma features and alignment, recording codes and catalogs, YouTube Content ID and broadcast monitoring, scale and speed, and one café recognition traced from tap to title.</p>
@@ -1944,7 +1944,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 121: Software on Mars</strong> · 50 min</summary>
+  <summary><strong>Episode 121: Software on Mars</strong> · 69 min</summary>
 
   <div>
   <p>Maya and Theo break down the software that runs robots on another planet: the radio delay worked out from 3 to 22 minutes and why there&#x27;s no joystick, solar conjunction, the radiation hardened RAD750 computer, single event upsets, latchup and total dose, error correcting memory with a Hamming code worked out bit by bit, memory scrubbing, watchdogs and Curiosity&#x27;s two computers, VxWorks and the flight software, JPL&#x27;s Power of Ten coding rules, the F Prime framework, the Deep Space Network, error correcting codes and orbiter relays, the daily planning cycle and the power budget worked out, stereo vision with depth from disparity worked out, autonomous navigation with goodness maps and driving arcs, visual odometry and wheel slip, rovers stuck in sand, Perseverance&#x27;s Terrain Relative Navigation, three missions lost to software, how the Ingenuity helicopter navigated and what went wrong on its sixth flight, safe mode, Spirit&#x27;s flash memory reboot loop, Curiosity&#x27;s in-flight software replacement and wheel traction update, engineering twins on Earth, and one sol of driving traced from a planner&#x27;s morning to a rover parked on a ridge.</p>
@@ -1960,7 +1960,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 122: Visual effects and animated movies</strong> · 43 min</summary>
+  <summary><strong>Episode 122: Visual effects and animated movies</strong> · 62 min</summary>
 
   <div>
   <p>Maya and Theo break down how computer generated films and visual effects are made: the studio pipeline from story reel to final frame, Catmull-Clark subdivision surfaces with the growth worked out, texture and displacement maps, skeletons, linear blend skinning and the candy wrapper problem, blend shapes for faces, keyframes and spline curves, the Reyes algorithm and RenderMan shaders, Kajiya&#x27;s rendering equation, path tracing and the square root law of noise worked out, importance sampling, neural network denoisers, modern production renderers, skin, hair and motion blur, hair and cloth simulation with time steps and stability, water with particles and grids, snow with the material point method, fire and smoke, crowds with Massive, motion capture and camera tracking, virtual production on LED walls, compositing with Porter and Duff&#x27;s over operator worked out, keying, linear color, OpenEXR and USD, render farm arithmetic for a feature film, and one frame of a fox leaping a stream traced from keyframe to final pixels.</p>
@@ -1976,7 +1976,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 123: Music production software</strong> · 40 min</summary>
+  <summary><strong>Episode 123: Music production software</strong> · 60 min</summary>
 
   <div>
   <p>Maya and Theo break down how a laptop records, edits and mixes a song: sampling rates, bit depth and aliasing worked out, the audio buffer and round trip latency, driver stacks from ASIO and Core Audio to Jack and PipeWire, the strict rules of the real time audio thread with lock free ring buffers and priority inversion, the mixer and decibel math, constant power panning, plugin formats from VST to CLAP and delay compensation, equalizers as biquad formulas with a one pole filter worked step by step, a compressor&#x27;s gain curve worked out, convolution and algorithmic reverb, MIDI down to the bytes with note numbers and timing, sampled instruments that stream from disk, synthesizer aliasing and band limited oscillators, pitch detection by autocorrelation and how Auto-Tune and Melodyne change pitch, time stretching with the phase vocoder, loudness measured in LUFS and streaming normalization, mastering limiters, true peak and dither, neural stem separation, the processor budget for a hundred track session, and one vocal take traced from microphone to master.</p>
@@ -1992,7 +1992,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 124: Photo editing software</strong> · 41 min</summary>
+  <summary><strong>Episode 124: Photo editing software</strong> · 58 min</summary>
 
   <div>
   <p>Maya and Theo break down how photo editing software works: what a raw file holds and linearization worked out, demosaicing a color filter mosaic, moire, white balance multipliers from a gray card, camera color matrices, sRGB and why half brightness is only 21 percent of the light, why blurs belong in linear light, exposure in stops, highlight recovery, curves as lookup tables, the histogram, 8 bit banding worked out, layers and the math of multiply, screen and overlay, masks and magic wand flood fills, separable Gaussian blur and its cost, the unsharp mask worked step by step, noise reduction from the bilateral filter to non local means and neural denoising, the healing brush and Poisson image editing, content aware fill and the PatchMatch search, generative fill, resampling filters and aliasing when shrinking, non destructive editing and tile based undo, halo free local adjustments, real time edits on a phone GPU, 3D color lookup tables, how JPEG quality really works, EXIF location data and content credentials, and one harbor photo traced from raw file to export.</p>
