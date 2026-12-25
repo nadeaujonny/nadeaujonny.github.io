@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 147 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 140 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 147 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 140 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (147 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 147 episodes are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (140 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 140 episodes are below, each with three short clips." %}
 </div>
 
 <details open>
@@ -552,7 +552,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 34: Google Search, part 1</strong> · 50 min</summary>
+  <summary><strong>Episode 34: Google Search, part 1</strong> · 51 min</summary>
 
   <div>
   <p>You launch a website for your bakery and Google can&#x27;t find it, until a food blogger links to it. Maya and Theo follow that menu page from publishing to the Google index, using the 1998 Brin and Page paper that described the original Google with real numbers, and Google&#x27;s own guide to how Search works today. Search before Google (directories and word-matching engines), BackRub, RankDex and PageRank&#x27;s Stanford patent. The traced action: discovery with no central registry, links and sitemaps, the polite crawler, robots.txt and slowing down on server errors, rendering with Chrome, the lexicon, word IDs, two-byte hits, forward and inverted indexes, 64 barrels, anchor text and canonical pages. Then PageRank in full: the random surfer, the 0.85 damping factor, the formula in words, Markov chains and the dominant eigenvector, dangling pages and power iteration. Discovery: Little&#x27;s law says each 1998 download took about 18 seconds, 24-bit word IDs had only 20% headroom, the index size implies at most about 775 words per page, why 52 rounds of PageRank are enough and why a bigger web needs only a few more, and a three-page PageRank worked by hand.</p>
@@ -1496,7 +1496,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 93: The airport</strong> · 43 min</summary>
+  <summary><strong>Episode 93: The airport</strong> · 62 min</summary>
 
   <div>
   <p>Your suitcase rides miles of conveyor, gets a 3D scan and drops down the right chute, all keyed to a ten digit number on its tag. Maya and Theo take apart the airport: the departure control system, Secure Flight and the bar coded boarding pass, a weight and balance load sheet worked to percent MAC, the bag tag license plate and the baggage source message, IATA Resolution 753 tracking and RFID tags, sorters and the Denver and Heathrow Terminal 5 baggage failures, CT screening of checked bags, the checkpoint with credential readers, CT scanners and automatic target recognition, queue math with Little&#x27;s law, overbooking worked with the binomial distribution, boarding methods, positive passenger bag matching, gate assignment and collaborative decision making, the turnaround as a critical path, the Southwest 2022 and CrowdStrike 2024 meltdowns, the dispatcher&#x27;s fuel plan, tankering and cost index, common use kiosks and bag drops, biometric exit, and one passenger and one bag traced on Meridian 2417 from Denver to Chicago.</p>
@@ -1512,7 +1512,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 94: Hotels</strong> · 41 min</summary>
+  <summary><strong>Episode 94: Hotels</strong> · 59 min</summary>
 
   <div>
   <p>A hotel lock has no wire to anything, yet your first tap locks out the guest before you. Maya and Theo take apart the hotel: the property management system and late room assignment, channel managers and availability messages, Littlewood&#x27;s rule worked with a bell curve, occupancy, ADR and RevPAR, bid prices and minimum stays, overbooking as a newsvendor problem, key card encoding and sequence numbers, the Onity and Unsaflok lock research, mobile keys, housekeeping schedules, preauthorization holds, tokenized cards, the folio and night audit, the FTC total price rule, loyalty points and breakage, the Marriott and Starwood breach and the MGM attack, group blocks and attrition, meta search bidding and rate parity, Wi-Fi, TVs and thermostats, short term rentals, and one guest&#x27;s two night stay traced from booking to checkout.</p>
@@ -1528,7 +1528,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 95: Online shopping</strong> · 42 min</summary>
+  <summary><strong>Episode 95: Online shopping</strong> · 61 min</summary>
 
   <div>
   <p>Two pricing robots once pushed a fly biology book to $23.7 million. Maya and Theo take apart online shopping: the catalog and product matching, query understanding, BM25 and vector search, learning to rank and sponsored results, item to item recommendations worked with cosine similarity, the buy box and the 2011 pricing loop worked day by day, carts and the Dynamo paper, the delivery promise, sales tax after Wayfair, authorization and capture, fraud scoring as an expected value threshold, tail latency and page speed, accessibility, warehouse sourcing, last mile routing, the 2018 Prime Day trouble, fake reviews and Bayesian averages, returns, A/B tests worked with a standard error, retargeting and measuring lift, marketplace payouts and hosted checkouts, and one order traced from search box to porch.</p>
@@ -1544,7 +1544,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 96: Theme parks</strong> · 41 min</summary>
+  <summary><strong>Episode 96: Theme parks</strong> · 59 min</summary>
 
   <div>
   <p>The ride sign says sixty minutes and you wait forty one. Maya and Theo take apart the theme park: dated tickets and wristbands, ride capacity worked train by train, why posted waits are padded on purpose, return times and virtual queues and who really pays for a line skip, block zones and the safety logic that keeps coaster trains apart, the 2015 Smiler crash, show control with timecode and DMX, trackless rides, mobile food ordering windows, ride photos, Little&#x27;s law and how much of a park is standing in line, crowd forecasts, staffing, breakdown math, and one guest&#x27;s day traced from virtual queue to fireworks.</p>
@@ -1560,7 +1560,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 97: Concert and stadium tickets</strong> · 40 min</summary>
+  <summary><strong>Episode 97: Concert and stadium tickets</strong> · 57 min</summary>
 
   <div>
   <p>Two million people, forty seven thousand seats, and a place in line of one hundred eighty thousand. Maya and Theo take apart concert and stadium ticketing: seats as database rows and atomic holds, best available seat search, the arithmetic of a giant on sale, why sites fall over and how backoff and jitter help, virtual waiting rooms and the random lobby, Verified Fan and presales, ticket bots and the BOTS Act, dynamic pricing from the Giants to Oasis, resale and face value caps, the rotating barcode worked like an authenticator code, fraud and the 2024 breach, gate throughput, stadium networks and light up wristbands, and one fan&#x27;s night traced from registration to encore.</p>
@@ -1576,7 +1576,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 98: Dating apps</strong> · 40 min</summary>
+  <summary><strong>Episode 98: Dating apps</strong> · 60 min</summary>
 
   <div>
   <p>A right swipe, a match, and the question of why that profile was in your stack at all. Maya and Theo take apart dating apps: the swipe and the atomic match check, the Elo style desirability score worked by hand, geohashes and Bloom filters, Gale and Shapley&#x27;s stable matching traced round by round, OkCupid&#x27;s compatibility percentage and why it uses a geometric mean, reciprocal ranking and sharing out attention, learning taste from swipes with embeddings, the trilateration attack and the grid that stops it, photo verification and liveness, filtering unwanted images, catching romance scammers with Bayes&#x27; rule, freemium money, AI photo pickers, and one match traced from signup to first date.</p>
@@ -1592,7 +1592,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 99: 911 calls</strong> · 39 min</summary>
+  <summary><strong>Episode 99: 911 calls</strong> · 58 min</summary>
 
   <div>
   <p>When you dial 911, software has to work out where you are, which center should answer, and who should be sent, usually in under a minute. Maya and Theo take apart emergency calling: landline E911 and the address database, internet phone calls and registered locations, wireless Phase I and Phase II location, indoor accuracy and the phone&#x27;s barometer, device based location, routing by location, the circle on the dispatcher&#x27;s map worked with its 50 and 90 percent radii, premise history, structured call scripts and telephone CPR, choosing units, the queueing math behind how many ambulances and call takers a center needs, worked with Erlang B and Erlang C, response time percentiles, text to 911, Next Generation 911, crash calling from cars, the April 2014 counter outage, swatting, the July 2024 outage, trunked radio, wireless emergency alerts and the 2018 Hawaii false alert, and one cardiac arrest call traced from dial tone to the first compression.</p>
@@ -1608,7 +1608,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 100: Toll roads and parking</strong> · 40 min</summary>
+  <summary><strong>Episode 100: Toll roads and parking</strong> · 59 min</summary>
 
   <div>
   <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
@@ -2136,22 +2136,6 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 134: Nuclear power plants</strong> · 42 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the control and safety systems of nuclear power plants: how many reactors there are, pressurized and boiling water reactors, recirculation flow control, the multiplication factor and reactivity, delayed neutrons and the reactor period worked out, reactivity in dollars, Doppler and moderator feedback, xenon after a power change, rod control, boron and reactor follows turbine, pressurizer control, steam generator shrink and swell and three element control, the reactor protection system and its trip functions, de-energize to trip and rod drop, the Salem trip breaker event and shunt trips, two out of four voting worked out, common cause failure, testing and bypass, trip set points and uncertainty worked out, how safety software is built and why it runs on a fixed cycle, Darlington and Sizewell B, diversity and the Oconee upgrade, FPGA based protection, core monitoring and the DNB ratio, loading pattern optimization, the approach to criticality and the 1 over M plot, full scope simulators, Three Mile Island and what it changed, Chernobyl and Fukushima, Davis-Besse, Browns Ferry and plant cybersecurity with data diodes, the plant computer and calorimetric power, measurement uncertainty uprates, computerized procedures, passive safety and small modular reactors, and one turbine trip traced second by second.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep134-nuclear-power-plants.mp3"></audio>
-  <p><a href="episodes/ep134-nuclear-power-plants.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The late neutrons that make control possible</span><audio controls preload="none" src="clips/ep134-clip1-the-late-neutrons-that-make-control-possible.mp3"></audio></li>
-    <li><span>Two out of four</span><audio controls preload="none" src="clips/ep134-clip2-two-out-of-four.mp3"></audio></li>
-    <li><span>&quot;Show the truth, not the intention&quot;</span><audio controls preload="none" src="clips/ep134-clip3-show-the-truth-not-the-intention.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
   <summary><strong>Episode 135: Pacemakers and insulin pumps</strong> · 42 min</summary>
 
   <div>
@@ -2168,22 +2152,6 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 137: Farms and precision agriculture</strong> · 43 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software on modern farms: RTK satellite positioning and the integer ambiguity, terrain compensation worked out, autosteer with pure pursuit worked out, implement guidance and headland turns, overlap savings, driverless tractors, the ISOBUS standard with its virtual terminal and task controller, section control and look ahead timing, prescription maps and variable rate seeding with the seed spacing math, seed sensors, singulation and down force, sprayer rate control with the flow formula, pulse width modulated nozzles and turn compensation, camera based spot spraying, yield monitors and moisture correction worked out, yield map cleaning, self tuning combines, milking robots and their permission rules, mastitis detection and activity collars, the FAO 56 water budget worked out, center pivot tower logic, variable rate irrigation, NDVI worked out, farm data, right to repair, ransomware against agriculture, and one illustrated planting day.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep137-farms-and-precision-agriculture.mp3"></audio>
-  <p><a href="episodes/ep137-farms-and-precision-agriculture.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>How a tractor steers to an inch</span><audio controls preload="none" src="clips/ep137-clip1-how-a-tractor-steers-to-an-inch.mp3"></audio></li>
-    <li><span>Three hundred seeds a second</span><audio controls preload="none" src="clips/ep137-clip2-three-hundred-seeds-a-second.mp3"></audio></li>
-    <li><span>The milking robot says no</span><audio controls preload="none" src="clips/ep137-clip3-the-milking-robot-says-no.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
   <summary><strong>Episode 138: Earthquake early warning</strong> · 42 min</summary>
 
   <div>
@@ -2196,54 +2164,6 @@ stack:
     <li><span>Racing the shaking</span><audio controls preload="none" src="clips/ep138-clip1-racing-the-shaking.mp3"></audio></li>
     <li><span>The blind zone</span><audio controls preload="none" src="clips/ep138-clip2-the-blind-zone.mp3"></audio></li>
     <li><span>Why giant quakes look small at first</span><audio controls preload="none" src="clips/ep138-clip3-why-giant-quakes-look-small-at-first.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 139: Recycling and garbage</strong> · 41 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software behind recycling and trash: how a materials recovery facility separates a mixed stream, disc screens and ballistic separators, near infrared plastic identification and classification, air jet timing worked out, purity versus recovery worked out, black plastic, digital watermarks, glass color sorting, battery fire detection with thermal cameras, jams and belt burden control, eddy current separators and the conductivity to density ratio worked out, sorting robots and composition cameras, contamination, automated side loader trucks and the daily lift math, arc routing and the Chinese postman problem worked out, cart tags, onboard weighing and hopper cameras, ultrasonic fill sensors worked out, compost temperature control and anaerobic digesters, landfill density worked out, LandGEM methane modeling worked out, gas well tuning, satellite methane detection, commodity markets and National Sword, packaging laws, and one illustrated Tuesday.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep139-recycling-and-garbage.mp3"></audio>
-  <p><a href="episodes/ep139-recycling-and-garbage.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Sorting plastic with invisible light</span><audio controls preload="none" src="clips/ep139-clip1-sorting-plastic-with-invisible-light.mp3"></audio></li>
-    <li><span>How a magnet throws a soda can</span><audio controls preload="none" src="clips/ep139-clip2-how-a-magnet-throws-a-soda-can.mp3"></audio></li>
-    <li><span>Why black plastic disappears</span><audio controls preload="none" src="clips/ep139-clip3-why-black-plastic-disappears.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 140: Oil refineries and chemical plants</strong> · 42 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software that runs refineries and chemical plants: what a refinery does, the distributed control system and its history, four to twenty milliamp signals and the live zero, valve fail positions, smart transmitters and Hart diagnostics, the PID loop and how many loops are poorly tuned, lambda tuning worked out, cascade, feedforward and cross limiting, keeping a distillation column in balance, soft sensors and bias updating worked out, model predictive control and step response models worked out, keeping advanced controllers in service, real time optimization, gasoline blending and octane giveaway worked out, safety instrumented systems, safety integrity levels, layers of protection analysis worked out, proof testing math worked out, two out of three voting, bypass management, relief valves and flares, alarm management and alarm floods, what Milford Haven, Texas City and Buncefield taught, high performance displays, batch recipes, runaway reactions, attacks on plant control including Triton, industrial security standards, historians, operator training simulators, and one illustrated night at a cracking unit.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep140-oil-refineries-and-chemical-plants.mp3"></audio>
-  <p><a href="episodes/ep140-oil-refineries-and-chemical-plants.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Two hundred seventy five alarms in eleven minutes</span><audio controls preload="none" src="clips/ep140-clip1-two-hundred-seventy-five-alarms-in-eleven-minutes.mp3"></audio></li>
-    <li><span>Why safety systems vote two out of three</span><audio controls preload="none" src="clips/ep140-clip2-why-safety-systems-vote-two-out-of-three.mp3"></audio></li>
-    <li><span>The octane you give away for free</span><audio controls preload="none" src="clips/ep140-clip3-the-octane-you-give-away-for-free.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 141: Smart buildings</strong> · 49 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software inside large commercial buildings: the building automation system and why field controllers keep running on their own, the BACnet object model and its services, BACnet over IP and over twisted pair, gateways to Modbus, LonWorks and KNX, the sixteen level priority array and forgotten overrides, air handlers and variable air volume boxes, airflow measurement from velocity pressure worked out, why low flows are hard to measure, fan affinity laws worked out, trim and respond from ASHRAE Guideline 36, supply air and chilled water resets, economizers and high limits, chiller plants and the water heat equation worked out, kilowatts per ton, plant optimization and thermal storage, ASHRAE 62.1 ventilation worked out, carbon dioxide based demand controlled ventilation worked out, automated fault detection rules, measurement and verification with a weather baseline worked out, the fire alarm panel, addressable loops and supervision, smoke detector drift compensation, the sequence of operations matrix, temporal three and synchronized strobes, battery calculations worked out, stairwell pressurization and smoke control, access control and Wiegand versus OSDP, DALI lighting control, semantic tagging with Haystack and Brick, building network security and the Target breach, BACnet Secure Connect, demand response and precooling, and one illustrated Monday in a tower.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep141-smart-buildings.mp3"></audio>
-  <p><a href="episodes/ep141-smart-buildings.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why the fans run as slowly as they can</span><audio controls preload="none" src="clips/ep141-clip1-why-the-fans-run-as-slowly-as-they-can.mp3"></audio></li>
-    <li><span>Counting people with carbon dioxide</span><audio controls preload="none" src="clips/ep141-clip2-counting-people-with-carbon-dioxide.mp3"></audio></li>
-    <li><span>Why fire alarm strobes flash together</span><audio controls preload="none" src="clips/ep141-clip3-why-fire-alarm-strobes-flash-together.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -2296,22 +2216,6 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 147: Mail sorting and the postal service</strong> · 42 min</summary>
-
-  <div>
-  <p>Maya and Theo follow a letter through the postal system: more than a hundred billion pieces a year, the history of ZIP codes, the four digit add on and the delivery point, the journey through a processing center, machine speeds and time budgets, facer cancelers that find stamps by their phosphor glow, ink jet cancellation and imaging, address block location, optical character recognition since 1965, handwritten address interpretation using the address database as a constraint, a street name decided by the database worked out, confidence thresholds, fluorescent ID tags and remote encoding, the mail recovery center, the POSTNET barcode and the Intelligent Mail barcode with its 65 four state bars, 31 digits, error detection and codewords, tracking scans and daily mail previews, inside a barcode sorter with spacing, double detection, encoders and gate timing worked out, jams and stackers, delivery point sequencing as a two pass radix sort worked out step by step, the national address database, certified address matching and delivery point validation, change of address matching and automated forwarding, fraud protections, flats and package sorters, network planning, dispatch times and service measurement, carrier handhelds and route evaluation, postal codes in other countries, international mail and advance electronic data, and one birthday card traced coast to coast.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep147-mail-sorting-and-the-postal-service.mp3"></audio>
-  <p><a href="episodes/ep147-mail-sorting-and-the-postal-service.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Sorting a mail route with radix sort</span><audio controls preload="none" src="clips/ep147-clip1-sorting-a-mail-route-with-radix-sort.mp3"></audio></li>
-    <li><span>How a machine reads handwriting</span><audio controls preload="none" src="clips/ep147-clip2-how-a-machine-reads-handwriting.mp3"></audio></li>
-    <li><span>The letter and its answer travel separately</span><audio controls preload="none" src="clips/ep147-clip3-the-letter-and-its-answer-travel-separately.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
   <summary><strong>Episode 149: Car keys and garage door openers</strong> · 42 min</summary>
 
   <div>
@@ -2328,7 +2232,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 150: Race timing and photo finishes</strong> · 49 min</summary>
+  <summary><strong>Episode 150: Race timing and photo finishes</strong> · 68 min</summary>
 
   <div>
   <p>Maya and Theo break down the software of race timing: line scan photo finish cameras that record time instead of space, the torso rule and how the image is read, rounding up to the hundredth and ties, camera alignment and the zero test, electronic start guns and a speaker behind every block, the ultrasonic wind gauge worked out in microseconds, false start detection from force sensors in the blocks and the hundred millisecond rule, hand timing versus fully automatic timing, passive radio tags in marathon bibs and the slotted anti collision protocol worked out, gun time and chip time, splits, live tracking predictions and catching shortcuts, active transponders and timing loops in motorsport, the horse racing mirror, swimming touch pads and why results stop at the hundredth, relay takeover sensors, skiing&#x27;s twin timing systems and clock drift, and one marathon traced.</p>
@@ -2344,7 +2248,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 151: Hearing aids and cochlear implants</strong> · 54 min</summary>
+  <summary><strong>Episode 151: Hearing aids and cochlear implants</strong> · 73 min</summary>
 
   <div>
   <p>Maya and Theo break down the signal processing and software inside hearing aids and cochlear implants: the audiogram and reduced dynamic range, the processing chain from microphones to receiver, why delay must stay to a few milliseconds and the comb filtering worked out, prescription formulas and real ear verification, multi channel wide dynamic range compression worked out, attack and release, linked compression across both ears, acoustic feedback and loop gain, adaptive feedback cancellation, two microphone directionality worked out in microseconds, binaural beamforming over a magnetic ear to ear link, modulation based and neural network noise reduction, scene classifiers and wind detection, streaming from phones, LE Audio, broadcast audio and hearing loops, zinc air and rechargeable batteries worked out, over the counter hearing aids and earbud hearing features, then the cochlear implant: the inductive link that carries both power and data, electrode arrays and tonotopic organization, continuous interleaved sampling, n of m strategies and pulse timing worked out, mapping threshold and comfort levels, the Greenwood place map worked out, electric acoustic stimulation, nerve response telemetry, and one dinner traced. This episode explains how the technology works; it is not medical advice, and decisions about hearing care belong with audiologists and doctors.</p>
@@ -2356,22 +2260,6 @@ stack:
     <li><span>Why hearing aids can&#x27;t take their time</span><audio controls preload="none" src="clips/ep151-clip1-why-hearing-aids-cant-take-their-time.mp3"></audio></li>
     <li><span>The whistle that a hug sets off</span><audio controls preload="none" src="clips/ep151-clip2-the-whistle-that-a-hug-sets-off.mp3"></audio></li>
     <li><span>Why implant voices start out high pitched</span><audio controls preload="none" src="clips/ep151-clip3-why-implant-voices-start-out-high-pitched.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 152: Vending machines</strong> · 42 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the computers inside vending machines: coin mechanisms that test metal with eddy currents, skin depth worked out at two frequencies, coin sizes and optical sensors, routing coins into change tubes, greedy change making and the coin system where it fails, the exact change check worked out, bill validators reading notes with light, fluorescence and magnetic ink, escrow and anti stringing defenses, the Multi Drop Bus and its eleven bit bytes worked out, cashless readers that authorize first and capture later, card fees on small purchases worked out, offline approvals and app payments, spiral motors with home switches, infrared drop sensor curtains and the fall worked out, guaranteed vend, robotic elevators for bottles, food safety lockouts and sensor checks, energy saving modes, telemetry and audit data, demand based routes and prekitting worked out, planograms, remote pricing and the 1999 hot weather pricing backlash, smart fridges with load cells worked out, Japan&#x27;s machines, cash reconciliation worked out, tipping hazards, service menus, and one late night snack traced.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep152-vending-machines.mp3"></audio>
-  <p><a href="episodes/ep152-vending-machines.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>How a machine knows your quarter is real</span><audio controls preload="none" src="clips/ep152-clip1-how-a-machine-knows-your-quarter-is-real.mp3"></audio></li>
-    <li><span>The beams that catch a falling snack</span><audio controls preload="none" src="clips/ep152-clip2-the-beams-that-catch-a-falling-snack.mp3"></audio></li>
-    <li><span>How a smart fridge knows what you took</span><audio controls preload="none" src="clips/ep152-clip3-how-a-smart-fridge-knows-what-you-took.mp3"></audio></li>
   </ul>
   </div>
 </details>
