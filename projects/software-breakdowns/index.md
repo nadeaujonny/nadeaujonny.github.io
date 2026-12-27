@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 142 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 144 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 142 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 144 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (142 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 142 episodes are below in eleven seasons, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (144 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 144 episodes are below in eleven seasons, each with three short clips." %}
 </div>
 
 <nav class="podcast-seasons" aria-label="Seasons"><p><strong>Seasons:</strong> <a href="#season-1">1. Foundations</a> · <a href="#season-2">2. Gadgets and signals</a> · <a href="#season-3">3. The web, search and messaging</a> · <a href="#season-4">4. Streaming, social and media</a> · <a href="#season-5">5. Money and shopping</a> · <a href="#season-6">6. Getting around</a> · <a href="#season-7">7. Games and AI</a> · <a href="#season-8">8. Health and public safety</a> · <a href="#season-9">9. Machines, factories and space</a> · <a href="#season-10">10. Data at scale</a> · <a href="#season-11">11. Hardware, told through software</a></p></nav>
@@ -186,6 +186,16 @@ stack:
   </ul>
   </div>
 </details>
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2343,6 +2353,22 @@ stack:
   </ul>
   </div>
 </details>
+<details >
+  <summary><strong>Episode 158: Recommendation systems at scale</strong> · 59 min</summary>
+
+  <div>
+  <p>Maya and Theo break down the general machinery behind every &quot;recommended for you&quot; row, across shopping, video, music and news: where collaborative filtering came from (Tapestry in 1992, GroupLens in 1994), user based neighbors worked by hand on a tiny ratings table, significance weighting and sparsity, matrix factorization with biases and one stochastic gradient step worked out, implicit feedback with confidence weights, Bayesian personalized ranking, the two tower model, in batch negatives and the log Q correction worked out, searching a billion vectors with HNSW graphs (a greedy layered search traced by hand) and product quantization (encoding and table lookup distances by hand), recall of approximate search, the multi stage funnel with Instagram&#x27;s published counts, the latency budget and tail latency, the serving stack and graceful fallback, feature stores, point in time joins and training serving skew, attention over recent behavior worked out, sequence models up to trillion parameter generative recommenders, Pinterest&#x27;s PinSage and its random walk neighborhoods, multitask ranking with mixture of experts and how one weight flips an order, calibration, recall at k, NDCG and reciprocal rank worked by hand, off policy evaluation, feedback loops, position bias and inverse propensity weighting, maximal marginal relevance and calibrated recommendations, and one recommended for you row traced from app open to overnight retraining.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep158-recommendation-systems-at-scale.mp3"></audio>
+  <p><a href="episodes/ep158-recommendation-systems-at-scale.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>How a billion vectors fit in eight gigabytes</span><audio controls preload="none" src="clips/ep158-clip1-how-a-billion-vectors-fit-in-eight-gigabytes.mp3"></audio></li>
+    <li><span>Finding one point among a billion</span><audio controls preload="none" src="clips/ep158-clip2-finding-one-point-among-a-billion.mp3"></audio></li>
+    <li><span>Why a click in slot five counts four times</span><audio controls preload="none" src="clips/ep158-clip3-why-a-click-in-slot-five-counts-four-times.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
 <h2 class="podcast-season" id="season-11">Season 11: Hardware, told through software</h2>
 <p class="podcast-season-note">Memory, processors, graphics chips, power, sensors and chip factories, told through software.</p>
 
@@ -2359,6 +2385,22 @@ stack:
     <li><span>Why your saved file isn&#x27;t on the drive yet</span><audio controls preload="none" src="clips/ep159-clip1-why-your-saved-file-isnt-on-the-drive-yet.mp3"></audio></li>
     <li><span>How one flash cell holds three bits</span><audio controls preload="none" src="clips/ep159-clip2-how-one-flash-cell-holds-three-bits.mp3"></audio></li>
     <li><span>Almost every flash read gets fixed</span><audio controls preload="none" src="clips/ep159-clip3-almost-every-flash-read-gets-fixed.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 160: CPUs up close: what happens when your code runs</strong> · 63 min</summary>
+
+  <div>
+  <p>Maya and Theo follow one small loop, a sum over an array, all the way through a modern processor core: the eleven bytes a compiler emits, decoded by hand from opcodes, the REX prefix and the ModRM byte, the end branch landing marker, variable length x86 encoding and parallel pre-decode, micro operations, micro fusion and macro fusion, the microcode sequencer and the micro op cache, the loop worked cycle by cycle through a five stage pipeline with forwarding, load use and branch bubbles, a two bit counter defeated by an alternating branch and rescued by history, gshare and TAGE with its geometric history lengths, loop predictors, branch target buffers and the return stack, out of order execution with register renaming and a reorder buffer worked by hand, reorder buffer sizes and superscalar width on Golden Cove, Zen 4, Zen 5 and Apple M1, prefetchers and Little&#x27;s law worked out for one core, DDR5 bandwidth worked out, AVX2 vector code and an eight lane reduction by hand, AVX-512, Neon and SVE, MESI worked line by line plus MESIF and MOESI, false sharing and padding, the store buffer and the store buffering litmus test, lost updates, lock prefixes and compare and swap, the C++ memory model, simultaneous multithreading and Linux core scheduling, hardware controlled performance states and the energy performance preference, the power arithmetic of turbo, performance counters, perf, sampling, PEBS, last branch records and top down analysis worked out, Spectre variants 1 and 2 explained conceptually with the software mitigations (barriers, index masking, speculative load hardening, retpoline, IBRS, IBPB, STIBP, browser timer changes), and one budget app total traced from keypress to pixels.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep160-cpus-up-close.mp3"></audio>
+  <p><a href="episodes/ep160-cpus-up-close.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The branch predictor a coin could beat</span><audio controls preload="none" src="clips/ep160-clip1-the-branch-predictor-a-coin-could-beat.mp3"></audio></li>
+    <li><span>Two counters that never touch but still fight</span><audio controls preload="none" src="clips/ep160-clip2-two-counters-that-never-touch-but-still-fight.mp3"></audio></li>
+    <li><span>Why two cores can both read zero</span><audio controls preload="none" src="clips/ep160-clip3-why-two-cores-can-both-read-zero.mp3"></audio></li>
   </ul>
   </div>
 </details>
