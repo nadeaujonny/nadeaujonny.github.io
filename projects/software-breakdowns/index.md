@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 140 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 141 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,15 +15,15 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 140 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 141 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (140 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 140 episodes are below in nine seasons, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (141 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 141 episodes are below in ten seasons, each with three short clips." %}
 </div>
 
-<nav class="podcast-seasons" aria-label="Seasons"><p><strong>Seasons:</strong> <a href="#season-1">1. Foundations</a> · <a href="#season-2">2. Gadgets and signals</a> · <a href="#season-3">3. The web, search and messaging</a> · <a href="#season-4">4. Streaming, social and media</a> · <a href="#season-5">5. Money and shopping</a> · <a href="#season-6">6. Getting around</a> · <a href="#season-7">7. Games and AI</a> · <a href="#season-8">8. Health and public safety</a> · <a href="#season-9">9. Machines, factories and space</a></p></nav>
+<nav class="podcast-seasons" aria-label="Seasons"><p><strong>Seasons:</strong> <a href="#season-1">1. Foundations</a> · <a href="#season-2">2. Gadgets and signals</a> · <a href="#season-3">3. The web, search and messaging</a> · <a href="#season-4">4. Streaming, social and media</a> · <a href="#season-5">5. Money and shopping</a> · <a href="#season-6">6. Getting around</a> · <a href="#season-7">7. Games and AI</a> · <a href="#season-8">8. Health and public safety</a> · <a href="#season-9">9. Machines, factories and space</a> · <a href="#season-10">10. Data at scale</a></p></nav>
 <h2 class="podcast-season" id="season-1">Season 1: Foundations</h2>
 <p class="podcast-season-note">What a computer is, the internet, operating systems, phones and how software is built.</p>
 <details open>
@@ -186,6 +186,23 @@ stack:
   </ul>
   </div>
 </details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2295,6 +2312,25 @@ stack:
     <li><span>&quot;The camera that sees time, not space&quot;</span><audio controls preload="none" src="clips/ep150-clip1-the-camera-that-sees-time-not-space.mp3"></audio></li>
     <li><span>Why swimming stops at the hundredth</span><audio controls preload="none" src="clips/ep150-clip2-why-swimming-stops-at-the-hundredth.mp3"></audio></li>
     <li><span>The false start at ninety seven milliseconds</span><audio controls preload="none" src="clips/ep150-clip3-the-false-start-at-ninety-seven-milliseconds.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<h2 class="podcast-season" id="season-10">Season 10: Data at scale</h2>
+<p class="podcast-season-note">How apps log, move, store, test and learn from data at scale.</p>
+
+<details >
+  <summary><strong>Episode 157: A/B testing: how apps decide what you see</strong> · 58 min</summary>
+
+  <div>
+  <p>Maya and Theo trace one experiment on a new reorder button in a made up grocery app, from the idea to the decision: why most ideas fail and the overall evaluation criterion, experimentation platforms at large companies, randomization by hashing a salt and a user ID worked by hand with MD5 and a modulo of 1,000, why the salt keeps experiments independent and the 2009 Microsoft hash tests, layers, domains and launch layers from Google&#x27;s overlapping experiment infrastructure, config pushes and kill switches, exposure logging, triggering and counterfactual logging, event batching and deduplication, metrics computed in the warehouse from counts, sums and sums of squares worked by hand, ratio metrics and the delta method, guardrails and latency, then the statistics worked with small numbers: difference in means, standard error, Welch&#x27;s t test, p values and confidence intervals, power and the 16 sigma squared over delta squared rule derived, then peeking simulated, group sequential designs and always valid p values, multiple comparisons, Bonferroni and Benjamini Hochberg, Twyman&#x27;s law, a sample ratio mismatch worked by hand with a chi squared test, novelty and primacy effects, long term holdouts, network effects with switchback and cluster designs, variance reduction with CUPED worked by hand, team draft interleaving worked by hand, and one tap on the new button traced end to end.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep157-ab-testing.mp3"></audio>
+  <p><a href="episodes/ep157-ab-testing.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>How an app picks your version with a hash</span><audio controls preload="none" src="clips/ep157-clip1-how-an-app-picks-your-version-with-a-hash.mp3"></audio></li>
+    <li><span>Half the effect needs four times the users</span><audio controls preload="none" src="clips/ep157-clip2-half-the-effect-needs-four-times-the-users.mp3"></audio></li>
+    <li><span>When a fifty fifty split is a red flag</span><audio controls preload="none" src="clips/ep157-clip3-when-a-fifty-fifty-split-is-a-red-flag.mp3"></audio></li>
   </ul>
   </div>
 </details>
