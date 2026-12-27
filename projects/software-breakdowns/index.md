@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 141 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 142 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,15 +15,15 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 141 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 142 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (141 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 141 episodes are below in ten seasons, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (142 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 142 episodes are below in eleven seasons, each with three short clips." %}
 </div>
 
-<nav class="podcast-seasons" aria-label="Seasons"><p><strong>Seasons:</strong> <a href="#season-1">1. Foundations</a> · <a href="#season-2">2. Gadgets and signals</a> · <a href="#season-3">3. The web, search and messaging</a> · <a href="#season-4">4. Streaming, social and media</a> · <a href="#season-5">5. Money and shopping</a> · <a href="#season-6">6. Getting around</a> · <a href="#season-7">7. Games and AI</a> · <a href="#season-8">8. Health and public safety</a> · <a href="#season-9">9. Machines, factories and space</a> · <a href="#season-10">10. Data at scale</a></p></nav>
+<nav class="podcast-seasons" aria-label="Seasons"><p><strong>Seasons:</strong> <a href="#season-1">1. Foundations</a> · <a href="#season-2">2. Gadgets and signals</a> · <a href="#season-3">3. The web, search and messaging</a> · <a href="#season-4">4. Streaming, social and media</a> · <a href="#season-5">5. Money and shopping</a> · <a href="#season-6">6. Getting around</a> · <a href="#season-7">7. Games and AI</a> · <a href="#season-8">8. Health and public safety</a> · <a href="#season-9">9. Machines, factories and space</a> · <a href="#season-10">10. Data at scale</a> · <a href="#season-11">11. Hardware, told through software</a></p></nav>
 <h2 class="podcast-season" id="season-1">Season 1: Foundations</h2>
 <p class="podcast-season-note">What a computer is, the internet, operating systems, phones and how software is built.</p>
 <details open>
@@ -186,6 +186,15 @@ stack:
   </ul>
   </div>
 </details>
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1149,7 +1158,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 54: TikTok</strong> · 47 min</summary>
+  <summary><strong>Episode 54: TikTok</strong> · 70 min</summary>
 
   <div>
   <p>You open TikTok with no friends and no follows, and ten minutes later it seems to know you. Maya and Theo follow one swipe from your thumb to a model that changes because of it. Why one full-screen video at a time gives the app about a hundred honest answers every half hour, the three kinds of signals TikTok says it uses, and why finishing a longer video counts for so much. Then the machinery: the retrieval, ranking and re-ranking funnel, embeddings explained with three numbers, and ByteDance&#x27;s Monolith system, with its collisionless cuckoo hash table, rows that expire, Kafka and Flink joining actions to features, and embeddings pushed to servers every minute. Discoveries include why hashing makes strangers share an identity, why finishing a video isn&#x27;t fair to long videos, how 400 megabytes a minute keeps your feed fresh, why fresher models score better, why a little randomness helps, and the scoring formula the New York Times reported in 2021.</p>
@@ -2331,6 +2340,25 @@ stack:
     <li><span>How an app picks your version with a hash</span><audio controls preload="none" src="clips/ep157-clip1-how-an-app-picks-your-version-with-a-hash.mp3"></audio></li>
     <li><span>Half the effect needs four times the users</span><audio controls preload="none" src="clips/ep157-clip2-half-the-effect-needs-four-times-the-users.mp3"></audio></li>
     <li><span>When a fifty fifty split is a red flag</span><audio controls preload="none" src="clips/ep157-clip3-when-a-fifty-fifty-split-is-a-red-flag.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<h2 class="podcast-season" id="season-11">Season 11: Hardware, told through software</h2>
+<p class="podcast-season-note">Memory, processors, graphics chips, power, sensors and chip factories, told through software.</p>
+
+<details >
+  <summary><strong>Episode 159: Memory and storage: where your data actually sits</strong> · 58 min</summary>
+
+  <div>
+  <p>Maya and Theo follow one photo, saved and opened again, down through every layer of memory and storage: the memory hierarchy with real latencies from registers to a round trip across an ocean, what an out of order core does while it waits, latency bound versus bandwidth bound code, how a DRAM cell is read and why reads destroy and restore it, DDR5&#x27;s 32 millisecond refresh window, same bank refresh, 32 banks and two 32 bit subchannels sized to one 64 byte cache line, row hammer and its defenses, the memory controller&#x27;s address mapping and first ready first come first served scheduling worked out on eight requests, virtual memory areas and the maple tree, a page fault that fails at the second level worked through the kernel&#x27;s handler, transparent huge pages and page table costs worked out, accessed and dirty bits and multi generational LRU, TLB shootdowns, array of structures versus structure of arrays worked out, false sharing and the MESI protocol, the page cache, delayed allocation and extents, the flusher thread and its 5 second, 30 second, 10 percent and 20 percent defaults, readahead, 3D NAND and charge trap cells, threshold voltages and the 2 3 2 Gray code for three bit cells, incremental step pulse programming and read retry, the flash translation layer&#x27;s map sized by hand, DRAM-less drives and the host memory buffer, hidden capacity worked out from binary and decimal terabytes, the SLC cache, greedy and cost benefit garbage collection, a four block toy drive worked by hand with and without trim, static wear leveling, AHCI versus NVMe, submission and completion queues, doorbells and the phase bit worked out, blk-mq and io_uring, fsync, flush and force unit access, Apple&#x27;s F_FULLFSYNC, power loss protection, the safe save pattern, the 2009 ext4 zero length file episode and the 2018 PostgreSQL fsync discovery, ECC memory and DDR5 on die ECC, LDPC codes with a six bit bit flipping decoder worked by hand, soft decoding and parity across dies, and one photo traced from editor to flash and back to the screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep159-memory-and-storage.mp3"></audio>
+  <p><a href="episodes/ep159-memory-and-storage.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why your saved file isn&#x27;t on the drive yet</span><audio controls preload="none" src="clips/ep159-clip1-why-your-saved-file-isnt-on-the-drive-yet.mp3"></audio></li>
+    <li><span>How one flash cell holds three bits</span><audio controls preload="none" src="clips/ep159-clip2-how-one-flash-cell-holds-three-bits.mp3"></audio></li>
+    <li><span>Almost every flash read gets fixed</span><audio controls preload="none" src="clips/ep159-clip3-almost-every-flash-read-gets-fixed.mp3"></audio></li>
   </ul>
   </div>
 </details>
