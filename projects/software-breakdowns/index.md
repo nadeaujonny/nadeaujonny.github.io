@@ -20,9 +20,12 @@ stack:
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (140 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 140 episodes are below, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (140 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 140 episodes are below in nine seasons, each with three short clips." %}
 </div>
 
+<nav class="podcast-seasons" aria-label="Seasons"><p><strong>Seasons:</strong> <a href="#season-1">1. Foundations</a> · <a href="#season-2">2. Gadgets and signals</a> · <a href="#season-3">3. The web, search and messaging</a> · <a href="#season-4">4. Streaming, social and media</a> · <a href="#season-5">5. Money and shopping</a> · <a href="#season-6">6. Getting around</a> · <a href="#season-7">7. Games and AI</a> · <a href="#season-8">8. Health and public safety</a> · <a href="#season-9">9. Machines, factories and space</a></p></nav>
+<h2 class="podcast-season" id="season-1">Season 1: Foundations</h2>
+<p class="podcast-season-note">What a computer is, the internet, operating systems, phones and how software is built.</p>
 <details open>
   <summary><strong>Episode 1: What a computer actually is</strong> · 60 min</summary>
 
@@ -183,6 +186,14 @@ stack:
   </ul>
   </div>
 </details>
+
+
+
+
+
+
+
+
 <details >
   <summary><strong>Episode 11: Linux, part 2</strong> · 71 min</summary>
 
@@ -375,6 +386,9 @@ stack:
   </ul>
   </div>
 </details>
+<h2 class="podcast-season" id="season-2">Season 2: Gadgets and signals</h2>
+<p class="podcast-season-note">Touch screens, radios, Wi-Fi, GPS and the devices around the house.</p>
+
 <details >
   <summary><strong>Episode 23: Touch screens</strong> · 55 min</summary>
 
@@ -519,6 +533,137 @@ stack:
   </ul>
   </div>
 </details>
+<details >
+  <summary><strong>Episode 82: Smart speakers and voice assistants</strong> · 46 min</summary>
+
+  <div>
+  <p>You say the wake word and &quot;set a timer for ten minutes,&quot; and about a second later a voice answers. Maya and Theo take apart everything in that second, while carefully not saying any wake words on air. A ring of microphones that aims at you using delays of a fifth of a millisecond, and a filter that subtracts the speaker&#x27;s own music. The small detector that listens all day on the device, and the arithmetic of waking for the television. Speech recognition that streams while you talk, decides when you&#x27;ve finished, and picks &quot;ten&quot; over &quot;tin.&quot; Intents, slots and voice apps, timers that run on the device&#x27;s own clock, and neural voices. Then the new generation built on large language models, the smart home with and without the cloud, what&#x27;s recorded and who has listened, and the whole timer traced with a time budget.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep82-smart-speakers-and-voice-assistants.mp3"></audio>
+  <p><a href="episodes/ep82-smart-speakers-and-voice-assistants.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Aiming without moving</span><audio controls preload="none" src="clips/ep82-clip1-aiming-without-moving.mp3"></audio></li>
+    <li><span>&quot;Ten, not tin&quot;</span><audio controls preload="none" src="clips/ep82-clip2-ten-not-tin.mp3"></audio></li>
+    <li><span>Fifteen minutes a year</span><audio controls preload="none" src="clips/ep82-clip3-fifteen-minutes-a-year.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 83: The phone camera</strong> · 44 min</summary>
+
+  <div>
+  <p>You tap once in a dim restaurant, and the photo looks better than what your eyes saw. Maya and Theo take apart the camera in your pocket. A sensor of tiny buckets that count photons, why light arriving in random lumps makes dim photos grainy, and the range one small pixel can hold. Color filters, binning, phase detection focus and the rolling shutter. The image pipeline: guessing missing colors, white balance worked with numbers, color matrices and tone mapping, and the camera app that orders every frame. Then computational photography: short dark bursts, frames from before you tapped, tile by tile alignment, night mode, and zoom from the shake of your hand. Faces and skin tones, portrait mode depth worked from two views, video data rates and stabilization, brighter than white HDR photos, AI edits and content credentials, and one photo traced from tap to file.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep83-the-phone-camera.mp3"></audio>
+  <p><a href="episodes/ep83-the-phone-camera.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Light comes in lumps</span><audio controls preload="none" src="clips/ep83-clip1-light-comes-in-lumps.mp3"></audio></li>
+    <li><span>Zoom from a shaky hand</span><audio controls preload="none" src="clips/ep83-clip2-zoom-from-a-shaky-hand.mp3"></audio></li>
+    <li><span>Fifty seven pixels</span><audio controls preload="none" src="clips/ep83-clip3-fifty-seven-pixels.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 105: Smartwatches and fitness trackers</strong> · 57 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart smartwatches and fitness trackers: what&#x27;s inside, a power budget worked down to about 24 milliwatts, the low power sensor hub and always on screens, counting steps from accelerometer peaks, measuring your pulse with green light and a signal that changes by about one percent, keeping your running cadence from being counted as your heart rate, heart rate variability worked by hand, sleep tracking versus a lab sleep study, blood oxygen and the ratio of ratios, the single lead ECG, fall and crash detection, GPS on the wrist and why distance comes out short or long, calorie and VO2 max estimates and how accurate they are, heart rate zones and training load, syncing over Bluetooth, notifications and watch apps, paying with your watch, privacy and the 2018 Strava heat map, how regulators decide what&#x27;s a medical device, and one morning run traced from wake up to sync. This episode explains how the technology works and is not medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep105-smartwatches-and-fitness-trackers.mp3"></audio>
+  <p><a href="episodes/ep105-smartwatches-and-fitness-trackers.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A light that measures your pulse</span><audio controls preload="none" src="clips/ep105-clip1-a-light-that-measures-your-pulse.mp3"></audio></li>
+    <li><span>Twenty four milliwatts</span><audio controls preload="none" src="clips/ep105-clip2-twenty-four-milliwatts.mp3"></audio></li>
+    <li><span>How accurate is the calorie number</span><audio controls preload="none" src="clips/ep105-clip3-how-accurate-is-the-calorie-number.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 109: Smart thermostats and smart locks</strong> · 57 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the smart thermostat and the smart lock: the low voltage wires behind a thermostat and the C wire power problem, power stealing, deadbands and compressor protection, heat pumps and backup heat, how a thermostat learns a schedule and times its warm up, occupancy sensors and geofencing, how energy savings are measured with degree days, demand response across thousands of homes worked out in megawatts, the power budget of a battery lock, Bluetooth, Wi-Fi, Zigbee, Thread and Matter, sleepy devices and border routers, what&#x27;s inside a smart lock, challenge and response and why a recording can&#x27;t open the door, relay attacks and ultra wideband, humidity and dew point, what your home&#x27;s data reveals, keypad codes and lockouts, auto unlock and its risks, phone keys, what happens when the internet or the company goes away, signed updates and new security rules, and one evening traced from a geofence at 5:40 to an unlocked door at 6:00.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep109-smart-thermostats-and-smart-locks.mp3"></audio>
+  <p><a href="episodes/ep109-smart-thermostats-and-smart-locks.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why a recording can&#x27;t open your smart lock</span><audio controls preload="none" src="clips/ep109-clip1-why-a-recording-cant-open-your-smart-lock.mp3"></audio></li>
+    <li><span>Six months on four double A batteries</span><audio controls preload="none" src="clips/ep109-clip2-six-months-on-four-double-a-batteries.mp3"></audio></li>
+    <li><span>When the company shuts off the servers</span><audio controls preload="none" src="clips/ep109-clip3-when-the-company-shuts-off-the-servers.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 111: Printers</strong> · 58 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart printers: the path from your screen to paper through the spooler, CUPS and the printer&#x27;s own computer, page description languages from PostScript and PCL to PDF and raster formats, driverless printing with multicast DNS discovery and the Internet Printing Protocol, rasterizing a page into tens of millions of dots, font outlines and hints, halftoning with ordered dithering and Floyd and Steinberg error diffusion worked step by step, subtractive color, black ink and color profiles, the laser printer&#x27;s drum, spinning mirror and fuser with the timing worked out, thermal and piezoelectric inkjet heads and picoliter droplets, why cartridges have chips and how ink levels are estimated, thermal receipt and label printers, how a printer detects a jam, printer security and the hidden yellow dots, pull printing at the office, three D printing from mesh to slicer to G code, stepper motors and thermal runaway protection, resin printers that expose a whole layer at once, and one morning traced from tapping Print on a phone to a boarding pass in hand.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep111-printers.mp3"></audio>
+  <p><a href="episodes/ep111-printers.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Gray from black dots</span><audio controls preload="none" src="clips/ep111-clip1-gray-from-black-dots.mp3"></audio></li>
+    <li><span>Twenty two million dots a second</span><audio controls preload="none" src="clips/ep111-clip2-twenty-two-million-dots-a-second.mp3"></audio></li>
+    <li><span>Printing with no driver</span><audio controls preload="none" src="clips/ep111-clip3-printing-with-no-driver.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 113: Robot vacuums</strong> · 57 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the robot vacuum: the first Roomba&#x27;s simple behaviors and why random bouncing covers most of a room, cliff sensors, bumpers and wheel drop sensors, the two computers inside one robot and how behaviors are ranked, odometry worked out from wheel ticks and why it drifts, blending wheels and gyroscope with a Kalman filter, spinning lasers and the glass and mirrors that fool them, camera navigation, simultaneous localization and mapping with occupancy grids, scan matching, particle filters and loop closure, splitting the map into rooms, planning back and forth lanes, recognizing socks, cords and pet messes, getting stuck and getting free, finding the dock, planning the shortest way home, brushes, airflow, hair and dirt detection, carpet and mopping, the app and smart home standards, how robot vacuums are tested, privacy and the map of your home, robot lawn mowers, and one cleaning run traced from undocking to a mid run recharge.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep113-robot-vacuums.mp3"></audio>
+  <p><a href="episodes/ep113-robot-vacuums.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Cleaning by bouncing</span><audio controls preload="none" src="clips/ep113-clip1-cleaning-by-bouncing.mp3"></audio></li>
+    <li><span>Blending two imperfect guesses</span><audio controls preload="none" src="clips/ep113-clip2-blending-two-imperfect-guesses.mp3"></audio></li>
+    <li><span>How a robot sees a staircase</span><audio controls preload="none" src="clips/ep113-clip3-how-a-robot-sees-a-staircase.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 114: Smart TVs and streaming sticks</strong> · 67 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the smart TV and the streaming stick: the system on a chip behind the panel, the operating systems from Tizen, webOS and Google TV to Roku OS, Fire OS, Vega OS and tvOS, how a stick the size of a lighter is powered and kept cool, why 4K video needs its own decoding hardware and how it is squeezed about a hundred sixty to one, codecs from H.264 to AV1, adaptive streaming from the television&#x27;s side, Widevine security levels and HDCP, high dynamic range with the PQ curve, HDR10, Dolby Vision and HLG, tone mapping worked step by step, local dimming and OLED aging, 3:2 pulldown, judder and motion interpolation, upscaling with interpolation and small neural networks, infrared remote codes bit by bit, Bluetooth remotes and HDMI-CEC, how the home screen is ranked and paid for, automatic content recognition fingerprints, casting, ATSC 3.0, game mode and HDMI 2.1, A/B updates, standby power, and one evening traced from button press to first frame.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep114-smart-tvs.mp3"></audio>
+  <p><a href="episodes/ep114-smart-tvs.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A hundred sixty to one</span><audio controls preload="none" src="clips/ep114-clip1-a-hundred-sixty-to-one.mp3"></audio></li>
+    <li><span>What your remote actually says</span><audio controls preload="none" src="clips/ep114-clip2-what-your-remote-actually-says.mp3"></audio></li>
+    <li><span>How a TV knows what you&#x27;re watching</span><audio controls preload="none" src="clips/ep114-clip3-how-a-tv-knows-what-youre-watching.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 116: Video doorbells and home security cameras</strong> · 69 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the camera on the front door: the two processor design that lets a battery camera sleep, how a video doorbell draws power through an old chime circuit, a battery budget worked out to seventy four days, Wi-Fi power save and beacon timing, infrared cut filters and night vision wavelengths, wide dynamic range and fisheye dewarping, passive infrared sensors and radar, background subtraction on a shrunken grid and motion zones, person and package detection with quantized neural networks, intersection over union and non maximum suppression worked out, pre-roll buffers and keyframes, the path from the porch to a push notification, WebRTC live view and its latency budget, two-way audio and feedback cancellation, the storage math of cloud and local recording, end-to-end encryption and its tradeoffs, account takeovers, the Mirai botnet and the laws that followed, Wi-Fi deauthentication attacks, burglar alarm sensors and the Contact ID checksum, privacy rules, and one delivery traced from the driver&#x27;s first step to a push notification.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep116-doorbells.mp3"></audio>
+  <p><a href="episodes/ep116-doorbells.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The click at dusk</span><audio controls preload="none" src="clips/ep116-clip1-the-click-at-dusk.mp3"></audio></li>
+    <li><span>Sixteen digits to the monitoring center</span><audio controls preload="none" src="clips/ep116-clip2-sixteen-digits-to-the-monitoring-center.mp3"></audio></li>
+    <li><span>The password list that built a botnet</span><audio controls preload="none" src="clips/ep116-clip3-the-password-list-that-built-a-botnet.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<h2 class="podcast-season" id="season-3">Season 3: The web, search and messaging</h2>
+<p class="podcast-season-note">Browsers, search, encryption, calls, chat, email and the tools you work in.</p>
+
 <details >
   <summary><strong>Episode 32: Chrome, part 1</strong> · 50 min</summary>
 
@@ -695,6 +840,121 @@ stack:
   </ul>
   </div>
 </details>
+<details >
+  <summary><strong>Episode 61: Zoom, part 2</strong> · 44 min</summary>
+
+  <div>
+  <p>You&#x27;re on a twelve person call from your kitchen, and one packet of your voice disappears on the way. Nobody notices. Maya and Theo go back inside the video call for the four questions part one left open. How does a call get through your home router at all: address translation, keep alives, STUN, hole punching, the routers that ruin it, TURN relays and ICE&#x27;s priority formula. How does it hide a lost packet: asking again and when the round trip makes that useless, parity packets worked bit by bit, interleaving, Reed-Solomon, Opus&#x27;s built-in repair copy and concealment. How long should it wait: sizing the jitter buffer from real percentiles, the one-line RTP jitter formula, and stretching time so the buffer can shrink without a gap. And how the server gives every viewer a different version of you: time layers, size layers and a budget with audio first. Discoveries include why a big key frame is a fragile frame, why two laptops never agree on what a second is, the loss rules from Google&#x27;s published congestion control draft, and an echo canceller run by hand.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep61-zoom-part-2.mp3"></audio>
+  <p><a href="episodes/ep61-zoom-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Rebuilding a lost packet with one extra</span><audio controls preload="none" src="clips/ep61-clip1-rebuilding-a-lost-packet-with-one-extra.mp3"></audio></li>
+    <li><span>Two clocks that never agree</span><audio controls preload="none" src="clips/ep61-clip2-two-clocks-that-never-agree.mp3"></audio></li>
+    <li><span>Why your voice stays clear when faces blur</span><audio controls preload="none" src="clips/ep61-clip3-why-your-voice-stays-clear-when-faces-blur.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 62: Email, part 2</strong> · 44 min</summary>
+
+  <div>
+  <p>A reply to your job application lands on your phone, and by the time you sit down it&#x27;s already marked read on your laptop. Maya and Theo go back inside email for everything part one skipped. What a message looks like byte by byte: headers, a tree of MIME parts held apart by a random boundary, quoted-printable and the &quot;=3D&quot; you sometimes see, encoded subjects, the single-dot line that ends a message and the 2023 SMTP smuggling bug. A DKIM check done for real, with canonicalization, a body hash and a textbook RSA signature you can verify on paper. Reading the trail of Received lines, bounce codes, retries and greylisting, and backscatter. How IMAP keeps devices in sync with numbers that only go up, push, JMAP, and why Gmail labels aren&#x27;t folders. Meeting invites as email, searching ten years of mail with posting lists, tracking pixels, the unsubscribe link that clicked itself, the reply-all storm, and what spam filters weigh besides words.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep62-email-part-2.mp3"></audio>
+  <p><a href="episodes/ep62-email-part-2.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The equals sign that breaks emails</span><audio controls preload="none" src="clips/ep62-clip1-the-equals-sign-that-breaks-emails.mp3"></audio></li>
+    <li><span>How a marketing email knows you opened it</span><audio controls preload="none" src="clips/ep62-clip2-how-a-marketing-email-knows-you-opened-it.mp3"></audio></li>
+    <li><span>The reply all storm</span><audio controls preload="none" src="clips/ep62-clip3-the-reply-all-storm.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 106: Wikipedia</strong> · 59 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart Wikipedia: how a website anyone can edit is built on MediaWiki, how every revision of every page is stored forever, wikitext, templates and the parser cache, saving an edit and three way merges for edit conflicts, how a difference view is computed, caching worked out for billions of page views, search and redirects, recent changes patrol and watchlists, the ClueBot NG vandalism bot and its one in a thousand false positive target, machine learning edit scores, edit filters and protection levels, new article review and deletion, sockpuppets and CheckUser, live edit streams and the apps, the editor community, the core content policies and the three revert rule, citations and rescuing dead links, Wikidata, images and the 2025 rise in scraper traffic, three hundred languages, article quality grades, how accuracy has been measured, running on donations, and one edit traced from the click to a reader on the other side of the world.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep106-wikipedia.mp3"></audio>
+  <p><a href="episodes/ep106-wikipedia.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Undoing vandalism in seconds</span><audio controls preload="none" src="clips/ep106-clip1-undoing-vandalism-in-seconds.mp3"></audio></li>
+    <li><span>Ten billion page views on donations</span><audio controls preload="none" src="clips/ep106-clip2-ten-billion-page-views-on-donations.mp3"></audio></li>
+    <li><span>&quot;Sources, not experts&quot;</span><audio controls preload="none" src="clips/ep106-clip3-sources-not-experts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 107: Cloud file sync</strong> · 58 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart cloud file sync, the software behind services like Dropbox, Google Drive, OneDrive and iCloud Drive: how your computer reports a saved file, why modification times can&#x27;t be trusted, splitting files into blocks and naming them by SHA-256 fingerprints, the rsync rolling checksum worked by hand, content defined chunking, deduplication and its privacy catch, the server&#x27;s journal and cursors, the three trees inside a sync engine, LAN sync and photo backup, conflicts and conflicted copies, files on demand, Google Docs that aren&#x27;t really files, version history and ransomware, erasure coding at exabyte scale, checking sync with Merkle trees, end to end encryption and recovery, sharing, operational transformation for live editing, the edge cases that make sync hard, and one save traced from a laptop to a phone in about ten seconds.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep107-cloud-file-sync.mp3"></audio>
+  <p><a href="episodes/ep107-cloud-file-sync.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;One typo, one block&quot;</span><audio controls preload="none" src="clips/ep107-clip1-one-typo-one-block.mp3"></audio></li>
+    <li><span>Sync is not a backup</span><audio controls preload="none" src="clips/ep107-clip2-sync-is-not-a-backup.mp3"></audio></li>
+    <li><span>&quot;Lose three disks, keep your data&quot;</span><audio controls preload="none" src="clips/ep107-clip3-lose-three-disks-keep-your-data.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 112: Google Translate</strong> · 60 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart Google Translate: why translation is hard for a computer, from ambiguity and word order to idioms and context across sentences, the 1954 Georgetown and IBM demonstration and the ALPAC report, rule based systems and Systran, Babel Fish on the early web, IBM&#x27;s statistical models learning word matches from the Canadian parliament&#x27;s records with a toy example worked step by step, Google Translate&#x27;s statistical launch in 2006, n gram language models, the BLEU score worked out, the 2016 switch to neural translation, word vectors and what they capture, attention worked out with real numbers, the Transformer, subwords and byte pair encoding, beam search with toy probabilities, back translation and multilingual models with zero shot translation, the expansion past 240 languages, gendered and formal choices the source doesn&#x27;t make, hallucinated numbers, detecting the language, camera translation and right to left and vertical text, conversation mode, shrinking models for offline use, page and document translation, translators and machines working together, how quality is checked and protected, and one lunch in Lisbon traced from a chalkboard menu to a dessert called bacon from heaven.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep112-google-translate.mp3"></audio>
+  <p><a href="episodes/ep112-google-translate.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A dictionary nobody wrote</span><audio controls preload="none" src="clips/ep112-clip1-a-dictionary-nobody-wrote.mp3"></audio></li>
+    <li><span>Why translators keep more than one guess</span><audio controls preload="none" src="clips/ep112-clip2-why-translators-keep-more-than-one-guess.mp3"></audio></li>
+    <li><span>Bacon from heaven</span><audio controls preload="none" src="clips/ep112-clip3-bacon-from-heaven.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 117: Spreadsheets</strong> · 59 min</summary>
+
+  <div>
+  <p>Maya and Theo open up the spreadsheet: VisiCalc, Lotus 1-2-3 and Excel, column letters worked out to XFD and the size of a modern sheet, sparse storage and relative references, how a formula is tokenized, parsed and run on a tiny stack machine, why minus two squared is four in Excel, the dependency graph, topological order and Excel&#x27;s calculation chain, volatile functions and multithreaded recalculation, circular references and iteration worked to convergence, floating point and the Excel 2007 display bug, dates as day counts and the leap day that never happened, gene names turned into dates, binary search behind lookups and why unsorted data fails quietly, dynamic arrays, LAMBDA and Python in Excel, pivot tables as group by queries, what&#x27;s inside an XLSX file, collaborative editing, macro security, goal seek and solver, three famous spreadsheet errors, how careful people check a workbook, and one price change traced through a bakery&#x27;s costing sheet.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep117-spreadsheets.mp3"></audio>
+  <p><a href="episodes/ep117-spreadsheets.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The day that never happened</span><audio controls preload="none" src="clips/ep117-clip1-the-day-that-never-happened.mp3"></audio></li>
+    <li><span>Sixty five thousand rows</span><audio controls preload="none" src="clips/ep117-clip2-sixty-five-thousand-rows.mp3"></audio></li>
+    <li><span>Minus two squared is four</span><audio controls preload="none" src="clips/ep117-clip3-minus-two-squared-is-four.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 118: Antivirus and malware</strong> · 60 min</summary>
+
+  <div>
+  <p>Maya and Theo explain how malicious software gets onto computers and how security software fights it: a short history from Creeper and the Morris worm to SQL Slammer and WannaCry, the four main ways in, persistence, hiding and command and control, domain generation algorithms, email authentication and link rewriting, the exploit mitigations that make bugs harder to use, hash and pattern signatures matched with the Aho-Corasick algorithm, the EICAR test file, entropy worked out to spot packed programs, emulators and sandboxes and the tricks malware uses to detect them, kernel callbacks and script scanning for behavior monitoring, machine learning with gradient boosted trees and the false positive problem, how ransomware uses hybrid encryption and how it&#x27;s caught, stolen session cookies, botnet takedowns, the SolarWinds and xz supply chain attacks, shared threat intelligence, Macs, phones and Linux servers, the July 19, 2024 outage, and one phishing attachment traced from inbox to block.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep118-antivirus.mp3"></audio>
+  <p><a href="episodes/ep118-antivirus.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;Twenty one fields, twenty inputs&quot;</span><audio controls preload="none" src="clips/ep118-clip1-twenty-one-fields-twenty-inputs.mp3"></audio></li>
+    <li><span>Half a second</span><audio controls preload="none" src="clips/ep118-clip2-half-a-second.mp3"></audio></li>
+    <li><span>Eight bits per byte</span><audio controls preload="none" src="clips/ep118-clip3-eight-bits-per-byte.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<h2 class="podcast-season" id="season-4">Season 4: Streaming, social and media</h2>
+<p class="podcast-season-note">Music, video, social apps, ads and the software that makes media.</p>
+
 <details >
   <summary><strong>Episode 43: Spotify, part 1</strong> · 45 min</summary>
 
@@ -904,6 +1164,153 @@ stack:
   </div>
 </details>
 <details >
+  <summary><strong>Episode 98: Dating apps</strong> · 60 min</summary>
+
+  <div>
+  <p>A right swipe, a match, and the question of why that profile was in your stack at all. Maya and Theo take apart dating apps: the swipe and the atomic match check, the Elo style desirability score worked by hand, geohashes and Bloom filters, Gale and Shapley&#x27;s stable matching traced round by round, OkCupid&#x27;s compatibility percentage and why it uses a geometric mean, reciprocal ranking and sharing out attention, learning taste from swipes with embeddings, the trilateration attack and the grid that stops it, photo verification and liveness, filtering unwanted images, catching romance scammers with Bayes&#x27; rule, freemium money, AI photo pickers, and one match traced from signup to first date.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep98-dating-apps.mp3"></audio>
+  <p><a href="episodes/ep98-dating-apps.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The algorithm that won a Nobel</span><audio controls preload="none" src="clips/ep98-clip1-the-algorithm-that-won-a-nobel.mp3"></audio></li>
+    <li><span>Why compatibility uses a square root</span><audio controls preload="none" src="clips/ep98-clip2-why-compatibility-uses-a-square-root.mp3"></audio></li>
+    <li><span>How a stranger could find you</span><audio controls preload="none" src="clips/ep98-clip3-how-a-stranger-could-find-you.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 102: Live sports</strong> · 58 min</summary>
+
+  <div>
+  <p>Your phone buzzes, your neighbors cheer, and half a minute later your stream shows the goal. Maya and Theo take apart live sports: the production truck and the vision switcher, SDI and SMPTE 2110, precision time and the 59.94 frame rate, drop frame timecode, replay servers and slow motion worked frame by frame, the yellow first down line, player tracking and a speed worked from positions, Hawk-Eye, contribution links and remote production, why streams lag worked as a delay budget, Low Latency HLS, adaptive quality ladders, sixty five million concurrent streams worked in terabits, server side ad insertion with SCTE-35, blackouts, betting data feeds and the vig worked from minus 110 odds, A/B watermarking against pirate streams, stadium video boards and Wi-Fi, the official clock feed, automatic highlights, semi-automated offside, audio sync and live captions, the Heidi Game, and one goal traced from the net to every screen.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep102-live-sports.mp3"></audio>
+  <p><a href="episodes/ep102-live-sports.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why your stream is behind</span><audio controls preload="none" src="clips/ep102-clip1-why-your-stream-is-behind.mp3"></audio></li>
+    <li><span>How the yellow line works</span><audio controls preload="none" src="clips/ep102-clip2-how-the-yellow-line-works.mp3"></audio></li>
+    <li><span>Tracing a pirate stream</span><audio controls preload="none" src="clips/ep102-clip3-tracing-a-pirate-stream.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 119: Online advertising</strong> · 60 min</summary>
+
+  <div>
+  <p>Maya and Theo follow the auction that runs every time a page loads: the first banner ads, AdWords and the search ad auction, the generalized second price auction worked out with and without quality scores, the move to first price auctions and bid shading worked out, OpenRTB bid requests and the hundred millisecond deadline, indexes that filter campaigns, header bidding and Prebid.js, publisher floors and guaranteed deals, click prediction with logistic regression, the hashing trick and calibration, pacing budgets with feedback controllers, frequency caps, automated bidding, feed ads and ad load, cookies and cookie syncing, Safari, Firefox and Chrome&#x27;s cookie decisions, mobile advertising IDs and App Tracking Transparency, consent strings and privacy laws, retargeting, contextual targeting, hashed emails, clean rooms and lookalike audiences, viewability, attribution and lift tests worked out, ad fraud and ads.txt, ad blockers and Manifest V3, malvertising, video ad tags, and one ad slot on a recipe page traced from page load to pixel.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep119-online-ads.mp3"></audio>
+  <p><a href="episodes/ep119-online-ads.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The auction you never see</span><audio controls preload="none" src="clips/ep119-clip1-the-auction-you-never-see.mp3"></audio></li>
+    <li><span>How cookie syncing works</span><audio controls preload="none" src="clips/ep119-clip2-how-cookie-syncing-works.mp3"></audio></li>
+    <li><span>Did the ad work?</span><audio controls preload="none" src="clips/ep119-clip3-did-the-ad-work.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 120: Song recognition</strong> · 58 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the app that names a song from a few seconds of sound: Shazam&#x27;s start as a dial-in service in 2002, Avery Wang&#x27;s 2003 paper, recording and downsampling to 8 kHz, the spectrogram and the fast Fourier transform with the time and frequency tradeoff worked out, picking a constellation of peaks, pairing peaks into 32-bit hashes, the size of an index for fifty million songs, matching by time offset with a histogram worked out, the arithmetic of why wrong songs almost never win, how the method survives bars, rooms, phone microphones and voice codecs, what it can&#x27;t handle, the Philips bit fingerprint and its bit error rate threshold worked out, Chromaprint and AcoustID, on-device recognition with neural embeddings, hum to search, cover song detection with chroma features and alignment, recording codes and catalogs, YouTube Content ID and broadcast monitoring, scale and speed, and one café recognition traced from tap to title.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep120-song-recognition.mp3"></audio>
+  <p><a href="episodes/ep120-song-recognition.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>How an app hears a song</span><audio controls preload="none" src="clips/ep120-clip1-how-an-app-hears-a-song.mp3"></audio></li>
+    <li><span>Why the wrong song doesn&#x27;t win</span><audio controls preload="none" src="clips/ep120-clip2-why-the-wrong-song-doesnt-win.mp3"></audio></li>
+    <li><span>Finding a song in a loud bar</span><audio controls preload="none" src="clips/ep120-clip3-finding-a-song-in-a-loud-bar.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 122: Visual effects and animated movies</strong> · 62 min</summary>
+
+  <div>
+  <p>Maya and Theo break down how computer generated films and visual effects are made: the studio pipeline from story reel to final frame, Catmull-Clark subdivision surfaces with the growth worked out, texture and displacement maps, skeletons, linear blend skinning and the candy wrapper problem, blend shapes for faces, keyframes and spline curves, the Reyes algorithm and RenderMan shaders, Kajiya&#x27;s rendering equation, path tracing and the square root law of noise worked out, importance sampling, neural network denoisers, modern production renderers, skin, hair and motion blur, hair and cloth simulation with time steps and stability, water with particles and grids, snow with the material point method, fire and smoke, crowds with Massive, motion capture and camera tracking, virtual production on LED walls, compositing with Porter and Duff&#x27;s over operator worked out, keying, linear color, OpenEXR and USD, render farm arithmetic for a feature film, and one frame of a fox leaping a stream traced from keyframe to final pixels.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep122-visual-effects-and-animated-movies.mp3"></audio>
+  <p><a href="episodes/ep122-visual-effects-and-animated-movies.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;Half the noise, four times the work&quot;</span><audio controls preload="none" src="clips/ep122-clip1-half-the-noise-four-times-the-work.mp3"></audio></li>
+    <li><span>The math of a fur edge</span><audio controls preload="none" src="clips/ep122-clip2-the-math-of-a-fur-edge.mp3"></audio></li>
+    <li><span>Thousands of small brains</span><audio controls preload="none" src="clips/ep122-clip3-thousands-of-small-brains.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 123: Music production software</strong> · 60 min</summary>
+
+  <div>
+  <p>Maya and Theo break down how a laptop records, edits and mixes a song: sampling rates, bit depth and aliasing worked out, the audio buffer and round trip latency, driver stacks from ASIO and Core Audio to Jack and PipeWire, the strict rules of the real time audio thread with lock free ring buffers and priority inversion, the mixer and decibel math, constant power panning, plugin formats from VST to CLAP and delay compensation, equalizers as biquad formulas with a one pole filter worked step by step, a compressor&#x27;s gain curve worked out, convolution and algorithmic reverb, MIDI down to the bytes with note numbers and timing, sampled instruments that stream from disk, synthesizer aliasing and band limited oscillators, pitch detection by autocorrelation and how Auto-Tune and Melodyne change pitch, time stretching with the phase vocoder, loudness measured in LUFS and streaming normalization, mastering limiters, true peak and dither, neural stem separation, the processor budget for a hundred track session, and one vocal take traced from microphone to master.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep123-music-production-software.mp3"></audio>
+  <p><a href="episodes/ep123-music-production-software.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>How an app knows your note</span><audio controls preload="none" src="clips/ep123-clip1-how-an-app-knows-your-note.mp3"></audio></li>
+    <li><span>Why cheap synths sound harsh</span><audio controls preload="none" src="clips/ep123-clip2-why-cheap-synths-sound-harsh.mp3"></audio></li>
+    <li><span>The end of the loudness war</span><audio controls preload="none" src="clips/ep123-clip3-the-end-of-the-loudness-war.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 124: Photo editing software</strong> · 58 min</summary>
+
+  <div>
+  <p>Maya and Theo break down how photo editing software works: what a raw file holds and linearization worked out, demosaicing a color filter mosaic, moire, white balance multipliers from a gray card, camera color matrices, sRGB and why half brightness is only 21 percent of the light, why blurs belong in linear light, exposure in stops, highlight recovery, curves as lookup tables, the histogram, 8 bit banding worked out, layers and the math of multiply, screen and overlay, masks and magic wand flood fills, separable Gaussian blur and its cost, the unsharp mask worked step by step, noise reduction from the bilateral filter to non local means and neural denoising, the healing brush and Poisson image editing, content aware fill and the PatchMatch search, generative fill, resampling filters and aliasing when shrinking, non destructive editing and tile based undo, halo free local adjustments, real time edits on a phone GPU, 3D color lookup tables, how JPEG quality really works, EXIF location data and content credentials, and one harbor photo traced from raw file to export.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep124-photo-editing-software.mp3"></audio>
+  <p><a href="episodes/ep124-photo-editing-software.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>How content aware fill finds its pixels</span><audio controls preload="none" src="clips/ep124-clip1-how-content-aware-fill-finds-its-pixels.mp3"></audio></li>
+    <li><span>Why your blurs look muddy</span><audio controls preload="none" src="clips/ep124-clip2-why-your-blurs-look-muddy.mp3"></audio></li>
+    <li><span>What JPEG quality really means</span><audio controls preload="none" src="clips/ep124-clip3-what-jpeg-quality-really-means.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 125: Video editing software</strong> · 59 min</summary>
+
+  <div>
+  <p>Maya and Theo break down how video editing software works: the timeline as a list of references and in and out points, edit decision lists, frame rates of 24000/1001 and drop frame timecode worked out, 3:2 pulldown and reverse telecine, why decoding long groups of pictures makes scrubbing hard, intra frame editing codecs, proxies and relinking, the playback engine with sound as the master clock, hardware decoders, GPU effects and render caches, cross dissolves in linear light, frame blending versus optical flow slow motion, log footage, the ASC CDL formula worked out, lift, gamma and gain, waveforms and vectorscopes, audio sync by cross correlation, broadcast loudness targets, stabilization and rolling shutter, multicam editing, peak files and thumbnail caches, captions from line 21 to SRT, title rendering, point and planar tracking, green screen keying and spill worked out, video range and reference monitors, scene detection, transcript editing, automatic reframing, dialogue cleanup, shared storage and bin locking, interchange formats, export bit rate math, two pass encoding, codec choices, smart rendering, delivery specs, and one short documentary traced from import to upload.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep125-video-editing-software.mp3"></audio>
+  <p><a href="episodes/ep125-video-editing-software.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why scrubbing backward is hard</span><audio controls preload="none" src="clips/ep125-clip1-why-scrubbing-backward-is-hard.mp3"></audio></li>
+    <li><span>The clock that skips numbers</span><audio controls preload="none" src="clips/ep125-clip2-the-clock-that-skips-numbers.mp3"></audio></li>
+    <li><span>Syncing sound without a clap</span><audio controls preload="none" src="clips/ep125-clip3-syncing-sound-without-a-clap.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 142: Movie theaters and digital cinema</strong> · 62 min</summary>
+
+  <div>
+  <p>Maya and Theo break down the software between a movie studio and the screen: the move from thirty five millimeter prints to digital, Digital Cinema Initiatives and virtual print fees, what is inside a digital cinema package (MXF track files, composition playlists, packing lists and hashes), ingest and verification, why cinema uses JPEG 2000 with every frame compressed on its own, the compression ratio and file size worked out, wavelets and resolution scalability, XYZ color and the brightness reference, uncompressed audio, AES encryption, key delivery messages tied to one media block&#x27;s certificate and a time window, tamper responsive media blocks and signed security logs, opening night key failures, forensic watermarking that survives a phone recording, compliance testing, micromirror projectors and bit plane timing, laser light sources, polarized three D with triple flash and ghost busting, channel based and object based sound, constant power panning worked out, vector base amplitude panning, room equalization and reference levels, theater management systems, show playlists and automation cues, accessibility devices, network operations centers, premium formats, LED cinema screens, high frame rates, mastering many versions, and one illustrated opening night.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep142-movie-theaters-and-digital-cinema.mp3"></audio>
+  <p><a href="episodes/ep142-movie-theaters-and-digital-cinema.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The key that only fits one projector</span><audio controls preload="none" src="clips/ep142-clip1-the-key-that-only-fits-one-projector.mp3"></audio></li>
+    <li><span>How a pirated copy points back to a screen</span><audio controls preload="none" src="clips/ep142-clip2-how-a-pirated-copy-points-back-to-a-screen.mp3"></audio></li>
+    <li><span>Gray from mirrors that are only on or off</span><audio controls preload="none" src="clips/ep142-clip3-gray-from-mirrors-that-are-only-on-or-off.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<h2 class="podcast-season" id="season-5">Season 5: Money and shopping</h2>
+<p class="podcast-season-note">Checkouts, cards, banks, markets, bookings and deliveries.</p>
+
+<details >
   <summary><strong>Episode 56: Barcodes and scanners</strong> · 42 min</summary>
 
   <div>
@@ -980,38 +1387,6 @@ stack:
     <li><span>Checking a card number by hand</span><audio controls preload="none" src="clips/ep60-clip1-checking-a-card-number-by-hand.mp3"></audio></li>
     <li><span>Why a copied chip payment is useless</span><audio controls preload="none" src="clips/ep60-clip2-why-a-copied-chip-payment-is-useless.mp3"></audio></li>
     <li><span>Where the fee on a card purchase goes</span><audio controls preload="none" src="clips/ep60-clip3-where-the-fee-on-a-card-purchase-goes.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 61: Zoom, part 2</strong> · 44 min</summary>
-
-  <div>
-  <p>You&#x27;re on a twelve person call from your kitchen, and one packet of your voice disappears on the way. Nobody notices. Maya and Theo go back inside the video call for the four questions part one left open. How does a call get through your home router at all: address translation, keep alives, STUN, hole punching, the routers that ruin it, TURN relays and ICE&#x27;s priority formula. How does it hide a lost packet: asking again and when the round trip makes that useless, parity packets worked bit by bit, interleaving, Reed-Solomon, Opus&#x27;s built-in repair copy and concealment. How long should it wait: sizing the jitter buffer from real percentiles, the one-line RTP jitter formula, and stretching time so the buffer can shrink without a gap. And how the server gives every viewer a different version of you: time layers, size layers and a budget with audio first. Discoveries include why a big key frame is a fragile frame, why two laptops never agree on what a second is, the loss rules from Google&#x27;s published congestion control draft, and an echo canceller run by hand.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep61-zoom-part-2.mp3"></audio>
-  <p><a href="episodes/ep61-zoom-part-2.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Rebuilding a lost packet with one extra</span><audio controls preload="none" src="clips/ep61-clip1-rebuilding-a-lost-packet-with-one-extra.mp3"></audio></li>
-    <li><span>Two clocks that never agree</span><audio controls preload="none" src="clips/ep61-clip2-two-clocks-that-never-agree.mp3"></audio></li>
-    <li><span>Why your voice stays clear when faces blur</span><audio controls preload="none" src="clips/ep61-clip3-why-your-voice-stays-clear-when-faces-blur.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 62: Email, part 2</strong> · 44 min</summary>
-
-  <div>
-  <p>A reply to your job application lands on your phone, and by the time you sit down it&#x27;s already marked read on your laptop. Maya and Theo go back inside email for everything part one skipped. What a message looks like byte by byte: headers, a tree of MIME parts held apart by a random boundary, quoted-printable and the &quot;=3D&quot; you sometimes see, encoded subjects, the single-dot line that ends a message and the 2023 SMTP smuggling bug. A DKIM check done for real, with canonicalization, a body hash and a textbook RSA signature you can verify on paper. Reading the trail of Received lines, bounce codes, retries and greylisting, and backscatter. How IMAP keeps devices in sync with numbers that only go up, push, JMAP, and why Gmail labels aren&#x27;t folders. Meeting invites as email, searching ten years of mail with posting lists, tracking pixels, the unsubscribe link that clicked itself, the reply-all storm, and what spam filters weigh besides words.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep62-email-part-2.mp3"></audio>
-  <p><a href="episodes/ep62-email-part-2.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The equals sign that breaks emails</span><audio controls preload="none" src="clips/ep62-clip1-the-equals-sign-that-breaks-emails.mp3"></audio></li>
-    <li><span>How a marketing email knows you opened it</span><audio controls preload="none" src="clips/ep62-clip2-how-a-marketing-email-knows-you-opened-it.mp3"></audio></li>
-    <li><span>The reply all storm</span><audio controls preload="none" src="clips/ep62-clip3-the-reply-all-storm.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -1095,6 +1470,137 @@ stack:
   </ul>
   </div>
 </details>
+<details >
+  <summary><strong>Episode 89: Credit scores</strong> · 45 min</summary>
+
+  <div>
+  <p>A lender sees a three digit number before it sees you. Maya and Theo take apart how a credit score is made: lenders reporting every account each month in the Metro 2 format, three bureaus matching records into one file without a universal ID, and the published FICO weights for payment history, amounts owed, length of history, new credit and credit mix. Then a scorecard built step by step: weight of evidence, logistic regression, and scaling where every forty points doubles the odds, ending in a worked score of 722. Also how a bureau answers in two seconds, synthetic identity fraud, rate shopping windows, score versions, medical debt and buy now pay later changes, trended data, disputes through e-OSCAR, free freezes, the 2017 Equifax breach, adverse action reasons, model monitoring with a worked population stability index, reject inference, and one used car loan traced from the dealer&#x27;s desk to the lender&#x27;s books.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep89-credit-scores.mp3"></audio>
+  <p><a href="episodes/ep89-credit-scores.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Forty points doubles the odds</span><audio controls preload="none" src="clips/ep89-clip1-forty-points-doubles-the-odds.mp3"></audio></li>
+    <li><span>&quot;Paid in full, still forty percent&quot;</span><audio controls preload="none" src="clips/ep89-clip2-paid-in-full-still-forty-percent.mp3"></audio></li>
+    <li><span>One unpatched server</span><audio controls preload="none" src="clips/ep89-clip3-one-unpatched-server.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 90: Car insurance</strong> · 45 min</summary>
+
+  <div>
+  <p>Two drivers with the same age, car and clean record can pay very different prices four miles apart. Maya and Theo take apart how car insurance software turns you into a price and a crash into a payment. Pure premium worked from frequency and severity, expenses added by dividing, and a multiplicative rating plan worked step by step. A rate indication worked with trend and expenses, generalized linear models with Poisson and gamma distributions, a VIN check digit worked mod eleven, telematics hard braking worked from speed samples, and the state rules that limit which factors can be used. Then the claim: photo estimates, sensor calibration, why repairs got so expensive, the combined ratio, total loss math, subrogation, a chain ladder reserve worked on a small triangle, fraud rings found with graphs, hail, deductibles worked as expected value, price optimization, self driving liability, and one rear end collision traced from the app to the final recovery.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep90-car-insurance.mp3"></audio>
+  <p><a href="episodes/ep90-car-insurance.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>&quot;Four miles, one multiplier&quot;</span><audio controls preload="none" src="clips/ep90-clip1-four-miles-one-multiplier.mp3"></audio></li>
+    <li><span>Nine miles an hour per second</span><audio controls preload="none" src="clips/ep90-clip2-nine-miles-an-hour-per-second.mp3"></audio></li>
+    <li><span>Twelve three is more than twelve</span><audio controls preload="none" src="clips/ep90-clip3-twelve-three-is-more-than-twelve.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 94: Hotels</strong> · 59 min</summary>
+
+  <div>
+  <p>A hotel lock has no wire to anything, yet your first tap locks out the guest before you. Maya and Theo take apart the hotel: the property management system and late room assignment, channel managers and availability messages, Littlewood&#x27;s rule worked with a bell curve, occupancy, ADR and RevPAR, bid prices and minimum stays, overbooking as a newsvendor problem, key card encoding and sequence numbers, the Onity and Unsaflok lock research, mobile keys, housekeeping schedules, preauthorization holds, tokenized cards, the folio and night audit, the FTC total price rule, loyalty points and breakage, the Marriott and Starwood breach and the MGM attack, group blocks and attrition, meta search bidding and rate parity, Wi-Fi, TVs and thermostats, short term rentals, and one guest&#x27;s two night stay traced from booking to checkout.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep94-hotels.mp3"></audio>
+  <p><a href="episodes/ep94-hotels.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Your first tap locks them out</span><audio controls preload="none" src="clips/ep94-clip1-your-first-tap-locks-them-out.mp3"></audio></li>
+    <li><span>Why Saturday alone costs more</span><audio controls preload="none" src="clips/ep94-clip2-why-saturday-alone-costs-more.mp3"></audio></li>
+    <li><span>Save the room or sell it now</span><audio controls preload="none" src="clips/ep94-clip3-save-the-room-or-sell-it-now.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 95: Online shopping</strong> · 61 min</summary>
+
+  <div>
+  <p>Two pricing robots once pushed a fly biology book to $23.7 million. Maya and Theo take apart online shopping: the catalog and product matching, query understanding, BM25 and vector search, learning to rank and sponsored results, item to item recommendations worked with cosine similarity, the buy box and the 2011 pricing loop worked day by day, carts and the Dynamo paper, the delivery promise, sales tax after Wayfair, authorization and capture, fraud scoring as an expected value threshold, tail latency and page speed, accessibility, warehouse sourcing, last mile routing, the 2018 Prime Day trouble, fake reviews and Bayesian averages, returns, A/B tests worked with a standard error, retargeting and measuring lift, marketplace payouts and hosted checkouts, and one order traced from search box to porch.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep95-online-shopping.mp3"></audio>
+  <p><a href="episodes/ep95-online-shopping.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Twenty three million dollar fly book</span><audio controls preload="none" src="clips/ep95-clip1-twenty-three-million-dollar-fly-book.mp3"></audio></li>
+    <li><span>How much fraud to accept</span><audio controls preload="none" src="clips/ep95-clip2-how-much-fraud-to-accept.mp3"></audio></li>
+    <li><span>Do retargeting ads work</span><audio controls preload="none" src="clips/ep95-clip3-do-retargeting-ads-work.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 96: Theme parks</strong> · 59 min</summary>
+
+  <div>
+  <p>The ride sign says sixty minutes and you wait forty one. Maya and Theo take apart the theme park: dated tickets and wristbands, ride capacity worked train by train, why posted waits are padded on purpose, return times and virtual queues and who really pays for a line skip, block zones and the safety logic that keeps coaster trains apart, the 2015 Smiler crash, show control with timecode and DMX, trackless rides, mobile food ordering windows, ride photos, Little&#x27;s law and how much of a park is standing in line, crowd forecasts, staffing, breakdown math, and one guest&#x27;s day traced from virtual queue to fireworks.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep96-theme-parks.mp3"></audio>
+  <p><a href="episodes/ep96-theme-parks.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why the sign says sixty</span><audio controls preload="none" src="clips/ep96-clip1-why-the-sign-says-sixty.mp3"></audio></li>
+    <li><span>Who pays for the line skip</span><audio controls preload="none" src="clips/ep96-clip2-who-pays-for-the-line-skip.mp3"></audio></li>
+    <li><span>Why a coaster stops everything</span><audio controls preload="none" src="clips/ep96-clip3-why-a-coaster-stops-everything.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 97: Concert and stadium tickets</strong> · 57 min</summary>
+
+  <div>
+  <p>Two million people, forty seven thousand seats, and a place in line of one hundred eighty thousand. Maya and Theo take apart concert and stadium ticketing: seats as database rows and atomic holds, best available seat search, the arithmetic of a giant on sale, why sites fall over and how backoff and jitter help, virtual waiting rooms and the random lobby, Verified Fan and presales, ticket bots and the BOTS Act, dynamic pricing from the Giants to Oasis, resale and face value caps, the rotating barcode worked like an authenticator code, fraud and the 2024 breach, gate throughput, stadium networks and light up wristbands, and one fan&#x27;s night traced from registration to encore.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep97-concert-and-stadium-tickets.mp3"></audio>
+  <p><a href="episodes/ep97-concert-and-stadium-tickets.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why almost everyone misses out</span><audio controls preload="none" src="clips/ep97-clip1-why-almost-everyone-misses-out.mp3"></audio></li>
+    <li><span>Why a screenshot ticket fails</span><audio controls preload="none" src="clips/ep97-clip2-why-a-screenshot-ticket-fails.mp3"></audio></li>
+    <li><span>Why refreshing makes it worse</span><audio controls preload="none" src="clips/ep97-clip3-why-refreshing-makes-it-worse.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 103: Filing taxes online</strong> · 57 min</summary>
+
+  <div>
+  <p>Well over a hundred fifty million individual returns reach the IRS each year, and most arrive electronically. Maya and Theo take apart filing taxes online in the US: how payroll software withholds from each paycheck, W-2s and 1099s, tax software as an interview over a graph of rules, the 2024 brackets worked to the dollar and the raise myth, the tax table&#x27;s midpoint rule, standard versus itemized deductions, credit phase outs, stock basis and wash sales, estimated tax and the safe harbor, Modernized e-File and business rule rejections, signing with a PIN and the identity protection PIN, the Individual Master File, refund fraud filters worked with base rates, the matching program and CP2000 notices, audit selection, amended returns, Free File and Direct File, state returns, payroll reconciliation, scams, and one return traced from the first question to the refund. This episode explains how the systems work and is not tax advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep103-filing-taxes-online.mp3"></audio>
+  <p><a href="episodes/ep103-filing-taxes-online.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Can a raise cost you money</span><audio controls preload="none" src="clips/ep103-clip1-can-a-raise-cost-you-money.mp3"></audio></li>
+    <li><span>Why the software is three dollars off</span><audio controls preload="none" src="clips/ep103-clip2-why-the-software-is-three-dollars-off.mp3"></audio></li>
+    <li><span>Why honest people get fraud letters</span><audio controls preload="none" src="clips/ep103-clip3-why-honest-people-get-fraud-letters.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 115: Package delivery</strong> · 58 min</summary>
+
+  <div>
+  <p>Maya and Theo follow a package from click to doorstep: tracking number formats and how a check digit catches typos, MaxiCode and other two dimensional codes, the scan events behind every tracking page, carrier interfaces, webhooks and tracking aggregators, slotting, picking and packing in the warehouse, the arithmetic of hub and spoke networks and how networks are designed, singulation, six sided scan tunnels and cross belt sorters timed to the millisecond, dimensional weight worked on a shoe box, address standardization, the Intelligent Mail barcode and geocoding, packing trailers, the traveling salesperson problem and the 2-opt trick for a two hundred stop route, UPS ORION and left turns, the driver&#x27;s handheld, predicting delivery windows, lockers and missing packages, customs data and the end of the US de minimis exemption, returns, peak season, missorts and weather, drones and warehouse robots, and one pair of shoes traced through twenty one scans.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep115-package-delivery.mp3"></audio>
+  <p><a href="episodes/ep115-package-delivery.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Two hundred stops</span><audio controls preload="none" src="clips/ep115-clip1-two-hundred-stops.mp3"></audio></li>
+    <li><span>Paying for air</span><audio controls preload="none" src="clips/ep115-clip2-paying-for-air.mp3"></audio></li>
+    <li><span>Why your box goes the long way</span><audio controls preload="none" src="clips/ep115-clip3-why-your-box-goes-the-long-way.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<h2 class="podcast-season" id="season-6">Season 6: Getting around</h2>
+<p class="podcast-season-note">Maps, cars, planes, trains, ports and transit.</p>
+
 <details >
   <summary><strong>Episode 68: Google Maps, part 1: the map</strong> · 45 min</summary>
 
@@ -1208,6 +1714,185 @@ stack:
   </div>
 </details>
 <details >
+  <summary><strong>Episode 84: Airline fares and flight search</strong> · 42 min</summary>
+
+  <div>
+  <p>Two people in the same row paid very different prices, and neither was cheated. Maya and Theo take apart how airlines price seats and how a flight search finds a fare. The 1960s reservation systems still underneath, the six character booking code, and seat inventory split into lettered booking classes. What a fare really is: a price plus rules that act as fences, and a one way ticket&#x27;s taxes worked to the dollar. Revenue management with Littlewood&#x27;s rule worked to forty four protected seats, the forecasting trap called spiral down, and overbooking priced with probabilities. Why flight search is one of the hardest searches in everyday software, why the price changes when you click, and whether cookies matter. Then direct airline offers, bag fees and basic economy, codeshares, tickets and what your boarding pass gives away, storm recovery and miles, and one search and booking traced end to end.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep84-airline-fares-and-flight-search.mp3"></audio>
+  <p><a href="episodes/ep84-airline-fares-and-flight-search.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Forty four seats</span><audio controls preload="none" src="clips/ep84-clip1-forty-four-seats.mp3"></audio></li>
+    <li><span>Why airlines overbook</span><audio controls preload="none" src="clips/ep84-clip2-why-airlines-overbook.mp3"></audio></li>
+    <li><span>The price changed</span><audio controls preload="none" src="clips/ep84-clip3-the-price-changed.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 88: Ride hailing apps</strong> · 42 min</summary>
+
+  <div>
+  <p>You tap request and a car two streets away turns toward you within seconds. Maya and Theo take apart how a ride hailing app matches you with a driver, picks the route and sets the price. Noisy phone positions snapped to roads, and a hexagon grid covering the Earth, worked to find nearby drivers. Arrival times from a routing engine plus a machine learning correction, worked segment by segment. Why the nearest driver isn&#x27;t always the right one, with batched matching worked for two riders. The fare worked from a rate card and a surge multiplier, and the wild goose chase that surge pricing exists to stop. Then shared rides, pickup pins, driver pay, cancellations and ratings, driverless fleets, safety and fraud, idempotency keys, switchback tests, and one Friday night request traced end to end.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep88-ride-hailing-apps.mp3"></audio>
+  <p><a href="episodes/ep88-ride-hailing-apps.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Not the nearest driver</span><audio controls preload="none" src="clips/ep88-clip1-not-the-nearest-driver.mp3"></audio></li>
+    <li><span>Why hexagons</span><audio controls preload="none" src="clips/ep88-clip2-why-hexagons.mp3"></audio></li>
+    <li><span>The wild goose chase</span><audio controls preload="none" src="clips/ep88-clip3-the-wild-goose-chase.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 92: Air traffic control</strong> · 42 min</summary>
+
+  <div>
+  <p>Two jets flying at each other lose a five mile gap in under nineteen seconds, so the system is built to keep them from ever pointing at each other at the same height. Maya and Theo take apart air traffic control: towers, TRACONs and en route centers, separation standards and RVSM, primary and secondary radar, squawk codes in octal, Mode S addresses, ADS-B and multilateration, a tracking filter worked with radar returns, a conflict alert worked with a dot product, TCAS and the lesson of Überlingen, wake recategorization and time based separation, sector capacity, the ILS glide slope worked, GPS jamming and spoofing, voice and data link, paper strips, handoffs, a ground delay program worked slot by slot, metering, oceanic control, the GAO review of aging systems, the 2023 NOTAM outage and the 2025 Newark outages, runway safety, remote towers, drones, and one flight traced from Denver to Chicago.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep92-air-traffic-control.mp3"></audio>
+  <p><a href="episodes/ep92-air-traffic-control.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Nineteen seconds</span><audio controls preload="none" src="clips/ep92-clip1-nineteen-seconds.mp3"></audio></li>
+    <li><span>Follow the cockpit</span><audio controls preload="none" src="clips/ep92-clip2-follow-the-cockpit.mp3"></audio></li>
+    <li><span>Wait at the gate</span><audio controls preload="none" src="clips/ep92-clip3-wait-at-the-gate.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 93: The airport</strong> · 62 min</summary>
+
+  <div>
+  <p>Your suitcase rides miles of conveyor, gets a 3D scan and drops down the right chute, all keyed to a ten digit number on its tag. Maya and Theo take apart the airport: the departure control system, Secure Flight and the bar coded boarding pass, a weight and balance load sheet worked to percent MAC, the bag tag license plate and the baggage source message, IATA Resolution 753 tracking and RFID tags, sorters and the Denver and Heathrow Terminal 5 baggage failures, CT screening of checked bags, the checkpoint with credential readers, CT scanners and automatic target recognition, queue math with Little&#x27;s law, overbooking worked with the binomial distribution, boarding methods, positive passenger bag matching, gate assignment and collaborative decision making, the turnaround as a critical path, the Southwest 2022 and CrowdStrike 2024 meltdowns, the dispatcher&#x27;s fuel plan, tankering and cost index, common use kiosks and bag drops, biometric exit, and one passenger and one bag traced on Meridian 2417 from Denver to Chicago.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep93-the-airport.mp3"></audio>
+  <p><a href="episodes/ep93-the-airport.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Where the bags go</span><audio controls preload="none" src="clips/ep93-clip1-where-the-bags-go.mp3"></audio></li>
+    <li><span>The security line math</span><audio controls preload="none" src="clips/ep93-clip2-the-security-line-math.mp3"></audio></li>
+    <li><span>The bag that can&#x27;t fly alone</span><audio controls preload="none" src="clips/ep93-clip3-the-bag-that-cant-fly-alone.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 100: Toll roads and parking</strong> · 59 min</summary>
+
+  <div>
+  <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep100-toll-roads-and-parking.mp3"></audio>
+  <p><a href="episodes/ep100-toll-roads-and-parking.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
+    <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
+    <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 101: Charging electric cars</strong> · 60 min</summary>
+
+  <div>
+  <p>Before a single watt flows, your car and the charger have a conversation. Maya and Theo take apart electric car charging: AC and DC charging and where the converter sits, the plugs from J1772 and CCS to NACS, the control pilot square wave and its duty cycle rule, the digital conversation behind fast charging with its cable check and precharge, why charging slows near full, 400 and 800 volt systems worked with cable heat, how the battery computer estimates charge, how batteries wear and the square root aging rule, plug and charge with certificates, OCPP and why a green dot in an app can be wrong, uptime math, roaming and an idle fee bill worked to the cent, sharing power across a site and demand charges, home charging by time of day, what a neighborhood transformer sees, security, how the car predicts energy use from drag, tires and hills, and one road trip charge traced from planning to bill.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep101-charging-electric-cars.mp3"></audio>
+  <p><a href="episodes/ep101-charging-electric-cars.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A square wave sets the amps</span><audio controls preload="none" src="clips/ep101-clip1-a-square-wave-sets-the-amps.mp3"></audio></li>
+    <li><span>Why charging slows after eighty percent</span><audio controls preload="none" src="clips/ep101-clip2-why-charging-slows-after-eighty-percent.mp3"></audio></li>
+    <li><span>Why eight hundred volts</span><audio controls preload="none" src="clips/ep101-clip3-why-eight-hundred-volts.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 126: Airplane autopilot and fly by wire</strong> · 59 min</summary>
+
+  <div>
+  <p>Maya and Theo break down the software that flies airliners: the move from cables to fly by wire, PID control and nested loops with an altitude capture worked out, air data and inertial sensors, three way voting with the median, common mode failures, command and monitor computers, dissimilar processors and software, the limits of independent versions, Byzantine faults, control laws that command g instead of elevator angle, Airbus envelope protection and degraded laws, Boeing&#x27;s soft limits, side stick dual inputs, the Qantas 72 and 737 MAX MCAS investigations, autopilot modes and the autothrottle, the yaw damper, autopilot disconnects, ILS approaches and the three degree glide path worked out, flare and rollout, fail operational autoland, the flight management computer&#x27;s navigation database and backward planned descents, sensor blending, great circle routes, TCAS coordination, FADEC engine control and acceleration schedules, alert prioritization, DO-178C software levels, MC/DC coverage worked out, model based code generation and static analysis, worst case timing and ARINC 653 partitioning, iron bird and simulation testing, and one foggy autoland traced end to end.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep126-airplane-autopilot-and-fly-by-wire.mp3"></audio>
+  <p><a href="episodes/ep126-airplane-autopilot-and-fly-by-wire.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why airliners carry three of everything</span><audio controls preload="none" src="clips/ep126-clip1-why-airliners-carry-three-of-everything.mp3"></audio></li>
+    <li><span>How an autopilot levels off</span><audio controls preload="none" src="clips/ep126-clip2-how-an-autopilot-levels-off.mp3"></audio></li>
+    <li><span>The hardest test in aviation code</span><audio controls preload="none" src="clips/ep126-clip3-the-hardest-test-in-aviation-code.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 127: Railway signaling and train control</strong> · 60 min</summary>
+
+  <div>
+  <p>Maya and Theo break down how railways keep trains apart: stopping distances worked out for trains and cars, air brake signals traveling down a long freight train, track circuits that fail toward showing occupied, axle counters, fixed blocks and multi aspect signals with headway arithmetic, in cab signaling, interlockings from steel levers to software with a junction&#x27;s conflict table, route locking, approach locking and flank protection, points detection, relay and solid state interlocking, two out of three voting, the B method on Paris Métro line 14, safety integrity levels, train protection and braking curves worked out, odometry uncertainty and balises, the European Train Control System and movement authorities, positive train control in the United States, moving block metros and driverless lines, constant warning time level crossings, dispatching conflicts on single track, wayside bearing detectors, railway cybersecurity, the Santiago de Compostela derailment and protection boundaries, earthquake early warning on the Shinkansen, and one train&#x27;s journey traced through a junction.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep127-railway-signaling-and-train-control.mp3"></audio>
+  <p><a href="episodes/ep127-railway-signaling-and-train-control.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why trains run on permission</span><audio controls preload="none" src="clips/ep127-clip1-why-trains-run-on-permission.mp3"></audio></li>
+    <li><span>The circuit that can&#x27;t fail clear</span><audio controls preload="none" src="clips/ep127-clip2-the-circuit-that-cant-fail-clear.mp3"></audio></li>
+    <li><span>Pessimistic on purpose</span><audio controls preload="none" src="clips/ep127-clip3-pessimistic-on-purpose.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 133: Shipping containers and ports</strong> · 59 min</summary>
+
+  <div>
+  <p>Maya and Theo follow a steel box across an ocean: Malcom McLean and the Ideal X, ISO container sizes and TEUs, the ISO 6346 container number and its check digit worked out, size and type codes and seals, bookings and UN/EDIFACT messages like BAPLIE, COPRAR, CODECO, COARRI and VERMAS, the verified gross mass rule, DCSA standards and electronic bills of lading, bay, row and tier coordinates, the rules of stowage planning from port order to dangerous goods and bridge visibility, ship stability and GM worked out, trim, list and hull bending, master plans and terminal plans, restows, the terminal operating system, berth allocation, quay crane scheduling worked out, dual cycling and anti sway control, yard stacking and rehandles worked out, truck appointments and pre-marshaling, dispatching with the Hungarian algorithm, OCR gates, automated terminals and vehicle deadlock, slow steaming and the cube law worked out, the carbon intensity indicator, weather routing and parametric rolling, just in time arrival, AIS and the Ever Given, empty container repositioning as minimum cost flow and street turns, tracking events, reefer controllers and smart containers, customs targeting with advance data and the base rate worked out, scanning, NotPetya at Maersk, release code fraud, and one box of tiles traced from Valencia to Toronto.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep133-shipping-containers-and-ports.mp3"></audio>
+  <p><a href="episodes/ep133-shipping-containers-and-ports.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>The typo detector on every container</span><audio controls preload="none" src="clips/ep133-clip1-the-typo-detector-on-every-container.mp3"></audio></li>
+    <li><span>&quot;A ship is a puzzle, not a pile&quot;</span><audio controls preload="none" src="clips/ep133-clip2-a-ship-is-a-puzzle-not-a-pile.mp3"></audio></li>
+    <li><span>Why ships slow down</span><audio controls preload="none" src="clips/ep133-clip3-why-ships-slow-down.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 146: Subway turnstiles and transit fare cards</strong> · 64 min</summary>
+
+  <div>
+  <p>Maya and Theo break down the software of transit fare systems: from tokens and magnetic stripes to contactless chips, card based versus account based designs, why gates decide locally, gate throughput worked out, the 13.56 megahertz radio link, induction and load modulation, ISO 14443 and anticollision, card clash, phones in express transit mode with power reserve, files and access rights on the chip, three pass mutual authentication with AES, diversified keys and secure access modules, the break of a proprietary 48 bit cipher in 2007 and 2008 and the court case over publishing it, tearing and transactional writes, transaction counters, trip records and a zone fare worked out, fare table rollouts, missing tap outs, deny lists and a Bloom filter worked out, action lists and autoload, open loop bank card payments and the transit framework for deferred authorization, first ride risk, daily aggregation, hashed card tokens, device tokens in phone wallets, daily and weekly fare capping worked out, transit days and rolling windows, transfers and revenue clearing between operators, nightly journey reconstruction, duplicate taps and disruption refunds, settlement and stored value liability, gate sensors and tailgating, inspections, fraud detection, emergency fail open behavior, concessions and wide gates, trip chaining for origin destination data, location privacy and re identification, and one morning commute traced.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep146-subway-turnstiles-and-transit-fare-cards.mp3"></audio>
+  <p><a href="episodes/ep146-subway-turnstiles-and-transit-fare-cards.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A million blocked cards in a megabyte</span><audio controls preload="none" src="clips/ep146-clip1-a-million-blocked-cards-in-a-megabyte.mp3"></audio></li>
+    <li><span>Why yanking your card away doesn&#x27;t break it</span><audio controls preload="none" src="clips/ep146-clip2-why-yanking-your-card-away-doesnt-break-it.mp3"></audio></li>
+    <li><span>The cipher that was photographed</span><audio controls preload="none" src="clips/ep146-clip3-the-cipher-that-was-photographed.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 149: Car keys and garage door openers</strong> · 64 min</summary>
+
+  <div>
+  <p>Maya and Theo break down the software inside car keys and garage door openers: fixed code remotes set by dip switches, why a de Bruijn sequence tries every twelve bit code in about eight seconds, rolling codes with a shared counter and an acceptance window, the KeeLoq cipher and the 2008 side channel attack that recovered a manufacturer key, the jam, record and replay later attack, challenge and response, immobilizer transponders powered by the reader&#x27;s field, the broken DST40 and Megamos ciphers, the 2022 wave of thefts of cars sold without immobilizers, passive keyless entry with low frequency wake up and ultra high frequency replies, the battery budget that lets a fob last years, relay attacks and why signal strength can&#x27;t stop them, ultra wideband ranging worked out with nanoseconds and clock drift, double sided two way ranging and scrambled timestamp sequences, phones as car keys with secure elements and the Digital Key standard, theft by injecting messages into the car&#x27;s internal network, cybersecurity regulations for new cars, garage door safety reversal and photo eyes, smart openers, and one evening traced.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep149-car-keys-and-garage-door-openers.mp3"></audio>
+  <p><a href="episodes/ep149-car-keys-and-garage-door-openers.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Guessing every garage code in eight seconds</span><audio controls preload="none" src="clips/ep149-clip1-guessing-every-garage-code-in-eight-seconds.mp3"></audio></li>
+    <li><span>The relay that steals a car without cracking anything</span><audio controls preload="none" src="clips/ep149-clip2-the-relay-that-steals-a-car-without-cracking-anything.mp3"></audio></li>
+    <li><span>Three meters of error from a tiny clock drift</span><audio controls preload="none" src="clips/ep149-clip3-three-meters-of-error-from-a-tiny-clock-drift.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<h2 class="podcast-season" id="season-7">Season 7: Games and AI</h2>
+<p class="podcast-season-note">Chatbots, multiplayer games, graphics and game downloads.</p>
+
+<details >
   <summary><strong>Episode 75: AI chatbots, part 1: how a language model writes</strong> · 45 min</summary>
 
   <div>
@@ -1320,53 +2005,155 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 82: Smart speakers and voice assistants</strong> · 46 min</summary>
+  <summary><strong>Episode 108: Game downloads and updates</strong> · 58 min</summary>
 
   <div>
-  <p>You say the wake word and &quot;set a timer for ten minutes,&quot; and about a second later a voice answers. Maya and Theo take apart everything in that second, while carefully not saying any wake words on air. A ring of microphones that aims at you using delays of a fifth of a millisecond, and a filter that subtracts the speaker&#x27;s own music. The small detector that listens all day on the device, and the arithmetic of waking for the television. Speech recognition that streams while you talk, decides when you&#x27;ve finished, and picks &quot;ten&quot; over &quot;tin.&quot; Intents, slots and voice apps, timers that run on the device&#x27;s own clock, and neural voices. Then the new generation built on large language models, the smart home with and without the cloud, what&#x27;s recorded and who has listened, and the whole timer traced with a time budget.</p>
+  <p>Maya and Theo take apart how games get to your computer, console and phone: why games grew to a hundred gigabytes, Steam&#x27;s depots, manifests and hashed one megabyte chunks, launch day traffic worked out in terabits per second, content delivery networks and caches inside internet providers, preloading with encryption keys released at launch, why a one word fix can mean a twelve gigabyte patch, binary diffs, why updates need extra free space, why download speeds jump around, licenses, DLC and language depots, hardware decompression on the PlayStation 5 and Xbox Series consoles, playing before the download finishes, shader compilation and shared shader caches, verifying files, mobile asset delivery, copy protection, beta branches, staged rollouts and rollbacks, console certification, server side fixes with no download, peer to peer delivery, and one launch night traced from preload to the first match.</p>
   <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep82-smart-speakers-and-voice-assistants.mp3"></audio>
-  <p><a href="episodes/ep82-smart-speakers-and-voice-assistants.mp3">Download the MP3</a></p>
+  <audio controls preload="none" src="episodes/ep108-game-downloads-and-updates.mp3"></audio>
+  <p><a href="episodes/ep108-game-downloads-and-updates.mp3">Download the MP3</a></p>
   <p><strong>Short clips</strong></p>
   <ul class="podcast-clips">
-    <li><span>Aiming without moving</span><audio controls preload="none" src="clips/ep82-clip1-aiming-without-moving.mp3"></audio></li>
-    <li><span>&quot;Ten, not tin&quot;</span><audio controls preload="none" src="clips/ep82-clip2-ten-not-tin.mp3"></audio></li>
-    <li><span>Fifteen minutes a year</span><audio controls preload="none" src="clips/ep82-clip3-fifteen-minutes-a-year.mp3"></audio></li>
+    <li><span>The twelve gigabyte typo fix</span><audio controls preload="none" src="clips/ep108-clip1-the-twelve-gigabyte-typo-fix.mp3"></audio></li>
+    <li><span>Launch night at midnight</span><audio controls preload="none" src="clips/ep108-clip2-launch-night-at-midnight.mp3"></audio></li>
+    <li><span>Fixes with no download</span><audio controls preload="none" src="clips/ep108-clip3-fixes-with-no-download.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<h2 class="podcast-season" id="season-8">Season 8: Health and public safety</h2>
+<p class="podcast-season-note">Hospitals, emergency calls, elections, medical devices and warnings.</p>
+
+<details >
+  <summary><strong>Episode 91: Hospitals and medical records</strong> · 44 min</summary>
+
+  <div>
+  <p>One emergency room visit for a hurt wrist touches a dozen computer systems. Maya and Theo take apart the software inside a hospital: patient matching worked with Fellegi-Sunter weights, the electronic health record and its hierarchical database, HL7 version 2 messages read field by field, FHIR and the Cures Act, order entry with a tenfold dosing error caught, alert fatigue, barcode checks at the bedside, an early warning score worked, the sepsis model that disappointed outside its developer&#x27;s data, lab delta checks, DICOM and PACS, AI on the radiology worklist, ICD-10 and CPT codes, a DRG payment worked, audit logs, the Change Healthcare ransomware attack, ambient AI notes, medication reconciliation, operating room scheduling with medians, e-prescribing, and one visit traced from the front desk to three separate claims. Every patient, drug and dose in the examples is invented, and nothing here is medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep91-hospitals-and-medical-records.mp3"></audio>
+  <p><a href="episodes/ep91-hospitals-and-medical-records.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>No national patient ID</span><audio controls preload="none" src="clips/ep91-clip1-no-national-patient-id.mp3"></audio></li>
+    <li><span>A slipped zero</span><audio controls preload="none" src="clips/ep91-clip2-a-slipped-zero.mp3"></audio></li>
+    <li><span>&quot;Three bills, one visit&quot;</span><audio controls preload="none" src="clips/ep91-clip3-three-bills-one-visit.mp3"></audio></li>
   </ul>
   </div>
 </details>
 <details >
-  <summary><strong>Episode 83: The phone camera</strong> · 44 min</summary>
+  <summary><strong>Episode 99: 911 calls</strong> · 58 min</summary>
 
   <div>
-  <p>You tap once in a dim restaurant, and the photo looks better than what your eyes saw. Maya and Theo take apart the camera in your pocket. A sensor of tiny buckets that count photons, why light arriving in random lumps makes dim photos grainy, and the range one small pixel can hold. Color filters, binning, phase detection focus and the rolling shutter. The image pipeline: guessing missing colors, white balance worked with numbers, color matrices and tone mapping, and the camera app that orders every frame. Then computational photography: short dark bursts, frames from before you tapped, tile by tile alignment, night mode, and zoom from the shake of your hand. Faces and skin tones, portrait mode depth worked from two views, video data rates and stabilization, brighter than white HDR photos, AI edits and content credentials, and one photo traced from tap to file.</p>
+  <p>When you dial 911, software has to work out where you are, which center should answer, and who should be sent, usually in under a minute. Maya and Theo take apart emergency calling: landline E911 and the address database, internet phone calls and registered locations, wireless Phase I and Phase II location, indoor accuracy and the phone&#x27;s barometer, device based location, routing by location, the circle on the dispatcher&#x27;s map worked with its 50 and 90 percent radii, premise history, structured call scripts and telephone CPR, choosing units, the queueing math behind how many ambulances and call takers a center needs, worked with Erlang B and Erlang C, response time percentiles, text to 911, Next Generation 911, crash calling from cars, the April 2014 counter outage, swatting, the July 2024 outage, trunked radio, wireless emergency alerts and the 2018 Hawaii false alert, and one cardiac arrest call traced from dial tone to the first compression.</p>
   <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep83-the-phone-camera.mp3"></audio>
-  <p><a href="episodes/ep83-the-phone-camera.mp3">Download the MP3</a></p>
+  <audio controls preload="none" src="episodes/ep99-911-calls.mp3"></audio>
+  <p><a href="episodes/ep99-911-calls.mp3">Download the MP3</a></p>
   <p><strong>Short clips</strong></p>
   <ul class="podcast-clips">
-    <li><span>Light comes in lumps</span><audio controls preload="none" src="clips/ep83-clip1-light-comes-in-lumps.mp3"></audio></li>
-    <li><span>Zoom from a shaky hand</span><audio controls preload="none" src="clips/ep83-clip2-zoom-from-a-shaky-hand.mp3"></audio></li>
-    <li><span>Fifty seven pixels</span><audio controls preload="none" src="clips/ep83-clip3-fifty-seven-pixels.mp3"></audio></li>
+    <li><span>The counter that broke 911</span><audio controls preload="none" src="clips/ep99-clip1-the-counter-that-broke-911.mp3"></audio></li>
+    <li><span>How 911 knows your floor</span><audio controls preload="none" src="clips/ep99-clip2-how-911-knows-your-floor.mp3"></audio></li>
+    <li><span>How many people it takes to answer</span><audio controls preload="none" src="clips/ep99-clip3-how-many-people-it-takes-to-answer.mp3"></audio></li>
   </ul>
   </div>
 </details>
 <details >
-  <summary><strong>Episode 84: Airline fares and flight search</strong> · 42 min</summary>
+  <summary><strong>Episode 104: How votes are counted</strong> · 57 min</summary>
 
   <div>
-  <p>Two people in the same row paid very different prices, and neither was cheated. Maya and Theo take apart how airlines price seats and how a flight search finds a fare. The 1960s reservation systems still underneath, the six character booking code, and seat inventory split into lettered booking classes. What a fare really is: a price plus rules that act as fences, and a one way ticket&#x27;s taxes worked to the dollar. Revenue management with Littlewood&#x27;s rule worked to forty four protected seats, the forecasting trap called spiral down, and overbooking priced with probabilities. Why flight search is one of the hardest searches in everyday software, why the price changes when you click, and whether cookies matter. Then direct airline offers, bag fees and basic economy, codeshares, tickets and what your boarding pass gives away, storm recovery and miles, and one search and booking traced end to end.</p>
+  <p>Maya and Theo take apart how votes are counted in the US: why lever machines and punch cards gave way to paper after the Help America Vote Act, ballot design and ballot styles, how a scanner finds timing marks and measures each oval, overvotes and undervotes, ballot marking devices, mail ballots with signature matching and curing, statewide voter lists and why the birthday problem makes name and birthday matching unreliable, provisional ballots and same day registration, electronic poll books that sync between sites, air gapped tabulation, the math behind election night calls, federal voting system guidelines and logic and accuracy testing, election security in layers, risk limiting audits worked with real numbers, comparison audits, military and overseas ballots, keeping results websites up, the canvass and certification, recounts, ranked choice counting, accessible voting, and one ballot traced from the pen to the audit. This episode explains how the systems work, stays neutral, and describes common patterns, since rules differ between states and counties.</p>
   <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep84-airline-fares-and-flight-search.mp3"></audio>
-  <p><a href="episodes/ep84-airline-fares-and-flight-search.mp3">Download the MP3</a></p>
+  <audio controls preload="none" src="episodes/ep104-how-votes-are-counted.mp3"></audio>
+  <p><a href="episodes/ep104-how-votes-are-counted.mp3">Download the MP3</a></p>
   <p><strong>Short clips</strong></p>
   <ul class="podcast-clips">
-    <li><span>Forty four seats</span><audio controls preload="none" src="clips/ep84-clip1-forty-four-seats.mp3"></audio></li>
-    <li><span>Why airlines overbook</span><audio controls preload="none" src="clips/ep84-clip2-why-airlines-overbook.mp3"></audio></li>
-    <li><span>The price changed</span><audio controls preload="none" src="clips/ep84-clip3-the-price-changed.mp3"></audio></li>
+    <li><span>Checking an election with a few hundred ballots</span><audio controls preload="none" src="clips/ep104-clip1-checking-an-election-with-a-few-hundred-ballots.mp3"></audio></li>
+    <li><span>How a scanner reads your oval</span><audio controls preload="none" src="clips/ep104-clip2-how-a-scanner-reads-your-oval.mp3"></audio></li>
+    <li><span>The birthday problem in voter lists</span><audio controls preload="none" src="clips/ep104-clip3-the-birthday-problem-in-voter-lists.mp3"></audio></li>
   </ul>
   </div>
 </details>
+<details >
+  <summary><strong>Episode 110: Hospital bedside monitors</strong> · 59 min</summary>
+
+  <div>
+  <p>Maya and Theo take apart the machines next to a hospital bed: how chest electrodes turn a heartbeat into a millivolt signal, filtering out muscle noise, breathing drift and power line hum, pacemaker spikes, the Pan and Tompkins beat detector step by step, heart rate from the gaps between beats, spotting dangerous rhythms and the artifact that mimics them, pulse oximetry with red and infrared light and the ratio of ratios, why oximeter accuracy can differ by skin tone, automated blood pressure cuffs and arterial lines, breathing rate and carbon dioxide, why monitors sound so many alarms and what hospitals do about alarm fatigue, central stations, telemetry and the radio bands set aside for it, alarms sent to nurses&#x27; phones, the hospital bed as a computer, getting vital signs into the chart, smart infusion pumps and drug libraries, the standards and security rules behind medical device software, and one night on a ward traced from a slipped sensor to a nurse at the bedside. This episode explains how the technology works and isn&#x27;t medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep110-hospital-bedside-monitors.mp3"></audio>
+  <p><a href="episodes/ep110-hospital-bedside-monitors.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Oxygen from two colors of light</span><audio controls preload="none" src="clips/ep110-clip1-oxygen-from-two-colors-of-light.mp3"></audio></li>
+    <li><span>Why hospital monitors beep so much</span><audio controls preload="none" src="clips/ep110-clip2-why-hospital-monitors-beep-so-much.mp3"></audio></li>
+    <li><span>The pump that catches a typo</span><audio controls preload="none" src="clips/ep110-clip3-the-pump-that-catches-a-typo.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 130: Medical imaging, CT and MRI scanners</strong> · 60 min</summary>
+
+  <div>
+  <p>Maya and Theo break down the software inside CT and MRI scanners: Hounsfield, Cormack and Radon, the Beer-Lambert law and line integrals worked out, detectors, scatter and sinograms, back projection and its blur, the central slice theorem and filtered back projection, reconstruction kernels, Hounsfield units and display windows worked out, helical scanning and pitch, cone beam reconstruction, beam hardening, metal and motion artifacts and ECG gating, automatic exposure control, iterative and deep learning reconstruction and dose indexes, photon counting CT, the data pipeline off a spinning ring and daily quality checks, proton spins and the Larmor frequency worked out, T1 and T2 contrast worked out, slice selection, frequency and phase encoding and k space, scan time arithmetic and fast imaging, magnet uniformity, shimming and fat suppression, parallel imaging with SENSE and GRAPPA, compressed sensing and fastMRI, diffusion imaging, tractography and functional MRI statistics, MRI safety limits enforced by software, DICOM and PACS, reformatting and volume rendering, AI triage with its positive predictive value worked out, and one stroke patient&#x27;s scans traced end to end. This is how the technology works, not medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep130-medical-imaging-ct-and-mri-scanners.mp3"></audio>
+  <p><a href="episodes/ep130-medical-imaging-ct-and-mri-scanners.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>How a scanner builds a slice</span><audio controls preload="none" src="clips/ep130-clip1-how-a-scanner-builds-a-slice.mp3"></audio></li>
+    <li><span>Your body as a radio station</span><audio controls preload="none" src="clips/ep130-clip2-your-body-as-a-radio-station.mp3"></audio></li>
+    <li><span>One flag in six</span><audio controls preload="none" src="clips/ep130-clip3-one-flag-in-six.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 135: Pacemakers and insulin pumps</strong> · 61 min</summary>
+
+  <div>
+  <p>Maya and Theo break down the software in medical devices people carry: the heart&#x27;s own timing and what a pacemaker adds, the pacing mode code, VVI and DDD logic, blanking and refractory periods, PVARP and pacemaker mediated tachycardia, upper tracking rate, Wenckebach and 2:1 behavior worked out, mode switching, sensing millivolt signals and noise reversion, pulse energy and a battery budget worked out, automatic capture management, rate response sensors, cardiac resynchronization therapy, stored episodes and diagnostics, implantable defibrillators with rate zones and discriminators, antitachycardia pacing and shocks, the MADIT-RIT programming lesson, automated external defibrillators and their sensitivity and specificity goals, programmers and remote monitoring, device cybersecurity, IEC 62304 and ISO 14971, testing against simulated hearts, continuous glucose sensors, lag, compression lows and MARD, the bolus calculator worked out, insulin on board and exercise settings, predictive low glucose suspend, PID and model predictive closed loop control, time in range, do it yourself looping and Tidepool Loop, interoperable device categories, leadless pacemakers and MRI conditional modes, alarm fatigue, and one night traced for two people. Everything is about how devices work, not medical advice.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep135-pacemakers-and-insulin-pumps.mp3"></audio>
+  <p><a href="episodes/ep135-pacemakers-and-insulin-pumps.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>A decade on one battery</span><audio controls preload="none" src="clips/ep135-clip1-a-decade-on-one-battery.mp3"></audio></li>
+    <li><span>The math before a meal</span><audio controls preload="none" src="clips/ep135-clip2-the-math-before-a-meal.mp3"></audio></li>
+    <li><span>A false low at three in the morning</span><audio controls preload="none" src="clips/ep135-clip3-a-false-low-at-three-in-the-morning.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 138: Earthquake early warning</strong> · 60 min</summary>
+
+  <div>
+  <p>Maya and Theo break down earthquake early warning: P and S wave speeds and warning time worked out, the blind zone, STA/LTA triggers worked out and neural network pickers, association, grid search location with not yet triggered stations, magnitude from tau c and peak displacement worked out, magnitude saturation and the 2011 Tohoku estimates, FinDer and geodetic methods, ground motion models and intensity thresholds, PLUM, cell broadcast and app delivery, Mexico&#x27;s SASMEX, Japan&#x27;s warnings and UrEDAS, ShakeAlert, the Android Earthquake Alerts System, false and missed alerts, fiber optic sensing, automatic actions for trains and elevators, tsunami physics worked out, DART buoys and SIFT forecasts, the station to phone latency budget, moment magnitude worked out, replay testing and scoring, and one illustrated morning.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep138-earthquake-early-warning.mp3"></audio>
+  <p><a href="episodes/ep138-earthquake-early-warning.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Racing the shaking</span><audio controls preload="none" src="clips/ep138-clip1-racing-the-shaking.mp3"></audio></li>
+    <li><span>The blind zone</span><audio controls preload="none" src="clips/ep138-clip2-the-blind-zone.mp3"></audio></li>
+    <li><span>Why giant quakes look small at first</span><audio controls preload="none" src="clips/ep138-clip3-why-giant-quakes-look-small-at-first.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 151: Hearing aids and cochlear implants</strong> · 73 min</summary>
+
+  <div>
+  <p>Maya and Theo break down the signal processing and software inside hearing aids and cochlear implants: the audiogram and reduced dynamic range, the processing chain from microphones to receiver, why delay must stay to a few milliseconds and the comb filtering worked out, prescription formulas and real ear verification, multi channel wide dynamic range compression worked out, attack and release, linked compression across both ears, acoustic feedback and loop gain, adaptive feedback cancellation, two microphone directionality worked out in microseconds, binaural beamforming over a magnetic ear to ear link, modulation based and neural network noise reduction, scene classifiers and wind detection, streaming from phones, LE Audio, broadcast audio and hearing loops, zinc air and rechargeable batteries worked out, over the counter hearing aids and earbud hearing features, then the cochlear implant: the inductive link that carries both power and data, electrode arrays and tonotopic organization, continuous interleaved sampling, n of m strategies and pulse timing worked out, mapping threshold and comfort levels, the Greenwood place map worked out, electric acoustic stimulation, nerve response telemetry, and one dinner traced. This episode explains how the technology works; it is not medical advice, and decisions about hearing care belong with audiologists and doctors.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep151-hearing-aids-and-cochlear-implants.mp3"></audio>
+  <p><a href="episodes/ep151-hearing-aids-and-cochlear-implants.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why hearing aids can&#x27;t take their time</span><audio controls preload="none" src="clips/ep151-clip1-why-hearing-aids-cant-take-their-time.mp3"></audio></li>
+    <li><span>The whistle that a hug sets off</span><audio controls preload="none" src="clips/ep151-clip2-the-whistle-that-a-hug-sets-off.mp3"></audio></li>
+    <li><span>Why implant voices start out high pitched</span><audio controls preload="none" src="clips/ep151-clip3-why-implant-voices-start-out-high-pitched.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<h2 class="podcast-season" id="season-9">Season 9: Machines, factories and space</h2>
+<p class="podcast-season-note">Elevators, the grid, weather, factories, chips, rockets and timing.</p>
+
 <details >
   <summary><strong>Episode 85: Elevators</strong> · 41 min</summary>
 
@@ -1416,534 +2203,6 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 88: Ride hailing apps</strong> · 42 min</summary>
-
-  <div>
-  <p>You tap request and a car two streets away turns toward you within seconds. Maya and Theo take apart how a ride hailing app matches you with a driver, picks the route and sets the price. Noisy phone positions snapped to roads, and a hexagon grid covering the Earth, worked to find nearby drivers. Arrival times from a routing engine plus a machine learning correction, worked segment by segment. Why the nearest driver isn&#x27;t always the right one, with batched matching worked for two riders. The fare worked from a rate card and a surge multiplier, and the wild goose chase that surge pricing exists to stop. Then shared rides, pickup pins, driver pay, cancellations and ratings, driverless fleets, safety and fraud, idempotency keys, switchback tests, and one Friday night request traced end to end.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep88-ride-hailing-apps.mp3"></audio>
-  <p><a href="episodes/ep88-ride-hailing-apps.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Not the nearest driver</span><audio controls preload="none" src="clips/ep88-clip1-not-the-nearest-driver.mp3"></audio></li>
-    <li><span>Why hexagons</span><audio controls preload="none" src="clips/ep88-clip2-why-hexagons.mp3"></audio></li>
-    <li><span>The wild goose chase</span><audio controls preload="none" src="clips/ep88-clip3-the-wild-goose-chase.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 89: Credit scores</strong> · 45 min</summary>
-
-  <div>
-  <p>A lender sees a three digit number before it sees you. Maya and Theo take apart how a credit score is made: lenders reporting every account each month in the Metro 2 format, three bureaus matching records into one file without a universal ID, and the published FICO weights for payment history, amounts owed, length of history, new credit and credit mix. Then a scorecard built step by step: weight of evidence, logistic regression, and scaling where every forty points doubles the odds, ending in a worked score of 722. Also how a bureau answers in two seconds, synthetic identity fraud, rate shopping windows, score versions, medical debt and buy now pay later changes, trended data, disputes through e-OSCAR, free freezes, the 2017 Equifax breach, adverse action reasons, model monitoring with a worked population stability index, reject inference, and one used car loan traced from the dealer&#x27;s desk to the lender&#x27;s books.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep89-credit-scores.mp3"></audio>
-  <p><a href="episodes/ep89-credit-scores.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Forty points doubles the odds</span><audio controls preload="none" src="clips/ep89-clip1-forty-points-doubles-the-odds.mp3"></audio></li>
-    <li><span>&quot;Paid in full, still forty percent&quot;</span><audio controls preload="none" src="clips/ep89-clip2-paid-in-full-still-forty-percent.mp3"></audio></li>
-    <li><span>One unpatched server</span><audio controls preload="none" src="clips/ep89-clip3-one-unpatched-server.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 90: Car insurance</strong> · 45 min</summary>
-
-  <div>
-  <p>Two drivers with the same age, car and clean record can pay very different prices four miles apart. Maya and Theo take apart how car insurance software turns you into a price and a crash into a payment. Pure premium worked from frequency and severity, expenses added by dividing, and a multiplicative rating plan worked step by step. A rate indication worked with trend and expenses, generalized linear models with Poisson and gamma distributions, a VIN check digit worked mod eleven, telematics hard braking worked from speed samples, and the state rules that limit which factors can be used. Then the claim: photo estimates, sensor calibration, why repairs got so expensive, the combined ratio, total loss math, subrogation, a chain ladder reserve worked on a small triangle, fraud rings found with graphs, hail, deductibles worked as expected value, price optimization, self driving liability, and one rear end collision traced from the app to the final recovery.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep90-car-insurance.mp3"></audio>
-  <p><a href="episodes/ep90-car-insurance.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>&quot;Four miles, one multiplier&quot;</span><audio controls preload="none" src="clips/ep90-clip1-four-miles-one-multiplier.mp3"></audio></li>
-    <li><span>Nine miles an hour per second</span><audio controls preload="none" src="clips/ep90-clip2-nine-miles-an-hour-per-second.mp3"></audio></li>
-    <li><span>Twelve three is more than twelve</span><audio controls preload="none" src="clips/ep90-clip3-twelve-three-is-more-than-twelve.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 91: Hospitals and medical records</strong> · 44 min</summary>
-
-  <div>
-  <p>One emergency room visit for a hurt wrist touches a dozen computer systems. Maya and Theo take apart the software inside a hospital: patient matching worked with Fellegi-Sunter weights, the electronic health record and its hierarchical database, HL7 version 2 messages read field by field, FHIR and the Cures Act, order entry with a tenfold dosing error caught, alert fatigue, barcode checks at the bedside, an early warning score worked, the sepsis model that disappointed outside its developer&#x27;s data, lab delta checks, DICOM and PACS, AI on the radiology worklist, ICD-10 and CPT codes, a DRG payment worked, audit logs, the Change Healthcare ransomware attack, ambient AI notes, medication reconciliation, operating room scheduling with medians, e-prescribing, and one visit traced from the front desk to three separate claims. Every patient, drug and dose in the examples is invented, and nothing here is medical advice.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep91-hospitals-and-medical-records.mp3"></audio>
-  <p><a href="episodes/ep91-hospitals-and-medical-records.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>No national patient ID</span><audio controls preload="none" src="clips/ep91-clip1-no-national-patient-id.mp3"></audio></li>
-    <li><span>A slipped zero</span><audio controls preload="none" src="clips/ep91-clip2-a-slipped-zero.mp3"></audio></li>
-    <li><span>&quot;Three bills, one visit&quot;</span><audio controls preload="none" src="clips/ep91-clip3-three-bills-one-visit.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 92: Air traffic control</strong> · 42 min</summary>
-
-  <div>
-  <p>Two jets flying at each other lose a five mile gap in under nineteen seconds, so the system is built to keep them from ever pointing at each other at the same height. Maya and Theo take apart air traffic control: towers, TRACONs and en route centers, separation standards and RVSM, primary and secondary radar, squawk codes in octal, Mode S addresses, ADS-B and multilateration, a tracking filter worked with radar returns, a conflict alert worked with a dot product, TCAS and the lesson of Überlingen, wake recategorization and time based separation, sector capacity, the ILS glide slope worked, GPS jamming and spoofing, voice and data link, paper strips, handoffs, a ground delay program worked slot by slot, metering, oceanic control, the GAO review of aging systems, the 2023 NOTAM outage and the 2025 Newark outages, runway safety, remote towers, drones, and one flight traced from Denver to Chicago.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep92-air-traffic-control.mp3"></audio>
-  <p><a href="episodes/ep92-air-traffic-control.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Nineteen seconds</span><audio controls preload="none" src="clips/ep92-clip1-nineteen-seconds.mp3"></audio></li>
-    <li><span>Follow the cockpit</span><audio controls preload="none" src="clips/ep92-clip2-follow-the-cockpit.mp3"></audio></li>
-    <li><span>Wait at the gate</span><audio controls preload="none" src="clips/ep92-clip3-wait-at-the-gate.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 93: The airport</strong> · 62 min</summary>
-
-  <div>
-  <p>Your suitcase rides miles of conveyor, gets a 3D scan and drops down the right chute, all keyed to a ten digit number on its tag. Maya and Theo take apart the airport: the departure control system, Secure Flight and the bar coded boarding pass, a weight and balance load sheet worked to percent MAC, the bag tag license plate and the baggage source message, IATA Resolution 753 tracking and RFID tags, sorters and the Denver and Heathrow Terminal 5 baggage failures, CT screening of checked bags, the checkpoint with credential readers, CT scanners and automatic target recognition, queue math with Little&#x27;s law, overbooking worked with the binomial distribution, boarding methods, positive passenger bag matching, gate assignment and collaborative decision making, the turnaround as a critical path, the Southwest 2022 and CrowdStrike 2024 meltdowns, the dispatcher&#x27;s fuel plan, tankering and cost index, common use kiosks and bag drops, biometric exit, and one passenger and one bag traced on Meridian 2417 from Denver to Chicago.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep93-the-airport.mp3"></audio>
-  <p><a href="episodes/ep93-the-airport.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Where the bags go</span><audio controls preload="none" src="clips/ep93-clip1-where-the-bags-go.mp3"></audio></li>
-    <li><span>The security line math</span><audio controls preload="none" src="clips/ep93-clip2-the-security-line-math.mp3"></audio></li>
-    <li><span>The bag that can&#x27;t fly alone</span><audio controls preload="none" src="clips/ep93-clip3-the-bag-that-cant-fly-alone.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 94: Hotels</strong> · 59 min</summary>
-
-  <div>
-  <p>A hotel lock has no wire to anything, yet your first tap locks out the guest before you. Maya and Theo take apart the hotel: the property management system and late room assignment, channel managers and availability messages, Littlewood&#x27;s rule worked with a bell curve, occupancy, ADR and RevPAR, bid prices and minimum stays, overbooking as a newsvendor problem, key card encoding and sequence numbers, the Onity and Unsaflok lock research, mobile keys, housekeeping schedules, preauthorization holds, tokenized cards, the folio and night audit, the FTC total price rule, loyalty points and breakage, the Marriott and Starwood breach and the MGM attack, group blocks and attrition, meta search bidding and rate parity, Wi-Fi, TVs and thermostats, short term rentals, and one guest&#x27;s two night stay traced from booking to checkout.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep94-hotels.mp3"></audio>
-  <p><a href="episodes/ep94-hotels.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Your first tap locks them out</span><audio controls preload="none" src="clips/ep94-clip1-your-first-tap-locks-them-out.mp3"></audio></li>
-    <li><span>Why Saturday alone costs more</span><audio controls preload="none" src="clips/ep94-clip2-why-saturday-alone-costs-more.mp3"></audio></li>
-    <li><span>Save the room or sell it now</span><audio controls preload="none" src="clips/ep94-clip3-save-the-room-or-sell-it-now.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 95: Online shopping</strong> · 61 min</summary>
-
-  <div>
-  <p>Two pricing robots once pushed a fly biology book to $23.7 million. Maya and Theo take apart online shopping: the catalog and product matching, query understanding, BM25 and vector search, learning to rank and sponsored results, item to item recommendations worked with cosine similarity, the buy box and the 2011 pricing loop worked day by day, carts and the Dynamo paper, the delivery promise, sales tax after Wayfair, authorization and capture, fraud scoring as an expected value threshold, tail latency and page speed, accessibility, warehouse sourcing, last mile routing, the 2018 Prime Day trouble, fake reviews and Bayesian averages, returns, A/B tests worked with a standard error, retargeting and measuring lift, marketplace payouts and hosted checkouts, and one order traced from search box to porch.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep95-online-shopping.mp3"></audio>
-  <p><a href="episodes/ep95-online-shopping.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Twenty three million dollar fly book</span><audio controls preload="none" src="clips/ep95-clip1-twenty-three-million-dollar-fly-book.mp3"></audio></li>
-    <li><span>How much fraud to accept</span><audio controls preload="none" src="clips/ep95-clip2-how-much-fraud-to-accept.mp3"></audio></li>
-    <li><span>Do retargeting ads work</span><audio controls preload="none" src="clips/ep95-clip3-do-retargeting-ads-work.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 96: Theme parks</strong> · 59 min</summary>
-
-  <div>
-  <p>The ride sign says sixty minutes and you wait forty one. Maya and Theo take apart the theme park: dated tickets and wristbands, ride capacity worked train by train, why posted waits are padded on purpose, return times and virtual queues and who really pays for a line skip, block zones and the safety logic that keeps coaster trains apart, the 2015 Smiler crash, show control with timecode and DMX, trackless rides, mobile food ordering windows, ride photos, Little&#x27;s law and how much of a park is standing in line, crowd forecasts, staffing, breakdown math, and one guest&#x27;s day traced from virtual queue to fireworks.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep96-theme-parks.mp3"></audio>
-  <p><a href="episodes/ep96-theme-parks.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why the sign says sixty</span><audio controls preload="none" src="clips/ep96-clip1-why-the-sign-says-sixty.mp3"></audio></li>
-    <li><span>Who pays for the line skip</span><audio controls preload="none" src="clips/ep96-clip2-who-pays-for-the-line-skip.mp3"></audio></li>
-    <li><span>Why a coaster stops everything</span><audio controls preload="none" src="clips/ep96-clip3-why-a-coaster-stops-everything.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 97: Concert and stadium tickets</strong> · 57 min</summary>
-
-  <div>
-  <p>Two million people, forty seven thousand seats, and a place in line of one hundred eighty thousand. Maya and Theo take apart concert and stadium ticketing: seats as database rows and atomic holds, best available seat search, the arithmetic of a giant on sale, why sites fall over and how backoff and jitter help, virtual waiting rooms and the random lobby, Verified Fan and presales, ticket bots and the BOTS Act, dynamic pricing from the Giants to Oasis, resale and face value caps, the rotating barcode worked like an authenticator code, fraud and the 2024 breach, gate throughput, stadium networks and light up wristbands, and one fan&#x27;s night traced from registration to encore.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep97-concert-and-stadium-tickets.mp3"></audio>
-  <p><a href="episodes/ep97-concert-and-stadium-tickets.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why almost everyone misses out</span><audio controls preload="none" src="clips/ep97-clip1-why-almost-everyone-misses-out.mp3"></audio></li>
-    <li><span>Why a screenshot ticket fails</span><audio controls preload="none" src="clips/ep97-clip2-why-a-screenshot-ticket-fails.mp3"></audio></li>
-    <li><span>Why refreshing makes it worse</span><audio controls preload="none" src="clips/ep97-clip3-why-refreshing-makes-it-worse.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 98: Dating apps</strong> · 60 min</summary>
-
-  <div>
-  <p>A right swipe, a match, and the question of why that profile was in your stack at all. Maya and Theo take apart dating apps: the swipe and the atomic match check, the Elo style desirability score worked by hand, geohashes and Bloom filters, Gale and Shapley&#x27;s stable matching traced round by round, OkCupid&#x27;s compatibility percentage and why it uses a geometric mean, reciprocal ranking and sharing out attention, learning taste from swipes with embeddings, the trilateration attack and the grid that stops it, photo verification and liveness, filtering unwanted images, catching romance scammers with Bayes&#x27; rule, freemium money, AI photo pickers, and one match traced from signup to first date.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep98-dating-apps.mp3"></audio>
-  <p><a href="episodes/ep98-dating-apps.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The algorithm that won a Nobel</span><audio controls preload="none" src="clips/ep98-clip1-the-algorithm-that-won-a-nobel.mp3"></audio></li>
-    <li><span>Why compatibility uses a square root</span><audio controls preload="none" src="clips/ep98-clip2-why-compatibility-uses-a-square-root.mp3"></audio></li>
-    <li><span>How a stranger could find you</span><audio controls preload="none" src="clips/ep98-clip3-how-a-stranger-could-find-you.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 99: 911 calls</strong> · 58 min</summary>
-
-  <div>
-  <p>When you dial 911, software has to work out where you are, which center should answer, and who should be sent, usually in under a minute. Maya and Theo take apart emergency calling: landline E911 and the address database, internet phone calls and registered locations, wireless Phase I and Phase II location, indoor accuracy and the phone&#x27;s barometer, device based location, routing by location, the circle on the dispatcher&#x27;s map worked with its 50 and 90 percent radii, premise history, structured call scripts and telephone CPR, choosing units, the queueing math behind how many ambulances and call takers a center needs, worked with Erlang B and Erlang C, response time percentiles, text to 911, Next Generation 911, crash calling from cars, the April 2014 counter outage, swatting, the July 2024 outage, trunked radio, wireless emergency alerts and the 2018 Hawaii false alert, and one cardiac arrest call traced from dial tone to the first compression.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep99-911-calls.mp3"></audio>
-  <p><a href="episodes/ep99-911-calls.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The counter that broke 911</span><audio controls preload="none" src="clips/ep99-clip1-the-counter-that-broke-911.mp3"></audio></li>
-    <li><span>How 911 knows your floor</span><audio controls preload="none" src="clips/ep99-clip2-how-911-knows-your-floor.mp3"></audio></li>
-    <li><span>How many people it takes to answer</span><audio controls preload="none" src="clips/ep99-clip3-how-many-people-it-takes-to-answer.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 100: Toll roads and parking</strong> · 59 min</summary>
-
-  <div>
-  <p>You drive under a gantry at seventy miles an hour and a week later the right toll lands on your account. Maya and Theo take apart toll roads and parking: why toll booths disappeared, active and passive tags and the third of a second a reader gets, axle counting with laser scanners and the fourth power rule for road wear, license plate recognition and human review worked with real staffing math, tag status files and the back office, how agencies in different states settle with each other, toll by mail bills worked to the cent, express lanes priced every few minutes with a feedback rule, the Greenshields traffic model and why one flow can run at two speeds, congestion pricing in London, Stockholm, Singapore and New York, road charges by the mile, garage rate tables and the counting drift problem, pay by phone parking and demand based meter prices, toll text and fake QR code scams, data and failures, and one commute traced from on ramp to parking space.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep100-toll-roads-and-parking.mp3"></audio>
-  <p><a href="episodes/ep100-toll-roads-and-parking.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>A third of a second under the gantry</span><audio controls preload="none" src="clips/ep100-clip1-a-third-of-a-second-under-the-gantry.mp3"></audio></li>
-    <li><span>Why express lanes cost so much</span><audio controls preload="none" src="clips/ep100-clip2-why-express-lanes-cost-so-much.mp3"></audio></li>
-    <li><span>The toll text scam</span><audio controls preload="none" src="clips/ep100-clip3-the-toll-text-scam.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 101: Charging electric cars</strong> · 60 min</summary>
-
-  <div>
-  <p>Before a single watt flows, your car and the charger have a conversation. Maya and Theo take apart electric car charging: AC and DC charging and where the converter sits, the plugs from J1772 and CCS to NACS, the control pilot square wave and its duty cycle rule, the digital conversation behind fast charging with its cable check and precharge, why charging slows near full, 400 and 800 volt systems worked with cable heat, how the battery computer estimates charge, how batteries wear and the square root aging rule, plug and charge with certificates, OCPP and why a green dot in an app can be wrong, uptime math, roaming and an idle fee bill worked to the cent, sharing power across a site and demand charges, home charging by time of day, what a neighborhood transformer sees, security, how the car predicts energy use from drag, tires and hills, and one road trip charge traced from planning to bill.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep101-charging-electric-cars.mp3"></audio>
-  <p><a href="episodes/ep101-charging-electric-cars.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>A square wave sets the amps</span><audio controls preload="none" src="clips/ep101-clip1-a-square-wave-sets-the-amps.mp3"></audio></li>
-    <li><span>Why charging slows after eighty percent</span><audio controls preload="none" src="clips/ep101-clip2-why-charging-slows-after-eighty-percent.mp3"></audio></li>
-    <li><span>Why eight hundred volts</span><audio controls preload="none" src="clips/ep101-clip3-why-eight-hundred-volts.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 102: Live sports</strong> · 58 min</summary>
-
-  <div>
-  <p>Your phone buzzes, your neighbors cheer, and half a minute later your stream shows the goal. Maya and Theo take apart live sports: the production truck and the vision switcher, SDI and SMPTE 2110, precision time and the 59.94 frame rate, drop frame timecode, replay servers and slow motion worked frame by frame, the yellow first down line, player tracking and a speed worked from positions, Hawk-Eye, contribution links and remote production, why streams lag worked as a delay budget, Low Latency HLS, adaptive quality ladders, sixty five million concurrent streams worked in terabits, server side ad insertion with SCTE-35, blackouts, betting data feeds and the vig worked from minus 110 odds, A/B watermarking against pirate streams, stadium video boards and Wi-Fi, the official clock feed, automatic highlights, semi-automated offside, audio sync and live captions, the Heidi Game, and one goal traced from the net to every screen.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep102-live-sports.mp3"></audio>
-  <p><a href="episodes/ep102-live-sports.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why your stream is behind</span><audio controls preload="none" src="clips/ep102-clip1-why-your-stream-is-behind.mp3"></audio></li>
-    <li><span>How the yellow line works</span><audio controls preload="none" src="clips/ep102-clip2-how-the-yellow-line-works.mp3"></audio></li>
-    <li><span>Tracing a pirate stream</span><audio controls preload="none" src="clips/ep102-clip3-tracing-a-pirate-stream.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 103: Filing taxes online</strong> · 57 min</summary>
-
-  <div>
-  <p>Well over a hundred fifty million individual returns reach the IRS each year, and most arrive electronically. Maya and Theo take apart filing taxes online in the US: how payroll software withholds from each paycheck, W-2s and 1099s, tax software as an interview over a graph of rules, the 2024 brackets worked to the dollar and the raise myth, the tax table&#x27;s midpoint rule, standard versus itemized deductions, credit phase outs, stock basis and wash sales, estimated tax and the safe harbor, Modernized e-File and business rule rejections, signing with a PIN and the identity protection PIN, the Individual Master File, refund fraud filters worked with base rates, the matching program and CP2000 notices, audit selection, amended returns, Free File and Direct File, state returns, payroll reconciliation, scams, and one return traced from the first question to the refund. This episode explains how the systems work and is not tax advice.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep103-filing-taxes-online.mp3"></audio>
-  <p><a href="episodes/ep103-filing-taxes-online.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Can a raise cost you money</span><audio controls preload="none" src="clips/ep103-clip1-can-a-raise-cost-you-money.mp3"></audio></li>
-    <li><span>Why the software is three dollars off</span><audio controls preload="none" src="clips/ep103-clip2-why-the-software-is-three-dollars-off.mp3"></audio></li>
-    <li><span>Why honest people get fraud letters</span><audio controls preload="none" src="clips/ep103-clip3-why-honest-people-get-fraud-letters.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 104: How votes are counted</strong> · 57 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart how votes are counted in the US: why lever machines and punch cards gave way to paper after the Help America Vote Act, ballot design and ballot styles, how a scanner finds timing marks and measures each oval, overvotes and undervotes, ballot marking devices, mail ballots with signature matching and curing, statewide voter lists and why the birthday problem makes name and birthday matching unreliable, provisional ballots and same day registration, electronic poll books that sync between sites, air gapped tabulation, the math behind election night calls, federal voting system guidelines and logic and accuracy testing, election security in layers, risk limiting audits worked with real numbers, comparison audits, military and overseas ballots, keeping results websites up, the canvass and certification, recounts, ranked choice counting, accessible voting, and one ballot traced from the pen to the audit. This episode explains how the systems work, stays neutral, and describes common patterns, since rules differ between states and counties.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep104-how-votes-are-counted.mp3"></audio>
-  <p><a href="episodes/ep104-how-votes-are-counted.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Checking an election with a few hundred ballots</span><audio controls preload="none" src="clips/ep104-clip1-checking-an-election-with-a-few-hundred-ballots.mp3"></audio></li>
-    <li><span>How a scanner reads your oval</span><audio controls preload="none" src="clips/ep104-clip2-how-a-scanner-reads-your-oval.mp3"></audio></li>
-    <li><span>The birthday problem in voter lists</span><audio controls preload="none" src="clips/ep104-clip3-the-birthday-problem-in-voter-lists.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 105: Smartwatches and fitness trackers</strong> · 57 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart smartwatches and fitness trackers: what&#x27;s inside, a power budget worked down to about 24 milliwatts, the low power sensor hub and always on screens, counting steps from accelerometer peaks, measuring your pulse with green light and a signal that changes by about one percent, keeping your running cadence from being counted as your heart rate, heart rate variability worked by hand, sleep tracking versus a lab sleep study, blood oxygen and the ratio of ratios, the single lead ECG, fall and crash detection, GPS on the wrist and why distance comes out short or long, calorie and VO2 max estimates and how accurate they are, heart rate zones and training load, syncing over Bluetooth, notifications and watch apps, paying with your watch, privacy and the 2018 Strava heat map, how regulators decide what&#x27;s a medical device, and one morning run traced from wake up to sync. This episode explains how the technology works and is not medical advice.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep105-smartwatches-and-fitness-trackers.mp3"></audio>
-  <p><a href="episodes/ep105-smartwatches-and-fitness-trackers.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>A light that measures your pulse</span><audio controls preload="none" src="clips/ep105-clip1-a-light-that-measures-your-pulse.mp3"></audio></li>
-    <li><span>Twenty four milliwatts</span><audio controls preload="none" src="clips/ep105-clip2-twenty-four-milliwatts.mp3"></audio></li>
-    <li><span>How accurate is the calorie number</span><audio controls preload="none" src="clips/ep105-clip3-how-accurate-is-the-calorie-number.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 106: Wikipedia</strong> · 59 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart Wikipedia: how a website anyone can edit is built on MediaWiki, how every revision of every page is stored forever, wikitext, templates and the parser cache, saving an edit and three way merges for edit conflicts, how a difference view is computed, caching worked out for billions of page views, search and redirects, recent changes patrol and watchlists, the ClueBot NG vandalism bot and its one in a thousand false positive target, machine learning edit scores, edit filters and protection levels, new article review and deletion, sockpuppets and CheckUser, live edit streams and the apps, the editor community, the core content policies and the three revert rule, citations and rescuing dead links, Wikidata, images and the 2025 rise in scraper traffic, three hundred languages, article quality grades, how accuracy has been measured, running on donations, and one edit traced from the click to a reader on the other side of the world.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep106-wikipedia.mp3"></audio>
-  <p><a href="episodes/ep106-wikipedia.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Undoing vandalism in seconds</span><audio controls preload="none" src="clips/ep106-clip1-undoing-vandalism-in-seconds.mp3"></audio></li>
-    <li><span>Ten billion page views on donations</span><audio controls preload="none" src="clips/ep106-clip2-ten-billion-page-views-on-donations.mp3"></audio></li>
-    <li><span>&quot;Sources, not experts&quot;</span><audio controls preload="none" src="clips/ep106-clip3-sources-not-experts.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 107: Cloud file sync</strong> · 58 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart cloud file sync, the software behind services like Dropbox, Google Drive, OneDrive and iCloud Drive: how your computer reports a saved file, why modification times can&#x27;t be trusted, splitting files into blocks and naming them by SHA-256 fingerprints, the rsync rolling checksum worked by hand, content defined chunking, deduplication and its privacy catch, the server&#x27;s journal and cursors, the three trees inside a sync engine, LAN sync and photo backup, conflicts and conflicted copies, files on demand, Google Docs that aren&#x27;t really files, version history and ransomware, erasure coding at exabyte scale, checking sync with Merkle trees, end to end encryption and recovery, sharing, operational transformation for live editing, the edge cases that make sync hard, and one save traced from a laptop to a phone in about ten seconds.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep107-cloud-file-sync.mp3"></audio>
-  <p><a href="episodes/ep107-cloud-file-sync.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>&quot;One typo, one block&quot;</span><audio controls preload="none" src="clips/ep107-clip1-one-typo-one-block.mp3"></audio></li>
-    <li><span>Sync is not a backup</span><audio controls preload="none" src="clips/ep107-clip2-sync-is-not-a-backup.mp3"></audio></li>
-    <li><span>&quot;Lose three disks, keep your data&quot;</span><audio controls preload="none" src="clips/ep107-clip3-lose-three-disks-keep-your-data.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 108: Game downloads and updates</strong> · 58 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart how games get to your computer, console and phone: why games grew to a hundred gigabytes, Steam&#x27;s depots, manifests and hashed one megabyte chunks, launch day traffic worked out in terabits per second, content delivery networks and caches inside internet providers, preloading with encryption keys released at launch, why a one word fix can mean a twelve gigabyte patch, binary diffs, why updates need extra free space, why download speeds jump around, licenses, DLC and language depots, hardware decompression on the PlayStation 5 and Xbox Series consoles, playing before the download finishes, shader compilation and shared shader caches, verifying files, mobile asset delivery, copy protection, beta branches, staged rollouts and rollbacks, console certification, server side fixes with no download, peer to peer delivery, and one launch night traced from preload to the first match.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep108-game-downloads-and-updates.mp3"></audio>
-  <p><a href="episodes/ep108-game-downloads-and-updates.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The twelve gigabyte typo fix</span><audio controls preload="none" src="clips/ep108-clip1-the-twelve-gigabyte-typo-fix.mp3"></audio></li>
-    <li><span>Launch night at midnight</span><audio controls preload="none" src="clips/ep108-clip2-launch-night-at-midnight.mp3"></audio></li>
-    <li><span>Fixes with no download</span><audio controls preload="none" src="clips/ep108-clip3-fixes-with-no-download.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 109: Smart thermostats and smart locks</strong> · 57 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart the smart thermostat and the smart lock: the low voltage wires behind a thermostat and the C wire power problem, power stealing, deadbands and compressor protection, heat pumps and backup heat, how a thermostat learns a schedule and times its warm up, occupancy sensors and geofencing, how energy savings are measured with degree days, demand response across thousands of homes worked out in megawatts, the power budget of a battery lock, Bluetooth, Wi-Fi, Zigbee, Thread and Matter, sleepy devices and border routers, what&#x27;s inside a smart lock, challenge and response and why a recording can&#x27;t open the door, relay attacks and ultra wideband, humidity and dew point, what your home&#x27;s data reveals, keypad codes and lockouts, auto unlock and its risks, phone keys, what happens when the internet or the company goes away, signed updates and new security rules, and one evening traced from a geofence at 5:40 to an unlocked door at 6:00.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep109-smart-thermostats-and-smart-locks.mp3"></audio>
-  <p><a href="episodes/ep109-smart-thermostats-and-smart-locks.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why a recording can&#x27;t open your smart lock</span><audio controls preload="none" src="clips/ep109-clip1-why-a-recording-cant-open-your-smart-lock.mp3"></audio></li>
-    <li><span>Six months on four double A batteries</span><audio controls preload="none" src="clips/ep109-clip2-six-months-on-four-double-a-batteries.mp3"></audio></li>
-    <li><span>When the company shuts off the servers</span><audio controls preload="none" src="clips/ep109-clip3-when-the-company-shuts-off-the-servers.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 110: Hospital bedside monitors</strong> · 59 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart the machines next to a hospital bed: how chest electrodes turn a heartbeat into a millivolt signal, filtering out muscle noise, breathing drift and power line hum, pacemaker spikes, the Pan and Tompkins beat detector step by step, heart rate from the gaps between beats, spotting dangerous rhythms and the artifact that mimics them, pulse oximetry with red and infrared light and the ratio of ratios, why oximeter accuracy can differ by skin tone, automated blood pressure cuffs and arterial lines, breathing rate and carbon dioxide, why monitors sound so many alarms and what hospitals do about alarm fatigue, central stations, telemetry and the radio bands set aside for it, alarms sent to nurses&#x27; phones, the hospital bed as a computer, getting vital signs into the chart, smart infusion pumps and drug libraries, the standards and security rules behind medical device software, and one night on a ward traced from a slipped sensor to a nurse at the bedside. This episode explains how the technology works and isn&#x27;t medical advice.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep110-hospital-bedside-monitors.mp3"></audio>
-  <p><a href="episodes/ep110-hospital-bedside-monitors.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Oxygen from two colors of light</span><audio controls preload="none" src="clips/ep110-clip1-oxygen-from-two-colors-of-light.mp3"></audio></li>
-    <li><span>Why hospital monitors beep so much</span><audio controls preload="none" src="clips/ep110-clip2-why-hospital-monitors-beep-so-much.mp3"></audio></li>
-    <li><span>The pump that catches a typo</span><audio controls preload="none" src="clips/ep110-clip3-the-pump-that-catches-a-typo.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 111: Printers</strong> · 58 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart printers: the path from your screen to paper through the spooler, CUPS and the printer&#x27;s own computer, page description languages from PostScript and PCL to PDF and raster formats, driverless printing with multicast DNS discovery and the Internet Printing Protocol, rasterizing a page into tens of millions of dots, font outlines and hints, halftoning with ordered dithering and Floyd and Steinberg error diffusion worked step by step, subtractive color, black ink and color profiles, the laser printer&#x27;s drum, spinning mirror and fuser with the timing worked out, thermal and piezoelectric inkjet heads and picoliter droplets, why cartridges have chips and how ink levels are estimated, thermal receipt and label printers, how a printer detects a jam, printer security and the hidden yellow dots, pull printing at the office, three D printing from mesh to slicer to G code, stepper motors and thermal runaway protection, resin printers that expose a whole layer at once, and one morning traced from tapping Print on a phone to a boarding pass in hand.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep111-printers.mp3"></audio>
-  <p><a href="episodes/ep111-printers.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Gray from black dots</span><audio controls preload="none" src="clips/ep111-clip1-gray-from-black-dots.mp3"></audio></li>
-    <li><span>Twenty two million dots a second</span><audio controls preload="none" src="clips/ep111-clip2-twenty-two-million-dots-a-second.mp3"></audio></li>
-    <li><span>Printing with no driver</span><audio controls preload="none" src="clips/ep111-clip3-printing-with-no-driver.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 112: Google Translate</strong> · 60 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart Google Translate: why translation is hard for a computer, from ambiguity and word order to idioms and context across sentences, the 1954 Georgetown and IBM demonstration and the ALPAC report, rule based systems and Systran, Babel Fish on the early web, IBM&#x27;s statistical models learning word matches from the Canadian parliament&#x27;s records with a toy example worked step by step, Google Translate&#x27;s statistical launch in 2006, n gram language models, the BLEU score worked out, the 2016 switch to neural translation, word vectors and what they capture, attention worked out with real numbers, the Transformer, subwords and byte pair encoding, beam search with toy probabilities, back translation and multilingual models with zero shot translation, the expansion past 240 languages, gendered and formal choices the source doesn&#x27;t make, hallucinated numbers, detecting the language, camera translation and right to left and vertical text, conversation mode, shrinking models for offline use, page and document translation, translators and machines working together, how quality is checked and protected, and one lunch in Lisbon traced from a chalkboard menu to a dessert called bacon from heaven.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep112-google-translate.mp3"></audio>
-  <p><a href="episodes/ep112-google-translate.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>A dictionary nobody wrote</span><audio controls preload="none" src="clips/ep112-clip1-a-dictionary-nobody-wrote.mp3"></audio></li>
-    <li><span>Why translators keep more than one guess</span><audio controls preload="none" src="clips/ep112-clip2-why-translators-keep-more-than-one-guess.mp3"></audio></li>
-    <li><span>Bacon from heaven</span><audio controls preload="none" src="clips/ep112-clip3-bacon-from-heaven.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 113: Robot vacuums</strong> · 57 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart the robot vacuum: the first Roomba&#x27;s simple behaviors and why random bouncing covers most of a room, cliff sensors, bumpers and wheel drop sensors, the two computers inside one robot and how behaviors are ranked, odometry worked out from wheel ticks and why it drifts, blending wheels and gyroscope with a Kalman filter, spinning lasers and the glass and mirrors that fool them, camera navigation, simultaneous localization and mapping with occupancy grids, scan matching, particle filters and loop closure, splitting the map into rooms, planning back and forth lanes, recognizing socks, cords and pet messes, getting stuck and getting free, finding the dock, planning the shortest way home, brushes, airflow, hair and dirt detection, carpet and mopping, the app and smart home standards, how robot vacuums are tested, privacy and the map of your home, robot lawn mowers, and one cleaning run traced from undocking to a mid run recharge.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep113-robot-vacuums.mp3"></audio>
-  <p><a href="episodes/ep113-robot-vacuums.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Cleaning by bouncing</span><audio controls preload="none" src="clips/ep113-clip1-cleaning-by-bouncing.mp3"></audio></li>
-    <li><span>Blending two imperfect guesses</span><audio controls preload="none" src="clips/ep113-clip2-blending-two-imperfect-guesses.mp3"></audio></li>
-    <li><span>How a robot sees a staircase</span><audio controls preload="none" src="clips/ep113-clip3-how-a-robot-sees-a-staircase.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 114: Smart TVs and streaming sticks</strong> · 67 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart the smart TV and the streaming stick: the system on a chip behind the panel, the operating systems from Tizen, webOS and Google TV to Roku OS, Fire OS, Vega OS and tvOS, how a stick the size of a lighter is powered and kept cool, why 4K video needs its own decoding hardware and how it is squeezed about a hundred sixty to one, codecs from H.264 to AV1, adaptive streaming from the television&#x27;s side, Widevine security levels and HDCP, high dynamic range with the PQ curve, HDR10, Dolby Vision and HLG, tone mapping worked step by step, local dimming and OLED aging, 3:2 pulldown, judder and motion interpolation, upscaling with interpolation and small neural networks, infrared remote codes bit by bit, Bluetooth remotes and HDMI-CEC, how the home screen is ranked and paid for, automatic content recognition fingerprints, casting, ATSC 3.0, game mode and HDMI 2.1, A/B updates, standby power, and one evening traced from button press to first frame.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep114-smart-tvs.mp3"></audio>
-  <p><a href="episodes/ep114-smart-tvs.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>A hundred sixty to one</span><audio controls preload="none" src="clips/ep114-clip1-a-hundred-sixty-to-one.mp3"></audio></li>
-    <li><span>What your remote actually says</span><audio controls preload="none" src="clips/ep114-clip2-what-your-remote-actually-says.mp3"></audio></li>
-    <li><span>How a TV knows what you&#x27;re watching</span><audio controls preload="none" src="clips/ep114-clip3-how-a-tv-knows-what-youre-watching.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 115: Package delivery</strong> · 58 min</summary>
-
-  <div>
-  <p>Maya and Theo follow a package from click to doorstep: tracking number formats and how a check digit catches typos, MaxiCode and other two dimensional codes, the scan events behind every tracking page, carrier interfaces, webhooks and tracking aggregators, slotting, picking and packing in the warehouse, the arithmetic of hub and spoke networks and how networks are designed, singulation, six sided scan tunnels and cross belt sorters timed to the millisecond, dimensional weight worked on a shoe box, address standardization, the Intelligent Mail barcode and geocoding, packing trailers, the traveling salesperson problem and the 2-opt trick for a two hundred stop route, UPS ORION and left turns, the driver&#x27;s handheld, predicting delivery windows, lockers and missing packages, customs data and the end of the US de minimis exemption, returns, peak season, missorts and weather, drones and warehouse robots, and one pair of shoes traced through twenty one scans.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep115-package-delivery.mp3"></audio>
-  <p><a href="episodes/ep115-package-delivery.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Two hundred stops</span><audio controls preload="none" src="clips/ep115-clip1-two-hundred-stops.mp3"></audio></li>
-    <li><span>Paying for air</span><audio controls preload="none" src="clips/ep115-clip2-paying-for-air.mp3"></audio></li>
-    <li><span>Why your box goes the long way</span><audio controls preload="none" src="clips/ep115-clip3-why-your-box-goes-the-long-way.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 116: Video doorbells and home security cameras</strong> · 69 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart the camera on the front door: the two processor design that lets a battery camera sleep, how a video doorbell draws power through an old chime circuit, a battery budget worked out to seventy four days, Wi-Fi power save and beacon timing, infrared cut filters and night vision wavelengths, wide dynamic range and fisheye dewarping, passive infrared sensors and radar, background subtraction on a shrunken grid and motion zones, person and package detection with quantized neural networks, intersection over union and non maximum suppression worked out, pre-roll buffers and keyframes, the path from the porch to a push notification, WebRTC live view and its latency budget, two-way audio and feedback cancellation, the storage math of cloud and local recording, end-to-end encryption and its tradeoffs, account takeovers, the Mirai botnet and the laws that followed, Wi-Fi deauthentication attacks, burglar alarm sensors and the Contact ID checksum, privacy rules, and one delivery traced from the driver&#x27;s first step to a push notification.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep116-doorbells.mp3"></audio>
-  <p><a href="episodes/ep116-doorbells.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The click at dusk</span><audio controls preload="none" src="clips/ep116-clip1-the-click-at-dusk.mp3"></audio></li>
-    <li><span>Sixteen digits to the monitoring center</span><audio controls preload="none" src="clips/ep116-clip2-sixteen-digits-to-the-monitoring-center.mp3"></audio></li>
-    <li><span>The password list that built a botnet</span><audio controls preload="none" src="clips/ep116-clip3-the-password-list-that-built-a-botnet.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 117: Spreadsheets</strong> · 59 min</summary>
-
-  <div>
-  <p>Maya and Theo open up the spreadsheet: VisiCalc, Lotus 1-2-3 and Excel, column letters worked out to XFD and the size of a modern sheet, sparse storage and relative references, how a formula is tokenized, parsed and run on a tiny stack machine, why minus two squared is four in Excel, the dependency graph, topological order and Excel&#x27;s calculation chain, volatile functions and multithreaded recalculation, circular references and iteration worked to convergence, floating point and the Excel 2007 display bug, dates as day counts and the leap day that never happened, gene names turned into dates, binary search behind lookups and why unsorted data fails quietly, dynamic arrays, LAMBDA and Python in Excel, pivot tables as group by queries, what&#x27;s inside an XLSX file, collaborative editing, macro security, goal seek and solver, three famous spreadsheet errors, how careful people check a workbook, and one price change traced through a bakery&#x27;s costing sheet.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep117-spreadsheets.mp3"></audio>
-  <p><a href="episodes/ep117-spreadsheets.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The day that never happened</span><audio controls preload="none" src="clips/ep117-clip1-the-day-that-never-happened.mp3"></audio></li>
-    <li><span>Sixty five thousand rows</span><audio controls preload="none" src="clips/ep117-clip2-sixty-five-thousand-rows.mp3"></audio></li>
-    <li><span>Minus two squared is four</span><audio controls preload="none" src="clips/ep117-clip3-minus-two-squared-is-four.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 118: Antivirus and malware</strong> · 60 min</summary>
-
-  <div>
-  <p>Maya and Theo explain how malicious software gets onto computers and how security software fights it: a short history from Creeper and the Morris worm to SQL Slammer and WannaCry, the four main ways in, persistence, hiding and command and control, domain generation algorithms, email authentication and link rewriting, the exploit mitigations that make bugs harder to use, hash and pattern signatures matched with the Aho-Corasick algorithm, the EICAR test file, entropy worked out to spot packed programs, emulators and sandboxes and the tricks malware uses to detect them, kernel callbacks and script scanning for behavior monitoring, machine learning with gradient boosted trees and the false positive problem, how ransomware uses hybrid encryption and how it&#x27;s caught, stolen session cookies, botnet takedowns, the SolarWinds and xz supply chain attacks, shared threat intelligence, Macs, phones and Linux servers, the July 19, 2024 outage, and one phishing attachment traced from inbox to block.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep118-antivirus.mp3"></audio>
-  <p><a href="episodes/ep118-antivirus.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>&quot;Twenty one fields, twenty inputs&quot;</span><audio controls preload="none" src="clips/ep118-clip1-twenty-one-fields-twenty-inputs.mp3"></audio></li>
-    <li><span>Half a second</span><audio controls preload="none" src="clips/ep118-clip2-half-a-second.mp3"></audio></li>
-    <li><span>Eight bits per byte</span><audio controls preload="none" src="clips/ep118-clip3-eight-bits-per-byte.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 119: Online advertising</strong> · 60 min</summary>
-
-  <div>
-  <p>Maya and Theo follow the auction that runs every time a page loads: the first banner ads, AdWords and the search ad auction, the generalized second price auction worked out with and without quality scores, the move to first price auctions and bid shading worked out, OpenRTB bid requests and the hundred millisecond deadline, indexes that filter campaigns, header bidding and Prebid.js, publisher floors and guaranteed deals, click prediction with logistic regression, the hashing trick and calibration, pacing budgets with feedback controllers, frequency caps, automated bidding, feed ads and ad load, cookies and cookie syncing, Safari, Firefox and Chrome&#x27;s cookie decisions, mobile advertising IDs and App Tracking Transparency, consent strings and privacy laws, retargeting, contextual targeting, hashed emails, clean rooms and lookalike audiences, viewability, attribution and lift tests worked out, ad fraud and ads.txt, ad blockers and Manifest V3, malvertising, video ad tags, and one ad slot on a recipe page traced from page load to pixel.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep119-online-ads.mp3"></audio>
-  <p><a href="episodes/ep119-online-ads.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The auction you never see</span><audio controls preload="none" src="clips/ep119-clip1-the-auction-you-never-see.mp3"></audio></li>
-    <li><span>How cookie syncing works</span><audio controls preload="none" src="clips/ep119-clip2-how-cookie-syncing-works.mp3"></audio></li>
-    <li><span>Did the ad work?</span><audio controls preload="none" src="clips/ep119-clip3-did-the-ad-work.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 120: Song recognition</strong> · 58 min</summary>
-
-  <div>
-  <p>Maya and Theo take apart the app that names a song from a few seconds of sound: Shazam&#x27;s start as a dial-in service in 2002, Avery Wang&#x27;s 2003 paper, recording and downsampling to 8 kHz, the spectrogram and the fast Fourier transform with the time and frequency tradeoff worked out, picking a constellation of peaks, pairing peaks into 32-bit hashes, the size of an index for fifty million songs, matching by time offset with a histogram worked out, the arithmetic of why wrong songs almost never win, how the method survives bars, rooms, phone microphones and voice codecs, what it can&#x27;t handle, the Philips bit fingerprint and its bit error rate threshold worked out, Chromaprint and AcoustID, on-device recognition with neural embeddings, hum to search, cover song detection with chroma features and alignment, recording codes and catalogs, YouTube Content ID and broadcast monitoring, scale and speed, and one café recognition traced from tap to title.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep120-song-recognition.mp3"></audio>
-  <p><a href="episodes/ep120-song-recognition.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>How an app hears a song</span><audio controls preload="none" src="clips/ep120-clip1-how-an-app-hears-a-song.mp3"></audio></li>
-    <li><span>Why the wrong song doesn&#x27;t win</span><audio controls preload="none" src="clips/ep120-clip2-why-the-wrong-song-doesnt-win.mp3"></audio></li>
-    <li><span>Finding a song in a loud bar</span><audio controls preload="none" src="clips/ep120-clip3-finding-a-song-in-a-loud-bar.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
   <summary><strong>Episode 121: Software on Mars</strong> · 69 min</summary>
 
   <div>
@@ -1956,102 +2215,6 @@ stack:
     <li><span>The bits that spell out the error</span><audio controls preload="none" src="clips/ep121-clip1-the-bits-that-spell-out-the-error.mp3"></audio></li>
     <li><span>Why there&#x27;s no joystick on Mars</span><audio controls preload="none" src="clips/ep121-clip2-why-theres-no-joystick-on-mars.mp3"></audio></li>
     <li><span>The unit that lost a spacecraft</span><audio controls preload="none" src="clips/ep121-clip3-the-unit-that-lost-a-spacecraft.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 122: Visual effects and animated movies</strong> · 62 min</summary>
-
-  <div>
-  <p>Maya and Theo break down how computer generated films and visual effects are made: the studio pipeline from story reel to final frame, Catmull-Clark subdivision surfaces with the growth worked out, texture and displacement maps, skeletons, linear blend skinning and the candy wrapper problem, blend shapes for faces, keyframes and spline curves, the Reyes algorithm and RenderMan shaders, Kajiya&#x27;s rendering equation, path tracing and the square root law of noise worked out, importance sampling, neural network denoisers, modern production renderers, skin, hair and motion blur, hair and cloth simulation with time steps and stability, water with particles and grids, snow with the material point method, fire and smoke, crowds with Massive, motion capture and camera tracking, virtual production on LED walls, compositing with Porter and Duff&#x27;s over operator worked out, keying, linear color, OpenEXR and USD, render farm arithmetic for a feature film, and one frame of a fox leaping a stream traced from keyframe to final pixels.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep122-visual-effects-and-animated-movies.mp3"></audio>
-  <p><a href="episodes/ep122-visual-effects-and-animated-movies.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>&quot;Half the noise, four times the work&quot;</span><audio controls preload="none" src="clips/ep122-clip1-half-the-noise-four-times-the-work.mp3"></audio></li>
-    <li><span>The math of a fur edge</span><audio controls preload="none" src="clips/ep122-clip2-the-math-of-a-fur-edge.mp3"></audio></li>
-    <li><span>Thousands of small brains</span><audio controls preload="none" src="clips/ep122-clip3-thousands-of-small-brains.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 123: Music production software</strong> · 60 min</summary>
-
-  <div>
-  <p>Maya and Theo break down how a laptop records, edits and mixes a song: sampling rates, bit depth and aliasing worked out, the audio buffer and round trip latency, driver stacks from ASIO and Core Audio to Jack and PipeWire, the strict rules of the real time audio thread with lock free ring buffers and priority inversion, the mixer and decibel math, constant power panning, plugin formats from VST to CLAP and delay compensation, equalizers as biquad formulas with a one pole filter worked step by step, a compressor&#x27;s gain curve worked out, convolution and algorithmic reverb, MIDI down to the bytes with note numbers and timing, sampled instruments that stream from disk, synthesizer aliasing and band limited oscillators, pitch detection by autocorrelation and how Auto-Tune and Melodyne change pitch, time stretching with the phase vocoder, loudness measured in LUFS and streaming normalization, mastering limiters, true peak and dither, neural stem separation, the processor budget for a hundred track session, and one vocal take traced from microphone to master.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep123-music-production-software.mp3"></audio>
-  <p><a href="episodes/ep123-music-production-software.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>How an app knows your note</span><audio controls preload="none" src="clips/ep123-clip1-how-an-app-knows-your-note.mp3"></audio></li>
-    <li><span>Why cheap synths sound harsh</span><audio controls preload="none" src="clips/ep123-clip2-why-cheap-synths-sound-harsh.mp3"></audio></li>
-    <li><span>The end of the loudness war</span><audio controls preload="none" src="clips/ep123-clip3-the-end-of-the-loudness-war.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 124: Photo editing software</strong> · 58 min</summary>
-
-  <div>
-  <p>Maya and Theo break down how photo editing software works: what a raw file holds and linearization worked out, demosaicing a color filter mosaic, moire, white balance multipliers from a gray card, camera color matrices, sRGB and why half brightness is only 21 percent of the light, why blurs belong in linear light, exposure in stops, highlight recovery, curves as lookup tables, the histogram, 8 bit banding worked out, layers and the math of multiply, screen and overlay, masks and magic wand flood fills, separable Gaussian blur and its cost, the unsharp mask worked step by step, noise reduction from the bilateral filter to non local means and neural denoising, the healing brush and Poisson image editing, content aware fill and the PatchMatch search, generative fill, resampling filters and aliasing when shrinking, non destructive editing and tile based undo, halo free local adjustments, real time edits on a phone GPU, 3D color lookup tables, how JPEG quality really works, EXIF location data and content credentials, and one harbor photo traced from raw file to export.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep124-photo-editing-software.mp3"></audio>
-  <p><a href="episodes/ep124-photo-editing-software.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>How content aware fill finds its pixels</span><audio controls preload="none" src="clips/ep124-clip1-how-content-aware-fill-finds-its-pixels.mp3"></audio></li>
-    <li><span>Why your blurs look muddy</span><audio controls preload="none" src="clips/ep124-clip2-why-your-blurs-look-muddy.mp3"></audio></li>
-    <li><span>What JPEG quality really means</span><audio controls preload="none" src="clips/ep124-clip3-what-jpeg-quality-really-means.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 125: Video editing software</strong> · 59 min</summary>
-
-  <div>
-  <p>Maya and Theo break down how video editing software works: the timeline as a list of references and in and out points, edit decision lists, frame rates of 24000/1001 and drop frame timecode worked out, 3:2 pulldown and reverse telecine, why decoding long groups of pictures makes scrubbing hard, intra frame editing codecs, proxies and relinking, the playback engine with sound as the master clock, hardware decoders, GPU effects and render caches, cross dissolves in linear light, frame blending versus optical flow slow motion, log footage, the ASC CDL formula worked out, lift, gamma and gain, waveforms and vectorscopes, audio sync by cross correlation, broadcast loudness targets, stabilization and rolling shutter, multicam editing, peak files and thumbnail caches, captions from line 21 to SRT, title rendering, point and planar tracking, green screen keying and spill worked out, video range and reference monitors, scene detection, transcript editing, automatic reframing, dialogue cleanup, shared storage and bin locking, interchange formats, export bit rate math, two pass encoding, codec choices, smart rendering, delivery specs, and one short documentary traced from import to upload.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep125-video-editing-software.mp3"></audio>
-  <p><a href="episodes/ep125-video-editing-software.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why scrubbing backward is hard</span><audio controls preload="none" src="clips/ep125-clip1-why-scrubbing-backward-is-hard.mp3"></audio></li>
-    <li><span>The clock that skips numbers</span><audio controls preload="none" src="clips/ep125-clip2-the-clock-that-skips-numbers.mp3"></audio></li>
-    <li><span>Syncing sound without a clap</span><audio controls preload="none" src="clips/ep125-clip3-syncing-sound-without-a-clap.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 126: Airplane autopilot and fly by wire</strong> · 59 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software that flies airliners: the move from cables to fly by wire, PID control and nested loops with an altitude capture worked out, air data and inertial sensors, three way voting with the median, common mode failures, command and monitor computers, dissimilar processors and software, the limits of independent versions, Byzantine faults, control laws that command g instead of elevator angle, Airbus envelope protection and degraded laws, Boeing&#x27;s soft limits, side stick dual inputs, the Qantas 72 and 737 MAX MCAS investigations, autopilot modes and the autothrottle, the yaw damper, autopilot disconnects, ILS approaches and the three degree glide path worked out, flare and rollout, fail operational autoland, the flight management computer&#x27;s navigation database and backward planned descents, sensor blending, great circle routes, TCAS coordination, FADEC engine control and acceleration schedules, alert prioritization, DO-178C software levels, MC/DC coverage worked out, model based code generation and static analysis, worst case timing and ARINC 653 partitioning, iron bird and simulation testing, and one foggy autoland traced end to end.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep126-airplane-autopilot-and-fly-by-wire.mp3"></audio>
-  <p><a href="episodes/ep126-airplane-autopilot-and-fly-by-wire.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why airliners carry three of everything</span><audio controls preload="none" src="clips/ep126-clip1-why-airliners-carry-three-of-everything.mp3"></audio></li>
-    <li><span>How an autopilot levels off</span><audio controls preload="none" src="clips/ep126-clip2-how-an-autopilot-levels-off.mp3"></audio></li>
-    <li><span>The hardest test in aviation code</span><audio controls preload="none" src="clips/ep126-clip3-the-hardest-test-in-aviation-code.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 127: Railway signaling and train control</strong> · 60 min</summary>
-
-  <div>
-  <p>Maya and Theo break down how railways keep trains apart: stopping distances worked out for trains and cars, air brake signals traveling down a long freight train, track circuits that fail toward showing occupied, axle counters, fixed blocks and multi aspect signals with headway arithmetic, in cab signaling, interlockings from steel levers to software with a junction&#x27;s conflict table, route locking, approach locking and flank protection, points detection, relay and solid state interlocking, two out of three voting, the B method on Paris Métro line 14, safety integrity levels, train protection and braking curves worked out, odometry uncertainty and balises, the European Train Control System and movement authorities, positive train control in the United States, moving block metros and driverless lines, constant warning time level crossings, dispatching conflicts on single track, wayside bearing detectors, railway cybersecurity, the Santiago de Compostela derailment and protection boundaries, earthquake early warning on the Shinkansen, and one train&#x27;s journey traced through a junction.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep127-railway-signaling-and-train-control.mp3"></audio>
-  <p><a href="episodes/ep127-railway-signaling-and-train-control.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why trains run on permission</span><audio controls preload="none" src="clips/ep127-clip1-why-trains-run-on-permission.mp3"></audio></li>
-    <li><span>The circuit that can&#x27;t fail clear</span><audio controls preload="none" src="clips/ep127-clip2-the-circuit-that-cant-fail-clear.mp3"></audio></li>
-    <li><span>Pessimistic on purpose</span><audio controls preload="none" src="clips/ep127-clip3-pessimistic-on-purpose.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -2088,22 +2251,6 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 130: Medical imaging, CT and MRI scanners</strong> · 60 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software inside CT and MRI scanners: Hounsfield, Cormack and Radon, the Beer-Lambert law and line integrals worked out, detectors, scatter and sinograms, back projection and its blur, the central slice theorem and filtered back projection, reconstruction kernels, Hounsfield units and display windows worked out, helical scanning and pitch, cone beam reconstruction, beam hardening, metal and motion artifacts and ECG gating, automatic exposure control, iterative and deep learning reconstruction and dose indexes, photon counting CT, the data pipeline off a spinning ring and daily quality checks, proton spins and the Larmor frequency worked out, T1 and T2 contrast worked out, slice selection, frequency and phase encoding and k space, scan time arithmetic and fast imaging, magnet uniformity, shimming and fat suppression, parallel imaging with SENSE and GRAPPA, compressed sensing and fastMRI, diffusion imaging, tractography and functional MRI statistics, MRI safety limits enforced by software, DICOM and PACS, reformatting and volume rendering, AI triage with its positive predictive value worked out, and one stroke patient&#x27;s scans traced end to end. This is how the technology works, not medical advice.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep130-medical-imaging-ct-and-mri-scanners.mp3"></audio>
-  <p><a href="episodes/ep130-medical-imaging-ct-and-mri-scanners.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>How a scanner builds a slice</span><audio controls preload="none" src="clips/ep130-clip1-how-a-scanner-builds-a-slice.mp3"></audio></li>
-    <li><span>Your body as a radio station</span><audio controls preload="none" src="clips/ep130-clip2-your-body-as-a-radio-station.mp3"></audio></li>
-    <li><span>One flag in six</span><audio controls preload="none" src="clips/ep130-clip3-one-flag-in-six.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
   <summary><strong>Episode 131: Chip design</strong> · 61 min</summary>
 
   <div>
@@ -2116,70 +2263,6 @@ stack:
     <li><span>Seventy picoseconds to spare</span><audio controls preload="none" src="clips/ep131-clip1-seventy-picoseconds-to-spare.mp3"></audio></li>
     <li><span>Printing smaller than light</span><audio controls preload="none" src="clips/ep131-clip2-printing-smaller-than-light.mp3"></audio></li>
     <li><span>Why big chips are now made of small ones</span><audio controls preload="none" src="clips/ep131-clip3-why-big-chips-are-now-made-of-small-ones.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 133: Shipping containers and ports</strong> · 59 min</summary>
-
-  <div>
-  <p>Maya and Theo follow a steel box across an ocean: Malcom McLean and the Ideal X, ISO container sizes and TEUs, the ISO 6346 container number and its check digit worked out, size and type codes and seals, bookings and UN/EDIFACT messages like BAPLIE, COPRAR, CODECO, COARRI and VERMAS, the verified gross mass rule, DCSA standards and electronic bills of lading, bay, row and tier coordinates, the rules of stowage planning from port order to dangerous goods and bridge visibility, ship stability and GM worked out, trim, list and hull bending, master plans and terminal plans, restows, the terminal operating system, berth allocation, quay crane scheduling worked out, dual cycling and anti sway control, yard stacking and rehandles worked out, truck appointments and pre-marshaling, dispatching with the Hungarian algorithm, OCR gates, automated terminals and vehicle deadlock, slow steaming and the cube law worked out, the carbon intensity indicator, weather routing and parametric rolling, just in time arrival, AIS and the Ever Given, empty container repositioning as minimum cost flow and street turns, tracking events, reefer controllers and smart containers, customs targeting with advance data and the base rate worked out, scanning, NotPetya at Maersk, release code fraud, and one box of tiles traced from Valencia to Toronto.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep133-shipping-containers-and-ports.mp3"></audio>
-  <p><a href="episodes/ep133-shipping-containers-and-ports.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The typo detector on every container</span><audio controls preload="none" src="clips/ep133-clip1-the-typo-detector-on-every-container.mp3"></audio></li>
-    <li><span>&quot;A ship is a puzzle, not a pile&quot;</span><audio controls preload="none" src="clips/ep133-clip2-a-ship-is-a-puzzle-not-a-pile.mp3"></audio></li>
-    <li><span>Why ships slow down</span><audio controls preload="none" src="clips/ep133-clip3-why-ships-slow-down.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 135: Pacemakers and insulin pumps</strong> · 61 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software in medical devices people carry: the heart&#x27;s own timing and what a pacemaker adds, the pacing mode code, VVI and DDD logic, blanking and refractory periods, PVARP and pacemaker mediated tachycardia, upper tracking rate, Wenckebach and 2:1 behavior worked out, mode switching, sensing millivolt signals and noise reversion, pulse energy and a battery budget worked out, automatic capture management, rate response sensors, cardiac resynchronization therapy, stored episodes and diagnostics, implantable defibrillators with rate zones and discriminators, antitachycardia pacing and shocks, the MADIT-RIT programming lesson, automated external defibrillators and their sensitivity and specificity goals, programmers and remote monitoring, device cybersecurity, IEC 62304 and ISO 14971, testing against simulated hearts, continuous glucose sensors, lag, compression lows and MARD, the bolus calculator worked out, insulin on board and exercise settings, predictive low glucose suspend, PID and model predictive closed loop control, time in range, do it yourself looping and Tidepool Loop, interoperable device categories, leadless pacemakers and MRI conditional modes, alarm fatigue, and one night traced for two people. Everything is about how devices work, not medical advice.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep135-pacemakers-and-insulin-pumps.mp3"></audio>
-  <p><a href="episodes/ep135-pacemakers-and-insulin-pumps.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>A decade on one battery</span><audio controls preload="none" src="clips/ep135-clip1-a-decade-on-one-battery.mp3"></audio></li>
-    <li><span>The math before a meal</span><audio controls preload="none" src="clips/ep135-clip2-the-math-before-a-meal.mp3"></audio></li>
-    <li><span>A false low at three in the morning</span><audio controls preload="none" src="clips/ep135-clip3-a-false-low-at-three-in-the-morning.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 138: Earthquake early warning</strong> · 60 min</summary>
-
-  <div>
-  <p>Maya and Theo break down earthquake early warning: P and S wave speeds and warning time worked out, the blind zone, STA/LTA triggers worked out and neural network pickers, association, grid search location with not yet triggered stations, magnitude from tau c and peak displacement worked out, magnitude saturation and the 2011 Tohoku estimates, FinDer and geodetic methods, ground motion models and intensity thresholds, PLUM, cell broadcast and app delivery, Mexico&#x27;s SASMEX, Japan&#x27;s warnings and UrEDAS, ShakeAlert, the Android Earthquake Alerts System, false and missed alerts, fiber optic sensing, automatic actions for trains and elevators, tsunami physics worked out, DART buoys and SIFT forecasts, the station to phone latency budget, moment magnitude worked out, replay testing and scoring, and one illustrated morning.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep138-earthquake-early-warning.mp3"></audio>
-  <p><a href="episodes/ep138-earthquake-early-warning.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Racing the shaking</span><audio controls preload="none" src="clips/ep138-clip1-racing-the-shaking.mp3"></audio></li>
-    <li><span>The blind zone</span><audio controls preload="none" src="clips/ep138-clip2-the-blind-zone.mp3"></audio></li>
-    <li><span>Why giant quakes look small at first</span><audio controls preload="none" src="clips/ep138-clip3-why-giant-quakes-look-small-at-first.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 142: Movie theaters and digital cinema</strong> · 62 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software between a movie studio and the screen: the move from thirty five millimeter prints to digital, Digital Cinema Initiatives and virtual print fees, what is inside a digital cinema package (MXF track files, composition playlists, packing lists and hashes), ingest and verification, why cinema uses JPEG 2000 with every frame compressed on its own, the compression ratio and file size worked out, wavelets and resolution scalability, XYZ color and the brightness reference, uncompressed audio, AES encryption, key delivery messages tied to one media block&#x27;s certificate and a time window, tamper responsive media blocks and signed security logs, opening night key failures, forensic watermarking that survives a phone recording, compliance testing, micromirror projectors and bit plane timing, laser light sources, polarized three D with triple flash and ghost busting, channel based and object based sound, constant power panning worked out, vector base amplitude panning, room equalization and reference levels, theater management systems, show playlists and automation cues, accessibility devices, network operations centers, premium formats, LED cinema screens, high frame rates, mastering many versions, and one illustrated opening night.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep142-movie-theaters-and-digital-cinema.mp3"></audio>
-  <p><a href="episodes/ep142-movie-theaters-and-digital-cinema.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>The key that only fits one projector</span><audio controls preload="none" src="clips/ep142-clip1-the-key-that-only-fits-one-projector.mp3"></audio></li>
-    <li><span>How a pirated copy points back to a screen</span><audio controls preload="none" src="clips/ep142-clip2-how-a-pirated-copy-points-back-to-a-screen.mp3"></audio></li>
-    <li><span>Gray from mirrors that are only on or off</span><audio controls preload="none" src="clips/ep142-clip3-gray-from-mirrors-that-are-only-on-or-off.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -2200,38 +2283,6 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 146: Subway turnstiles and transit fare cards</strong> · 64 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software of transit fare systems: from tokens and magnetic stripes to contactless chips, card based versus account based designs, why gates decide locally, gate throughput worked out, the 13.56 megahertz radio link, induction and load modulation, ISO 14443 and anticollision, card clash, phones in express transit mode with power reserve, files and access rights on the chip, three pass mutual authentication with AES, diversified keys and secure access modules, the break of a proprietary 48 bit cipher in 2007 and 2008 and the court case over publishing it, tearing and transactional writes, transaction counters, trip records and a zone fare worked out, fare table rollouts, missing tap outs, deny lists and a Bloom filter worked out, action lists and autoload, open loop bank card payments and the transit framework for deferred authorization, first ride risk, daily aggregation, hashed card tokens, device tokens in phone wallets, daily and weekly fare capping worked out, transit days and rolling windows, transfers and revenue clearing between operators, nightly journey reconstruction, duplicate taps and disruption refunds, settlement and stored value liability, gate sensors and tailgating, inspections, fraud detection, emergency fail open behavior, concessions and wide gates, trip chaining for origin destination data, location privacy and re identification, and one morning commute traced.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep146-subway-turnstiles-and-transit-fare-cards.mp3"></audio>
-  <p><a href="episodes/ep146-subway-turnstiles-and-transit-fare-cards.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>A million blocked cards in a megabyte</span><audio controls preload="none" src="clips/ep146-clip1-a-million-blocked-cards-in-a-megabyte.mp3"></audio></li>
-    <li><span>Why yanking your card away doesn&#x27;t break it</span><audio controls preload="none" src="clips/ep146-clip2-why-yanking-your-card-away-doesnt-break-it.mp3"></audio></li>
-    <li><span>The cipher that was photographed</span><audio controls preload="none" src="clips/ep146-clip3-the-cipher-that-was-photographed.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 149: Car keys and garage door openers</strong> · 64 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the software inside car keys and garage door openers: fixed code remotes set by dip switches, why a de Bruijn sequence tries every twelve bit code in about eight seconds, rolling codes with a shared counter and an acceptance window, the KeeLoq cipher and the 2008 side channel attack that recovered a manufacturer key, the jam, record and replay later attack, challenge and response, immobilizer transponders powered by the reader&#x27;s field, the broken DST40 and Megamos ciphers, the 2022 wave of thefts of cars sold without immobilizers, passive keyless entry with low frequency wake up and ultra high frequency replies, the battery budget that lets a fob last years, relay attacks and why signal strength can&#x27;t stop them, ultra wideband ranging worked out with nanoseconds and clock drift, double sided two way ranging and scrambled timestamp sequences, phones as car keys with secure elements and the Digital Key standard, theft by injecting messages into the car&#x27;s internal network, cybersecurity regulations for new cars, garage door safety reversal and photo eyes, smart openers, and one evening traced.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep149-car-keys-and-garage-door-openers.mp3"></audio>
-  <p><a href="episodes/ep149-car-keys-and-garage-door-openers.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Guessing every garage code in eight seconds</span><audio controls preload="none" src="clips/ep149-clip1-guessing-every-garage-code-in-eight-seconds.mp3"></audio></li>
-    <li><span>The relay that steals a car without cracking anything</span><audio controls preload="none" src="clips/ep149-clip2-the-relay-that-steals-a-car-without-cracking-anything.mp3"></audio></li>
-    <li><span>Three meters of error from a tiny clock drift</span><audio controls preload="none" src="clips/ep149-clip3-three-meters-of-error-from-a-tiny-clock-drift.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
   <summary><strong>Episode 150: Race timing and photo finishes</strong> · 68 min</summary>
 
   <div>
@@ -2244,22 +2295,6 @@ stack:
     <li><span>&quot;The camera that sees time, not space&quot;</span><audio controls preload="none" src="clips/ep150-clip1-the-camera-that-sees-time-not-space.mp3"></audio></li>
     <li><span>Why swimming stops at the hundredth</span><audio controls preload="none" src="clips/ep150-clip2-why-swimming-stops-at-the-hundredth.mp3"></audio></li>
     <li><span>The false start at ninety seven milliseconds</span><audio controls preload="none" src="clips/ep150-clip3-the-false-start-at-ninety-seven-milliseconds.mp3"></audio></li>
-  </ul>
-  </div>
-</details>
-<details >
-  <summary><strong>Episode 151: Hearing aids and cochlear implants</strong> · 73 min</summary>
-
-  <div>
-  <p>Maya and Theo break down the signal processing and software inside hearing aids and cochlear implants: the audiogram and reduced dynamic range, the processing chain from microphones to receiver, why delay must stay to a few milliseconds and the comb filtering worked out, prescription formulas and real ear verification, multi channel wide dynamic range compression worked out, attack and release, linked compression across both ears, acoustic feedback and loop gain, adaptive feedback cancellation, two microphone directionality worked out in microseconds, binaural beamforming over a magnetic ear to ear link, modulation based and neural network noise reduction, scene classifiers and wind detection, streaming from phones, LE Audio, broadcast audio and hearing loops, zinc air and rechargeable batteries worked out, over the counter hearing aids and earbud hearing features, then the cochlear implant: the inductive link that carries both power and data, electrode arrays and tonotopic organization, continuous interleaved sampling, n of m strategies and pulse timing worked out, mapping threshold and comfort levels, the Greenwood place map worked out, electric acoustic stimulation, nerve response telemetry, and one dinner traced. This episode explains how the technology works; it is not medical advice, and decisions about hearing care belong with audiologists and doctors.</p>
-  <p><strong>Full episode</strong></p>
-  <audio controls preload="none" src="episodes/ep151-hearing-aids-and-cochlear-implants.mp3"></audio>
-  <p><a href="episodes/ep151-hearing-aids-and-cochlear-implants.mp3">Download the MP3</a></p>
-  <p><strong>Short clips</strong></p>
-  <ul class="podcast-clips">
-    <li><span>Why hearing aids can&#x27;t take their time</span><audio controls preload="none" src="clips/ep151-clip1-why-hearing-aids-cant-take-their-time.mp3"></audio></li>
-    <li><span>The whistle that a hug sets off</span><audio controls preload="none" src="clips/ep151-clip2-the-whistle-that-a-hug-sets-off.mp3"></audio></li>
-    <li><span>Why implant voices start out high pitched</span><audio controls preload="none" src="clips/ep151-clip3-why-implant-voices-start-out-high-pitched.mp3"></audio></li>
   </ul>
   </div>
 </details>
