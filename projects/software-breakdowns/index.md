@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 150 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 151 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 150 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 151 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (150 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 150 episodes are below in eleven seasons, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (151 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 151 episodes are below in eleven seasons, each with three short clips." %}
 </div>
 
 <nav class="podcast-seasons" aria-label="Seasons"><p><strong>Seasons:</strong> <a href="#season-1">1. Foundations</a> · <a href="#season-2">2. Gadgets and signals</a> · <a href="#season-3">3. The web, search and messaging</a> · <a href="#season-4">4. Streaming, social and media</a> · <a href="#season-5">5. Money and shopping</a> · <a href="#season-6">6. Getting around</a> · <a href="#season-7">7. Games and AI</a> · <a href="#season-8">8. Health and public safety</a> · <a href="#season-9">9. Machines, factories and space</a> · <a href="#season-10">10. Data at scale</a> · <a href="#season-11">11. Hardware, told through software</a></p></nav>
@@ -186,6 +186,16 @@ stack:
   </ul>
   </div>
 </details>
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2386,6 +2396,22 @@ stack:
     <li><span>Why counting people costs more than counting taps</span><audio controls preload="none" src="clips/ep155-clip1-why-counting-people-costs-more-than-counting-taps.mp3"></audio></li>
     <li><span>How a live counter knows a minute is over</span><audio controls preload="none" src="clips/ep155-clip2-how-a-live-counter-knows-a-minute-is-over.mp3"></audio></li>
     <li><span>The retry that inflated a dashboard</span><audio controls preload="none" src="clips/ep155-clip3-the-retry-that-inflated-a-dashboard.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 156: Data warehouses: how a SQL query scans a billion rows in seconds</strong> · 64 min</summary>
+
+  <div>
+  <p>Maya and Theo trace one analyst&#x27;s question, how many people used the app yesterday by country, through a cloud data warehouse: why analytical systems differ from the transactional databases of episode 9, row versus column storage worked out byte by byte, the hybrid PAX layout, inside a Parquet file (the PAR1 magic number, the footer, row groups, column chunks and pages), dictionary encoding and the run length and bit packing hybrid worked by hand, delta encoding of timestamps, nested data with repetition and definition levels, min and max statistics and page indexes, partitioning, clustering and Bloom filters, compression codecs, the separation of storage and compute from Dremel&#x27;s history to Snowflake&#x27;s three layers, object storage latency, local caches, consistent hashing and file stealing, BigQuery slots, the query planner from parsing and binding to predicate pushdown, column pruning, the distinct count rewrite and a Selinger style join estimate by hand, stages, shuffles, the serving tree and the in memory shuffle, stragglers and dynamic switching to broadcast joins, a shuffle hash join, a broadcast join and two phase aggregation worked by hand, the Volcano model versus vectorized execution and selection vectors, HyperLogLog worked by hand with linear counting and merging, HyperLogLog++ and BigQuery sketch precision, result caching and materialized views, what a query and its storage cost, the lakehouse with Apache Iceberg snapshots, manifests, atomic commits and time travel and the Delta Lake log, and one query traced from keyboard to result.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep156-data-warehouses.mp3"></audio>
+  <p><a href="episodes/ep156-data-warehouses.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>How a million countries fit in twelve bytes</span><audio controls preload="none" src="clips/ep156-clip1-how-a-million-countries-fit-in-twelve-bytes.mp3"></audio></li>
+    <li><span>Eight cents or four hundred dollars per query</span><audio controls preload="none" src="clips/ep156-clip2-eight-cents-or-four-hundred-dollars-per-query.mp3"></audio></li>
+    <li><span>Why you usually can&#x27;t add distinct counts</span><audio controls preload="none" src="clips/ep156-clip3-why-you-usually-cant-add-distinct-counts.mp3"></audio></li>
   </ul>
   </div>
 </details>
