@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 147 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 150 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 147 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 150 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (147 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 147 episodes are below in eleven seasons, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (150 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 150 episodes are below in eleven seasons, each with three short clips." %}
 </div>
 
 <nav class="podcast-seasons" aria-label="Seasons"><p><strong>Seasons:</strong> <a href="#season-1">1. Foundations</a> · <a href="#season-2">2. Gadgets and signals</a> · <a href="#season-3">3. The web, search and messaging</a> · <a href="#season-4">4. Streaming, social and media</a> · <a href="#season-5">5. Money and shopping</a> · <a href="#season-6">6. Getting around</a> · <a href="#season-7">7. Games and AI</a> · <a href="#season-8">8. Health and public safety</a> · <a href="#season-9">9. Machines, factories and space</a> · <a href="#season-10">10. Data at scale</a> · <a href="#season-11">11. Hardware, told through software</a></p></nav>
@@ -186,6 +186,16 @@ stack:
   </ul>
   </div>
 </details>
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2364,6 +2374,22 @@ stack:
   </div>
 </details>
 <details >
+  <summary><strong>Episode 155: Data pipelines: batch and streaming</strong> · 58 min</summary>
+
+  <div>
+  <p>Maya and Theo break down how yesterday&#x27;s app events become a daily dashboard number and a live counter: bounded versus unbounded data from the Dataflow Model paper, the Lambda and Kappa architectures, extract, transform, load versus extract, load, transform, star schemas, dbt models and Parquet&#x27;s columnar row groups, MapReduce from the 2004 paper with its shuffle, combiners, re-execution and backup tasks, a group by worked by hand and why distinct counts can&#x27;t be added up, Spark&#x27;s resilient distributed datasets, lineage, narrow and wide dependencies, shuffle files, broadcast and sort merge joins, Catalyst and adaptive query execution, skew from hot keys and null keys worked out with salting, orchestration with Airflow style directed acyclic graphs, sensors, data intervals, retries, backfills and catchup, an idempotent daily task worked by hand, event time versus processing time, tumbling, sliding and session windows, watermarks and late data worked by hand, state, checkpoint barriers and recovery, exactly once with two phase commit and the transaction timeout trap, change data capture from database logs with Debezium, replication slots and the outbox pattern, data quality checks with a volume check worked out, write audit publish, data contracts and schema registry compatibility, one night on call at three in the morning, and one lesson traced from a phone on a subway to the morning dashboard.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep155-data-pipelines.mp3"></audio>
+  <p><a href="episodes/ep155-data-pipelines.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why counting people costs more than counting taps</span><audio controls preload="none" src="clips/ep155-clip1-why-counting-people-costs-more-than-counting-taps.mp3"></audio></li>
+    <li><span>How a live counter knows a minute is over</span><audio controls preload="none" src="clips/ep155-clip2-how-a-live-counter-knows-a-minute-is-over.mp3"></audio></li>
+    <li><span>The retry that inflated a dashboard</span><audio controls preload="none" src="clips/ep155-clip3-the-retry-that-inflated-a-dashboard.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
   <summary><strong>Episode 157: A/B testing: how apps decide what you see</strong> · 58 min</summary>
 
   <div>
@@ -2443,6 +2469,38 @@ stack:
     <li><span>Why graphics chips need thousands of threads</span><audio controls preload="none" src="clips/ep161-clip1-why-graphics-chips-need-thousands-of-threads.mp3"></audio></li>
     <li><span>The one extra column that fixes shared memory</span><audio controls preload="none" src="clips/ep161-clip2-the-one-extra-column-that-fixes-shared-memory.mp3"></audio></li>
     <li><span>Why a one pixel triangle costs four</span><audio controls preload="none" src="clips/ep161-clip3-why-a-one-pixel-triangle-costs-four.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 162: Batteries and power: the software that decides your percentage</strong> · 67 min</summary>
+
+  <div>
+  <p>Maya and Theo follow one phone from being plugged in at night to shutting down the next evening, and ask what software decides at every step: the lithium ion cell and its voltage window, the protection chip that software can&#x27;t override, the fuel gauge and its sense resistor, a day of coulomb counting worked by hand with offset and gain errors, open circuit voltage tables and interpolation worked out, why the percentage jumps in the cold and how Impedance Track style gauges simulate the rest of the discharge, ModelGauge m5 style mixing of counting and voltage, learning full charge capacity from two resting readings worked out, cycle counts and health, constant current then constant voltage charging worked out with a time constant, stepped charging and JEITA temperature zones, direct charging with a charge pump, Optimized Battery Charging and Adaptive Charging scheduled by hand, charge limits, the USB C configuration channel and its resistors, USB Power Delivery&#x27;s Source Capabilities, Request, Accept and PS_RDY with a power data object and request encoded bit by bit and the wire time counted, programmable power supply, extended power range to 240 W, Qi wireless charging packets and the control error loop worked out, foreign object detection, Qi2, dynamic voltage and frequency scaling, the schedutil formula and energy aware scheduling worked by hand, CPU idle states with the menu and TEO governors, opportunistic suspend, wakelocks and the 2012 autosleep merge, Google Play&#x27;s excessive wakelock threshold, Doze and App Standby bucket limits, per app battery accounting from power profiles worked out, laptops and the Smart Battery specification, electric car packs for scale, and one charge and one day traced.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep162-batteries-and-power.mp3"></audio>
+  <p><a href="episodes/ep162-batteries-and-power.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why phones die at thirty percent in the cold</span><audio controls preload="none" src="clips/ep162-clip1-why-phones-die-at-thirty-percent-in-the-cold.mp3"></audio></li>
+    <li><span>The four message handshake inside a fast charger</span><audio controls preload="none" src="clips/ep162-clip2-the-four-message-handshake-inside-a-fast-charger.mp3"></audio></li>
+    <li><span>Why your battery percentage can go up</span><audio controls preload="none" src="clips/ep162-clip3-why-your-battery-percentage-can-go-up.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 163: Sensors and displays: how a phone knows which way is up and draws the next frame</strong> · 66 min</summary>
+
+  <div>
+  <p>Maya and Theo break down the software at both ends of a phone&#x27;s conversation with the physical world, joined by one action: rotating the phone while scrolling. On the sensor side: how MEMS accelerometers and gyroscopes work, 16 bit readings and full scale ranges worked out, sampling rates and timestamps, gyroscope bias and continuous calibration, six position accelerometer calibration, the sensor hub, batching and wake up sensors, the step counter that counts since reboot, a complementary filter worked by hand with its time constant, the Kalman filter with bias in the state, quaternions and rotation vector sensors, Android&#x27;s orientation listener with its 67 and 23 degree hysteresis, tilt and acceleration checks and settle times, hard and soft iron compass calibration, the World Magnetic Model, the barometer and floor level worked out, the FCC vertical accuracy rule for emergency calls, proximity and ambient light with an auto brightness curve. On the display side: subpixel layouts, the framebuffer and scanout bandwidth at 120 Hz worked out, Display Stream Compression, command and video mode panels, the Android frame pipeline from Choreographer to SurfaceFlinger, Apple&#x27;s render loop, the frame budget at 60 and 120 Hz, double versus triple buffering frame by frame, hitch time ratio, hardware composer overlays and client composition, LTPO and how Android and iOS choose a refresh rate, OLED versus LCD differences software must handle (dark mode power, PWM dimming, burn in mitigation), color management from sRGB to Display P3 worked out, HDR, the PQ curve and tone mapping, and one rotation mid scroll traced end to end.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep163-sensors-and-displays.mp3"></audio>
+  <p><a href="episodes/ep163-sensors-and-displays.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why your phone waits before it rotates</span><audio controls preload="none" src="clips/ep163-clip1-why-your-phone-waits-before-it-rotates.mp3"></audio></li>
+    <li><span>How a phone knows which floor you&#x27;re on</span><audio controls preload="none" src="clips/ep163-clip2-how-a-phone-knows-which-floor-youre-on.mp3"></audio></li>
+    <li><span>Why a smoother screen can feel laggier</span><audio controls preload="none" src="clips/ep163-clip3-why-a-smoother-screen-can-feel-laggier.mp3"></audio></li>
   </ul>
   </div>
 </details>
