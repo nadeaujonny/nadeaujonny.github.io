@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Software Breakdowns – A Podcast on How Software Really Works
-description: "Software Breakdowns: 144 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
+description: "Software Breakdowns: 147 hour-long episodes explaining how computers, the internet, operating systems, phones, apps and the services behind them actually work, each tracing one everyday action end to end."
 stack:
   - Research
   - Scriptwriting
@@ -15,12 +15,12 @@ stack:
 <h1>Software Breakdowns</h1>
 
 <blockquote>
-  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 144 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
+  <p>A podcast that explains, in real depth, how the software you use every day actually works. Each episode is about an hour, follows two hosts, and traces one everyday action (a tap, a key press, a web address, a like) all the way through the machine. 147 episodes so far, from what a computer is to the software behind phones, apps, games, cars, banks and space.</p>
 </blockquote>
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="How it's made" text="I planned the series (144 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 144 episodes are below in eleven seasons, each with three short clips." %}
+{% include project-callout.html label="How it's made" text="I planned the series (147 episodes so far) and directed every script. Scripts, research and sources were written with Claude (Anthropic); the two voices are AI speech made with the open Kokoro model, not real people. All 147 episodes are below in eleven seasons, each with three short clips." %}
 </div>
 
 <nav class="podcast-seasons" aria-label="Seasons"><p><strong>Seasons:</strong> <a href="#season-1">1. Foundations</a> · <a href="#season-2">2. Gadgets and signals</a> · <a href="#season-3">3. The web, search and messaging</a> · <a href="#season-4">4. Streaming, social and media</a> · <a href="#season-5">5. Money and shopping</a> · <a href="#season-6">6. Getting around</a> · <a href="#season-7">7. Games and AI</a> · <a href="#season-8">8. Health and public safety</a> · <a href="#season-9">9. Machines, factories and space</a> · <a href="#season-10">10. Data at scale</a> · <a href="#season-11">11. Hardware, told through software</a></p></nav>
@@ -186,6 +186,16 @@ stack:
   </ul>
   </div>
 </details>
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2338,6 +2348,22 @@ stack:
 <p class="podcast-season-note">How apps log, move, store, test and learn from data at scale.</p>
 
 <details >
+  <summary><strong>Episode 154: Event logging: how one tap becomes data</strong> · 66 min</summary>
+
+  <div>
+  <p>Maya and Theo trace a single tap in a phone app as it becomes an analytics event: the product write versus the observation, events, logs, metrics and traces, event naming conventions and tracking plans, anonymous, user and message IDs, one event counted byte by byte with gzip worked out, the analytics SDK&#x27;s on-disk queue, batching to spare the radio, offline queues, exponential backoff and what each server response code means, sessionization with a 30 minute timeout worked out and how one late event merges two sessions, correcting a wrong phone clock from three timestamps worked out, sampling users by salted hash and weighting the counts, consent states, pseudonymized versus anonymous data and deletion in an append only world, the ingest endpoint that answers only after a durable write, Kafka topics, partitions, offsets, replication, acks and retention, a Kafka topic and consumer group worked by hand with commits, crashes, lag and replay, protocol buffers and Avro encodings worked byte by byte, schema registries and compatibility rules, the idempotent producer&#x27;s sequence numbers worked out and why exactly once really means at least once plus a key plus a window, structured logs, OpenTelemetry spans and the W3C traceparent header, how much data a large app produces per day worked out, and one saved recipe traced from thumb to warehouse.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep154-event-logging.mp3"></audio>
+  <p><a href="episodes/ep154-event-logging.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>How servers fix your phone&#x27;s wrong clock</span><audio controls preload="none" src="clips/ep154-clip1-how-servers-fix-your-phones-wrong-clock.mp3"></audio></li>
+    <li><span>Why exactly once really means at least once</span><audio controls preload="none" src="clips/ep154-clip2-why-exactly-once-really-means-at-least-once.mp3"></audio></li>
+    <li><span>Why most of an analytics event is filler</span><audio controls preload="none" src="clips/ep154-clip3-why-most-of-an-analytics-event-is-filler.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
   <summary><strong>Episode 157: A/B testing: how apps decide what you see</strong> · 58 min</summary>
 
   <div>
@@ -2401,6 +2427,38 @@ stack:
     <li><span>The branch predictor a coin could beat</span><audio controls preload="none" src="clips/ep160-clip1-the-branch-predictor-a-coin-could-beat.mp3"></audio></li>
     <li><span>Two counters that never touch but still fight</span><audio controls preload="none" src="clips/ep160-clip2-two-counters-that-never-touch-but-still-fight.mp3"></audio></li>
     <li><span>Why two cores can both read zero</span><audio controls preload="none" src="clips/ep160-clip3-why-two-cores-can-both-read-zero.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 161: GPUs: thousands of small cores and the software that feeds them</strong> · 62 min</summary>
+
+  <div>
+  <p>Maya and Theo break down graphics processing units through the software that feeds them, following one frame of a game and one step of training a neural network through the same chip: throughput versus latency and Little&#x27;s law worked out (why about 2 MB must always be in flight), Cuda kernels, grids, blocks and the thread index arithmetic, warps of 32 and SIMT, branch divergence and active masks worked by hand, independent thread scheduling, warp shuffles summing a warp in five steps, inside a streaming multiprocessor, occupancy from registers and shared memory worked out, the memory hierarchy with real figures (registers, 228 KB of shared memory, a 50 MB L2, HBM3 at 819 GB/s per stack, 3.35 TB/s on the H100 and GDDR6X at 1,008 GB/s on a gaming card), the 300 operations per byte ratio, memory coalescing and shared memory bank conflicts worked by hand, a matrix multiply tiled through shared memory, arithmetic intensity and wave quantization, tensor cores and the m16n8k16 instruction, FP8 E4M3 and E5M2 worked out, 4 bit floats with block scaling quantized by hand, nvcc, PTX and SASS, Triton and torch.compile, shader compilers and pipeline state objects, the driver&#x27;s pushbuffers and doorbells, Cuda streams and graphs, multi instance GPUs and unified memory, how a frame is scheduled with render graphs, async compute, pixel quads and tile based rendering, swap chains and present modes, ring all reduce costs, NVLink, NVSwitch and hierarchical NCCL collectives, operator fusion, FlashAttention&#x27;s running softmax worked by hand, and one frame and one training step traced.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep161-gpus.mp3"></audio>
+  <p><a href="episodes/ep161-gpus.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why graphics chips need thousands of threads</span><audio controls preload="none" src="clips/ep161-clip1-why-graphics-chips-need-thousands-of-threads.mp3"></audio></li>
+    <li><span>The one extra column that fixes shared memory</span><audio controls preload="none" src="clips/ep161-clip2-the-one-extra-column-that-fixes-shared-memory.mp3"></audio></li>
+    <li><span>Why a one pixel triangle costs four</span><audio controls preload="none" src="clips/ep161-clip3-why-a-one-pixel-triangle-costs-four.mp3"></audio></li>
+  </ul>
+  </div>
+</details>
+<details >
+  <summary><strong>Episode 164: How chips are made: the software inside a chip factory</strong> · 67 min</summary>
+
+  <div>
+  <p>Maya and Theo follow one wafer from bare silicon to a tested chip in a phone, told through the software that runs a chip factory: 300 mm wafers, cycle times of about three months, the manufacturing execution system and its append only wafer history, SECS/GEM and the SEMI E40, E87, E90 and E94 standards, recipe interlocks, re entrant lines and why simple dispatching rules can misbehave, critical ratio and four lots dispatched by hand, Little&#x27;s law, the x factor and why queues explode near full utilization, the Rayleigh equation worked for 193 nm immersion and 13.5 nm extreme ultraviolet at 0.33 and 0.55 numerical aperture, anamorphic high NA fields, photon shot noise counted by hand, Hopkins imaging and the sum of coherent systems, calibrated resist models, model based optical proximity correction and one line end corrected by hand with the mask error enhancement factor, inverse lithography, mask data preparation from GDSII and OASIS, fracturing and multi beam mask writers, CD-SEM edge detection and scatterometry, die to die inspection with double arbitration worked by hand, automatic defect classification and the WM-811K wafer map data set, an individuals control chart and the Western Electric rules worked by hand, false alarm rates, an EWMA run to run controller worked lot by lot, overlay control and threading, die per wafer and Poisson and negative binomial yield worked by hand, cost per good die, the wafer probe test flow, analog trims, hard and soft bins, the STDF format, part average testing with robust statistics worked by hand, speed binning with a binary search and guardband worked by hand, per chip voltage tables, packaging and system level test, electronic chip identifiers and traceability, and one phone chip traced.</p>
+  <p><strong>Full episode</strong></p>
+  <audio controls preload="none" src="episodes/ep164-how-chips-are-made.mp3"></audio>
+  <p><a href="episodes/ep164-how-chips-are-made.mp3">Download the MP3</a></p>
+  <p><strong>Short clips</strong></p>
+  <ul class="podcast-clips">
+    <li><span>Why tiny chip features are a counting problem</span><audio controls preload="none" src="clips/ep164-clip1-why-tiny-chip-features-are-a-counting-problem.mp3"></audio></li>
+    <li><span>Why chip factories never run at full speed</span><audio controls preload="none" src="clips/ep164-clip2-why-chip-factories-never-run-at-full-speed.mp3"></audio></li>
+    <li><span>Why your phone chip has its own voltage</span><audio controls preload="none" src="clips/ep164-clip3-why-your-phone-chip-has-its-own-voltage.mp3"></audio></li>
   </ul>
   </div>
 </details>
