@@ -369,8 +369,17 @@ function fmtShort(v) {
 // ---------- products ----------
 const COLS = [
   ['product', 'Product', false], ['units', 'Units', true], ['revenue', 'Revenue', true], ['fees', 'Fees', true], ['cogs', 'Product cost', true],
-  ['ship', 'Shipping + packing', true], ['profit', 'Profit', true], ['margin', 'Margin', true], ['profitPerUnit', 'Profit / unit', true],
+  ['ship', 'Shipping + packing', true], ['profit', 'Profit', true], ['margin', 'Margin', true], ['profitPerUnit', 'Profit / unit', true], ['trend', 'Units by month', false],
 ];
+// tiny bar chart of units sold per month for one product
+function spark(p, months) {
+  if (months.length < 2) return '';
+  const byM = new Map(months.map(m => [m, 0]));
+  for (const [t, q] of p.sales) { const k = new Date(t).toISOString().slice(0, 7); if (byM.has(k)) byM.set(k, byM.get(k) + q); }
+  const vals = [...byM.values()], max = Math.max(...vals, 1);
+  const W = 96, H = 22, bw = W / vals.length;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Units per month: ${vals.join(', ')}">${vals.map((v, i) => `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${(H - v / max * H).toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${(v / max * H).toFixed(1)}" fill="var(--c-profit)" opacity="${i === vals.length - 1 ? 1 : 0.55}"><title>${months[i]}: ${v}</title></rect>`).join('')}</svg>`;
+}
 function renderProducts(r) {
   const q = state.search.trim().toLowerCase();
   let rows = r.products.map(p => ({ ...p, ship: p.shipCost + p.packaging }));
@@ -381,15 +390,16 @@ function renderProducts(r) {
     if (key === 'product') return dir * String(av).localeCompare(String(bv));
     return dir * ((av ?? -Infinity) - (bv ?? -Infinity));
   });
-  $('#productTable thead').innerHTML = '<tr>' + COLS.map(([k, l, num]) => `<th class="sortable ${num ? 'num' : ''}" data-sort="${k}" aria-sort="${state.sort.key === k ? (dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${state.sort.key === k ? ` <span class="arrow">${dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
+  const monthsInRange = r.months.map(m => m.month);
+  $('#productTable thead').innerHTML = '<tr>' + COLS.map(([k, l, num]) => k === 'trend' ? `<th>${l}</th>` : `<th class="sortable ${num ? 'num' : ''}" data-sort="${k}" aria-sort="${state.sort.key === k ? (dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${state.sort.key === k ? ` <span class="arrow">${dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
   $('#productTable tbody').innerHTML = rows.map(p => {
     const cls = p.profit < 0 ? 'neg' : (p.margin != null && p.margin < 0.15 ? 'low' : '');
     return `<tr><td class="name">${esc(p.product)}${!p.hasCost ? '<span class="flag missing">no cost</span>' : ''}${p.profit < 0 ? '<span class="flag loss">losing money</span>' : ''}<span class="skutag">${esc(p.sku)}</span></td>
     <td class="num">${int(p.units)}</td><td class="num">${m0(p.revenue)}</td><td class="num">${m0(p.fees)}</td><td class="num">${p.hasCost ? m0(p.cogs) : '–'}</td><td class="num">${m0(p.ship)}</td>
-    <td class="num ${cls}">${m0(p.profit)}</td><td class="num ${cls}">${pct(p.margin)}</td><td class="num ${cls}">${m2(p.profitPerUnit)}</td></tr>`;
-  }).join('') || `<tr><td colspan="9">No products match.</td></tr>`;
+    <td class="num ${cls}">${m0(p.profit)}</td><td class="num ${cls}">${pct(p.margin)}</td><td class="num ${cls}">${m2(p.profitPerUnit)}</td><td>${spark(p, monthsInRange)}</td></tr>`;
+  }).join('') || `<tr><td colspan="10">No products match.</td></tr>`;
   const t = r.totals;
-  $('#productTable tfoot').innerHTML = q ? '' : `<tr><td>All products</td><td class="num">${int(t.units)}</td><td class="num">${m0(t.revenue)}</td><td class="num">${m0(t.fees)}</td><td class="num">${m0(t.cogs)}</td><td class="num">${m0(t.shipCost + t.packaging)}</td><td class="num">${m0(t.profit)}</td><td class="num">${pct(t.margin)}</td><td class="num">${m2(t.units ? t.profit / t.units : 0)}</td></tr>`;
+  $('#productTable tfoot').innerHTML = q ? '' : `<tr><td>All products</td><td class="num">${int(t.units)}</td><td class="num">${m0(t.revenue)}</td><td class="num">${m0(t.fees)}</td><td class="num">${m0(t.cogs)}</td><td class="num">${m0(t.shipCost + t.packaging)}</td><td class="num">${m0(t.profit)}</td><td class="num">${pct(t.margin)}</td><td class="num">${m2(t.units ? t.profit / t.units : 0)}</td><td></td></tr>`;
   renderProductBars(rows.slice().sort((a, b) => b.profit - a.profit));
 }
 function renderProductBars(rows) {

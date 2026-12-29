@@ -3,7 +3,7 @@ import { parseCSV, toObjects, toCSV, readBankFile, findRecurring, summarize, mon
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const STORE = 'subscription-tracker:v1';
-const state = { files: [], decisions: {}, sample: false, result: null, search: '', sort: { key: 'yearly', dir: -1 }, pending: null };
+const state = { expanded: new Set(), files: [], decisions: {}, sample: false, result: null, search: '', sort: { key: 'yearly', dir: -1 }, pending: null };
 
 try { state.decisions = JSON.parse(localStorage.getItem(STORE) || '{}').decisions || {}; } catch { }
 const saveDecisions = () => { if (state.sample) return; try { localStorage.setItem(STORE, JSON.stringify({ decisions: state.decisions })); } catch { } };
@@ -139,15 +139,17 @@ function renderTable(series) {
   rows.sort((a, b) => { const x = val(a), y = val(b); return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y); });
   $('#subsTable thead').innerHTML = '<tr>' + COLS.map(([k, l, num]) => ['flags', 'decide'].includes(k) ? `<th>${l}</th>` : `<th class="sortable ${num ? 'num' : ''}" data-sort="${k}">${l}${key === k ? ` <span class="arrow">${dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
   $('#subsTable tbody').innerHTML = rows.map(s => `<tr class="${decisionOf(s) === 'cancel' ? 'cancelled' : ''}">
-    <td class="name">${esc(s.name)}<span class="cat">${esc(CATEGORIES[s.category])}${s.confidence === 'medium' ? ' · likely' : ''} · “${esc(s.sample.slice(0, 40))}”</span></td>
+    <td class="name"><button class="expand" data-x="${esc(s.id)}" aria-expanded="${state.expanded.has(s.id)}" aria-label="Show charges for ${esc(s.name)}">${state.expanded.has(s.id) ? '▾' : '▸'}</button>${esc(s.name)}<span class="cat">${esc(CATEGORIES[s.category])}${s.confidence === 'medium' ? ' · likely' : ''} · “${esc(s.sample.slice(0, 40))}”</span></td>
     <td>${esc(s.cadence.label)}</td><td class="num">${m2(s.lastAmount)}<span class="cat">${shortDate(s.last)}</span></td><td class="num">${shortDate(s.nextDate)}</td>
     <td class="num">${m2(s.monthly)}</td><td class="num"><strong>${m2(s.yearly)}</strong></td>
     <td><span class="badges">${[...new Set(s.flags.map(f => f.type))].filter(t => BADGE[t]).map(t => `<span class="badge b-${t}">${BADGE[t]}</span>`).join('')}</span></td>
-    <td>${decideHTML(s, true)}</td></tr>`).join('') || '<tr><td colspan="8">No subscriptions found.</td></tr>';
+    <td>${decideHTML(s, true)}</td></tr>${state.expanded.has(s.id) ? `<tr class="detail"><td colspan="8">${historyHTML(s)}</td></tr>` : ''}`).join('') || '<tr><td colspan="8">No subscriptions found.</td></tr>';
   const tot = rows.reduce((a, s) => [a[0] + s.monthly, a[1] + s.yearly], [0, 0]);
   $('#subsTable tfoot').innerHTML = rows.length ? `<tr><td>${rows.length} subscriptions</td><td></td><td></td><td></td><td class="num">${m2(tot[0])}</td><td class="num">${m2(tot[1])}</td><td></td><td></td></tr>` : '';
 }
 $('#subsTable').addEventListener('click', e => {
+  const x = e.target.closest('button.expand');
+  if (x) { const id = x.dataset.x; state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id); render(); return; }
   const th = e.target.closest('th[data-sort]'); if (!th) return;
   const k = th.dataset.sort;
   state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : (k === 'name' || k === 'next' ? 1 : -1) };
@@ -164,6 +166,20 @@ document.addEventListener('click', e => {
   if (d === 'hide' && state.decisions[id]) toast('Left out of the totals. Use “Bring back hidden” to undo.');
 });
 
+// Every charge in the file for one subscription: a dot per charge (height = amount) and the list.
+function historyHTML(s) {
+  const ch = s.charges;
+  const W = 560, H = 70, P = 8;
+  const t0 = ch[0].date.getTime(), t1 = Math.max(ch[ch.length - 1].date.getTime(), t0 + DAY);
+  const amax = Math.max(...ch.map(c => c.amount)), amin = Math.min(0, ...ch.map(c => c.amount));
+  const x = (t) => P + (W - 2 * P) * (t - t0) / (t1 - t0), y = (a) => H - P - (H - 2 * P) * (a - amin) / ((amax - amin) || 1);
+  const dots = ch.map(c => `<circle cx="${x(c.date.getTime()).toFixed(1)}" cy="${y(c.amount).toFixed(1)}" r="4" fill="${c.doubleCharged || c.dupes > 1 ? 'var(--warn)' : 'var(--accent)'}" data-tip="${shortDate(c.date)}: ${m2(c.amount)}${c.doubleCharged || c.dupes > 1 ? ' (charged twice)' : ''}"/>`).join('');
+  const line = `<polyline points="${ch.map(c => x(c.date.getTime()).toFixed(1) + ',' + y(c.amount).toFixed(1)).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+  const list = ch.slice().reverse().slice(0, 24).map(c => `<li><span>${shortDate(c.date)}</span><span class="num">${m2(c.amount)}${c.doubleCharged ? ` ×${1 + c.doubleCharged.length}` : c.dupes > 1 ? ` ×${c.dupes}` : ''}</span><span class="fine">${esc((c.desc || '').slice(0, 60))}</span></li>`).join('');
+  return `<div class="history"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Charges over time for ${esc(s.name)}" style="max-width:${W}px">${line}${dots}</svg>
+    <p class="fine">${ch.length} charges from ${shortDate(ch[0].date)} to ${shortDate(ch[ch.length - 1].date)}, ${m2(s.paidInFile)} in total. ${s.tip ? esc(s.tip) : ''}</p>
+    <ul class="charges">${list}</ul>${ch.length > 24 ? `<p class="fine">Showing the newest 24.</p>` : ''}</div>`;
+}
 function renderUpcoming(series, asOf) {
   const items = upcoming(series.filter(s => decisionOf(s) !== 'cancel'), asOf, 45);
   $('#upNote').textContent = `Expected in the 45 days after ${shortDate(asOf)}, the last day in your file. Dates are worked out from past charges, so they can be a day or two off.`;

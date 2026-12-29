@@ -178,3 +178,12 @@ tr.cancelled td:last-child { text-decoration: none; }
 .polarity { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 600; color: var(--ink2); flex-direction: row; }
 .polarity select { width: auto; min-height: 30px; padding: 3px 6px; font-size: .82rem; }
 @media (max-width: 640px) { .upcoming li { grid-template-columns: 84px 1fr auto; } .looks { grid-template-columns: 1fr; } }
+
+.expand { border: 0; background: none; color: var(--ink3); cursor: pointer; font-size: .9rem; padding: 0 6px 0 0; min-width: 18px; }
+.expand:hover { color: var(--accent); }
+tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white-space: normal; padding: 10px 14px 14px; }
+.history svg { display: block; width: 100%; height: auto; }
+.charges { list-style: none; margin: 6px 0 0; padding: 0; columns: 2; column-gap: 24px; font-size: .84rem; }
+.charges li { display: grid; grid-template-columns: 96px 76px 1fr; gap: 8px; padding: 2px 0; break-inside: avoid; }
+.charges .fine { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) { .charges { columns: 1; } }
