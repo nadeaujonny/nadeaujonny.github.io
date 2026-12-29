@@ -50,3 +50,9 @@ ul.plain { margin: 0; padding-left: 18px; }
 .receipt { max-width: 520px; padding: 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
 .receipt h2 { margin: 0 0 4px; }
 .receipt .sig { margin-top: 36px; }
+@media (max-width: 600px) {
+  /* statements read top to bottom on a phone: keep the table full width, drop the note column, let text wrap */
+  .sum-table.st-table td:nth-child(4) { display: none; }
+  .sum-table.st-table td:first-child { white-space: nowrap; }
+  .sum-table.st-table td:last-child { white-space: nowrap; }
+}

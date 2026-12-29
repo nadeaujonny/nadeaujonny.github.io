@@ -235,8 +235,9 @@ dialog form > label { display: flex; flex-direction: column; gap: 4px; margin: 1
   .tx select { max-width: 150px; }
 }
 @media (max-width: 600px) {
-  .sum-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .sum-table td, .sum-table th { white-space: nowrap; padding: 4px 6px; }
+  .summary { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .sum-table td, .sum-table th { padding: 4px 6px; }
+  .sum-table td.num, .sum-table th.num { white-space: nowrap; }
 }
 
 @media print {
