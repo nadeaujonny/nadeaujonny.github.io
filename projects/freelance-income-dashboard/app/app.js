@@ -160,7 +160,7 @@ function renderDashboard() {
   return `
   <div class="row"><h2>Dashboard</h2><span class="spacer"></span>${periodSelect()}</div>
   <div class="cards">
-    <div class="card kpi"><div class="label">Income received</div><div class="value">${money(s.net, 0)}</div><div class="sub">${s.fees ? `${money(s.gross, 0)} before ${money(s.fees, 0)} fees` : `${r.label}`}</div></div>
+    <div class="card kpi"><div class="label">Income received</div><div class="value">${money(s.net, 0)}</div><div class="sub">${s.fees ? `${money(s.gross, 0)} before ${money(s.fees, 0)} fees` : `${r.label}`}</div>${yoyLine(s.net, r)}</div>
     <div class="card kpi"><div class="label">Hours worked</div><div class="value">${hrs(s.hours)}</div><div class="sub">${s.billableShare != null ? `${pct(s.billableShare)} billable` : 'No time logged'}</div></div>
     <div class="card kpi" title="Money received after fees, divided by every hour you logged, billable or not"><div class="label">Real hourly rate</div><div class="value">${money(s.effectiveRate)}</div><div class="sub">after fees, over all hours</div></div>
     <div class="card kpi"><div class="label">Unpaid invoices</div><div class="value">${money(ag.total, 0)}</div><div class="sub">${ag.overdue > 0 ? `<span style="color:var(--bad)">${money(ag.overdue, 0)} overdue</span>` : 'Nothing overdue'}</div></div>
@@ -190,6 +190,15 @@ function renderDashboard() {
       ${ub.length ? `${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
     </div>
   </div>`;
+}
+
+// Income compared with the same dates a year earlier, shown only when there was income then.
+function yoyLine(net, r) {
+  const prev = C.yearEarlier(r); if (!prev) return '';
+  const p = C.incomeSummary(state, prev).net;
+  if (!(p > 0)) return '';
+  const ch = (net - p) / p;
+  return `<div class="sub" title="${esc(fmtDate(prev.from))} to ${esc(fmtDate(prev.to))}: ${money(p, 0)}"><span style="color:var(${ch >= 0 ? '--good' : '--bad'})">${ch >= 0 ? '▲' : '▼'} ${pct(Math.abs(ch))}</span> vs same dates last year</div>`;
 }
 
 function prepaidPanel() {

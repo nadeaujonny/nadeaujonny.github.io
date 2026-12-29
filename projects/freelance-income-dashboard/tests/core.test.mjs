@@ -360,3 +360,8 @@ test('sessionLog lists one client\'s sessions in date order', () => {
   assert.deepEqual(log.rows.map(r => r.note), ['Decimals', 'Fractions']);
   assert.equal(log.rows[0].billable, false);
 });
+
+test('yearEarlier shifts a period back a year', () => {
+  assert.deepEqual(C.yearEarlier({ from: '2028-02-01', to: '2028-02-29' }), { from: '2027-02-01', to: '2027-02-28', label: 'same dates last year' });
+  assert.equal(C.yearEarlier({ from: '0000-01-01', to: '9999-12-31' }), null);
+});

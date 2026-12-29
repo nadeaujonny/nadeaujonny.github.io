@@ -95,6 +95,12 @@ export function periodRange(kind, today, year) {
   return { from: '0000-01-01', to: '9999-12-31', label: 'All time' };
 }
 export const inRange = (d, r) => d >= r.from && d <= r.to;
+// The same dates one year earlier (Feb 29 becomes Feb 28). Null for 'All time'.
+export function yearEarlier(r) {
+  if (!r || r.from <= '0000-12-31' || r.to >= '9999-01-01') return null;
+  const back = (d) => { const y = +d.slice(0, 4) - 1; const md = d.slice(5) === '02-29' ? '02-28' : d.slice(5); return `${y}-${md}`; };
+  return { from: back(r.from), to: back(r.to), label: 'same dates last year' };
+}
 
 export function monthsBetween(from, to) {
   const out = [];

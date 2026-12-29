@@ -217,6 +217,20 @@ test('session log for a client prints and downloads', async () => {
   assert.ok(!/\$/.test(w.document.querySelector('#print-area table').textContent), 'no amounts on the session log');
 });
 
+test('dashboard compares income with the same dates last year when there was any', async () => {
+  await tab('dashboard');
+  const sel = view.querySelector('select[data-set="period"]') || [...view.querySelectorAll('select')].find(x => [...x.options].some(o => o.value === '12m'));
+  const had = sel.value;
+  sel.value = 'month'; sel.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(400);
+  const txt = view.querySelector('.cards').textContent;
+  assert.match(txt, /vs same dates last year/);
+  const sel2 = view.querySelector('select[data-set="period"]');
+  sel2.value = 'all'; sel2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(400);
+  assert.ok(!/vs same dates last year/.test(view.querySelector('.cards').textContent));
+  const s2 = [...view.querySelectorAll('select')].find(x => [...x.options].some(o => o.value === '12m'));
+  s2.value = had; s2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(400);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
