@@ -166,6 +166,22 @@
     if (rep.props.length > 1) rows.push(`<tr class="grand"><td class="sticky">All properties</td><td class="num">${rep.units.length}</td><td class="num">${m0(T2.income)}</td><td class="num">${m0(T2.expense - T2.interest)}</td><td class="num">${m0(T2.noi)}</td><td class="num">${m0(T2.debtService + T2.escrow - T2.escrowPaid)}</td><td class="num">${m0(T2.capital)}</td><td class="num">${m0(T2.cashFlow)}</td><td class="num">${C.fmtPct(T2.occupancy)}</td>${showInv ? (() => { const ps = rep.props.map(p => prop(p.id)); const V = ps.reduce((a, P) => a + (+P.value || 0), 0), I = ps.reduce((a, P) => a + (+P.invested || 0), 0); const allV = ps.every(P => +P.value > 0), allI = ps.every(P => +P.invested > 0); return `<td class="num">${allV ? C.fmtPct(T2.noi / V) : '–'}</td><td class="num">${allI ? C.fmtPct(T2.cashFlow / I) : '–'}</td>`; })() : ''}</tr>`);
     $('#propTable').innerHTML = `<thead><tr><th class="sticky">Property</th><th class="num">Units</th><th class="num">Income</th><th class="num">Operating exp.</th><th class="num">NOI</th><th class="num">Mortgage</th><th class="num">Improvements</th><th class="num">Cash flow</th><th class="num">Occupancy</th>${showInv ? '<th class="num" title="NOI divided by the property value you entered">Cap rate</th><th class="num" title="Cash flow divided by the cash you put in">Cash-on-cash</th>' : ''}</tr></thead><tbody>${rows.join('')}</tbody>`;
     renderForecast();
+    renderYears();
+  }
+
+  /* ---------------- year by year ---------------- */
+  function renderYears() {
+    const propIds = ui.prop ? new Set([ui.prop]) : null;
+    const ys = [...new Set(data.txns.filter(t => !propIds || propIds.has(t.propId)).map(t => +t.date.slice(0, 4)))].sort((a, b) => b - a);
+    if (ys.length < 2) { $('#yearsCard').hidden = true; return; }
+    $('#yearsCard').hidden = false;
+    const rows = ys.slice(0, 10).map(y => {
+      const r = R.buildReport(data, { months: C.monthsBetween(y + '-01', y + '-12'), allocation: data.settings.allocation, propIds, asOf: TODAY });
+      const T = r.T;
+      return `<tr class="${y === ui.year ? 'key' : ''}"><td class="sticky"><button type="button" class="link-btn plain b" data-year="${y}">${y}</button></td><td class="num">${m0(T.income)}</td><td class="num">${m0(T.expense - T.interest)}</td><td class="num b">${m0(T.noi)}</td><td class="num">${m0(T.debtService + T.escrow - T.escrowPaid)}</td><td class="num">${m0(T.capital)}</td><td class="num b ${T.cashFlow < 0 ? 'neg' : ''}">${m0(T.cashFlow)}</td><td class="num">${C.fmtPct(T.occupancy)}</td></tr>`;
+    });
+    $('#yearsTable').innerHTML = `<thead><tr><th class="sticky">Year</th><th class="num">Income</th><th class="num">Operating exp.</th><th class="num">NOI</th><th class="num">Mortgage</th><th class="num">Improvements</th><th class="num">Cash flow</th><th class="num">Occupancy</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+    $('#yearsTable').querySelectorAll('[data-year]').forEach(b => b.onclick = () => { ui.year = +b.dataset.year; rebuild(); window.scrollTo(0, 0); });
   }
 
   /* ---------------- next 12 months ---------------- */
