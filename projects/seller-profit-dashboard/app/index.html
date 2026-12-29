@@ -23,8 +23,8 @@
     <h2>Start with your orders</h2>
     <p>Drop in an order export, or try it first with a made-up shop.</p>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose order files">
-      <strong>Drop order CSV files here</strong><span>or click to choose. Shopify or Squarespace orders export, Etsy Sold Order Items, or any CSV with one row per item. You can drop a costs file (or Shopify's product export) in with them.</span>
-      <input type="file" id="orderFile" accept=".csv,text/csv,.txt" multiple hidden>
+      <strong>Drop order files here</strong><span>or click to choose. Shopify or Squarespace orders export, Etsy Sold Order Items, or any CSV or Excel file with one row per item. You can drop a costs file (or Shopify's product export) in with them.</span>
+      <input type="file" id="orderFile" accept=".csv,text/csv,.txt,.xlsx" multiple hidden>
     </div>
     <div class="row gap">
       <button class="btn primary" id="sampleShopify">Try the Shopify sample</button>
@@ -53,7 +53,7 @@
       <div class="row between wrap">
         <div id="fileList" class="file-list"></div>
         <div class="row gap wrap">
-          <label class="btn small">Add orders<input type="file" id="moreOrders" accept=".csv,text/csv,.txt" multiple hidden></label>
+          <label class="btn small">Add orders<input type="file" id="moreOrders" accept=".csv,text/csv,.txt,.xlsx" multiple hidden></label>
           <button class="btn small" id="print">Print or save PDF</button>
           <button class="btn small ghost" id="reset">Start over</button>
         </div>
@@ -91,7 +91,7 @@
         <div class="costs-head row between wrap">
           <h3>Product costs and stock</h3>
           <div class="row gap wrap">
-            <label class="btn small">Load costs CSV<input type="file" id="costFile" accept=".csv,text/csv,.txt" hidden></label>
+            <label class="btn small">Load costs file<input type="file" id="costFile" accept=".csv,text/csv,.txt,.xlsx" hidden></label>
             <button class="btn small" id="downloadCosts">Download this table</button>
             <a class="btn small ghost" href="sample/product-costs-template.csv" download>Blank template</a>
           </div>

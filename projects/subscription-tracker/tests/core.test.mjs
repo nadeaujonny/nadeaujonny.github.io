@@ -229,3 +229,17 @@ test('Monzo-style export with Money Out / Money In columns', () => {
   const s = C.findRecurring(f.txns).series.find(x => /netflix/i.test(x.name));
   assert.ok(s);
 });
+
+test('an Excel .xlsx download is read: summary lines skipped, dates and amounts kept', async () => {
+  const { readXlsx, isXlsx } = await import('../app/xlsx.js');
+  const bytes = new Uint8Array(readFileSync(new URL('./fixtures/made-up-statement.xlsx', import.meta.url)));
+  assert.ok(isXlsx(bytes));
+  const x = await readXlsx(bytes);
+  assert.deepEqual(x.rows[2], ['2026-01-05', 'NETFLIX.COM & co', '-15.49', 'DEBIT']);
+  assert.equal(x.rows[3][1], 'Payroll <ACME>');
+  const f = C.readBankFile(C.toCSV(x.rows), 'statement.xlsx');
+  assert.equal(f.txns.length, 15);
+  const s = C.findRecurring(f.txns).series;
+  assert.equal(s.length, 1);
+  assert.equal(s[0].charges.length, 8);
+});

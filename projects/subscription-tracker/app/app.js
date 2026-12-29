@@ -1,3 +1,4 @@
+import { isXlsx, readXlsx } from './xlsx.js';
 import { setMoneyFormat, parseCSV, toObjects, toCSV, readBankFile, findRecurring, summarize, monthlyTrend, upcoming, toICS, CATEGORIES, shortDate, DAY, detectBankColumns, mergeFiles } from './core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -20,7 +21,20 @@ const BADGE = { increase: 'Price up', unused: 'Unused?', double: 'Charged twice'
 
 // ---------- loading ----------
 async function addFiles(list) {
-  for (const f of list) addText(f.name, await f.text());
+  for (const f of list) {
+    const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+    if (isXlsx(head) || /\.xlsx$/i.test(f.name)) {
+      try {
+        const x = await readXlsx(new Uint8Array(await f.arrayBuffer()));
+        if (!x.rows.length) { toast(`${f.name} has no rows the tool could read.`); continue; }
+        if (x.sheetCount > 1) toast(`Read the “${x.sheet}” sheet of ${f.name}.`);
+        addText(f.name, toCSV(x.rows));
+      } catch (e) { toast(`${f.name}: ${e.message}`); }
+      continue;
+    }
+    if (/\.xls$/i.test(f.name)) { toast(`${f.name} is an old-style Excel file. Open it in Excel or Sheets and save it as .xlsx or CSV.`); continue; }
+    addText(f.name, await f.text());
+  }
 }
 function addText(name, text, override) {
   if (state.files.some(f => f.text === text)) { toast(`${name} is already loaded.`); return; }

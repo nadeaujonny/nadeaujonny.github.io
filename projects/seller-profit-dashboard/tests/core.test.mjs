@@ -213,3 +213,14 @@ test('day-first dates are recognised per file', () => {
   assert.equal(C.ymd(C.parseDate('03/04/2026')), '2026-03-04');
   assert.equal(C.parseDate('13/04/2026'), null);
 });
+
+test('a cost sheet saved from Excel is read, skipping its title line', async () => {
+  const { readXlsx } = await import('../app/xlsx.js');
+  const x = await readXlsx(new Uint8Array(readFileSync(new URL('./fixtures/made-up-costs.xlsx', import.meta.url))));
+  let i = 0; while (i < x.rows.length - 1 && x.rows[i].filter(v => v !== '').length < 2) i++;
+  const t = C.toObjects(C.parseCSV(C.toCSV(x.rows.slice(i))));
+  assert.ok(C.isCostFile(t.headers));
+  const costs = C.parseCosts(t.records, t.headers);
+  const list = costs.items || costs;
+  assert.ok(JSON.stringify(list).includes('4.1'));
+});

@@ -1,3 +1,4 @@
+import { isXlsx, readXlsx } from './xlsx.js';
 import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, scalePrices, isCostFile, maxOf } from './core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -38,9 +39,21 @@ const monLabel = (k) => MON[+k.slice(5, 7) - 1] + (k.slice(5, 7) === '01' ? " '"
 const dateLabel = (d) => d ? `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}` : '';
 
 // ---------- files ----------
+// CSV text from a CSV or an Excel .xlsx file (title lines above the header row are skipped)
+async function fileText(f) {
+  const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+  if (/\.xls$/i.test(f.name) && !isXlsx(head)) throw new Error(`${f.name} is an old-style Excel file. Open it in Excel or Sheets and save it as .xlsx or CSV.`);
+  if (!isXlsx(head)) return f.text();
+  const x = await readXlsx(new Uint8Array(await f.arrayBuffer()));
+  let i = 0;
+  while (i < x.rows.length - 1 && x.rows[i].filter(v => v !== '').length < 2) i++;
+  if (x.sheetCount > 1) toast(`Read the “${x.sheet}” sheet of ${f.name}.`);
+  return toCSV(x.rows.slice(i));
+}
 async function readFiles(fileList) {
   for (const f of fileList) {
-    const text = await f.text();
+    let text;
+    try { text = await fileText(f); } catch (e) { toast(e.message.startsWith(f.name) ? e.message : `${f.name}: ${e.message}`); continue; }
     handleOrderText(f.name, text);
   }
 }
@@ -158,7 +171,7 @@ drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') 
 drop.addEventListener('drop', e => startReal(e.dataTransfer.files));
 $('#orderFile').addEventListener('change', e => { startReal(e.target.files); e.target.value = ''; });
 $('#moreOrders').addEventListener('change', e => { if (state.sample) { leaveSample(); } readFiles(e.target.files); e.target.value = ''; });
-$('#costFile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { const t = toObjects(parseCSV(await f.text())); applyCosts(t.records, t.headers, f.name); } e.target.value = ''; });
+$('#costFile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { try { const t = toObjects(parseCSV(await fileText(f))); applyCosts(t.records, t.headers, f.name); } catch (err) { toast(err.message); } } e.target.value = ''; });
 function leaveSample() { state.sample = false; state.files = []; state.costs = []; state.settings = structuredClone(DEFAULTS); state.hasSaved = false; load(); }
 function startReal(files) { if (state.sample) leaveSample(); readFiles(files); }
 $('#reset').addEventListener('click', () => {
