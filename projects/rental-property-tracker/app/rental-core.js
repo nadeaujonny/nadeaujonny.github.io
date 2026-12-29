@@ -586,8 +586,66 @@
     return { text: lines.map(fold).join('\r\n') + '\r\n', leases: n };
   }
 
+  /**
+   * The next months, estimated from the leases and from what the last 12 months of entries cost.
+   * Rent comes two ways: only what signed leases cover, and as if every lease running today renews at its rent.
+   * Costs are the trailing months' operating expenses and mortgage payments, averaged (or fewer months if the
+   * records are newer). opts: { asOf:'YYYY-MM-DD', months:12, propIds:Set|null }
+   */
+  function forecast(data, opts) {
+    opts = opts || {};
+    const asOf = opts.asOf, n = opts.months || 12;
+    const props = data.properties.filter(p => !opts.propIds || opts.propIds.has(p.id));
+    const propSet = new Set(props.map(p => p.id));
+    const units = props.flatMap(p => p.units.map(u => Object.assign({ propId: p.id, propName: p.name }, u)));
+    const cur = C.monthKey(asOf);
+    const months = Array.from({ length: n }, (_, i) => C.shiftMonth(cur, i + 1));
+    const windowEnd = months[n - 1] + '-' + C.pad(C.daysInMonth(months[n - 1]));
+    const signed = months.map(() => 0), renew = months.map(() => 0);
+    const ending = [];
+    for (const u of units) {
+      const ls = data.leases.filter(l => l.unitId === u.id);
+      const now = ls.filter(l => leaseActiveOn(l, asOf)).sort((a, b) => a.start < b.start ? 1 : -1)[0];
+      const fut = ls.filter(l => l.start > asOf).sort((a, b) => a.start < b.start ? -1 : 1);
+      let assumed = ls;
+      if (now && now.end && now.end < windowEnd) {
+        const nextStart = fut.length ? fut[0].start : null;
+        if (!nextStart || nextStart > addDaysISO(now.end, 1)) {
+          ending.push({ unitId: u.id, unit: u.name, propName: u.propName, tenant: now.tenant || '', end: now.end, rent: Number(now.rent) || 0, next: nextStart });
+          assumed = ls.map(l => l === now ? Object.assign({}, l, { end: nextStart ? addDaysISO(nextStart, -1) : null }) : l);
+        }
+      }
+      months.forEach((m, i) => { signed[i] += expectedRent(ls, u.id, m); renew[i] += expectedRent(assumed, u.id, m); });
+    }
+    // trailing costs
+    const first = data.txns.filter(t => propSet.has(t.propId)).reduce((a, t) => !a || t.date < a ? t.date : a, '');
+    let from = C.shiftMonth(cur, -12);
+    if (first && C.monthKey(first) > from) from = C.monthKey(first);
+    const basis = first ? Math.max(0, C.monthsBetween(from, C.shiftMonth(cur, -1)).length) : 0;
+    let opex = 0, debt = 0;
+    if (basis) for (const t of data.txns) {
+      if (!propSet.has(t.propId)) continue;
+      const mk = C.monthKey(t.date);
+      if (mk < from || mk >= cur) continue;
+      const c = CAT.get(t.cat); if (!c) continue;
+      const cash = cashOf(t);
+      if (t.cat === 'mortgage_interest' || c.kind === 'debt' || c.kind === 'escrow') debt -= cash;
+      else if (c.kind === 'expense') opex -= cash;
+    }
+    const r2 = C.round2;
+    const mo = basis ? r2(opex / basis) : null, md = basis ? r2(debt / basis) : null;
+    const S = signed.map(r2), Rn = renew.map(r2);
+    const cash = v => mo == null ? null : r2(v - mo - md);
+    return {
+      months, signed: S, renew: Rn, opex: mo, debt: md, basisMonths: basis,
+      cashSigned: S.map(cash), cashRenew: Rn.map(cash), ending: ending.sort((a, b) => a.end < b.end ? -1 : 1),
+      totals: { signed: r2(S.reduce((a, b) => a + b, 0)), renew: r2(Rn.reduce((a, b) => a + b, 0)), costs: mo == null ? null : r2((mo + md) * n) }
+    };
+  }
+  function addDaysISO(iso, k) { return C.addDays(iso, k); }
+
   return {
-    addMonths, paymentFor, amortize,
+    addMonths, paymentFor, amortize, forecast,
     CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
     leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
     buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar, tenantLedger, lateFeeCandidates, moveOut, turnovers

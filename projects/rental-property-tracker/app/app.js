@@ -148,6 +148,34 @@
     });
     if (rep.props.length > 1) rows.push(`<tr class="grand"><td class="sticky">All properties</td><td class="num">${rep.units.length}</td><td class="num">${m0(T2.income)}</td><td class="num">${m0(T2.expense - T2.interest)}</td><td class="num">${m0(T2.noi)}</td><td class="num">${m0(T2.debtService + T2.escrow - T2.escrowPaid)}</td><td class="num">${m0(T2.capital)}</td><td class="num">${m0(T2.cashFlow)}</td><td class="num">${C.fmtPct(T2.occupancy)}</td>${showInv ? (() => { const ps = rep.props.map(p => prop(p.id)); const V = ps.reduce((a, P) => a + (+P.value || 0), 0), I = ps.reduce((a, P) => a + (+P.invested || 0), 0); const allV = ps.every(P => +P.value > 0), allI = ps.every(P => +P.invested > 0); return `<td class="num">${allV ? C.fmtPct(T2.noi / V) : '–'}</td><td class="num">${allI ? C.fmtPct(T2.cashFlow / I) : '–'}</td>`; })() : ''}</tr>`);
     $('#propTable').innerHTML = `<thead><tr><th class="sticky">Property</th><th class="num">Units</th><th class="num">Income</th><th class="num">Operating exp.</th><th class="num">NOI</th><th class="num">Mortgage</th><th class="num">Improvements</th><th class="num">Cash flow</th><th class="num">Occupancy</th>${showInv ? '<th class="num" title="NOI divided by the property value you entered">Cap rate</th><th class="num" title="Cash flow divided by the cash you put in">Cash-on-cash</th>' : ''}</tr></thead><tbody>${rows.join('')}</tbody>`;
+    renderForecast();
+  }
+
+  /* ---------------- next 12 months ---------------- */
+  function renderForecast() {
+    const card = $('#forecastCard');
+    // the estimate always starts from today, so it only sits beside the current year
+    if (ui.year !== +TODAY.slice(0, 4) || !data.leases.length) { card.hidden = true; return; }
+    const F = R.forecast(data, { asOf: TODAY, months: 12, propIds: ui.prop ? new Set([ui.prop]) : null });
+    if (!F.totals.renew) { card.hidden = true; return; }
+    card.hidden = false;
+    const T = F.totals;
+    const fmtDate = iso => C.monthLabel(iso.slice(0, 7), true).replace(' ', ` ${+iso.slice(8)}, `);
+    $('#fcNote').textContent = F.opex == null
+      ? 'Rent from the leases on file. Add a few months of bills to see costs and cash flow too.'
+      : `Rent from the leases on file; costs are the average of the last ${F.basisMonths} month${F.basisMonths === 1 ? '' : 's'} of entries (${m0(F.opex)} operating and ${m0(F.debt)} mortgage a month). An estimate, not a promise: a vacancy or one big repair changes it.`;
+    const lo = T.costs == null ? null : C.round2(T.signed - T.costs), hi = T.costs == null ? null : C.round2(T.renew - T.costs);
+    $('#fcKpis').innerHTML = kpi('Rent, signed leases', m0(T.signed), 'only what leases on file cover') +
+      kpi('If every lease renews', m0(T.renew), T.renew > T.signed ? `${m0(T.renew - T.signed)} more at today's rents` : 'every lease runs the full year') +
+      (T.costs == null ? '' : kpi('Costs at the recent pace', m0(T.costs), 'operating expenses and mortgage') +
+        kpi('Cash flow', lo === hi ? m0(hi) : `${m0(lo)} to ${m0(hi)}`, 'signed leases only, to every lease renewing', hi >= 0 ? 'good' : 'bad'));
+    C.barChart($('#chForecast'), {
+      labels: F.months.map(m => C.monthLabel(m)), stacked: true, aria: 'Estimated rent and cash flow for the next 12 months',
+      bars: [{ name: 'Rent, signed leases', values: F.signed, cls: 'c-in' }, { name: 'If leases renew', values: F.renew.map((v, i) => C.round2(v - F.signed[i])), cls: 'c-bal' }],
+      line: F.opex == null ? null : { name: 'Cash flow if leases renew', values: F.cashRenew, cls: 'c-net' },
+      tipTitle: i => C.monthLabel(F.months[i], true)
+    });
+    $('#fcEnding').innerHTML = F.ending.length ? `<p class="small"><strong>Leases ending with nothing signed after:</strong></p><ul class="small">${F.ending.map(e => `<li>${esc(e.propName)} ${esc(e.unit)}${e.tenant ? ` (${esc(e.tenant)})` : ''}: ends ${fmtDate(e.end)} at ${m0(e.rent)} a month${e.next ? `; the next lease starts ${fmtDate(e.next)}` : ''}</li>`).join('')}</ul>` : '';
   }
 
   /* ---------------- rent roll ---------------- */

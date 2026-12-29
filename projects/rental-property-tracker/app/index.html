@@ -6,8 +6,8 @@
 <title>Rental Property Tracker: rent roll, cash flow per unit and year-end summary</title>
 <meta name="description" content="Track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent, and get a year-end summary grouped the way landlords report it. Runs in your browser; data stays on your device.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229v">
-<link rel="stylesheet" href="rental.css?v=20261229v">
+<link rel="stylesheet" href="app.css?v=20261229x">
+<link rel="stylesheet" href="rental.css?v=20261229x">
 </head>
 <body>
 <header class="top">
@@ -58,6 +58,13 @@
     </div>
     <div class="card"><h3>By property</h3><div class="table-wrap"><table id="propTable" class="pl"></table></div>
       <p class="muted small">NOI (net operating income) is income minus operating expenses, before mortgage interest, depreciation, principal and improvements. Cash flow is what's left after the mortgage payment and improvements. Security deposits are kept out of both.</p>
+    </div>
+    <div class="card" id="forecastCard" hidden>
+      <h3>Next 12 months, estimated</h3>
+      <p class="muted small" id="fcNote"></p>
+      <div class="kpis" id="fcKpis"></div>
+      <div id="chForecast"></div>
+      <div id="fcEnding"></div>
     </div>
   </section>
 
@@ -158,9 +165,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229v"></script>
-<script src="rental-core.js?v=20261229v"></script>
-<script src="samples.js?v=20261229v"></script>
-<script src="app.js?v=20261229v"></script>
+<script src="common.js?v=20261229x"></script>
+<script src="rental-core.js?v=20261229x"></script>
+<script src="samples.js?v=20261229x"></script>
+<script src="app.js?v=20261229x"></script>
 </body>
 </html>

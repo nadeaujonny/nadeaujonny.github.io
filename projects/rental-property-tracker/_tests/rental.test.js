@@ -297,3 +297,30 @@ test('turnovers: empty days, rent lost and make-ready costs between leases', () 
   const u2 = rep.units.find(u => u.id === 'u2');
   assert.ok(Math.abs(t[0].rentLost - u2.T.vacancyLoss) < 0.05); // same measure as the dashboard
 });
+
+test('forecast: signed leases vs every lease renewing, and trailing average costs', () => {
+  const data = {
+    properties: [{ id: 'p', name: 'P', units: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }] }],
+    leases: [
+      { id: 'l1', unitId: 'a', tenant: 'T1', start: '2025-01-01', end: '2026-02-28', rent: 1000 },
+      { id: 'l2', unitId: 'b', tenant: 'T2', start: '2025-06-01', end: '2026-01-31', rent: 2000 },
+      { id: 'l3', unitId: 'b', tenant: 'T3', start: '2026-03-01', end: '2027-02-28', rent: 2100 }
+    ],
+    txns: [
+      { id: 't1', date: '2025-10-03', propId: 'p', cat: 'repairs', amount: 300 },
+      { id: 't2', date: '2025-11-03', propId: 'p', cat: 'mortgage_interest', amount: 600 },
+      { id: 't3', date: '2025-11-03', propId: 'p', cat: 'mortgage_principal', amount: 400 },
+      { id: 't4', date: '2025-12-05', propId: 'p', cat: 'rent', unitId: 'a', amount: 1000 },
+      { id: 't5', date: '2025-12-20', propId: 'p', cat: 'insurance', amount: 900 }
+    ]
+  };
+  const f = R.forecast(data, { asOf: '2025-12-15', months: 4 });
+  assert.deepEqual(f.months, ['2026-01', '2026-02', '2026-03', '2026-04']);
+  assert.deepEqual(f.signed, [3000, 1000, 2100, 2100]);
+  // A renews at 1000 from March; B's lease ends Jan 31 and the next one starts Mar 1, so February is assumed at 2000
+  assert.deepEqual(f.renew, [3000, 3000, 3100, 3100]);
+  assert.deepEqual(f.ending.map(e => e.unit), ['B', 'A']);
+  // costs: Oct and Nov only (the current month isn't averaged): repairs 300 / 2 months, mortgage 1000 / 2
+  assert.equal(f.basisMonths, 2); assert.equal(f.opex, 150); assert.equal(f.debt, 500);
+  assert.deepEqual(f.cashSigned, [2350, 350, 1450, 1450]);
+});
