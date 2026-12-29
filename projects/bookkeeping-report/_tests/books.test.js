@@ -490,3 +490,11 @@ test('with a processor file imported, its bank payouts become transfers unless a
   B.categorize(list, own, B.DEFAULT_CATEGORIES);
   assert.equal(list[2].category, 'Sales');
 });
+
+test('checks flag transactions dated after today', () => {
+  const t = (id, date) => ({ id, date, amount: -10, desc: 'X', account: 'A', category: 'Meals' });
+  const out = B.runChecks([t('1', '2026-03-04'), t('2', '2026-11-03')], [], '2026-06-01');
+  const c = out.find(x => /after today/.test(x.msg));
+  assert.ok(c); assert.deepEqual(c.ids, ['2']);
+  assert.ok(!B.runChecks([t('1', '2026-03-04')], [], '2026-06-01').some(x => /after today/.test(x.msg)));
+});

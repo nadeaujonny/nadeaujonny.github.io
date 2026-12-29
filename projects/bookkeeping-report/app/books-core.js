@@ -771,7 +771,7 @@
       investing: tot(investingNet), financing: tot(financingNet), transfers: tot(transferNet), netCash: tot(netCash)
     };
     const uncategorizedCount = (counts.get('Uncategorized income') || 0) + (counts.get('Uncategorized expense') || 0);
-    const checks = runChecks(list, transfers);
+    const checks = runChecks(list, transfers, opts.today);
     return {
       months, from, to, count: list.length,
       sections: { income, cogs, expense, otherIn, otherOut, uncatIn, uncatOut, investing, financing, transfers },
@@ -783,8 +783,13 @@
   }
 
   /** Data checks shown next to the report. */
-  function runChecks(list, transferRows) {
+  function runChecks(list, transferRows, today) {
     const out = [];
+    // dates after today usually mean a file's day and month were read the wrong way round
+    if (today) {
+      const fut = list.filter(t => t.date > C.addDays(today, 7) && !t.parentId); // a week of slack for pending charges and time zones
+      if (fut.length) out.push({ level: 'warn', msg: `${fut.length} transaction${fut.length > 1 ? 's are' : ' is'} dated after today. That usually means a file's dates were read as month/day when they're day/month (or the other way round): open Columns on that file and switch Dates.`, ids: fut.map(t => t.id) });
+    }
     // transfers that don't net to zero across accounts
     const tr = list.filter(t => t.category === 'Transfer' || t.category === 'Credit card payment');
     const unmatched = [];

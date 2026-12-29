@@ -155,7 +155,8 @@
     let from = state.settings.from, to = state.settings.to;
     if (!from || from < months[0] || from > months[months.length - 1]) from = months.length > 12 ? C.shiftMonth(months[months.length - 1], -11) : months[0];
     if (!to || to > months[months.length - 1] || to < from) to = months[months.length - 1];
-    const opts = { from, to, accounts: selectedAccounts(), opening: state.settings.opening };
+    const now = new Date();
+    const opts = { from, to, accounts: selectedAccounts(), opening: state.settings.opening, today: `${now.getFullYear()}-${C.pad(now.getMonth() + 1)}-${C.pad(now.getDate())}` };
     report = B.buildReport(txns, categories(), opts);
     prior = report ? B.priorReport(txns, categories(), report, opts) : null;
     payees = report ? B.topPayees(txns, categories(), { from: report.from, to: report.to, accounts: opts.accounts }, 10) : [];
