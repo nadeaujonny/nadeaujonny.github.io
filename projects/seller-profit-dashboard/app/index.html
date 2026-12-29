@@ -94,6 +94,7 @@
             <label class="btn small">Load costs file<input type="file" id="costFile" accept=".csv,text/csv,.txt,.xlsx" hidden></label>
             <button class="btn small" id="downloadCosts">Download this table</button>
             <a class="btn small ghost" href="sample/product-costs-template.csv" download>Blank template</a>
+            <span class="fillpct" id="fillMissing" hidden><label class="fine">Fill blank costs with <input type="number" id="fillPct" min="1" max="95" value="35" aria-label="Percent of average price"> % of price</label> <button class="btn small" id="fillGo">Fill</button></span>
           </div>
         </div>
         <p class="fine">Every product in your orders is listed. Fill in what one unit costs you to make or buy, and stock on hand if you want reorder alerts. You can load Shopify's product export (it has Cost per item and inventory), or a file with the columns sku, product, unit_cost, stock, lead_time_days, ship_cost.</p>

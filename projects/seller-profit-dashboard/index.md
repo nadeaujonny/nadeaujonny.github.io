@@ -49,7 +49,7 @@ stack:
     <li><strong>Try a price change:</strong> a slider shows what raising or cutting every price would do to profit if the same units sold, and how many fewer (or more) units would earn today's profit.</li>
     <li><strong>Flags what needs attention:</strong> products losing money, margins under 15%, products with no cost entered, so the profit isn't quietly overstated, products whose refunds run well above the shop's rate, and files in different currencies that shouldn't be added together.</li>
     <li><strong>Discount codes:</strong> each code's orders, what it gave away, and the profit per order next to orders with no code.</li>
-    <li><strong>Costs from Shopify:</strong> Shopify's product export already holds each variant's cost per item and inventory, so it can be loaded as the cost table.</li>
+    <li><strong>Costs from Shopify:</strong> Shopify's product export already holds each variant's cost per item and inventory, so it can be loaded as the cost table. Products still without a cost can be filled in one step with a percent of their average price, as a starting estimate.</li>
     <li><strong>Exports:</strong> the product table, the reorder list, the cost table and a month-by-month summary (revenue, refunds, fees, product cost, labels, packaging, profit) for bookkeeping, as CSV.</li>
   </ul>
   </div>

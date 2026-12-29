@@ -233,7 +233,23 @@ for (const [id, key] of Object.entries(NUMS)) $('#' + id).addEventListener('inpu
 $('#allocation').addEventListener('change', e => { state.settings.allocation = e.target.value; save(); render(); });
 
 // ---------- cost table ----------
+// A quick estimate for products with no cost yet: a percent of the average price they sold at.
+$('#fillGo').addEventListener('click', () => {
+  const pctv = Math.min(95, Math.max(1, +$('#fillPct').value || 35)) / 100;
+  const price = new Map();
+  for (const o of allOrders()) for (const l of o.lines) { const k = productKey(l); const x = price.get(k) || { g: 0, q: 0 }; x.g += l.gross; x.q += l.qty; price.set(k, x); }
+  let n = 0;
+  for (const c of state.costs) {
+    if (c.unitCost != null) continue;
+    const x = price.get(c.sku ? 'sku:' + c.sku.trim().toLowerCase() : 'name:' + normName(c.product)) || price.get('name:' + normName(c.product));
+    if (!x || !x.q) continue;
+    c.unitCost = Math.round(x.g / x.q * pctv * 100) / 100; c.estimated = true; n++;
+  }
+  save(); renderCostTable(); render();
+  toast(n ? `Filled ${n} cost${n > 1 ? 's' : ''} at ${Math.round(pctv * 100)}% of price. Change any of them in the table.` : 'No blank costs to fill.');
+});
 function renderCostTable() {
+  $('#fillMissing').hidden = !state.costs.some(c => c.unitCost == null);
   const used = new Set();
   for (const o of allOrders()) for (const l of o.lines) used.add(productKey(l)), used.add('name:' + normName(l.product));
   const rows = state.costs.map((c, i) => ({ c, i, used: used.has(c.sku ? 'sku:' + c.sku.trim().toLowerCase() : 'name:' + normName(c.product)) || used.has('name:' + normName(c.product)) }))
