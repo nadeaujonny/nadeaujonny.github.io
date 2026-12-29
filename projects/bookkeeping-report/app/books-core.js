@@ -794,7 +794,8 @@
     for (const t of tr) {
       if (used.has(t.id)) continue;
       const m = byAbs.get(Math.abs(t.amount).toFixed(2)).find(u => !used.has(u.id) && u.id !== t.id && u.account !== t.account && Math.abs(u.amount + t.amount) < 0.01 && Math.abs(C.dayDiff(t.date, u.date)) <= 5);
-      if (m) { used.add(t.id); used.add(m.id); } else unmatched.push(t);
+      // a processor payout has no other side when the processor's file lists payments but not payouts (Stripe's does that)
+      if (m) { used.add(t.id); used.add(m.id); } else if (t.rule !== 'processor') unmatched.push(t);
     }
     const accounts = new Set(list.map(t => t.account));
     if (unmatched.length && accounts.size > 1) out.push({ level: 'warn', msg: `${unmatched.length} transfer${unmatched.length > 1 ? 's have' : ' has'} no matching other side in another imported account. If the other account isn't imported, that's expected.`, ids: unmatched.map(t => t.id) });
