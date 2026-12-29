@@ -514,6 +514,16 @@
     const exp = S.cogs.concat(S.expense, S.otherOut, S.uncatOut).map(r => ({ label: r.name, value: -r.total, cls: r.group === 'cogs' ? 'c-cogs' : r.group.startsWith('uncat') ? 'c-unc' : 'c-out' }))
       .filter(x => Math.abs(x.value) >= 0.5).sort((a, b) => b.value - a.value);
     C.hbarChart($('#chExpenses'), exp.slice(0, 12));
+    // the five biggest cost lines stacked by month, the rest together, so a creeping cost shows up
+    const costRows = S.cogs.concat(S.expense, S.uncatOut).filter(r => r.total < 0).sort((a, b) => a.total - b.total);
+    $('#costsCard').hidden = report.months.length < 2 || !costRows.length;
+    if (!$('#costsCard').hidden) {
+      const top = costRows.slice(0, 5), rest = costRows.slice(5);
+      const COL = ['c-a', 'c-b', 'c-c', 'c-d', 'c-e', 'c-f'];
+      const bars = top.map((r, i) => ({ name: r.name, values: r.values.map(v => -v), cls: COL[i] }));
+      if (rest.length) bars.push({ name: `Everything else (${rest.length})`, values: report.months.map((_, i) => -rest.reduce((a, r) => a + r.values[i], 0)), cls: COL[5] });
+      C.barChart($('#chCosts'), { labels, stacked: true, bars, aria: 'The biggest cost lines stacked month by month', tipTitle: i => C.monthLabel(report.months[i], true) });
+    }
     // table
     const M = report.months;
     const PR = prior;
