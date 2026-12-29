@@ -339,7 +339,7 @@
       const v = prompt('Note for this transaction (blank to remove):', cur);
       if (v == null) return;
       if (v.trim()) state.notes[id] = v.trim().slice(0, 300); else delete state.notes[id];
-      save(); renderTxns();
+      save(); trackUndo(); renderTxns();
     });
     $('#txTable').querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { c.checked ? selected.add(c.dataset.sel) : selected.delete(c.dataset.sel); renderBulk(); });
     const all = $('#ckAll');
@@ -793,7 +793,7 @@
     $('#fileInput').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
     ['#fSearch', '#fCat', '#fAcct', '#fMonth', '#fUncat'].forEach(s => $(s).addEventListener('input', () => { txLimit = 200; renderTxns(); }));
     $('#btnMore').onclick = () => { txLimit += 500; renderTxns(); };
-    $('#bulkApply').onclick = () => { for (const id of selected) if (!id.includes('#')) state.overrides[id] = $('#bulkCat').value; const n = selected.size; selected.clear(); rebuild(); toast(`Set ${n} transactions to ${$('#bulkCat').value}.`); };
+    $('#bulkApply').onclick = () => { let n = 0; for (const id of selected) if (!id.includes('#')) { state.overrides[id] = $('#bulkCat').value; n++; } selected.clear(); rebuild(); toast(`Set ${n} transactions to ${$('#bulkCat').value}.`); };
     $('#bulkClear').onclick = () => { for (const id of selected) delete state.overrides[id]; selected.clear(); rebuild(); };
     // the three-column file QuickBooks Online and Xero take for a bank account upload: one account at a time,
     // split transactions put back together as the bank shows them
@@ -802,9 +802,12 @@
       const accts = [...new Set(list.map(t => t.account))];
       if (!list.length) { toast('No transactions shown.'); return; }
       if (accts.length > 1) { toast('Pick one account in the filter first: bank uploads go in one account at a time.'); $('#fAcct').focus(); return; }
+      // the filter picks which bank transactions go in; each one's amount adds up all of its split parts, shown or not
+      const keys = new Set(list.map(t => t.parentId || t.id));
       const whole = new Map();
-      for (const t of list) {
+      for (const t of txns) {
         const k = t.parentId || t.id;
+        if (!keys.has(k) || t.account !== accts[0]) continue;
         if (whole.has(k)) whole.get(k).amount = C.round2(whole.get(k).amount + t.amount);
         else whole.set(k, { date: t.date, desc: t.desc, amount: t.amount });
       }
