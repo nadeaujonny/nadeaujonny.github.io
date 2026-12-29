@@ -119,8 +119,29 @@
     for (const k of Object.keys(state.splits || {})) if (!ids.has(k)) delete state.splits[k];
     txns = B.applySplits(all, state.splits);
     computeReport();
+    trackUndo();
     renderAll();
     save();
+  }
+  /* ---------------- undo: categories, rules, splits, budgets and notes (not files or view settings) ---------------- */
+  const UNDO_KEYS = ['rules', 'disabledBuiltIns', 'customCats', 'overrides', 'splits', 'budgets', 'notes'];
+  let undoStack = [], lastLight = null, undoing = false;
+  function lightState() { const o = {}; for (const k of UNDO_KEYS) o[k] = state[k]; return JSON.stringify(o); }
+  function trackUndo() {
+    const cur = lightState();
+    if (lastLight !== null && cur !== lastLight && !undoing) { undoStack.push(lastLight); if (undoStack.length > 30) undoStack.shift(); }
+    lastLight = cur;
+    const b = $('#btnUndo'); if (b) b.disabled = !undoStack.length;
+  }
+  function resetUndo() { undoStack = []; lastLight = null; }
+  function undo() {
+    if (!undoStack.length) return;
+    const prev = JSON.parse(undoStack.pop());
+    for (const k of UNDO_KEYS) state[k] = prev[k];
+    undoing = true; try { rebuild(); } finally { undoing = false; }
+    lastLight = lightState();
+    $('#btnUndo').disabled = !undoStack.length;
+    toast('Undid the last change.');
   }
   function selectedAccounts() {
     const accts = [...new Set(txns.map(t => t.account))];
@@ -191,7 +212,7 @@
   }
   function loadSample() {
     const s = S.build(2026);
-    state = freshState();
+    state = freshState(); resetUndo();
     state.files = s.files.map(f => ({ id: C.uid(), name: f.name, account: f.account, text: f.text }));
     state.rules = s.rules.map(r => Object.assign({}, r));
     state.settings.opening = String(s.opening);
@@ -723,6 +744,12 @@
 
   function wire() {
     $$('.tabs [role=tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+    $('#btnUndo').onclick = undo;
+    document.addEventListener('keydown', e => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
+      if ((e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) || document.querySelector('dialog[open]')) return;
+      e.preventDefault(); undo();
+    });
     $('.tabs').addEventListener('keydown', e => {
       const tabs = $$('.tabs [role=tab]'); const i = tabs.indexOf(document.activeElement);
       if (i < 0 || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
@@ -731,7 +758,7 @@
       tabs[j].focus(); showTab(tabs[j].dataset.tab);
     });
     $('#btnSample').onclick = () => { if (state.files.length && !confirm('Replace your files with the sample data?')) return; loadSample(); };
-    $('#btnClear').onclick = () => { if (!confirm('Remove all files, rules and settings from this browser?')) return; state = freshState(); try { localStorage.removeItem(KEY); } catch (e) { } rebuild(); showTab('import'); };
+    $('#btnClear').onclick = () => { if (!confirm('Remove all files, rules and settings from this browser?')) return; state = freshState(); resetUndo(); try { localStorage.removeItem(KEY); } catch (e) { } rebuild(); showTab('import'); };
     const drop = $('#drop');
     ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
     ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
@@ -805,7 +832,7 @@
       try { const j = JSON.parse(await C.readFileText(f)); s = sanitizeBackup(j); } catch (x) { s = null; }
       if (!s) { toast("That file isn't a backup from this tool."); return; }
       if (state.files.length && !confirm(`Replace what's here with the backup (${s.files.length} file${s.files.length === 1 ? '' : 's'})?`)) return;
-      state = s; selected.clear(); rebuild(); renderAll(); showTab(state.files.length ? 'pl' : 'import');
+      state = s; resetUndo(); selected.clear(); rebuild(); renderAll(); showTab(state.files.length ? 'pl' : 'import');
       toast(`Restored ${s.files.length} file${s.files.length === 1 ? '' : 's'} and ${s.rules.length} rule${s.rules.length === 1 ? '' : 's'}.`);
     };
     $('#btnExportRules').onclick = () => C.download('bookkeeping-rules.json', JSON.stringify({ rules: state.rules, customCats: state.customCats, disabledBuiltIns: state.disabledBuiltIns }, null, 2), 'application/json');

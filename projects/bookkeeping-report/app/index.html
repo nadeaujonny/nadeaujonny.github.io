@@ -6,7 +6,7 @@
 <title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
 <meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229ak">
+<link rel="stylesheet" href="app.css?v=20261229al">
 </head>
 <body>
 <header class="top">
@@ -18,6 +18,7 @@
     </div>
     <div class="top-actions">
       <button id="btnSample" class="btn primary" type="button">Try sample data</button>
+      <button id="btnUndo" class="btn" type="button" disabled title="Undo the last change to categories, rules, splits, budgets or notes (Ctrl+Z)">Undo</button>
       <button id="btnBackup" class="btn" type="button" title="Save everything (files, rules, budgets, settings) to one file you keep">Back up</button>
       <label class="btn" title="Load a backup file made with Back up">Restore<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
       <button id="btnClear" class="btn" type="button">Clear everything</button>
@@ -204,9 +205,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229ak"></script>
-<script src="books-core.js?v=20261229ak"></script>
-<script src="samples.js?v=20261229ak"></script>
-<script src="app.js?v=20261229ak"></script>
+<script src="common.js?v=20261229al"></script>
+<script src="books-core.js?v=20261229al"></script>
+<script src="samples.js?v=20261229al"></script>
+<script src="app.js?v=20261229al"></script>
 </body>
 </html>
