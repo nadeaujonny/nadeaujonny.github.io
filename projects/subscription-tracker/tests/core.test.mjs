@@ -183,3 +183,25 @@ test('overlapping exports of one account are not counted twice', () => {
   assert.equal(r.txns.length, 5); // 3 from a, plus a third coffee and April
   assert.deepEqual(r.skipped, [{ name: 'mar-dec.csv', count: 3 }]);
 });
+
+test('day-first dates are recognised per file', () => {
+  assert.equal(C.detectDateOrder(['03/04/2026', '13/04/2026', '01/05/2026']), 'dmy');
+  assert.equal(C.detectDateOrder(['03/04/2026', '04/13/2026']), 'mdy');
+  assert.equal(C.detectDateOrder(['03.04.2026', '05.04.2026']), 'dmy');
+  assert.equal(C.detectDateOrder(['03/04/2026', '2026-05-01']), 'mdy');
+  assert.equal(C.ymd(C.parseDate('03/04/2026', 'dmy')), '2026-04-03');
+  assert.equal(C.ymd(C.parseDate('03/04/2026')), '2026-03-04');
+  assert.equal(C.parseDate('13/04/2026'), null);
+});
+
+test('a UK-style statement with day-first dates finds the monthly charge', () => {
+  const rows = ['Date,Description,Amount'];
+  for (let m = 1; m <= 8; m++) rows.push(`15/${String(m).padStart(2, '0')}/2026,NETFLIX.COM,-10.99`, `2${m % 8}/${String(m).padStart(2, '0')}/2026,TESCO STORES,-${(20 + m * 3.17).toFixed(2)}`);
+  const f = C.readBankFile(rows.join('\n'), 'uk.csv');
+  assert.equal(f.dateOrder, 'dmy');
+  assert.equal(f.txns.length, 16);
+  const r = C.findRecurring(f.txns);
+  const n = r.series.find(s => /netflix/i.test(s.name));
+  assert.ok(n);
+  assert.equal(n.cadence.key, 'monthly');
+});

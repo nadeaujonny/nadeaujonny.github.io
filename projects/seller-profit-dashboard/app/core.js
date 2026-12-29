@@ -84,7 +84,22 @@ export function parseMoney(v) {
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
 
 // Returns a Date at UTC midnight of the calendar day written in the file, or null.
-export function parseDate(v) {
+// Day-first (13/03/2026, 13.03.2026) or month-first (03/13/2026)? Decided per file from its values:
+// a first number over 12 means day-first, a second number over 12 means month-first,
+// dots with no other clue mean day-first, otherwise month-first (US banks and shops).
+export function detectDateOrder(values) {
+  let dmy = 0, mdy = 0, dots = 0;
+  for (const v of values) {
+    const m = String(v || '').trim().match(/^(\d{1,2})([\/.-])(\d{1,2})[\/.-]\d{2,4}/);
+    if (!m) continue;
+    if (+m[1] > 12) dmy++; else if (+m[3] > 12) mdy++;
+    if (m[2] === '.') dots++;
+  }
+  if (dmy > mdy) return 'dmy';
+  if (mdy > dmy) return 'mdy';
+  return dots ? 'dmy' : 'mdy';
+}
+export function parseDate(v, order = 'mdy') {
   if (!v) return null;
   const s = String(v).trim();
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -92,7 +107,7 @@ export function parseDate(v) {
   m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
   if (m) {
     let y = +m[3]; if (y < 100) y += 2000;
-    return utc(y, +m[1] - 1, +m[2]);
+    return order === 'dmy' ? utc(y, +m[2] - 1, +m[1]) : utc(y, +m[1] - 1, +m[2]);
   }
   m = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/);
   if (m) { const mo = monthIndex(m[1]); if (mo !== undefined) return utc(+m[3], mo, +m[2]); }
@@ -212,12 +227,13 @@ function normShopify(records, platform = 'shopify') {
 function normEtsy(records) {
   const byId = new Map();
   const warnings = [];
+  const order = detectDateOrder(records.map(r => r['Sale Date']));
   for (const r of records) {
     const id = r['Order ID'] || r['Transaction ID'];
     if (!id) continue;
     let o = byId.get(id);
     if (!o) {
-      o = { id, date: parseDate(r['Sale Date']), platform: 'etsy', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [] };
+      o = { id, date: parseDate(r['Sale Date'], order), platform: 'etsy', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [] };
       byId.set(id, o);
     }
     const qty = parseInt(r['Quantity'], 10) || 1;
@@ -284,13 +300,15 @@ function normGeneric(records, map) {
   if (!map.date) return { orders: [], warnings: ['Pick which column holds the order date.'] };
   const byId = new Map();
   let n = 0;
+  const order = detectDateOrder(records.map(r => r[map.date]));
+  if (order === 'dmy') warnings.push('Dates were read as day/month/year.');
   for (const r of records) {
     n++;
     const id = map.orderId ? r[map.orderId] : 'row' + n;
     if (!id) continue;
     let o = byId.get(id);
     if (!o) {
-      o = { id, date: parseDate(r[map.date]), platform: 'other', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [] };
+      o = { id, date: parseDate(r[map.date], order), platform: 'other', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [] };
       byId.set(id, o);
     }
     const qty = map.qty ? (parseFloat(r[map.qty]) || 0) : 1;

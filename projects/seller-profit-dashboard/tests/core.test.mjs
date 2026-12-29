@@ -203,3 +203,13 @@ test('money with a typographic minus or non-breaking spaces', () => {
   assert.equal(C.parseMoney('1\u00a0234,56'), 1234.56);
   assert.equal(C.parseMoney('$ 1,200.00'), 1200);
 });
+
+test('day-first dates are recognised per file', () => {
+  assert.equal(C.detectDateOrder(['03/04/2026', '13/04/2026', '01/05/2026']), 'dmy');
+  assert.equal(C.detectDateOrder(['03/04/2026', '04/13/2026']), 'mdy');
+  assert.equal(C.detectDateOrder(['03.04.2026', '05.04.2026']), 'dmy');
+  assert.equal(C.detectDateOrder(['03/04/2026', '2026-05-01']), 'mdy');
+  assert.equal(C.ymd(C.parseDate('03/04/2026', 'dmy')), '2026-04-03');
+  assert.equal(C.ymd(C.parseDate('03/04/2026')), '2026-03-04');
+  assert.equal(C.parseDate('13/04/2026'), null);
+});
