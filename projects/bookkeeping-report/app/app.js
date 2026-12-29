@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const C = window.SBCommon, B = window.BooksCore, S = window.BooksSamples;
+  const sampleYear = () => { const t = C.localToday(); return t.slice(5) >= '12-20' ? +t.slice(0, 4) : +t.slice(0, 4) - 1; };
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
   const esc = C.escapeHTML;
@@ -211,7 +212,8 @@
     return n;
   }
   function loadSample() {
-    const s = S.build(2026);
+    // the made-up year is last year, so the demo is a full year in the past; from Dec 20 it's this year
+    const s = S.build(sampleYear());
     state = freshState(); resetUndo();
     state.files = s.files.map(f => ({ id: C.uid(), name: f.name, account: f.account, text: f.text }));
     state.rules = s.rules.map(r => Object.assign({}, r));

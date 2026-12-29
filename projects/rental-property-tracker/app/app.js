@@ -10,6 +10,7 @@
   const fmtDate = iso => C.monthLabel(iso.slice(0, 7), true).replace(' ', ` ${+iso.slice(8)}, `); // 2027-05-31 -> May 31, 2027
   const KEY = 'rental-property-tracker:v1';
   const TODAY = C.localToday();
+  const sampleYear = () => { const t = C.localToday(); return t.slice(5) >= '12-20' ? +t.slice(0, 4) : +t.slice(0, 4) - 1; };
   const COLORS = ['c-a', 'c-b', 'c-c', 'c-d', 'c-e', 'c-f'];
 
   let data = fresh();
@@ -810,9 +811,10 @@
   function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4000); }
 
   function loadSample() {
-    const s = S.build(2026);
+    // the made-up year is last year, so the demo is a full year in the past; from Dec 20 it's this year
+    const y = sampleYear(), s = S.build(y);
     data = fresh(); resetUndo(); data.properties = s.properties; data.leases = s.leases; data.txns = s.txns;
-    ui.year = 2026; ui.prop = '';
+    ui.year = y; ui.prop = '';
     rebuild(); showTab('dash');
     toast('Loaded a made-up year for a duplex and a fourplex.');
   }
