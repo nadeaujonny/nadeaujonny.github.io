@@ -796,7 +796,7 @@ function renderCatering() {
   </div>
   <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Dish</th><th class="num">Portions per guest</th><th class="num">Portions</th><th class="num">Cost each</th><th class="num">Cost</th><th></th></tr></thead><tbody>
     ${(ev.items || []).map((it, k) => { const row = q.rows.find(r => r.recipe.id === it.ref && Math.abs(r.perGuest - (+it.perGuest || 0)) < 1e-9);
-      return `<tr><td><select data-evi="ref" data-n="${k}" data-k="evi-ref-${k}" aria-label="Dish">${dishes.map(d => `<option value="${esc(d.id)}" ${d.id === it.ref ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></td>
+      return `<tr><td><select data-evi="ref" data-n="${k}" data-k="evi-ref-${k}" aria-label="Dish" style="min-width:150px;max-width:240px">${dishes.map(d => `<option value="${esc(d.id)}" ${d.id === it.ref ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></td>
         <td class="num"><input type="number" min="0" step="any" data-evi="perGuest" data-n="${k}" data-k="evi-q-${k}" value="${n2(it.perGuest)}" style="width:80px" aria-label="Portions per guest"></td>
         <td class="num">${row ? row.portions.toLocaleString(undefined, { maximumFractionDigits: 1 }) : ''}</td><td class="num">${row ? money(row.costPer) : ''}</td><td class="num">${row ? money(row.cost, 0) : ''}</td>
         <td><button class="btn sm" data-ev-rm="${k}" aria-label="Remove dish">✕</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Add the dishes you will serve.</td></tr>'}</tbody></table></div>

@@ -99,7 +99,7 @@ export function sampleState() {
       { id: 'k_s2', start: d(34), end: d(1), opening: 6450, purchases: 20900, closing: 6600, sales: 88500, labor: 27600, theoreticalPct: 0.218 },
     ],
     events: [
-      { id: 'ev_lunch', name: 'Office lunch, 40 people', date: d(-12), guests: 40, targetPct: 28, items: [{ ref: 'm_tacos', perGuest: 1 }, { ref: 'm_caesar', perGuest: 0.5 }, { ref: 'm_fries', perGuest: 0.5 }, { ref: 'm_sundae', perGuest: 0.5 }] },
+      { id: 'ev_lunch', name: 'Office lunch, 40 people', date: d(-12), guests: 40, targetPct: 28, extras: [{ label: 'Delivery and setup', amount: 45 }], items: [{ ref: 'm_tacos', perGuest: 1 }, { ref: 'm_caesar', perGuest: 0.5 }, { ref: 'm_fries', perGuest: 0.5 }, { ref: 'm_sundae', perGuest: 0.5 }] },
     ],
     waste: [
       { id: 'w_s1', date: d(1), type: 'recipe', ref: 'm_burger', qty: 2, unit: 'ea', reason: 'Dropped or burned', note: '' },
