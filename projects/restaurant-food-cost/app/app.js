@@ -13,7 +13,13 @@ const ui = { tab: 'menu', countLimit: 12, recipeId: null, recipeSearch: '', ingS
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return C.normalizeState(JSON.parse(raw));
+    if (raw) {
+      const st = C.normalizeState(JSON.parse(raw));
+      // Menus saved before allergens existed: fill them in for sample ingredients nobody has edited since.
+      const sample = new Map(sampleState().ingredients.map(i => [i.id, i]));
+      for (const i of st.ingredients) if (i.allergens === undefined && sample.has(i.id) && sample.get(i.id).name === i.name) i.allergens = sample.get(i.id).allergens || [];
+      return st;
+    }
   } catch (e) { console.warn('Could not read saved data', e); }
   return C.normalizeState(sampleState());
 }
