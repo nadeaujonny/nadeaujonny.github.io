@@ -7,6 +7,7 @@
   const esc = C.escapeHTML;
   const money = (v, o) => C.fmtMoney(v, o);
   const m0 = v => C.fmtMoney(v, { decimals: 0 });
+  const fmtDate = iso => C.monthLabel(iso.slice(0, 7), true).replace(' ', ` ${+iso.slice(8)}, `); // 2027-05-31 -> May 31, 2027
   const KEY = 'rental-property-tracker:v1';
   const TODAY = new Date().toISOString().slice(0, 10);
   const COLORS = ['c-a', 'c-b', 'c-c', 'c-d', 'c-e', 'c-f'];
@@ -118,12 +119,12 @@
     });
     // units empty today: each empty month costs a month's rent
     for (const v of R.vacantUnits(data, TODAY, ui.prop ? new Set([ui.prop]) : null)) {
-      alerts.push({ cls: v.next ? 'info' : 'warn', html: `${esc(v.propName)} · ${esc(v.unit)} is empty${v.since ? ` since ${v.since} (${v.days} day${v.days === 1 ? '' : 's'})` : ''}${v.next ? `; the next lease starts ${v.next}.` : `, with no lease signed yet${v.rent ? ` (about ${m0(v.rent)} of rent a month)` : ''}.`}` });
+      alerts.push({ cls: v.next ? 'info' : 'warn', html: `${esc(v.propName)} · ${esc(v.unit)} is empty${v.since ? ` since ${fmtDate(v.since)} (${v.days} day${v.days === 1 ? '' : 's'})` : ''}${v.next ? `; the next lease starts ${fmtDate(v.next)}.` : `, with no lease signed yet${v.rent ? ` (about ${m0(v.rent)} of rent a month)` : ''}.`}` });
     }
     const soon = C.addDays(TODAY, 60);
     for (const l of data.leases) if (l.end && l.end >= TODAY && l.end <= soon && (!ui.prop || (unitOf(l.unitId) || {}).p?.id === ui.prop)) {
       const next = data.leases.some(x => x.unitId === l.unitId && x.start > l.end);
-      if (!next) alerts.push({ cls: 'info', html: `Lease for ${esc(l.tenant || 'tenant')} (${esc(unitLabel(l.unitId))}) ends ${l.end}.` });
+      if (!next) alerts.push({ cls: 'info', html: `Lease for ${esc(l.tenant || 'tenant')} (${esc(unitLabel(l.unitId))}) ends ${fmtDate(l.end)}.` });
     }
     for (const c of fees.values()) {
       const r = unitOf(c.unitId); if (!r || (ui.prop && r.p.id !== ui.prop)) continue;
@@ -220,7 +221,6 @@
     if (!F.totals.renew) { card.hidden = true; return; }
     card.hidden = false;
     const T = F.totals;
-    const fmtDate = iso => C.monthLabel(iso.slice(0, 7), true).replace(' ', ` ${+iso.slice(8)}, `);
     $('#fcNote').textContent = F.opex == null
       ? 'Rent from the leases on file. Add a few months of bills to see costs and cash flow too.'
       : `Rent from the leases on file; costs are the average of the last ${F.basisMonths} month${F.basisMonths === 1 ? '' : 's'} of entries (${m0(F.opex)} operating and ${m0(F.debt)} mortgage a month). An estimate, not a promise: a vacancy or one big repair changes it.`;
