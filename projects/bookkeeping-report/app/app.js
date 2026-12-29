@@ -53,7 +53,7 @@
     if (!j || j.app !== 'bookkeeping-report' || !j.state || !Array.isArray(j.state.files)) return null;
     const src = j.state, str = (v, n) => typeof v === 'string' ? v.slice(0, n || 200) : '';
     const out = freshState();
-    const colKeys = ['date', 'desc', 'memo', 'amount', 'debit', 'credit', 'category', 'account', 'type'];
+    const colKeys = ['date', 'desc', 'memo', 'amount', 'debit', 'credit', 'category', 'account', 'type', 'fee'];
     const cleanCols = c => { if (!c || typeof c !== 'object') return null; const o = {}; for (const k of colKeys) if (Number.isInteger(c[k]) && c[k] >= -1 && c[k] < 500) o[k] = c[k]; return o; };
     for (const f of src.files) {
       if (!f || typeof f.text !== 'string' || !f.text) continue;
@@ -223,7 +223,7 @@
         ${i.fmt ? `<details><summary>Signs</summary><div class="file-cols"><label>Amount sign <select data-flip="${f.id}"><option value="0" ${!f.flip ? 'selected' : ''}>as in the file (usual)</option><option value="1" ${f.flip ? 'selected' : ''}>reversed</option></select></label></div></details>` : `<details><summary>Columns, signs and dates</summary>
           <div class="file-cols">
             ${colSel('date', 'Date')}${colSel('desc', 'Description')}${colSel('memo', 'Memo')}
-            ${colSel('amount', 'Amount')}${colSel('debit', 'Money out')}${colSel('credit', 'Money in')}${colSel('category', 'Category or account')}
+            ${colSel('amount', 'Amount')}${colSel('debit', 'Money out')}${colSel('credit', 'Money in')}${colSel('category', 'Category or account')}${i.cols && i.cols.fee >= 0 || (f.cols && f.cols.fee != null) ? colSel('fee', 'Fee (split out)') : ''}
             <label>Amount sign <select data-flip="${f.id}"><option value="0" ${!f.flip ? 'selected' : ''}>positive = money in</option><option value="1" ${f.flip ? 'selected' : ''}>positive = money out (most credit cards)</option></select></label>
             <label>Dates <select data-order="${f.id}"><option value="MDY" ${f.dateOrder !== 'DMY' ? 'selected' : ''}>month/day/year</option><option value="DMY" ${f.dateOrder === 'DMY' ? 'selected' : ''}>day/month/year</option></select></label>
           </div>
