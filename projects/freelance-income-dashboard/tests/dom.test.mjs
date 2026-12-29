@@ -321,6 +321,19 @@ test('data tab shows how much the browser is holding', async () => {
   assert.match(view.textContent, /Saved data uses about \d+ KB/);
 });
 
+test('an entry can be copied to today', async () => {
+  await tab('time');
+  const before = JSON.parse(w.localStorage.getItem('freelanceledger.v1')).time.length;
+  button(b => !!b.dataset.editTime).click(); await sleep();
+  dlg.close('copy'); await sleep(250);
+  const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  assert.equal(st.time.length, before + 1);
+  const added = st.time.at(-1);
+  const d = new Date(); assert.equal(added.date, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+  assert.ok(!added.invoiceId);
+  w.document.querySelector('#undo-btn').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

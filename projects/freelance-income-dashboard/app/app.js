@@ -418,9 +418,10 @@ function timeDialog(id) {
       <label class="field" style="grid-column:1/-1">Note<input type="text" name="note" value="${esc(e.note || '')}"></label>
       <label class="check"><input type="checkbox" name="billable" ${e.billable === false ? '' : 'checked'}> Billable</label>
     </div>${e.invoiceId ? `<p class="muted small">This entry is on invoice ${esc(state.invoices.find(i => i.id === e.invoiceId)?.number || '')}. Changing it does not change the invoice.</p>` : ''}</div>
-    <div class="df"><button class="btn danger" value="delete" formnovalidate>Delete</button><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save</button></div></form>`;
+    <div class="df"><button class="btn danger" value="delete" formnovalidate>Delete</button><button class="btn" value="copy" formnovalidate title="Log the same session again today">Copy to today</button><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save</button></div></form>`;
   dlg.onclose = () => {
     if (dlg.returnValue === 'delete') { state.time = state.time.filter(x => x.id !== id); commit(); toast('Entry deleted'); return; }
+    if (dlg.returnValue === 'copy') { const { id: _i, invoiceId: _v, ...rest } = e; state.time.push({ ...rest, id: uid('t'), date: todayIso() }); commit(); toast('Copied to today'); return; }
     if (dlg.returnValue !== 'save') return;
     const f = new FormData(dlg.querySelector('form'));
     const h = C.parseDuration(f.get('hours'));
