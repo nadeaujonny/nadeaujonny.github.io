@@ -16,7 +16,7 @@ stack:
 <h1>Planner Workbench – MRP, Shortages and Clear-to-Build</h1>
 
 <blockquote>
-  <p>A buyer with 40 late lines needs to know which call to make first. This tool nets demand against stock and open orders, then reruns the whole plan once for every part that is holding up work, to see what getting it sooner would change. In the sample company, chasing one $27.50 display puts $34,220 of customer orders back on time. The next four parts on the list put back nothing, because something else is late right behind them.</p>
+  <p>A buyer with 40 late lines needs to know which call to make first. This tool nets demand against stock and open orders, then reruns the whole plan once for every part that is holding up work, to see what getting it sooner would change. In the sample company, chasing a single $27.50 display part puts $34,220 of customer orders back on time. The next four parts on the list put back nothing, because something else is late right behind them.</p>
 </blockquote>
 
 <div>
