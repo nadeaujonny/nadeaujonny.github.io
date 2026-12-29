@@ -672,6 +672,18 @@
       rebuild(); toast(`Added ${add.length} entries.`); showTab('ledger');
     });
     $('#btnExport').onclick = () => { const list = filteredTx(); C.download(`rental-entries-${ui.year}.csv`, C.toCSV(R.ledgerRows(data, list)), 'text/csv'); };
+    $('#btnRollExport').onclick = () => C.download('rent-roll.csv', C.toCSV(R.rollRows(data)), 'text/csv');
+    $('#rollFile').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      const rows = C.parseCSV(await C.readFileText(f));
+      if (rows.length < 2) { toast("That file doesn't have any rows."); return; }
+      const clone = JSON.parse(JSON.stringify({ properties: data.properties, leases: data.leases }));
+      const st = R.parseRoll(rows, clone);
+      if (!st) { toast('The file needs at least Property and Unit columns.'); return; }
+      if (!confirm(`Add ${st.props} properties, ${st.units} units and ${st.leases} leases${st.skipped ? ` (${st.skipped} rows skipped as already there or incomplete)` : ''}?`)) return;
+      data.properties = clone.properties; data.leases = clone.leases; rebuild();
+      toast(`Imported ${st.units} units and ${st.leases} leases. Deposits aren't recorded as entries; add them on Income & expenses if you want them tracked.`);
+    };
     $('#alloc').onchange = () => { data.settings.allocation = $('#alloc').value; rebuild(); };
     $('#btnAddProp').onclick = () => dialog('Add a property', [{ id: 'name', label: 'Name or address', value: '' }, { id: 'units', label: 'Number of units', type: 'number', value: '1' }, { id: 'rent', label: 'Typical rent per unit', type: 'number', value: '' }]).then(v => {
       if (!v || !v.name.trim()) return;

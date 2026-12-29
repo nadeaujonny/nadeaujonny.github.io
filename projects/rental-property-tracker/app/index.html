@@ -107,8 +107,11 @@
   <section class="panel" id="tab-setup" role="tabpanel" hidden>
     <div class="toolbar">
       <button class="btn primary" type="button" id="btnAddProp">Add a property</button>
+      <label class="btn">Import rent roll CSV<input type="file" id="rollFile" accept=".csv,.txt,text/csv" hidden></label>
+      <button class="btn" type="button" id="btnRollExport">Export rent roll CSV</button>
       <label>Share property-wide costs across units <select id="alloc"><option value="rent">by rent</option><option value="even">evenly</option><option value="none">don't share</option></select></label>
     </div>
+    <p class="muted small">Many units? Import a rent roll with columns Property, Unit, Market rent, Tenant, Lease start, Lease end, Lease rent and Deposit (<a href="samples/sample-rent-roll.csv" download>example</a>). Properties and units are matched by name, so you can import again later to add new leases.</p>
     <ul id="leaseProblems" class="checks"></ul>
     <div id="propList"></div>
   </section>

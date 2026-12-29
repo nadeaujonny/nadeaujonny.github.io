@@ -44,6 +44,7 @@ stack:
     <li><strong>Year-end summary.</strong> Totals per property under the Schedule E line names (rents received, advertising, cleaning and maintenance, insurance, mortgage interest, repairs, taxes, utilities, depreciation and so on), plus what isn't on those lines but matters at tax time: principal paid, capital improvements and deposits. Print it, or export it as CSV or as an Excel workbook with the summary, each unit and every entry on its own sheet.</li>
     <li><strong>Property statements.</strong> Pick a property and a month or quarter for a printable statement: rent due and paid by unit, every income and expense entry, mortgage and improvements, and the cash left for the owner. It's the report a property manager sends an owner each month.</li>
     <li><strong>Lease renewals.</strong> Leases ending in the next 90 days get a Renew button that sets up the next lease with a percentage or fixed rent increase.</li>
+    <li><strong>Rent roll import.</strong> Set up many units at once from a rent roll CSV (property, unit, tenant, lease dates, rent, deposit), the kind most property managers can export; importing again later only adds new leases.</li>
     <li><strong>Backups and exports.</strong> Download a backup file and restore it on another device; export entries as CSV and import them back.</li>
   </ul>
   </div>

@@ -341,6 +341,45 @@
     return { txns: out, created };
   }
 
+  /** Rent roll CSV: one row per unit (or per lease), for setting up many units at once. */
+  const ROLL_HEAD = ['Property', 'Unit', 'Market rent', 'Tenant', 'Lease start', 'Lease end', 'Lease rent', 'Deposit'];
+  function rollRows(data) {
+    const out = [ROLL_HEAD];
+    for (const p of data.properties) for (const u of p.units) {
+      const ls = data.leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? -1 : 1);
+      if (!ls.length) out.push([p.name, u.name, (+u.rent || 0).toFixed(2), '', '', '', '', '']);
+      for (const l of ls) out.push([p.name, u.name, (+u.rent || 0).toFixed(2), l.tenant || '', l.start, l.end || '', (+l.rent || 0).toFixed(2), (+l.deposit || 0).toFixed(2)]);
+    }
+    return out;
+  }
+  /** Read a rent roll CSV into data (mutates it). Matches properties and units by name; skips leases that already exist. */
+  function parseRoll(rows, data) {
+    const nh = rows[0].map(C.normHeader);
+    const find = (...names) => { for (const n of names) { const i = nh.indexOf(n); if (i >= 0) return i; } for (const n of names) { const i = nh.findIndex(h => h.includes(n)); if (i >= 0) return i; } return -1; };
+    const ci = { prop: find('property', 'building', 'address'), unit: find('unit', 'apt', 'apartment'), market: find('market rent'), tenant: find('tenant', 'resident', 'name'),
+      start: find('lease start', 'start', 'move in'), end: find('lease end', 'end', 'move out'), rent: find('lease rent', 'rent'), dep: find('deposit') };
+    if (ci.prop < 0 || ci.unit < 0) return null;
+    const order = C.guessDateOrder(rows.slice(1).map(r => r[ci.start]));
+    const stats = { props: 0, units: 0, leases: 0, skipped: 0 };
+    for (const r of rows.slice(1)) {
+      const pname = (r[ci.prop] || '').trim(), uname = (r[ci.unit] || '').trim();
+      if (!pname || !uname) { stats.skipped++; continue; }
+      let p = data.properties.find(x => x.name.toLowerCase() === pname.toLowerCase());
+      if (!p) { p = { id: C.uid(), name: pname.slice(0, 120), units: [] }; data.properties.push(p); stats.props++; }
+      let u = p.units.find(x => x.name.toLowerCase() === uname.toLowerCase());
+      const leaseRent = ci.rent >= 0 && ci.rent !== ci.market ? C.parseAmount(r[ci.rent]) : null;
+      const market = ci.market >= 0 ? C.parseAmount(r[ci.market]) : null;
+      if (!u) { u = { id: C.uid(), name: uname.slice(0, 60), rent: Math.abs(market || leaseRent || 0) }; p.units.push(u); stats.units++; }
+      const start = ci.start >= 0 ? C.parseDate(r[ci.start], order) : null;
+      if (!start) continue;
+      const end = ci.end >= 0 ? C.parseDate(r[ci.end], order) || '' : '';
+      if (data.leases.some(l => l.unitId === u.id && l.start === start)) { stats.skipped++; continue; }
+      data.leases.push({ id: C.uid(), unitId: u.id, tenant: ci.tenant >= 0 ? String(r[ci.tenant] || '').slice(0, 80) : '', start, end: end && end >= start ? end : '', rent: Math.abs(leaseRent || market || 0), deposit: Math.abs(ci.dep >= 0 ? C.parseAmount(r[ci.dep]) || 0 : 0), dueDay: 1 });
+      stats.leases++;
+    }
+    return stats;
+  }
+
   /** Make rent entries for every lease active in a month (the user then fixes any that differ). Skips units that already have rent that month. */
   function rentEntriesFor(data, monthKey) {
     const out = [];
@@ -393,6 +432,6 @@
     addMonths, paymentFor, amortize,
     CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
     leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
-    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor
+    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll
   };
 });

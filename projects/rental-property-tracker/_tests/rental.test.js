@@ -146,3 +146,19 @@ test('escrow: deposits are cash out, bills paid from escrow are expenses but not
   assert.strictEqual(R.scheduleE(rep).lines.find(l => l.no === '16').total, 1200);
   assert.ok(Math.abs(rep.units[0].T.cashFlow - p.T.cashFlow) < 0.01);
 });
+
+test('rent roll CSV round trip and re-import skips existing leases', () => {
+  const d = S.build(2026);
+  const text = C.toCSV(R.rollRows(d));
+  const fresh = { properties: [], leases: [], txns: [] };
+  const st = R.parseRoll(C.parseCSV(text), fresh);
+  assert.deepStrictEqual([st.props, st.units, st.leases], [2, 6, d.leases.length]);
+  const again = R.parseRoll(C.parseCSV(text), fresh);
+  assert.deepStrictEqual([again.props, again.units, again.leases, again.skipped], [0, 0, 0, d.leases.length]);
+  const rep1 = R.buildReport(d, { months: C.monthsBetween('2026-01', '2026-12') });
+  const rep2 = R.buildReport(fresh, { months: C.monthsBetween('2026-01', '2026-12') });
+  assert.strictEqual(rep1.T.expected, rep2.T.expected);
+  // a simple file from elsewhere, day-first dates
+  const other = R.parseRoll(C.parseCSV('Building,Apt,Resident,Rent,Move in\nElm St,2B,K. Ito,1450,15/03/2026\n'), { properties: [], leases: [], txns: [] });
+  assert.deepStrictEqual([other.props, other.units, other.leases], [1, 1, 1]);
+});
