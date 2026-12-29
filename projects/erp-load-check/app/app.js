@@ -13,15 +13,17 @@ const autoMaps = (files) => Object.fromEntries(c.ORDER.map(k => [k, files[k] ? c
 const S = { tab: 'summary', obj: 'vendors', kind: '', page: 0, isSample: true, dismissed: new Set(), job: null };
 const freshJob = (files) => ({ files, maps: autoMaps(files), values: {}, fixes: {}, merge: {}, drop: new Set() });
 S.job = freshJob(sample);
-let R, dupes, codes;
+let R, dupes, codes, allPairs = [], pairSig = null;
 function compute() {
   R = c.run(S.job);
   const v = R.vendors.missing ? [] : R.vendors.rows.map(x => x.row);
-  dupes = c.findDuplicates(v).filter(d => !S.dismissed.has(`${d.a}|${d.b}`));
+  const sig = v.map(r => [r.vendor_id, r.name, r.address, r.zip, r.email].join('|')).join('\n'); // compare names again only when a vendor changed
+  if (sig !== pairSig) { pairSig = sig; allPairs = c.findDuplicates(v); }
+  dupes = allPairs.filter(d => !S.dismissed.has(`${d.a}|${d.b}`));
   codes = c.unknownCodes(R);
 }
 const pills = (label = (k) => L(k)) => `<div class="steps" role="group" aria-label="Which file">${c.ORDER.map(k => `<button data-obj="${k}" aria-pressed="${S.obj === k}">${label(k)}</button>`).join('')}</div>`;
-const tableHtml = (head, rows, empty = 'Nothing here.', cls = '') => rows.length ? `<div class="table-wrap"><table class="${cls}"><thead><tr>${head.map(h => `<th scope="col" class="${/^#/.test(h) ? 'num' : ''}">${h.replace(/^#/, '')}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<div class="table-wrap"><p class="empty">${empty}</p></div>`;
+const tableHtml = (head, rows, empty = 'Nothing here.', cls = '') => rows.length ? `<div class="table-wrap"><table class="${cls}"><thead><tr>${head.map(h => `<th scope="col" class="${/^#/.test(h) ? 'num' : ''}">${h.replace(/^#/, '') || '<span class="sr-only">Action</span>'}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<div class="table-wrap"><p class="empty">${empty}</p></div>`;
 const PAGE = 50;
 const pager = (n) => n <= PAGE ? '' : `<div class="row" style="margin-top:10px"><button class="btn sm" data-page="-1" ${S.page ? '' : 'disabled'}>Previous</button><span class="small muted">${S.page * PAGE + 1} to ${Math.min(n, (S.page + 1) * PAGE)} of ${n0(n)}</span><button class="btn sm" data-page="1" ${(S.page + 1) * PAGE < n ? '' : 'disabled'}>Next</button></div>`;
 
@@ -55,7 +57,7 @@ const SCREENS = {
     const card = (id) => { const v = by.get(id); return `<b>${esc(id)}</b> ${esc(v.name)}<br><span class="small muted">${esc([v.address, v.city, v.state, v.zip].filter(Boolean).join(', '))}<br>${esc(v.email) || 'no email'} · used on ${plural(uses(id), 'row')}</span>`; };
     const done = Object.entries(S.job.merge);
     return `<h2>Possible duplicate vendors</h2><p class="muted">Compared on name, address and email. Keeping one moves the other's items and open orders to it. Nothing merges until you choose.</p>
-      ${tableHtml(['First', 'Second', 'Why', 'Decision'], dupes.map(d => `<tr><td class="wrapcell">${card(d.a)}</td><td class="wrapcell">${card(d.b)}</td><td>${esc(d.why)}<br><span class="small muted">name match ${Math.round(d.score * 100)}%</span></td><td><div class="row"><button class="btn sm" data-keep="${esc(d.a)}" data-lose="${esc(d.b)}">Keep ${esc(d.a)}</button><button class="btn sm" data-keep="${esc(d.b)}" data-lose="${esc(d.a)}">Keep ${esc(d.b)}</button><button class="btn sm" data-apart="${esc(`${d.a}|${d.b}`)}">Different vendors</button></div></td></tr>`), 'No open questions.')}
+      ${tableHtml(['First', 'Second', 'Why', 'Decision'], dupes.slice(0, 100).map(d => `<tr><td class="wrapcell">${card(d.a)}</td><td class="wrapcell">${card(d.b)}</td><td>${esc(d.why)}<br><span class="small muted">name match ${Math.round(d.score * 100)}%</span></td><td><div class="row"><button class="btn sm" data-keep="${esc(d.a)}" data-lose="${esc(d.b)}">Keep ${esc(d.a)}</button><button class="btn sm" data-keep="${esc(d.b)}" data-lose="${esc(d.a)}">Keep ${esc(d.b)}</button><button class="btn sm" data-apart="${esc(`${d.a}|${d.b}`)}">Different vendors</button></div></td></tr>`), 'No open questions.')}${dupes.length > 100 ? `<p class="small muted">Showing the 100 closest matches of ${n0(dupes.length)}.</p>` : ''}
       ${done.length ? `<h3>Merged</h3>${tableHtml(['Old vendor', 'Now', ''], done.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td><td><button class="btn sm" data-unmerge="${esc(a)}">Undo</button></td></tr>`), '', 'slim')}` : ''}`;
   },
   errors() {

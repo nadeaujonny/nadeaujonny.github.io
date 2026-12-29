@@ -96,22 +96,26 @@ export function clean(raw, f, valueMap = {}) {
 // ---- duplicate vendors ----
 const normName = (s) => String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, '').replace(/\b(inc|incorporated|llc|ltd|co|corp|corporation|company|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
 const normAddr = (s) => String(s).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\bstreet\b/g, 'st').replace(/\bavenue\b/g, 'ave').replace(/\bboulevard\b/g, 'blvd').replace(/\broad\b/g, 'rd').replace(/\bdrive\b/g, 'dr').replace(/\s+/g, ' ').trim();
-export function similarity(a, b) { // Dice score on letter pairs, 0 to 1
+const pairsOf = (s) => { const m = new Map(); for (let i = 0; i < s.length - 1; i++) { const g = s.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } return m; };
+/** Dice score on letter pairs, 0 to 1. The letter pairs can be passed in when many names are compared. */
+export function similarity(a, b, pa = pairsOf(a), pb = pairsOf(b)) {
   if (a === b) return 1;
   if (a.length < 2 || b.length < 2) return 0;
-  const count = new Map(); let same = 0;
-  for (let i = 0; i < a.length - 1; i++) { const g = a.slice(i, i + 2); count.set(g, (count.get(g) || 0) + 1); }
-  for (let i = 0; i < b.length - 1; i++) { const g = b.slice(i, i + 2), k = count.get(g) || 0; if (k) { count.set(g, k - 1); same++; } }
+  let same = 0;
+  for (const [g, n] of pa) { const k = pb.get(g); if (k) same += Math.min(n, k); }
   return 2 * same / (a.length + b.length - 2);
 }
 /** Pairs that look like the same vendor, with the reason. Nothing is merged until a person says so. */
 export function findDuplicates(rows) {
-  const v = rows.map(r => ({ r, n: normName(r.name), a: normAddr(r.address) })), out = [];
+  const v = rows.map(r => ({ r, n: normName(r.name), a: normAddr(r.address) })).filter(x => x.n), out = [];
+  for (const x of v) { x.p = pairsOf(x.n); x.len = Math.max(1, x.n.length - 1); }
   for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
-    const s = similarity(v[i].n, v[j].n), addr = v[i].a && v[i].a === v[j].a && v[i].r.zip === v[j].r.zip, mail = v[i].r.email && v[i].r.email === v[j].r.email;
-    if (!v[i].n || !v[j].n) continue;
+    const x = v[i], y = v[j], addr = x.a && x.a === y.a && x.r.zip === y.r.zip, mail = x.r.email && x.r.email === y.r.email, need = addr || mail ? .55 : .9;
+    if (2 * Math.min(x.len, y.len) / (x.len + y.len) < need) continue; // too different in length to reach the score
+    const s = similarity(x.n, y.n, x.p, y.p);
+    if (s < need) continue;
     const why = [s === 1 ? 'same name' : s >= .8 ? 'similar name' : '', addr ? 'same address' : '', mail ? 'same email' : ''].filter(Boolean);
-    if (s >= .9 || (s >= .55 && (addr || mail))) out.push({ a: v[i].r.vendor_id, b: v[j].r.vendor_id, score: s, why: why.join(', ') || 'same contact' });
+    out.push({ a: x.r.vendor_id, b: y.r.vendor_id, score: s, why: why.join(', ') });
   }
   return out.sort((x, y) => y.score - x.score);
 }

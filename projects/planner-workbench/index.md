@@ -63,7 +63,7 @@ stack:
   <ul>
     <li><strong>Two engines:</strong> I had the same rules built a second time in Python, in a different style: a day-by-day calendar walk, with every unit of stock tracked as its own token. Both ran on 400 random small factories and agreed on all 3,525 planned orders, 2,873 messages, and every build and ship date.</li>
     <li><strong>Chase list:</strong> a test reruns the plan for every purchased part and checks both that each saving is right and that no helpful part was left off.</li>
-    <li><strong>Other tests:</strong> a scorecard worked by hand, bad input rows, a bill of materials that loops back on itself, lot sizes and CSV files with quotes and formulas. 11 tests in all, plus the Python answer key.</li>
+    <li><strong>Other tests:</strong> a scorecard worked by hand, bad input rows, a bill of materials that loops back on itself, two orders sharing one number, lot sizes and CSV files with quotes and formulas. 12 tests in all, plus the Python answer key.</li>
   </ul>
   <p><a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/planner-workbench">Source code on GitHub</a>. Built with Claude from a written spec.</p>
   </div>

@@ -18,7 +18,7 @@ function compute() {
   plan = c.mrp(M, S.asOf, S.opt);
   base = c.clearToBuild(M, S.asOf, S.opt);
   now = Object.keys(S.override).length ? c.clearToBuild(M, S.asOf, { ...S.opt, override: S.override }) : base;
-  lev = c.leverage(M, S.asOf, { ...S.opt, override: S.override });
+  lev = null; // worked out when the Today screen needs it
   score = c.scorecard(M, S.asOf);
 }
 const late = (r) => { const l = r.ships.filter(s => s.late); return { n: l.length, value: l.reduce((a, s) => a + s.value, 0), days: l.reduce((a, s) => a + s.late, 0) }; };
@@ -31,7 +31,7 @@ function table(key, cols, rows, empty = 'Nothing here.') {
   if (!rows.length) return `<div class="table-wrap"><p class="empty">${empty}</p></div>`;
   const s = S.sort[key];
   if (s) { const f = cols[s.i][2]; rows = [...rows].sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * s.dir; }); }
-  return `<div class="table-wrap"><table><thead><tr>${cols.map((h, i) => `<th scope="col" class="${h[3] || ''}"${s?.i === i ? ` aria-sort="${s.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${h[2] ? `<button class="link" style="color:inherit;text-decoration:none" data-sort="${key}:${i}">${h[0]}${s?.i === i ? (s.dir > 0 ? ' ▲' : ' ▼') : ''}</button>` : h[0]}</th>`).join('')}</tr></thead>
+  return `<div class="table-wrap"><table><thead><tr>${cols.map((h, i) => `<th scope="col" class="${h[3] || ''}"${s?.i === i ? ` aria-sort="${s.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${!h[0] ? '<span class="sr-only">Action</span>' : h[2] ? `<button class="link" style="color:inherit;text-decoration:none" data-sort="${key}:${i}">${h[0]}${s?.i === i ? (s.dir > 0 ? ' ▲' : ' ▼') : ''}</button>` : h[0]}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(r => `<tr>${cols.map(h => `<td class="${h[3] || ''}">${h[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 const search = (ph) => `<input type="search" id="q" value="${esc(S.q)}" placeholder="${ph}" aria-label="${ph}">`;
@@ -47,6 +47,7 @@ function whatIfBar() {
 
 const SCREENS = {
   today() {
+    lev ??= c.leverage(M, S.asOf, { ...S.opt, override: S.override });
     const l = late(now), past = M.pos.filter(p => (p.promise ?? p.due) < S.asOf), place = plan.planned.filter(p => !p.make && p.release <= S.asOf + 7);
     const ours = now.blockers.filter(b => b.src.kind !== 'PO');
     const ready = now.wos.filter(w => w.ready).length, exp = plan.actions.filter(a => a.type === 'Expedite');

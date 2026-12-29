@@ -69,6 +69,11 @@ export function build(raw) {
     const due = date(r.due, `Work order ${id}`), qty = num(r.qty_open, `Work order ${id}`);
     if (due != null && qty) wos.push({ id, kind: 'WO', part, qty, due, issued: /^(y|t|1)/i.test(String(r.kit_issued ?? '')) });
   }
+  // two rows with one number stay two orders: the second is renamed, and the user is told
+  for (const [list, what] of [[orders, 'Order'], [pos, 'PO'], [wos, 'Work order']]) {
+    const seen = new Map();
+    for (const x of list) { const n = (seen.get(x.id) || 0) + 1; seen.set(x.id, n); if (n > 1) { problems.push(`${what} ${x.id || '(blank)'} appears more than once; row ${n} is shown as "${x.id} (${n})"`); x.id = `${x.id} (${n})`; } }
+  }
   const receipts = [];
   for (const r of raw.receipts || []) {
     const due = date(r.due, `Receipt ${r.po}`), got = date(r.received, `Receipt ${r.po}`);

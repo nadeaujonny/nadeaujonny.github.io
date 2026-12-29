@@ -79,3 +79,9 @@ test('chase email lists past due lines first', () => {
   const plan = c.mrp(m, asOf), list = c.chaseList(m, plan, asOf, 'Bayline Electronics');
   assert.match(list[0].ask, /^Past due/); assert.match(c.chaseEmail(m, list, 'Bayline Electronics'), /Hello Bayline Electronics team/);
 });
+test('two orders with the same number are both planned, and reported', () => {
+  const row = (qty_open, due) => ({ wo: '9', part: 'A', qty_open, due });
+  const x = c.build({ parts: [{ part: 'A', make_buy: 'M', lead_days: 2, on_hand: 0 }], wos: [row(3, '2027-01-08'), row(4, '2027-01-12')], orders: [{ order: '1', part: 'A', qty_open: 7, due: '2027-01-12' }] });
+  assert.deepEqual(x.wos.map(w => w.id), ['9', '9 (2)']); assert.equal(x.problems.length, 1);
+  assert.equal(c.clearToBuild(x, c.day('2027-01-04')).ships[0].late, 0); // needs both work orders
+});
