@@ -541,7 +541,7 @@
   /* ---------------- Cash ---------------- */
   function renderCash() {
     $('#opening').value = state.settings.opening;
-    if (!report) { $('#cashKpis').innerHTML = emptyMsg(); $('#cashTable').innerHTML = ''; $('#chCash').innerHTML = ''; $('#checks').innerHTML = ''; return; }
+    if (!report) { $('#cashKpis').innerHTML = emptyMsg(); $('#cashTable').innerHTML = ''; $('#chCash').innerHTML = ''; $('#checks').innerHTML = ''; $('#acctCard').hidden = true; return; }
     const T = report.totals, L = report.lines, S = report.sections, M = report.months;
     $('#cashKpis').innerHTML = kpi('Opening balance', money(report.opening, { decimals: 0 })) + kpi('Net change in cash', money(T.netCash, { decimals: 0 }), '', T.netCash >= 0 ? 'good' : 'bad') +
       kpi('Ending balance', money(report.ending, { decimals: 0 })) + kpi('Lowest month-end', money(Math.min(...L.ending), { decimals: 0 }), C.monthLabel(M[L.ending.indexOf(Math.min(...L.ending))], true)) +
@@ -587,6 +587,18 @@
     } else if (!state.settings.opening) checks.unshift({ level: 'info', msg: 'Enter the opening balance above so the ending balance can be checked against your bank statement.' });
     checks.push({ level: 'info', msg: 'Ending balance should match your statement for the last month. If it doesn\'t, a file may be missing a date range or a transaction.' });
     $('#checks').innerHTML = checks.map((c, i) => `<li class="${c.level}">${esc(c.msg)}${c.ids ? ` <a href="#" data-chk="${i}">Show</a>` : ''}${c.use != null ? ` <a href="#" data-useob="${c.use}">Use it as the opening balance</a>` : ''}</li>`).join('');
+    // per account: money in, money out, net, and the bank's own closing balance when the file has one
+    const inP = txns.filter(t => !t.parentId || t.splitPart === 1).filter(t => { const k = C.monthKey(t.date); return k >= report.from && k <= report.to; });
+    const accts = [...selectedAccounts()];
+    $('#acctCard').hidden = accts.length < 1;
+    $('#acctTable').innerHTML = `<thead><tr><th class="sticky">Account</th><th class="num">Transactions</th><th class="num">Money in</th><th class="num">Money out</th><th class="num">Net</th><th class="num">Bank balance at the end</th></tr></thead><tbody>` + accts.map(a => {
+      const list = inP.filter(t => t.account === a);
+      const amt = t => t.parentId ? txns.filter(x => x.parentId === t.parentId).reduce((s2, x) => s2 + x.amount, 0) : t.amount;
+      const vin = list.reduce((s2, t) => s2 + Math.max(0, amt(t)), 0), vout = list.reduce((s2, t) => s2 + Math.min(0, amt(t)), 0);
+      const f = state.files.find(x => x.account === a), b = f && f._info && f._info.balance;
+      const bal = b && b.last.slice(0, 7) <= report.to ? `${money(b.closing)} <span class="muted tiny">on ${b.last}</span>` : '<span class="muted">–</span>';
+      return `<tr><td class="sticky">${esc(a)}</td><td class="num">${list.length}</td><td class="num">${money(vin, { decimals: 0 })}</td><td class="num">${money(-vout, { decimals: 0 })}</td><td class="num b">${money(vin + vout, { decimals: 0, parens: true })}</td><td class="num">${bal}</td></tr>`;
+    }).join('') + '</tbody>';
     $('#checks').querySelectorAll('[data-useob]').forEach(a => a.onclick = e => { e.preventDefault(); state.settings.opening = String(+a.dataset.useob); save(); computeReport(); renderReports(); });
     $('#checks').querySelectorAll('[data-chk]').forEach(a => a.onclick = e => {
       e.preventDefault();

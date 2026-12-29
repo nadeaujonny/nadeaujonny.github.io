@@ -6,7 +6,7 @@
 <title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
 <meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229m">
+<link rel="stylesheet" href="app.css?v=20261229n">
 </head>
 <body>
 <header class="top">
@@ -140,6 +140,7 @@
     <div class="card"><h3>Cash balance and monthly change</h3><div id="chCash"></div></div>
     <div class="card"><h3>Cash flow by month</h3><div class="table-wrap"><table class="pl" id="cashTable"></table></div></div>
     <div class="card"><h3>Checks</h3><ul id="checks" class="checks"></ul></div>
+    <div class="card" id="acctCard" hidden><h3>By account</h3><div class="table-wrap"><table class="pl" id="acctTable"></table></div><p class="muted small">Money in and out for each account in the period, transfers and card payments included, so each line can be matched to that account's statement.</p></div>
   </section>
 
   <!-- SUMMARY -->
@@ -191,9 +192,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229m"></script>
-<script src="books-core.js?v=20261229m"></script>
-<script src="samples.js?v=20261229m"></script>
-<script src="app.js?v=20261229m"></script>
+<script src="common.js?v=20261229n"></script>
+<script src="books-core.js?v=20261229n"></script>
+<script src="samples.js?v=20261229n"></script>
+<script src="app.js?v=20261229n"></script>
 </body>
 </html>
