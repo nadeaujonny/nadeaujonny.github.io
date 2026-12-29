@@ -188,6 +188,9 @@ function renderMenu() {
     <div class="card kpi"><div class="label">Gross margin</div><div class="value">${me.totalSold ? money(me.revenue - me.cost, 0) : '–'}</div><div class="sub">${me.totalSold ? `on ${money(me.revenue, 0)} food sales` : 'per ' + esc(state.settings.period)}</div></div>
     <div class="card kpi"><div class="label">Over target</div><div class="value">${over.length}<span class="muted small"> of ${priced.length}</span></div><div class="sub">${over.length ? esc(over.slice(0, 2).map(i => i.name).join(', ')) + (over.length > 2 ? '…' : '') : 'All dishes on target'}</div></div>
   </div>
+  ${over.length ? (() => { const after = C.menuEngineering(all.map(i => over.includes(i) && i.suggestedPrice > i.price ? { ...i, price: i.suggestedPrice, margin: i.suggestedPrice - i.cost, foodCostPct: i.cost / i.suggestedPrice } : i));
+    return `<div class="panel row small" style="margin-bottom:12px"><span style="flex:1">${over.length} dish${over.length > 1 ? 'es are' : ' is'} over your target. At the prices in the last column${me.totalSold ? `, and the same sales, the menu's food cost would go from ${pct(me.foodCostPct)} to ${pct(after.foodCostPct)} and margin would rise by ${money(after.revenue - after.cost - (me.revenue - me.cost), 0)} per ${esc(state.settings.period)}` : ''}.</span>
+      <button class="btn sm" data-act="apply-suggested">Use those prices</button></div>`; })() : ''}
   ${state.ingredients.some(i => i.needsPrice) ? `<div class="notice">${state.ingredients.filter(i => i.needsPrice).length} imported ingredients still need a pack size and price, so dishes that use them cost too little. <a href="#ingredients">Add prices</a>.</div>` : ''}
   ${errs.length ? `<div class="notice">${errs.length} dish${errs.length > 1 ? 'es have' : ' has'} a costing problem: ${errs.map(i => `<a href="#recipes/${esc(i.id)}">${esc(i.name)}</a>`).join(', ')}. Their cost leaves out the lines that can't be worked out.</div>` : ''}
   <div class="table-wrap"><table>
@@ -1090,6 +1093,11 @@ view.addEventListener('click', (e) => {
     case 'ev-del': { const c0 = curEvent(); if (!c0) break; state.events = state.events.filter(e => e.id !== c0.id); ui.eventId = null; commit(); toast('Event deleted. Undo brings it back.'); break; }
     case 'ev-add': { const c0 = curEvent(); if (!c0) break; const used = new Set(c0.items.map(i => i.ref)); const d = state.recipes.find(r => r.kind === 'menu' && !used.has(r.id)) || state.recipes.find(r => r.kind === 'menu'); if (!d) { toast('Add a dish to the menu first'); break; } c0.items.push({ ref: d.id, perGuest: 1 }); commit(); break; }
     case 'ev-print': printEvent(); break;
+    case 'apply-suggested': {
+      const ms = C.menuMetrics(state).filter(i => i.price > 0 && i.foodCostPct > target() && i.suggestedPrice > i.price);
+      for (const m of ms) { const r = state.recipes.find(x => x.id === m.id); if (r) r.price = m.suggestedPrice; }
+      commit(); toast(`${ms.length} price${ms.length === 1 ? '' : 's'} raised. Undo puts them back.`); break;
+    }
     case 'order-clear': state.onHand = {}; commit(); toast('On hand cleared'); break;
     case 'order-print': {
       const o = orderOpts(); const g = C.orderGuide(state, o);

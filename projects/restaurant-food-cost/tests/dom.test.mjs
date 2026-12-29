@@ -189,6 +189,16 @@ test('catering quote: guests change the cost, dishes add, shopping list prints',
   assert.equal(app.suspicious(), null);
 });
 
+test('raising every over-target dish to its suggested price', async () => {
+  await tab('menu');
+  const b = button(x => x.dataset.act === 'apply-suggested');
+  if (!b) return; // nothing over target in this state
+  b.click(); await sleep();
+  assert.equal(button(x => x.dataset.act === 'apply-suggested'), undefined);
+  w.document.getElementById('undo-btn').click(); await sleep();
+  assert.ok(button(x => x.dataset.act === 'apply-suggested'));
+});
+
 test('undo brings back a cleared menu', async () => {
   await sleep(200);
   await tab('data');
