@@ -24,13 +24,13 @@ export function parseDate(s, order = 'mdy') {
   m = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
   if (m) {
     let a = +m[1], b = +m[2], y = +m[3];
-    if (y < 100) y += 2000;
+    if (y < 100) y += y < 70 ? 2000 : 1900;
     if (order === 'dmy') [a, b] = [b, a];
     return valid(y, a, b);
   }
-  m = t.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/);
+  m = t.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i);
   if (m && MONTHS.includes(m[1].toLowerCase())) return valid(+m[3], MONTHS.indexOf(m[1].toLowerCase()) + 1, +m[2]);
-  m = t.match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?,?\s+(\d{4})/);
+  m = t.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})[a-z]*\.?,?\s+(\d{4})/i);
   if (m && MONTHS.includes(m[2].toLowerCase())) return valid(+m[3], MONTHS.indexOf(m[2].toLowerCase()) + 1, +m[1]);
   return null;
 }
@@ -61,8 +61,9 @@ export function parseDuration(s) {
   if (!t) return NaN;
   let m = t.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
   if (m) return +m[1] + (+m[2]) / 60 + (m[3] ? +m[3] / 3600 : 0);
-  m = t.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+(?:\.\d+)?)\s*m(?:in(?:utes?)?)?)?$/);
-  if (m && (m[1] || m[2])) return (+(m[1] || 0)) + (+(m[2] || 0)) / 60;
+  // Minutes need a unit unless hours came first ("1h30"); a bare "90" is a number of hours, read below.
+  m = t.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+(?:\.\d+)?)\s*(m(?:ins?|inutes?)?)?)?$/);
+  if (m && (m[1] || (m[2] && m[3]))) return (+(m[1] || 0)) + (+(m[2] || 0)) / 60;
   const v = parseNumber(t);
   return v;
 }
@@ -77,7 +78,9 @@ export function parseNumber(s) {
   if (t.startsWith('-')) { neg = !neg; t = t.slice(1); }
   if (t.endsWith('-')) { neg = !neg; t = t.slice(0, -1); }
   // 1.234,56 (European) vs 1,234.56
-  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t) || /^\d+,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+  // A single "1.250" stays a decimal (the app itself writes hours like 0.417); dots count as thousands
+  // only with two or more groups (1.234.567) or with a decimal comma after them (1.250,00).
+  if (/^\d{1,3}(\.\d{3}){2,}(,\d+)?$/.test(t) || /^\d{1,3}(\.\d{3})+,\d+$/.test(t) || /^\d+,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
   else t = t.replace(/,/g, '');
   if (!/^\d*\.?\d+$/.test(t) && !/^\d+\.$/.test(t)) return NaN;
   const v = parseFloat(t);
@@ -133,7 +136,7 @@ export function invoiceStatus(inv, payments, today) {
   let status;
   if (inv.status === 'void') status = 'void';
   else if (inv.status === 'draft') status = 'draft';
-  else if (amount > 0 && balance <= 0.005) status = 'paid';
+  else if (balance <= 0.005) status = 'paid';
   else if (inv.dueDate && inv.dueDate < today) status = 'overdue';
   else if (paid > 0) status = 'partial';
   else status = 'open';
@@ -216,6 +219,14 @@ export function unbilled(state, clientId) {
 }
 
 // Build an invoice from unbilled time for one client. Returns {invoice, entryIds}.
+// Payment terms in days: the client's own (0 means due on receipt), else the default, else 14.
+export function termsFor(client, settings = {}) {
+  const set = (v) => v != null && v !== '' && Number.isFinite(+v) && +v >= 0;
+  if (set(client?.terms)) return +client.terms;
+  if (set(settings.terms)) return +settings.terms;
+  return 14;
+}
+
 export function invoiceFromTime(state, clientId, opts) {
   const entries = unbilled(state, clientId).filter(e => (!opts.from || e.date >= opts.from) && (!opts.to || e.date <= opts.to) && (!opts.ids || opts.ids.includes(e.id)))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -240,7 +251,7 @@ export function invoiceFromTime(state, clientId, opts) {
   } else {
     items = entries.map(e => ({ desc: `${e.date}${e.project ? ' – ' + String(e.project).trim() : ''}${e.note ? ' – ' + e.note : ''}`, qty: Math.round(hrs(e) * 10000) / 10000, rate: entryRate(e, state.clients) }));
   }
-  const terms = num(client?.terms) || num(state.settings.terms) || 14;
+  const terms = termsFor(client, state.settings);
   const invoice = {
     id: opts.id, number: opts.number || nextInvoiceNumber(state.invoices), clientId,
     issueDate: opts.today, dueDate: addDays(opts.today, terms), items, status: 'sent', note: '',
@@ -369,7 +380,7 @@ export function parseCSV(text) {
 export function toCSV(rows) {
   return rows.map(r => r.map(v => {
     let s = v == null ? '' : String(v);
-    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s)) s = "'" + s;
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
     return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }).join(',')).join('\r\n');
 }
@@ -535,9 +546,9 @@ export function yearSummary(state, year) {
 export function clientStatement(state, clientId, today) {
   const rows = [];
   for (const i of state.invoices) if (i.clientId === clientId && i.status !== 'void' && i.status !== 'draft') rows.push({ date: i.issueDate, kind: 'invoice', ref: i.number, charge: invoiceAmount(i), payment: 0 });
-  for (const p of state.payments) if (p.clientId === clientId && p.invoiceId) {
+  for (const p of state.payments) if (p.invoiceId) {
     const inv = state.invoices.find(i => i.id === p.invoiceId);
-    if (inv && inv.status !== 'void' && inv.status !== 'draft') rows.push({ date: p.date, kind: 'payment', ref: inv.number, charge: 0, payment: num(p.amount) });
+    if (inv && inv.clientId === clientId && inv.status !== 'void' && inv.status !== 'draft') rows.push({ date: p.date, kind: 'payment', ref: inv.number, charge: 0, payment: num(p.amount) });
   }
   rows.sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'invoice' ? -1 : 1));
   let bal = 0;
@@ -620,21 +631,23 @@ export function dueMonthlyExpenses(expenses, today) {
   for (const e of expenses) {
     if (!e.date) continue;
     const k = [String(e.category || '').trim().toLowerCase(), String(e.note || '').trim().toLowerCase()].join('|');
-    const sr = series.get(k) || { last: null, monthly: false };
+    const sr = series.get(k) || { last: null, monthly: false, day: 0 };
     if (!sr.last || e.date > sr.last.date) sr.last = e;
+    sr.day = Math.max(sr.day, +e.date.slice(8, 10));
     series.set(k, sr);
   }
   const out = [];
-  for (const { last } of series.values()) {
+  for (const { last, day: seriesDay } of series.values()) {
     if (!last.monthly) continue;
-    const day = +last.date.slice(8, 10);
+    // The series' own day of the month, so a bill on the 31st goes back to the 31st after February.
+    const day = +last.monthlyDay || seriesDay || +last.date.slice(8, 10);
     let ym = addMonths(last.date.slice(0, 7), 1), n = 0;
     while (n < 12) {
       const [y, m] = ym.split('-').map(Number);
       const dim = new Date(y, m, 0).getDate();
       const date = `${ym}-${String(Math.min(day, dim)).padStart(2, '0')}`;
       if (date > today) break;
-      out.push({ date, category: last.category, amount: num(last.amount), note: last.note || '', monthly: true });
+      out.push({ date, category: last.category, amount: num(last.amount), note: last.note || '', monthly: true, monthlyDay: day });
       ym = addMonths(ym, 1); n++;
     }
   }
@@ -665,7 +678,7 @@ export function monthName(ym) { return fromIso(ym + '-01').toLocaleDateString('e
 export function retainerInvoice(state, due, { id, number, today }) {
   const c = due.client;
   const issue = due.date > today ? today : due.date;
-  const terms = num(c.terms) || num(state.settings.terms) || 14;
+  const terms = termsFor(c, state.settings);
   return {
     id, number: number || nextInvoiceNumber(state.invoices), clientId: c.id, issueDate: issue, dueDate: addDays(issue, terms),
     items: [{ desc: `${c.retainerLabel || 'Monthly retainer'} – ${monthName(due.month)}`, qty: 1, rate: due.amount }],

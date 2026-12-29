@@ -511,7 +511,7 @@ function invoiceDialog(inv, isNew, entryIds = []) {
     if (el.dataset.iv) {
       const k = el.dataset.iv;
       inv[k] = ['discount', 'salesTaxPct'].includes(k) ? (+el.value || 0) : el.value;
-      if (k === 'clientId' && isNew) { const c = state.clients.find(c => c.id === el.value); if (c && inv.issueDate) inv.dueDate = C.addDays(inv.issueDate, +c.terms || +state.settings.terms || 14); }
+      if (k === 'clientId' && isNew) { const c = state.clients.find(c => c.id === el.value); if (c && inv.issueDate) inv.dueDate = C.addDays(inv.issueDate, C.termsFor(c, state.settings)); }
       if (ev.type === 'change' && k !== 'note') redraw(el);
     }
     if (el.name === 'number') inv.number = el.value;
@@ -536,7 +536,7 @@ function invoiceDialog(inv, isNew, entryIds = []) {
     if (act === 'duplicate') {
       const orig = state.invoices.find(i => i.id === inv.id) || inv;
       const c = state.clients.find(c => c.id === orig.clientId);
-      const copy = { ...JSON.parse(JSON.stringify(orig)), id: uid('i'), number: C.nextInvoiceNumber(state.invoices, state.settings.invoicePrefix || 'INV-'), issueDate: t, dueDate: C.addDays(t, +(c?.terms) || +state.settings.terms || 14), status: 'sent' };
+      const copy = { ...JSON.parse(JSON.stringify(orig)), id: uid('i'), number: C.nextInvoiceNumber(state.invoices, state.settings.invoicePrefix || 'INV-'), issueDate: t, dueDate: C.addDays(t, C.termsFor(c, state.settings)), status: 'sent' };
       // A copy starts clean: no late fee from the original, and it is not that month's retainer invoice.
       copy.items = (copy.items || []).filter(it => !it.lateFee);
       delete copy.retainerMonth;
@@ -838,7 +838,7 @@ function renderClients() {
   <div class="table-wrap"><table><thead><tr><th>Client</th><th class="num">Rate</th><th class="num">Terms</th><th class="num">Earned (all time)</th><th class="num">Hours</th><th class="num">Real rate</th><th class="num">Owed</th><th>Last work</th><th><span class="sr-only">Actions</span></th></tr></thead>
   <tbody>${state.clients.slice().sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || a.name.localeCompare(b.name)).map(c => { const x = stats.get(c.id); return `<tr ${c.archived ? 'style="opacity:.55"' : ''}>
     <td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${clientColor(c.id)};margin-right:6px"></span><b>${esc(c.name)}</b>${c.noInvoices ? ' <span class="chip draft">platform</span>' : ''}${c.prepaid ? ' <span class="chip draft">prepaid</span>' : ''}${+c.retainerAmount > 0 ? ` <span class="chip draft">${money(+c.retainerAmount, 0)} a month</span>` : ''}${c.archived ? ' <span class="chip draft">archived</span>' : ''}<div class="muted small">${esc(c.note || '')}</div></td>
-    <td class="num">${money(+c.rate)}</td><td class="num">${c.noInvoices || c.prepaid ? '–' : (c.terms || state.settings.terms) + ' days'}</td>
+    <td class="num">${money(+c.rate)}</td><td class="num">${c.noInvoices || c.prepaid ? '–' : C.termsFor(c, state.settings) + ' days'}</td>
     <td class="num">${x ? money(x.net, 0) : '–'}</td><td class="num">${x ? hrs(x.hours) : '–'}</td><td class="num">${x?.rate != null ? money(x.rate) : '–'}</td>
     <td class="num">${owed.get(c.id) ? `<b>${money(owed.get(c.id))}</b>` : ''}${(() => { const inv = state.invoices.filter(i => i.clientId === c.id); const paid = inv.filter(i => C.invoiceStatus(i, state.payments, t).status === 'paid').length; const d = paid >= 2 ? C.daysToPay(inv, state.payments, t) : null; return d != null ? `<div class="muted small" title="Average days from invoice to payment, over ${paid} paid invoices">pays in ${Math.round(d)} days</div>` : ''; })()}</td><td>${lastWork.get(c.id) ? fmtDate(lastWork.get(c.id)) + (!c.archived && C.daysBetween(lastWork.get(c.id), t) > 45 ? `<div class="muted small">${C.daysBetween(lastWork.get(c.id), t)} days ago</div>` : '') : ''}</td>
     <td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-edit-client="${esc(c.id)}">Edit</button><button class="btn sm" data-sessions="${esc(c.id)}" title="Print or download a log of sessions for this client">Sessions</button>${c.noInvoices || c.prepaid ? '' : `<button class="btn sm" data-statement="${esc(c.id)}">Statement</button>`}</td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">No clients yet.</td></tr>'}</tbody></table></div>
@@ -923,7 +923,7 @@ function clientDialog(id) {
     const unbilledToo = f.get('rateUnbilled') === 'on';
     const open = new Set(C.unbilled(state).map(e => e.id));
     if (!isNew && oldRate > 0 && newRate !== oldRate) for (const e of state.time) if (e.clientId === c.id && (e.rate == null || e.rate === '') && !(unbilledToo && open.has(e.id))) { e.rate = oldRate; kept++; }
-    Object.assign(c, { name: String(f.get('name')).trim() || 'Unnamed client', rate: +f.get('rate') || 0, terms: +f.get('terms') || 0, color: f.get('color'), note: String(f.get('note')).trim(), details: String(f.get('details')).trim(), noInvoices: f.get('noInvoices') === 'on', prepaid: f.get('prepaid') === 'on', archived: f.get('archived') === 'on',
+    Object.assign(c, { name: String(f.get('name')).trim() || 'Unnamed client', rate: +f.get('rate') || 0, terms: String(f.get('terms')).trim() === '' ? '' : Math.max(0, Math.round(+f.get('terms') || 0)), color: f.get('color'), note: String(f.get('note')).trim(), details: String(f.get('details')).trim(), noInvoices: f.get('noInvoices') === 'on', prepaid: f.get('prepaid') === 'on', archived: f.get('archived') === 'on',
       retainerAmount: Math.max(0, +f.get('retainerAmount') || 0), retainerLabel: String(f.get('retainerLabel')).trim(), retainerDay: Math.min(28, Math.max(1, Math.round(+f.get('retainerDay') || 1))), retainerStart: /^\d{4}-\d{2}$/.test(String(f.get('retainerStart'))) ? String(f.get('retainerStart')) : todayIso().slice(0, 7) });
     if (isNew) state.clients.push(c);
     commit(); toast(isNew ? 'Client added' : kept ? `Saved. ${pl(kept, 'entry', 'entries')} already logged ${kept === 1 ? 'keeps' : 'keep'} the old rate.` : 'Saved');

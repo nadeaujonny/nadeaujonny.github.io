@@ -463,3 +463,37 @@ test('a tax payment counts toward one quarter only', () => {
   const prev = C.taxByQuarter(st, 2025, '2026-12-01');
   assert.equal(prev[3].paid, 200);
 });
+
+test('review fixes: numbers, durations and dates from imports', () => {
+  assert.equal(C.parseNumber('0.417'), 0.417);
+  assert.equal(C.parseNumber('1.250'), 1.25);
+  assert.equal(C.parseNumber('1.234.567'), 1234567);
+  assert.equal(C.parseNumber('1.250,00'), 1250);
+  assert.equal(C.parseDuration('1h30'), 1.5);
+  assert.equal(C.parseDuration('45 mins'), 0.75);
+  assert.equal(C.parseDuration('0.417'), 0.417);
+  assert.equal(C.parseDate('DECEMBER 5, 2024'), '2024-12-05');
+  assert.equal(C.parseDate('15th Jan 2024'), '2024-01-15');
+  assert.equal(C.parseDate('12/31/99'), '1999-12-31');
+  assert.equal(C.parseDate('03/15/26'), '2026-03-15');
+});
+
+test('review fixes: invoices, terms, statements, monthly bills and CSV safety', () => {
+  const free = { id: 'z', clientId: 'a', number: '9', issueDate: '2026-01-01', dueDate: '2026-01-15', items: [{ qty: 1, rate: 100 }], discount: 100, status: 'sent' };
+  const amt = C.invoiceAmount(free);
+  assert.equal(amt, 0); assert.equal(C.invoiceStatus(free, [], '2026-03-01').status, 'paid');
+  assert.equal(C.termsFor({ terms: 0 }, { terms: 14 }), 0);
+  assert.equal(C.termsFor({ terms: '' }, { terms: 21 }), 21);
+  assert.equal(C.termsFor({}, {}), 14);
+  const st = { clients: [{ id: 'a', name: 'A' }], time: [], expenses: [], settings: {},
+    invoices: [{ id: 'i1', clientId: 'a', number: '1', issueDate: '2026-01-01', dueDate: '2026-01-15', items: [{ qty: 1, rate: 100 }], status: 'sent' }],
+    payments: [{ id: 'p1', invoiceId: 'i1', date: '2026-01-10', amount: 100 }] };
+  const stmt = C.clientStatement(st, 'a', '2026-02-01');
+  const rows = stmt.rows || stmt;
+  assert.equal(rows.at(-1).balance, 0);
+  const due = C.dueMonthlyExpenses([{ id: 'e', date: '2026-01-31', category: 'Software', amount: 10, note: 'Tool', monthly: true }, { id: 'f', date: '2026-02-28', category: 'Software', amount: 10, note: 'Tool', monthly: true }], '2026-04-30');
+  assert.deepEqual(due.map(d => d.date), ['2026-03-31', '2026-04-30']);
+  const csv = C.toCSV([["-1+cmd|' /C calc'!A0", '-12.5', '+1 555 0100']]);
+  assert.match(csv, /^"?'-1\+cmd/);
+  assert.match(csv, /,-12\.5,/);
+});
