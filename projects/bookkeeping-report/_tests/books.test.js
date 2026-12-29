@@ -415,3 +415,36 @@ test('amount searches', () => {
   assert.ok(q('100-250')(-100) && q('250-100')(250) && !q('100-250')(250.02));
   assert.ok(q('$1,650.00')(1650));
 });
+
+test('payment processor files: gross in, fee split out, pending and failed rows and other currencies left out', () => {
+  const fs = require('fs'), path = require('path');
+  const load = f => { const text = fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8'); const rows = C.parseCSV(text); const m = B.detectMapping(rows, f); return { m, rows, res: B.normalize(rows, m, { source: f, account: f }) }; };
+  const pp = load('paypal.csv');
+  assert.equal(pp.m.kind, 'PayPal activity CSV');
+  const a = pp.res.txns.map(t => [t.date, t.amount, t.desc]);
+  assert.deepEqual(a, [
+    ['2026-01-03', 48, 'Sample Customer A'], ['2026-01-03', -1.88, 'PayPal fee · Sample Customer A'],
+    ['2026-01-05', -100, 'General Withdrawal'],
+    ['2026-01-07', -48, 'Sample Customer A'], ['2026-01-07', 1.58, 'PayPal fee · Sample Customer A']]);
+  assert.equal(pp.res.skipped, 2);
+  // the PayPal balance moves by the net, and the check knows that
+  const bc = B.balanceCheck(pp.rows, pp.m);
+  assert.equal(bc.breaks.length, 0);
+  B.categorize(pp.res.txns, B.defaultRules(), B.DEFAULT_CATEGORIES);
+  assert.equal(pp.res.txns[1].category, 'Merchant & payment fees');
+  assert.equal(pp.res.txns[2].category, 'Transfer');
+  const st = load('stripe.csv');
+  assert.equal(st.m.kind, 'Stripe CSV');
+  assert.deepEqual(st.res.txns.map(t => t.amount), [120, -3.78, 60, -2.04]);
+  assert.equal(st.res.txns[1].desc, 'Stripe fee · Invoice 1001');
+  const sq = load('square.csv');
+  assert.equal(sq.m.kind, 'Square CSV');
+  assert.deepEqual(sq.res.txns.map(t => t.amount), [12.5, -0.41, 4]);
+});
+
+test('checks warn when processor payouts in the bank are counted as income too', () => {
+  const t = (id, amount, desc, account, category) => ({ id, date: '2026-01-05', amount, desc, account, category });
+  const out = B.runChecks([t('1', 120, 'Invoice 1001', 'stripe.csv', 'Sales'), t('2', -3.78, 'Stripe fee · Invoice 1001', 'stripe.csv', 'Merchant & payment fees'), t('3', 116.22, 'STRIPE TRANSFER ST-1', 'Bank', 'Sales')]);
+  const c = out.find(x => /counted twice/.test(x.msg));
+  assert.ok(c); assert.deepEqual(c.ids, ['3']);
+});

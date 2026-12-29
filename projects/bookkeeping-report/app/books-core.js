@@ -81,6 +81,7 @@
     ['shell oil', 'Vehicle & fuel', 'out'], ['chevron', 'Vehicle & fuel', 'out'], ['exxon', 'Vehicle & fuel', 'out'], ['arco', 'Vehicle & fuel', 'out'],
     ['owner draw', 'Owner draw', 'out'], ['owner contribution', 'Owner contribution', 'in'],
     ['loan payment', 'Loan principal', 'out'], ['sba loan', 'Loan principal', 'out'],
+    ['general withdrawal', 'Transfer', 'any'], ['user initiated withdrawal', 'Transfer', 'any'], ['bank deposit to pp account', 'Transfer', 'any'], ['general card withdrawal', 'Transfer', 'any'],
     ['online transfer', 'Transfer', 'any'], ['transfer to', 'Transfer', 'any'], ['transfer from', 'Transfer', 'any'], ['xfer', 'Transfer', 'any'],
     ['payment thank you', 'Credit card payment', 'any'], ['autopay payment', 'Credit card payment', 'any'], ['card payment', 'Credit card payment', 'any'], ['epay', 'Credit card payment', 'out']
   ];
@@ -91,15 +92,22 @@
   /* ---------------- Format detection ---------------- */
 
   const H = {
-    date: ['date', 'transaction date', 'trans date', 'posted date', 'posting date', 'post date', 'txn date', 'booking date', 'value date', 'trans. date'],
+    date: ['date', 'transaction date', 'trans date', 'posted date', 'posting date', 'post date', 'txn date', 'booking date', 'value date', 'trans. date', 'created (utc)', 'created utc', 'created date', 'created'],
     desc: ['description', 'memo description', 'memo/description', 'payee', 'name', 'merchant', 'details', 'transaction description', 'narrative', 'merchant name', 'transaction', 'original description'],
     memo: ['memo', 'note', 'notes', 'extended details', 'additional info', 'reference'],
     amount: ['amount', 'transaction amount', 'amount usd', 'net amount', 'value', 'amt'],
     debit: ['debit', 'debits', 'withdrawal', 'withdrawals', 'money out', 'paid out', 'spent', 'payment', 'charges', 'debit amount', 'outflow'],
     credit: ['credit', 'credits', 'deposit', 'deposits', 'money in', 'paid in', 'received', 'credit amount', 'inflow'],
     category: ['category', 'split', 'account', 'account name', 'class', 'expense category', 'type of expense'],
-    type: ['type', 'transaction type', 'details', 'credit/debit', 'dr/cr']
+    type: ['type', 'transaction type', 'details', 'credit/debit', 'dr/cr'],
+    // payment processor exports (PayPal, Stripe, Square): the sale amount and the fee taken from it
+    gross: ['gross', 'gross amount', 'gross sales', 'amount gross'],
+    fee: ['fee', 'fees', 'processing fee', 'processing fees', 'transaction fee', 'fee amount'],
+    status: ['status', 'transaction status'],
+    currency: ['currency']
   };
+  // processor rows that never moved money
+  const DEAD_STATUS = /^(pending|denied|declined|failed|canceled|cancelled|voided|expired|refused|blocked)$/i;
   function findCol(headers, names, used) {
     const nh = headers.map(C.normHeader);
     for (const n of names) {
@@ -123,7 +131,7 @@
       const filled = r.filter(c => c !== '').length;
       if (filled < 2) continue;
       const nh = r.map(C.normHeader);
-      const hasDate = nh.some(h => H.date.map(C.normHeader).includes(h) || /\bdate\b/.test(h));
+      const hasDate = nh.some(h => H.date.map(C.normHeader).includes(h) || /\bdate\b|^created\b/.test(h));
       const hasMoney = nh.some(h => /amount|debit|credit|withdraw|deposit|spent|received|charge|value|inflow|outflow/.test(h));
       if (hasDate && hasMoney) return i;
     }
@@ -147,7 +155,14 @@
     const take = (names) => { const i = findCol(headers, names, used); if (i >= 0) used.add(i); return i; };
     const cols = {};
     cols.date = take(H.date);
-    cols.amount = take(H.amount);
+    // a gross column and a fee column: take the gross as the sale and split the fee out as its own entry
+    const gi = findCol(headers, H.gross, used), fi = findCol(headers, H.fee, used);
+    cols.fee = -1; cols.status = -1; cols.currency = -1;
+    if (fi >= 0 && (gi >= 0 || findCol(headers, H.amount, used) >= 0)) {
+      cols.amount = gi >= 0 ? gi : findCol(headers, H.amount, used);
+      used.add(cols.amount); cols.fee = fi; used.add(fi);
+      cols.status = take(H.status); cols.currency = take(H.currency);
+    } else cols.amount = take(H.amount);
     cols.debit = cols.amount >= 0 ? -1 : take(H.debit);
     cols.credit = cols.amount >= 0 ? -1 : take(H.credit);
     cols.desc = take(H.desc);
@@ -179,7 +194,19 @@
     const name = String(fileName || '').toLowerCase();
     // QuickBooks report exports have a title block above the header and group rows
     const qb = headerRow > 0 && rows.slice(0, headerRow).some(r => /transaction|general ledger|journal|profit|detail|quickbooks/i.test(r.join(' '))) || /transaction type/.test(hl) && /split|account/.test(hl);
+    // fees: some exports show them as money out (negative), others as a positive charge
+    let feeFlip = false, mainCur = '';
+    if (cols.fee >= 0) {
+      let fp = 0, fn = 0; const cur = {};
+      for (const r of body.slice(0, 500)) {
+        const f = C.parseAmount(r[cols.fee]); if (f > 0) fp++; else if (f < 0) fn++;
+        if (cols.currency >= 0 && r[cols.currency]) cur[r[cols.currency].trim().toUpperCase()] = (cur[r[cols.currency].trim().toUpperCase()] || 0) + 1;
+      }
+      feeFlip = fp > fn;
+      mainCur = Object.keys(cur).sort((a, b) => cur[b] - cur[a])[0] || '';
+    }
     if (qb) kind = 'QuickBooks report export';
+    else if (cols.fee >= 0) kind = /from email address|paypal/.test(hl) || /paypal/.test(name) ? 'PayPal activity CSV' : /stripe|created utc|created \(utc\)/.test(hl) || /stripe/.test(name) ? 'Stripe CSV' : /square|gross sales/.test(hl) || /square/.test(name) ? 'Square CSV' : 'Payment processor CSV';
     else if (/card member|extended details/.test(hl) || /amex|american express/.test(name)) { kind = 'American Express CSV'; flip = true; }
     else if (/post date/.test(hl) && /category/.test(hl) && /type/.test(hl)) kind = 'Chase card CSV';
     else if (/running bal/.test(hl)) kind = 'Bank of America CSV';
@@ -196,7 +223,21 @@
       if (pos > neg * 3 && payNeg > payPos && payNeg > 0) { flip = true; kind = 'Credit card CSV (charges positive)'; }
     }
     const dateOrder = C.guessDateOrder(body.slice(0, 300).map(r => r[cols.date]));
-    return { headerRow, headers, cols, kind, flip, dateOrder, qb };
+    return { headerRow, headers, cols, kind, flip, dateOrder, qb, feeFlip, mainCur };
+  }
+  /** The fee on a processor row as money in (+) or out (-), or 0. */
+  function feeOf(r, mapping, decimalComma) {
+    if (!(mapping.cols.fee >= 0)) return 0;
+    const f = C.parseAmount(r[mapping.cols.fee], decimalComma);
+    if (!f) return 0;
+    return mapping.feeFlip ? -f : f;
+  }
+  /** Why a processor row should be left out (a pending or failed payment, or another currency), or ''. */
+  function deadRow(r, mapping) {
+    const c = mapping.cols;
+    if (c.status >= 0 && DEAD_STATUS.test(String(r[c.status] || '').trim())) return String(r[c.status]).trim();
+    if (c.currency >= 0 && mapping.mainCur && r[c.currency] && r[c.currency].trim().toUpperCase() !== mapping.mainCur) return 'in ' + r[c.currency].trim().toUpperCase();
+    return '';
   }
 
   /* ---------------- Category hints (from QuickBooks Account/Split or bank Category columns) ---------------- */
@@ -281,8 +322,9 @@
         const d = cols.debit >= 0 ? C.parseAmount(r[cols.debit]) : null, c = cols.credit >= 0 ? C.parseAmount(r[cols.credit]) : null;
         if (d != null || c != null) amount = (c ? Math.abs(c) : 0) - (d ? Math.abs(d) : 0);
       }
-      if (!date || bal == null || amount == null) continue;
+      if (!date || bal == null || amount == null || deadRow(r, mapping)) continue;
       if (mapping.flip) amount = -amount;
+      amount += feeOf(r, mapping);
       seq.push({ date, amount, bal });
     }
     if (seq.length < 2) return null;
@@ -338,6 +380,8 @@
         if (d != null || c != null) amount = (c ? Math.abs(c) : 0) - (d ? Math.abs(d) : 0);
       }
       if (amount == null) { skipped++; issues.push({ row: i + 1, msg: 'No amount' }); continue; }
+      const dead = deadRow(r, mapping);
+      if (dead) { skipped++; issues.push({ row: i + 1, msg: 'Left out: ' + dead }); continue; }
       // explicit type column: debit/credit words
       if (cols.type >= 0 && cols.amount >= 0 && !mapping.qb) {
         const t = (r[cols.type] || '').toLowerCase();
@@ -348,6 +392,7 @@
       let desc = cols.desc >= 0 ? r[cols.desc] : '';
       const memo = cols.memo >= 0 ? r[cols.memo] : '';
       if (!desc && memo) desc = memo;
+      if (!desc && cols.type >= 0) desc = r[cols.type];
       desc = (desc || '').replace(/\s+/g, ' ').trim();
       let hint = cols.category >= 0 ? r[cols.category] : '';
       const qbAccount = mapping.qb ? group : null;
@@ -357,6 +402,16 @@
         date, amount: C.round2(amount), desc: desc || '(no description)', memo: memo && memo !== desc ? memo : '',
         account, source, hint: hint || '', group: qbAccount || '', category: null, rule: null, manual: false
       });
+      const fee = feeOf(r, mapping, opts.decimalComma);
+      if (fee) {
+        const who = mapping.kind.replace(/ (activity )?CSV$/, '').replace(/^Payment processor$/, 'Processing');
+        const fdesc = `${who} fee · ${desc || 'payment'}`;
+        txns.push({
+          id: C.hashStr([date, fee.toFixed(2), fdesc, account, i, 'fee'].join('|')),
+          key: [date, fee.toFixed(2), fdesc.toLowerCase()].join('|'),
+          date, amount: C.round2(fee), desc: fdesc, memo: '', account, source, hint: 'Processing fee', group: '', category: null, rule: null, manual: false
+        });
+      }
     }
     // QuickBooks "Transaction Detail by Account" lists income accounts positive and expense accounts positive.
     if (mapping.qb && txns.some(t => t.group)) {
@@ -733,6 +788,13 @@
     }
     const twins = [...seen.values()].filter(g => g.length > 1 && g[0].amount < 0);
     if (twins.length) out.push({ level: 'info', msg: `${twins.length} charge${twins.length > 1 ? 's appear' : ' appears'} twice on the same day in the same account with the same amount and description. Usually real, but a double charge is worth catching.`, ids: twins.flat().map(t => t.id) });
+    // a processor's own file is imported and its payouts to the bank are also counted as sales: the sales are in twice
+    const procs = [...new Set(list.map(t => (/^(PayPal|Stripe|Square) fee · /.exec(t.desc) || [])[1]).filter(Boolean))];
+    for (const p of procs) {
+      const pAcct = new Set(list.filter(t => t.desc.startsWith(p + ' fee · ')).map(t => t.account));
+      const dbl = list.filter(t => t.amount > 0 && !pAcct.has(t.account) && new RegExp('\\b' + p + '\\b', 'i').test(t.desc) && /^(Sales|Service income|Other income)$/.test(t.category));
+      if (dbl.length) out.push({ level: 'warn', msg: `${dbl.length} ${p} deposit${dbl.length > 1 ? 's' : ''} in the bank file ${dbl.length > 1 ? 'are' : 'is'} counted as income, but the ${p} file is imported too, so those sales may be counted twice. Mark the payouts as Transfer.`, ids: dbl.map(t => t.id) });
+    }
     const unc = list.filter(t => /^Uncategorized/.test(t.category));
     if (unc.length) out.push({ level: 'warn', msg: `${unc.length} uncategorized transaction${unc.length > 1 ? 's' : ''} (${C.fmtMoney(unc.reduce((s, t) => s + t.amount, 0))} net).`, ids: unc.map(t => t.id), kind: 'uncat' });
     return out;
