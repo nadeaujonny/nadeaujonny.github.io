@@ -88,18 +88,23 @@
       kpi('Rent collected', T.collection == null ? '–' : C.fmtPct(T.collection), T.owed ? `${m0(T.owed)} unpaid` : 'nothing unpaid', T.owed ? 'warn' : '');
     // alerts
     const alerts = [];
+    const fees = new Map(R.lateFeeCandidates(data, rep.months, TODAY).map(c => [c.unitId + '|' + c.month, c]));
+    const feeLink = c => `<a href="#" data-latefee="${c.unitId}|${c.month}|${c.fee}">Record the ${m0(c.fee)} late fee as paid</a>`;
     for (const u of rep.units) u.status.forEach((s, i) => {
       const mk = rep.months[i];
-      if ((s === 'unpaid' || s === 'partial') && mk + '-05' <= TODAY) alerts.push({ cls: 'warn', html: `${esc(u.propName)} · ${esc(u.name)}: ${s === 'partial' ? 'partly paid' : 'no rent recorded'} for ${C.monthLabel(mk, true)} (${m0(u.expected[i] - u.collected[i])} short). <a href="#" data-cell="${u.id}|${mk}">Open</a>` });
+      if ((s === 'unpaid' || s === 'partial') && mk + '-05' <= TODAY) {
+        const c = fees.get(u.id + '|' + mk); if (c) fees.delete(u.id + '|' + mk);
+        alerts.push({ cls: 'warn', html: `${esc(u.propName)} · ${esc(u.name)}: ${s === 'partial' ? 'partly paid' : 'no rent recorded'} for ${C.monthLabel(mk, true)} (${m0(u.expected[i] - u.collected[i])} short)${c ? `, past the lease's grace period` : ''}. <a href="#" data-cell="${u.id}|${mk}">Open</a>${c ? ' · ' + feeLink(c) : ''}` });
+      }
     });
     const soon = C.addDays(TODAY, 60);
     for (const l of data.leases) if (l.end && l.end >= TODAY && l.end <= soon && (!ui.prop || (unitOf(l.unitId) || {}).p?.id === ui.prop)) {
       const next = data.leases.some(x => x.unitId === l.unitId && x.start > l.end);
       if (!next) alerts.push({ cls: 'info', html: `Lease for ${esc(l.tenant || 'tenant')} (${esc(unitLabel(l.unitId))}) ends ${l.end}.` });
     }
-    for (const c of R.lateFeeCandidates(data, rep.months, TODAY)) {
+    for (const c of fees.values()) {
       const r = unitOf(c.unitId); if (!r || (ui.prop && r.p.id !== ui.prop)) continue;
-      alerts.push({ cls: 'info', html: `${esc(r.p.name)} · ${esc(r.u.name)}: ${C.monthLabel(c.month, true)} rent wasn't fully recorded by ${c.deadline}, so the lease's ${m0(c.fee)} late fee may apply. <a href="#" data-latefee="${c.unitId}|${c.month}|${c.fee}">Record it as paid</a>` });
+      alerts.push({ cls: 'info', html: `${esc(r.p.name)} · ${esc(r.u.name)}: ${C.monthLabel(c.month, true)} rent wasn't fully recorded by ${c.deadline}, so the lease's ${m0(c.fee)} late fee may apply. ${feeLink(c)}` });
     }
     for (const msg of R.leaseProblems(data.leases, data.properties.flatMap(p => p.units))) alerts.push({ cls: 'warn', html: esc(msg) + ' <a href="#" data-go="setup">Fix</a>' });
     if (rep.T.unassignedRent) alerts.push({ cls: 'info', html: `${m0(rep.T.unassignedRent)} of rent in ${ui.year} isn't linked to a unit, so it can't count toward a unit's rent roll.` });
