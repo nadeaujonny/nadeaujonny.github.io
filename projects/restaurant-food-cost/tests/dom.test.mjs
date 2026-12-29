@@ -65,6 +65,7 @@ test('inventory count gives an actual food cost', async () => {
   await tab('actual');
   const row = (start) => [...view.querySelectorAll('tbody tr')].find(tr => tr.textContent.startsWith(start));
   assert.ok([...view.querySelectorAll('th')].some(th => th.textContent === 'Prime cost'), 'sample counts include labor');
+  assert.ok(view.querySelector('svg[aria-label^="Actual and theoretical food cost"]'), 'count chart');
   const f = view.querySelector('form[data-form="count"]');
   for (const [k, v] of Object.entries({ start: '2025-11-01', end: '2025-11-30', opening: '8000', purchases: '10500', closing: '7600', sales: '41675' })) f.querySelector(`[name="${k}"]`).value = v;
   await submit(f);

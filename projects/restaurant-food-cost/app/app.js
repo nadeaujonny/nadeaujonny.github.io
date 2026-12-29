@@ -751,12 +751,29 @@ function renderActual() {
     </div>
     <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Add count</button><span class="muted small">Theoretical cost uses your current recipes and sales mix: ${pct(me.foodCostPct)}${me.foodCostPct == null ? ' (enter units sold on Menu engineering)' : ''}.</span></div>
   </form>
+  ${countChart(counts)}
   ${counts.length ? `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Period</th><th class="num">Food used</th><th class="num">Sales</th><th class="num">Actual</th><th class="num">Theoretical</th><th class="num">Gap</th><th class="num">Gap in dollars</th><th class="num" title="Waste you logged in the same dates">Logged waste</th>${counts.some(c => +c.labor > 0) ? '<th class="num" title="Food used plus labor, as a share of the sales entered. Many restaurants aim for 60% or less.">Prime cost</th>' : ''}<th></th></tr></thead><tbody>
     ${counts.slice(0, ui.countLimit).map(c => { const a = C.actualFoodCost(c, c.theoreticalPct); return `<tr><td>${esc(c.start)} to ${esc(c.end)}</td><td class="num">${money(a.used, 0)}${a.negative ? ' <span class="err" title="Closing inventory is higher than opening plus purchases. Check the numbers.">⚠</span>' : ''}</td><td class="num">${money(+c.sales, 0)}</td><td class="num">${pct(a.pct)}</td><td class="num">${pct(c.theoreticalPct)}</td>
       <td class="num">${a.gapPct == null ? '–' : `<span class="chip ${a.gapPct <= 0.01 ? 'good' : a.gapPct <= 0.02 ? 'warn' : 'bad'}">${a.gapPct > 0 ? '+' : ''}${(a.gapPct * 100).toFixed(1)} pts</span>`}</td>
       <td class="num">${a.gapDollars == null ? '–' : money(a.gapDollars, 0)}</td><td class="num">${(() => { const wt = C.wasteSummary(state, c.start, c.end).total; return wt ? `${money(wt, 0)}${a.gapDollars > 0 ? `<div class="muted small">${pct(Math.min(1, wt / a.gapDollars), 0)} of the gap</div>` : ''}` : '<span class="muted">–</span>'; })()}</td>${counts.some(c => +c.labor > 0) ? `<td class="num">${a.primePct == null ? '<span class="muted">–</span>' : `<span class="chip ${a.primePct <= 0.6 ? 'good' : a.primePct <= 0.65 ? 'warn' : 'bad'}">${pct(a.primePct)}</span><div class="muted small">labor ${pct(a.laborPct)}</div>`}</td>` : ''}<td><button class="btn sm" data-del-count="${esc(c.id)}" aria-label="Delete count">Delete</button></td></tr>`; }).join('')}
   </tbody></table></div>` : '<p class="muted" style="margin-top:12px">No counts yet. Count your stock at the end of a week or month, value it at what you paid, and enter it here.</p>'}
   ${wasteSection()}`;
+}
+// Actual food cost per count next to the theoretical, oldest first, when there are two or more counts.
+function countChart(counts) {
+  const pts = counts.slice(0, 12).reverse().map(c => ({ c, a: C.actualFoodCost(c, c.theoreticalPct) })).filter(x => x.a.pct != null && x.a.pct >= 0);
+  if (pts.length < 2) return '';
+  const W = 560, H = 150, L = 34, B = 22, T = 10, bw = Math.min(36, (W - L) / pts.length / 2.6);
+  const max = Math.max(0.05, ...pts.map(x => Math.max(x.a.pct, +x.c.theoreticalPct || 0))) * 1.15;
+  const Y = (v) => T + (H - T - B) * (1 - v / max);
+  const step = (W - L) / pts.length;
+  return `<div class="panel" style="margin-top:14px;overflow-x:auto"><div class="row small"><b>Food cost by count</b><span class="legend"><span><i style="background:var(--accent)"></i>Actual</span><span><i style="background:var(--muted)"></i>Theoretical</span></span></div>
+    <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Actual and theoretical food cost for the last ${pts.length} counts">
+      ${[0, 0.5, 1].map(f => `<text x="0" y="${Y(max * f / 1.15) + 3}" font-size="9" fill="var(--muted)">${pct(max * f / 1.15, 0)}</text>`).join('')}
+      ${pts.map((x, k) => { const cx = L + step * k + step / 2; return `<rect x="${cx - bw - 1}" y="${Y(x.a.pct)}" width="${bw}" height="${Y(0) - Y(x.a.pct)}" fill="var(--accent)" rx="2"><title>${esc(x.c.start)} to ${esc(x.c.end)}: actual ${pct(x.a.pct)}</title></rect>
+        ${x.c.theoreticalPct != null ? `<rect x="${cx + 1}" y="${Y(+x.c.theoreticalPct)}" width="${bw}" height="${Y(0) - Y(+x.c.theoreticalPct)}" fill="var(--muted)" fill-opacity="0.6" rx="2"><title>theoretical ${pct(+x.c.theoreticalPct)}</title></rect>` : ''}
+        <text x="${cx}" y="${H - 6}" font-size="9" text-anchor="middle" fill="var(--muted)">${esc(x.c.end.slice(5))}</text>`; }).join('')}
+    </svg></div>`;
 }
 function wasteSection() {
   const t = new Date().toISOString().slice(0, 10);
