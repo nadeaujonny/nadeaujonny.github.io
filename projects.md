@@ -622,6 +622,17 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
     </a>
   </div>
 
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #03211d 0%, #0f5f57 55%, #14958a 100%);" href="/projects/seller-profit-dashboard/" aria-label="Open Small Business Tools project: Seller Profit Dashboard for Shopify and Etsy">
+      <div class="project-card-content">
+        <h2>JavaScript · SVG · Node tests</h2>
+        <h3>Seller Profit Dashboard – Shopify &amp; Etsy</h3>
+        <p>Load a Shopify or Etsy order export and product costs, and see true profit per product after platform fees, payment fees, shipping labels, packaging and refunds, with reorder alerts. Runs in the browser; files never leave the computer.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
 </div>
 
 <h2 class="projects-section-heading" id="games-media">Games &amp; Media</h2>

@@ -1,0 +1,16 @@
+sku,product,unit_cost,stock,lead_time_days,ship_cost
+CND-SM,Small soy candle,4.10,31,10,
+CND-LG,Large soy candle,7.80,19,10,
+CND-TIN,Travel tin candle,2.60,160,10,
+MUG-SPK,Speckled stoneware mug,11.50,9,21,
+CUP-ESP,Espresso cup set of 2,14.00,48,21,
+BWL-RMN,Ramen bowl,17.25,6,28,
+PLT-DST,Dessert plate,8.40,58,21,
+VSE-BUD,Bud vase,6.90,0,21,
+DIF-RD,Reed diffuser,6.20,34,14,
+MAT-BOX,Long matches box,1.10,420,7,
+GFT-SET,Candle and mug gift set,24.00,14,14,
+WAX-MLT,"Wax melts, 6 pack",2.10,85,10,
+INC-CNE,Incense cones,1.60,140,10,
+CST-SET,Ceramic coaster set,,25,21,
+PLN-LG,Large stoneware planter,23.50,11,35,15.80

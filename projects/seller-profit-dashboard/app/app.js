@@ -1,0 +1,449 @@
+import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey } from './core.js';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const STORE = 'seller-profit-dashboard:v1';
+
+const DEFAULTS = { preset: 'shopify-basic', fee: { ...FEE_PRESETS['shopify-basic'] }, shipCostPerOrder: 5.25, packagingPerOrder: 0.80, monthlyFixed: 0, allocation: 'value', velocityDays: 30, safetyDays: 7, coverDays: 30, defaultLeadDays: 14 };
+const state = {
+  files: [], costs: [], settings: structuredClone(DEFAULTS), sample: false,
+  range: { mode: 'all', from: null, to: null }, sort: { key: 'profit', dir: -1 }, search: '', pending: null, lastResult: null,
+};
+
+// ---------- persistence (settings and costs only, never orders) ----------
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved) { state.costs = saved.costs || []; state.settings = { ...structuredClone(DEFAULTS), ...saved.settings }; state.hasSaved = true; }
+  } catch { /* private mode or blocked storage: just don't save */ }
+}
+function save() {
+  if (state.sample) return;
+  try { localStorage.setItem(STORE, JSON.stringify({ costs: state.costs, settings: state.settings })); } catch { }
+}
+
+// ---------- formatting ----------
+let CUR = 'USD';
+const fmt0 = () => new Intl.NumberFormat(undefined, { style: 'currency', currency: CUR, maximumFractionDigits: 0 });
+const fmt2 = () => new Intl.NumberFormat(undefined, { style: 'currency', currency: CUR, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const m0 = (x) => fmt0().format(Math.round(x || 0));
+const m2 = (x) => fmt2().format(x || 0);
+const pct = (x, d = 0) => x == null || !isFinite(x) ? '–' : (x * 100).toFixed(d) + '%';
+const int = (x) => Math.round(x || 0).toLocaleString();
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monLabel = (k) => MON[+k.slice(5, 7) - 1] + (k.slice(5, 7) === '01' ? " '" + k.slice(2, 4) : '');
+const dateLabel = (d) => d ? `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}` : '';
+
+// ---------- files ----------
+async function readFiles(fileList) {
+  for (const f of fileList) {
+    const text = await f.text();
+    handleOrderText(f.name, text);
+  }
+}
+function handleOrderText(name, text) {
+  const { headers, records } = toObjects(parseCSV(text));
+  if (!records.length) { toast(`${name} has no rows.`); return; }
+  const costCols = headers.map(h => h.toLowerCase());
+  if (costCols.includes('unit_cost') || (costCols.includes('cost') && !costCols.some(h => h.includes('quantity') || h.includes('qty')))) {
+    applyCosts(records, headers, name); return;
+  }
+  const format = detectOrderFormat(headers);
+  if (format === 'generic') { showMapping(name, headers, records); return; }
+  addFile(name, format, records);
+}
+function addFile(name, format, records, map) {
+  const { orders, warnings } = normalizeOrders(records, format, map);
+  if (format === 'shopify') {
+    const cur = records.find(r => r['Currency'])?.['Currency'];
+    if (cur && /^[A-Z]{3}$/.test(cur)) CUR = cur;
+  } else if (format === 'etsy') {
+    const cur = records.find(r => r['Currency'])?.['Currency'];
+    if (cur && /^[A-Z]{3}$/.test(cur)) CUR = cur;
+  }
+  if (!orders.length && !warnings.length) warnings.push(`No orders found in ${name}.`);
+  const first = state.files.length === 0;
+  state.files.push({ name, format, orders, warnings });
+  if (first && !state.hasSaved) {
+    const preset = format === 'etsy' ? 'etsy-us' : format === 'shopify' ? 'shopify-basic' : 'custom';
+    setPreset(preset);
+  }
+  syncCosts();
+  showApp();
+}
+function allOrders() {
+  const seen = new Map();
+  for (const f of state.files) for (const o of f.orders) seen.set(o.platform + '|' + o.id, o);
+  return [...seen.values()];
+}
+function syncCosts() {
+  const keys = new Set(state.costs.map(c => c.sku ? 'sku:' + c.sku.trim().toLowerCase() : 'name:' + normName(c.product)));
+  const names = new Set(state.costs.map(c => 'name:' + normName(c.product)));
+  for (const o of allOrders()) for (const l of o.lines) {
+    const k = productKey(l);
+    if (keys.has(k) || names.has('name:' + normName(l.product))) continue;
+    keys.add(k); names.add('name:' + normName(l.product));
+    state.costs.push({ sku: l.sku, product: l.product, unitCost: null, stock: null, leadDays: null, shipCost: null });
+  }
+}
+function applyCosts(records, headers, name) {
+  const incoming = parseCosts(records, headers);
+  if (!incoming.length) { toast(`Couldn't find sku or product columns in ${name}.`); return; }
+  let updated = 0;
+  for (const c of incoming) {
+    const hit = state.costs.find(x => (c.sku && x.sku && x.sku.toLowerCase() === c.sku.toLowerCase()) || (!c.sku && normName(x.product) === normName(c.product)));
+    if (hit) { for (const k of ['unitCost', 'stock', 'leadDays', 'shipCost']) if (c[k] != null) hit[k] = c[k]; if (c.product && !hit.product) hit.product = c.product; }
+    else state.costs.push(c);
+    updated++;
+  }
+  save();
+  toast(`Loaded ${updated} product cost${updated === 1 ? '' : 's'} from ${name}.`);
+  if (state.files.length) { renderCostTable(); render(); }
+}
+
+// ---------- column mapping for unknown files ----------
+const ROLES = [['date', 'Order date', true], ['orderId', 'Order number', false], ['product', 'Product name', false], ['sku', 'SKU', false], ['qty', 'Quantity', false], ['price', 'Unit price', false], ['lineTotal', 'Line total (instead of price)', false], ['shipping', 'Shipping charged', false], ['discount', 'Discount', false], ['tax', 'Sales tax', false], ['refund', 'Refund', false]];
+function showMapping(name, headers, records) {
+  state.pending = { name, headers, records };
+  const guess = guessColumns(headers);
+  $('#mapFields').innerHTML = ROLES.map(([role, label, req]) => `<label>${label}${req ? ' *' : ''}<select data-role="${role}"><option value="">(none)</option>${headers.map(h => `<option ${guess[role] === h ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select></label>`).join('');
+  $('#mapping').hidden = false;
+  $('#mapping').scrollIntoView({ behavior: 'smooth' });
+}
+$('#applyMap').addEventListener('click', () => {
+  const map = {};
+  $$('#mapFields select').forEach(s => { if (s.value) map[s.dataset.role] = s.value; });
+  const { name, records } = state.pending;
+  const { orders, warnings } = normalizeOrders(records, 'generic', map);
+  if (!orders.length) { toast(warnings[0] || 'No orders found with those columns.'); return; }
+  $('#mapping').hidden = true;
+  state.pending = null;
+  addFile(name, 'generic', records, map);
+});
+$('#cancelMap').addEventListener('click', () => { $('#mapping').hidden = true; state.pending = null; });
+
+// ---------- samples ----------
+async function loadSample(kind) {
+  state.sample = true; state.files = []; CUR = 'USD';
+  const [orders, costs] = await Promise.all([
+    fetch(kind === 'etsy' ? 'sample/etsy-sold-order-items-sample.csv' : 'sample/shopify-orders-sample.csv').then(r => r.text()),
+    fetch('sample/product-costs-sample.csv').then(r => r.text()),
+  ]);
+  const c = toObjects(parseCSV(costs));
+  state.costs = parseCosts(c.records, c.headers);
+  state.settings = structuredClone(DEFAULTS);
+  state.settings.monthlyFixed = kind === 'etsy' ? 15 : 39;
+  setPreset(kind === 'etsy' ? 'etsy-us' : 'shopify-basic');
+  const o = toObjects(parseCSV(orders));
+  state.files.push({ name: kind === 'etsy' ? 'Sample Etsy shop (made up)' : 'Sample Shopify store (made up)', format: kind === 'etsy' ? 'etsy' : 'shopify', ...normalizeOrders(o.records, kind === 'etsy' ? 'etsy' : 'shopify') });
+  showApp();
+}
+$('#sampleShopify').addEventListener('click', () => loadSample('shopify'));
+$('#sampleEtsy').addEventListener('click', () => loadSample('etsy'));
+
+// ---------- drop zone ----------
+const drop = $('#drop');
+drop.addEventListener('click', () => $('#orderFile').click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#orderFile').click(); } });
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => startReal(e.dataTransfer.files));
+$('#orderFile').addEventListener('change', e => { startReal(e.target.files); e.target.value = ''; });
+$('#moreOrders').addEventListener('change', e => { if (state.sample) { leaveSample(); } readFiles(e.target.files); e.target.value = ''; });
+$('#costFile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { const t = toObjects(parseCSV(await f.text())); applyCosts(t.records, t.headers, f.name); } e.target.value = ''; });
+function leaveSample() { state.sample = false; state.files = []; state.costs = []; state.settings = structuredClone(DEFAULTS); state.hasSaved = false; load(); }
+function startReal(files) { if (state.sample) leaveSample(); readFiles(files); }
+$('#reset').addEventListener('click', () => {
+  state.files = []; if (state.sample) leaveSample(); state.sample = false;
+  $('#app').hidden = true; $('#start').hidden = false; window.scrollTo({ top: 0 });
+});
+
+// ---------- settings UI ----------
+const FEE_FIELDS = {
+  total: [['pct', 'Payment fee %', 0.01], ['fixed', 'Fixed fee per order', 0.01], ['extraPct', 'Extra % (outside payment provider)', 0.01]],
+  etsy: [['transactionPct', 'Transaction fee %', 0.01], ['pct', 'Payment processing %', 0.01], ['fixed', 'Processing fee per order', 0.01], ['listingFee', 'Listing fee per unit sold', 0.01], ['offsiteAdsShare', 'Share of sales from Offsite Ads %', 1], ['offsiteAdsPct', 'Offsite Ads fee %', 1]],
+};
+function setPreset(key) {
+  state.settings.preset = key;
+  state.settings.fee = { offsiteAdsShare: 0, offsiteAdsPct: 15, ...structuredClone(FEE_PRESETS[key]) };
+}
+function renderSettings() {
+  const s = state.settings;
+  $('#preset').innerHTML = Object.entries(FEE_PRESETS).map(([k, v]) => `<option value="${k}" ${k === s.preset ? 'selected' : ''}>${esc(v.label)}</option>`).join('');
+  const fields = FEE_FIELDS[s.fee.basis === 'etsy' ? 'etsy' : 'total'];
+  $('#feeFields').innerHTML = fields.map(([k, label, step]) => `<label>${label}<input type="number" step="${step}" min="0" data-fee="${k}" value="${s.fee[k] ?? 0}"></label>`).join('');
+  $('#shipCost').value = s.shipCostPerOrder; $('#packaging').value = s.packagingPerOrder; $('#monthlyFixed').value = s.monthlyFixed;
+  $('#allocation').value = s.allocation; $('#velocityDays').value = s.velocityDays; $('#safetyDays').value = s.safetyDays; $('#coverDays').value = s.coverDays; $('#defaultLead').value = s.defaultLeadDays;
+}
+$('#preset').addEventListener('change', e => { setPreset(e.target.value); renderSettings(); save(); render(); });
+$('#feeFields').addEventListener('input', e => { const k = e.target.dataset.fee; if (!k) return; state.settings.fee[k] = parseFloat(e.target.value) || 0; save(); render(); });
+const NUMS = { shipCost: 'shipCostPerOrder', packaging: 'packagingPerOrder', monthlyFixed: 'monthlyFixed', velocityDays: 'velocityDays', safetyDays: 'safetyDays', coverDays: 'coverDays', defaultLead: 'defaultLeadDays' };
+for (const [id, key] of Object.entries(NUMS)) $('#' + id).addEventListener('input', e => { const v = parseFloat(e.target.value); state.settings[key] = isFinite(v) ? v : DEFAULTS[key]; save(); render(); });
+$('#allocation').addEventListener('change', e => { state.settings.allocation = e.target.value; save(); render(); });
+
+// ---------- cost table ----------
+function renderCostTable() {
+  const used = new Set();
+  for (const o of allOrders()) for (const l of o.lines) used.add(productKey(l)), used.add('name:' + normName(l.product));
+  const rows = state.costs.map((c, i) => ({ c, i, used: used.has(c.sku ? 'sku:' + c.sku.trim().toLowerCase() : 'name:' + normName(c.product)) || used.has('name:' + normName(c.product)) }))
+    .sort((a, b) => ((b.c.unitCost == null) - (a.c.unitCost == null)) || (a.c.product || '').localeCompare(b.c.product || ''));
+  const val = (v) => v == null ? '' : v;
+  $('#costTable tbody').innerHTML = rows.map(({ c, i }) => `<tr class="${c.unitCost == null ? 'needs' : ''}"><td>${esc(c.sku)}</td><td class="name">${esc(c.product)}</td>
+    <td><input type="number" step="0.01" min="0" data-i="${i}" data-k="unitCost" value="${val(c.unitCost)}" aria-label="Unit cost for ${esc(c.product)}" placeholder="needed"></td>
+    <td><input type="number" step="1" data-i="${i}" data-k="stock" value="${val(c.stock)}" aria-label="Stock for ${esc(c.product)}"></td>
+    <td><input type="number" step="1" min="0" data-i="${i}" data-k="leadDays" value="${val(c.leadDays)}" aria-label="Lead time for ${esc(c.product)}"></td>
+    <td><input type="number" step="0.01" min="0" data-i="${i}" data-k="shipCost" value="${val(c.shipCost)}" aria-label="Shipping cost per unit for ${esc(c.product)}"></td></tr>`).join('');
+}
+let costTimer;
+$('#costTable').addEventListener('input', e => {
+  const i = e.target.dataset.i, k = e.target.dataset.k; if (i == null) return;
+  const v = e.target.value.trim();
+  state.costs[i][k] = v === '' ? null : parseFloat(v);
+  e.target.closest('tr').classList.toggle('needs', state.costs[i].unitCost == null);
+  clearTimeout(costTimer); costTimer = setTimeout(() => { save(); render(); }, 250);
+});
+$('#downloadCosts').addEventListener('click', () => {
+  const rows = [['sku', 'product', 'unit_cost', 'stock', 'lead_time_days', 'ship_cost'], ...state.costs.map(c => [c.sku, c.product, c.unitCost ?? '', c.stock ?? '', c.leadDays ?? '', c.shipCost ?? ''])];
+  download('product-costs.csv', toCSV(rows));
+});
+
+// ---------- date range ----------
+$('#rangeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $$('#rangeSeg button').forEach(x => x.classList.toggle('on', x === b));
+  state.range.mode = b.dataset.range;
+  $('#customRange').hidden = state.range.mode !== 'custom';
+  render();
+});
+['fromMonth', 'toMonth'].forEach(id => $('#' + id).addEventListener('change', render));
+function rangeBounds(orders) {
+  if (!orders.length) return {};
+  const end = Math.max(...orders.map(o => o.date.getTime()));
+  const mode = state.range.mode;
+  if (mode === '30' || mode === '90') return { from: new Date(end - (+mode - 1) * DAY), to: new Date(end) };
+  if (mode === 'custom') {
+    const f = $('#fromMonth').value, t = $('#toMonth').value;
+    if (!f || !t) return {};
+    const [a, b] = f <= t ? [f, t] : [t, f];
+    const to = new Date(Date.UTC(+b.slice(0, 4), +b.slice(5, 7), 0));
+    return { from: new Date(Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, 1)), to };
+  }
+  return {};
+}
+function fillMonthSelects(orders) {
+  const ks = [...new Set(orders.map(o => monthKey(o.date)))].sort();
+  const opts = ks.map(k => `<option value="${k}">${MON[+k.slice(5, 7) - 1]} ${k.slice(0, 4)}</option>`).join('');
+  const f = $('#fromMonth'), t = $('#toMonth');
+  const fv = f.value, tv = t.value;
+  f.innerHTML = opts; t.innerHTML = opts;
+  f.value = ks.includes(fv) ? fv : ks[0] || ''; t.value = ks.includes(tv) ? tv : ks[ks.length - 1] || '';
+}
+
+// ---------- main render ----------
+function showApp() {
+  $('#start').hidden = true; $('#app').hidden = false;
+  renderSettings(); renderCostTable(); fillMonthSelects(allOrders());
+  const anyMissing = state.costs.some(c => c.unitCost == null);
+  $('#setupDetails').open = anyMissing && !state.sample;
+  render();
+}
+function render() {
+  const orders = allOrders();
+  renderFiles();
+  if (!orders.length) { $('#kpis').innerHTML = ''; return; }
+  const b = rangeBounds(orders);
+  const s = state.settings;
+  const settings = { ...s.fee, shipCostPerOrder: s.shipCostPerOrder, packagingPerOrder: s.packagingPerOrder, monthlyFixed: s.monthlyFixed, allocation: s.allocation, velocityDays: s.velocityDays, safetyDays: s.safetyDays, coverDays: s.coverDays, defaultLeadDays: s.defaultLeadDays, costs: state.costs, from: b.from, to: b.to };
+  const r = analyze(orders, state.costs, settings);
+  state.lastResult = r;
+  $('#rangeLabel').textContent = r.range ? `${dateLabel(r.range.from)} to ${dateLabel(r.range.to)} · ${int(r.totals.orders)} orders` : 'No orders in this range';
+  renderWarnings(r);
+  renderKpis(r);
+  renderDollar(r);
+  renderMonths(r);
+  renderProducts(r);
+  renderReorder(r);
+}
+function renderFiles() {
+  $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${int(f.orders.length)} orders${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
+}
+$('#fileList').addEventListener('click', e => {
+  const i = e.target.dataset.rm; if (i == null) return;
+  state.files.splice(+i, 1);
+  if (!state.files.length) { $('#reset').click(); return; }
+  fillMonthSelects(allOrders()); renderCostTable(); render();
+});
+function renderWarnings(r) {
+  const w = [];
+  for (const f of state.files) w.push(...f.warnings);
+  if (r.missingCost.length) w.push(`${r.missingCost.length} product${r.missingCost.length > 1 ? 's have' : ' has'} no unit cost yet, so ${r.missingCost.length > 1 ? 'their' : 'its'} profit is overstated: ${r.missingCost.slice(0, 4).map(m => m.product).join(', ')}${r.missingCost.length > 4 ? ', …' : ''}. Add costs under “Your fees and costs”.`);
+  $('#warnings').innerHTML = w.map(x => `<li>${esc(x)}</li>`).join('');
+}
+function renderKpis(r) {
+  const t = r.totals;
+  const fixedNote = t.fixed ? `${m0(t.profitAfterFixed)} after ${m0(t.fixed)} fixed costs` : 'before fixed costs';
+  const k = [
+    ['Revenue', m0(t.revenue), 'after discounts and refunds, no tax'],
+    ['Net profit', m0(t.profit), fixedNote, 'hero'],
+    ['Margin', pct(t.margin, 1), 'profit ÷ revenue'],
+    ['Fees', m0(t.fees), pct(t.revenue ? t.fees / t.revenue : null, 1) + ' of revenue'],
+    ['Orders', int(t.orders), int(t.units) + ' units'],
+    ['Avg order', m2(t.aov), 'incl. shipping charged'],
+  ];
+  $('#kpis').innerHTML = k.map(([l, v, n, cls]) => `<div class="kpi ${cls || ''}"><div class="label">${l}</div><div class="value ${l === 'Net profit' && t.profit < 0 ? 'neg' : ''}">${v}</div><div class="note">${esc(n)}</div></div>`).join('');
+}
+function renderDollar(r) {
+  const t = r.totals;
+  const base = t.revenue;
+  const parts = [
+    ['Product cost', t.cogs, 'var(--c-cogs)'],
+    ['Platform and payment fees', t.fees, 'var(--c-fees)'],
+    ['Shipping labels', t.shipCost, 'var(--c-ship)'],
+    ['Packaging', t.packaging, 'var(--c-pack)'],
+  ];
+  if (t.fixed) parts.push(['Fixed costs', t.fixed, 'var(--c-fixed)']);
+  const left = base - parts.reduce((a, p) => a + p[1], 0);
+  parts.push([left >= 0 ? 'Profit you keep' : 'Loss', Math.abs(left), left >= 0 ? 'var(--c-profit)' : 'var(--c-refund)']);
+  const sum = parts.reduce((a, p) => a + p[1], 0) || 1;
+  let x = 0;
+  const W = 600, H = 34;
+  const segs = parts.map(([l, v, c]) => { const w = v / sum * W; const s = `<rect x="${x}" y="0" width="${Math.max(0, w)}" height="${H}" fill="${c}" data-tip="${esc(l)}: ${m0(v)} (${pct(base ? v / base : 0)})"></rect>`; x += w; return s; }).join('');
+  $('#dollarBar').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:34px;border-radius:8px;display:block" role="img" aria-label="Breakdown of revenue">${segs}</svg>
+    <div class="dollar-rows">${parts.map(([l, v, c]) => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:7px"></i>${l}</span><span class="pct">${base ? Math.round(v / base * 100) + '¢ per $1' : ''}</span><span class="amt">${m0(v)}</span>`).join('')}</div>
+    ${t.refunds ? `<p class="fine">Refunds already taken out of revenue: ${m0(t.refunds)}. Shipping charged to buyers counted in revenue: ${m0(t.shippingCharged)}.</p>` : ''}`;
+}
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function renderMonths(r) {
+  const ms = r.months;
+  if (!ms.length) { $('#monthChart').innerHTML = ''; return; }
+  const W = 640, H = 250, L = 52, R = 10, T = 12, B = 28;
+  const maxV = niceMax(Math.max(...ms.map(m => Math.max(m.revenue, m.profit))));
+  const minV = Math.min(0, ...ms.map(m => m.profit - (state.settings.monthlyFixed || 0)));
+  const lo = minV < 0 ? -niceMax(-minV) : 0;
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (maxV - lo));
+  const bw = (W - L - R) / ms.length;
+  const ticks = []; for (let i = 0; i <= 4; i++) ticks.push(lo + (maxV - lo) * i / 4);
+  let svg = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v === 0 ? 'stroke-width="1.5"' : ''}/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${fmtShort(v)}</text>`).join('');
+  ms.forEach((m, i) => {
+    const x = L + i * bw;
+    svg += `<rect x="${x + bw * 0.16}" y="${y(m.revenue)}" width="${bw * 0.68}" height="${Math.max(0, y(0) - y(m.revenue))}" rx="3" fill="color-mix(in srgb, var(--c-cogs) 35%, transparent)" data-tip="${monLabel(m.month)} ${m.month.slice(0, 4)}: revenue ${m0(m.revenue)}, profit ${m0(m.profit)}${state.settings.monthlyFixed ? `, after fixed ${m0(m.profitAfterFixed)}` : ''}, ${int(m.orders)} orders"></rect>`;
+    if (ms.length <= 18 || i % Math.ceil(ms.length / 12) === 0) svg += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${monLabel(m.month)}</text>`;
+  });
+  const pts = ms.map((m, i) => `${L + i * bw + bw / 2},${y(m.profit)}`).join(' ');
+  svg += `<polyline points="${pts}" fill="none" stroke="var(--c-profit)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  svg += ms.map((m, i) => `<circle cx="${L + i * bw + bw / 2}" cy="${y(m.profit)}" r="3.5" fill="var(--c-profit)" pointer-events="none"/>`).join('');
+  $('#monthChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly revenue bars with profit line">${svg}</svg><div class="legend"><span><i style="background:color-mix(in srgb, var(--c-cogs) 35%, transparent)"></i>Revenue</span><span><i style="background:var(--c-profit)"></i>Profit</span></div>`;
+}
+function fmtShort(v) {
+  const a = Math.abs(v), sign = v < 0 ? '-' : '';
+  const sym = fmt0().formatToParts(0).find(p => p.type === 'currency')?.value || '$';
+  if (a >= 1e6) return sign + sym + (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M';
+  if (a >= 1e3) return sign + sym + (a / 1e3).toFixed(a >= 1e4 ? 0 : 1) + 'k';
+  return sign + sym + Math.round(a);
+}
+
+// ---------- products ----------
+const COLS = [
+  ['product', 'Product', false], ['units', 'Units', true], ['revenue', 'Revenue', true], ['fees', 'Fees', true], ['cogs', 'Product cost', true],
+  ['ship', 'Shipping + packing', true], ['profit', 'Profit', true], ['margin', 'Margin', true], ['profitPerUnit', 'Profit / unit', true],
+];
+function renderProducts(r) {
+  const q = state.search.trim().toLowerCase();
+  let rows = r.products.map(p => ({ ...p, ship: p.shipCost + p.packaging }));
+  if (q) rows = rows.filter(p => (p.product + ' ' + p.sku).toLowerCase().includes(q));
+  const { key, dir } = state.sort;
+  rows.sort((a, b) => {
+    const av = a[key], bv = b[key];
+    if (key === 'product') return dir * String(av).localeCompare(String(bv));
+    return dir * ((av ?? -Infinity) - (bv ?? -Infinity));
+  });
+  $('#productTable thead').innerHTML = '<tr>' + COLS.map(([k, l, num]) => `<th class="sortable ${num ? 'num' : ''}" data-sort="${k}" aria-sort="${state.sort.key === k ? (dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${state.sort.key === k ? ` <span class="arrow">${dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
+  $('#productTable tbody').innerHTML = rows.map(p => {
+    const cls = p.profit < 0 ? 'neg' : (p.margin != null && p.margin < 0.15 ? 'low' : '');
+    return `<tr><td class="name">${esc(p.product)}${!p.hasCost ? '<span class="flag missing">no cost</span>' : ''}${p.profit < 0 ? '<span class="flag loss">losing money</span>' : ''}<span class="skutag">${esc(p.sku)}</span></td>
+    <td class="num">${int(p.units)}</td><td class="num">${m0(p.revenue)}</td><td class="num">${m0(p.fees)}</td><td class="num">${p.hasCost ? m0(p.cogs) : '–'}</td><td class="num">${m0(p.ship)}</td>
+    <td class="num ${cls}">${m0(p.profit)}</td><td class="num ${cls}">${pct(p.margin)}</td><td class="num ${cls}">${m2(p.profitPerUnit)}</td></tr>`;
+  }).join('') || `<tr><td colspan="9">No products match.</td></tr>`;
+  const t = r.totals;
+  $('#productTable tfoot').innerHTML = q ? '' : `<tr><td>All products</td><td class="num">${int(t.units)}</td><td class="num">${m0(t.revenue)}</td><td class="num">${m0(t.fees)}</td><td class="num">${m0(t.cogs)}</td><td class="num">${m0(t.shipCost + t.packaging)}</td><td class="num">${m0(t.profit)}</td><td class="num">${pct(t.margin)}</td><td class="num">${m2(t.units ? t.profit / t.units : 0)}</td></tr>`;
+  renderProductBars(rows.slice().sort((a, b) => b.profit - a.profit));
+}
+function renderProductBars(rows) {
+  const top = rows.slice(0, 12);
+  const neg = rows.filter(p => p.profit < 0 && !top.includes(p));
+  const list = [...top, ...neg].slice(0, 15);
+  if (!list.length) { $('#productBars').innerHTML = ''; return; }
+  const W = 640, rowH = 24, L = 190, R = 70;
+  const H = list.length * rowH + 6;
+  const max = Math.max(...list.map(p => Math.abs(p.profit)), 1);
+  const minP = Math.min(0, ...list.map(p => p.profit));
+  const span = max + (minP < 0 ? -minP : 0);
+  const zero = L + (minP < 0 ? (-minP / span) * (W - L - R) : 0);
+  const sc = (W - L - R) / span;
+  const svg = list.map((p, i) => {
+    const y = i * rowH + 3, w = Math.abs(p.profit) * sc;
+    const x = p.profit >= 0 ? zero : zero - w;
+    const name = p.product.length > 28 ? p.product.slice(0, 27) + '…' : p.product;
+    const color = p.profit < 0 ? 'var(--bad)' : (p.margin != null && p.margin < 0.15 ? 'var(--warn)' : 'var(--c-profit)');
+    return `<text x="${L - 8}" y="${y + 15}" text-anchor="end" style="fill:var(--ink2)">${esc(name)}</text><rect x="${x}" y="${y + 3}" width="${Math.max(1, w)}" height="${rowH - 8}" rx="3" fill="${color}" data-tip="${esc(p.product)}: profit ${m0(p.profit)} on ${m0(p.revenue)} revenue (${pct(p.margin)} margin), ${int(p.units)} units"></rect><text x="${p.profit >= 0 ? x + w + 6 : zero + 6}" y="${y + 15}">${pct(p.margin)}</text>`;
+  }).join('') + `<line x1="${zero}" x2="${zero}" y1="0" y2="${H}" stroke="var(--line)"/>`;
+  $('#productBars').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profit by product, with margin">${svg}</svg><div class="legend"><span><i style="background:var(--c-profit)"></i>Margin 15% or more</span><span><i style="background:var(--warn)"></i>Under 15%</span><span><i style="background:var(--bad)"></i>Losing money</span></div>`;
+}
+$('#productTable').addEventListener('click', e => {
+  const th = e.target.closest('th[data-sort]'); if (!th) return;
+  const k = th.dataset.sort;
+  state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : (k === 'product' ? 1 : -1) };
+  renderProducts(state.lastResult);
+});
+$('#productSearch').addEventListener('input', e => { state.search = e.target.value; renderProducts(state.lastResult); });
+$('#exportProducts').addEventListener('click', () => {
+  const r = state.lastResult; if (!r) return;
+  const rows = [['sku', 'product', 'units', 'revenue', 'platform_fees', 'product_cost', 'shipping_labels', 'packaging', 'refunds', 'profit', 'margin', 'profit_per_unit', 'has_cost'],
+    ...r.products.map(p => [p.sku, p.product, p.units, p.revenue.toFixed(2), p.fees.toFixed(2), p.cogs.toFixed(2), p.shipCost.toFixed(2), p.packaging.toFixed(2), p.refunds.toFixed(2), p.profit.toFixed(2), p.margin == null ? '' : p.margin.toFixed(4), p.profitPerUnit == null ? '' : p.profitPerUnit.toFixed(2), p.hasCost ? 'yes' : 'no'])];
+  download('profit-by-product.csv', toCSV(rows));
+});
+
+// ---------- reorder ----------
+const ST = { out: ['Out of stock', 'st-out'], now: ['Reorder now', 'st-now'], soon: ['Reorder soon', 'st-soon'], ok: ['OK', 'st-ok'], idle: ['No recent sales', 'st-idle'] };
+function renderReorder(r) {
+  const ro = r.reorder;
+  const withStock = ro.rows.length;
+  $('#reorderNote').textContent = withStock
+    ? `Based on sales in the ${ro.velocityDays} days up to ${dateLabel(ro.asOf)}, the newest order in your files. “Order” is how many to buy so you don't run out before the next delivery and have ${state.settings.coverDays} days of stock after it arrives.`
+    : 'Add stock on hand in the product table to get reorder alerts.';
+  $('#reorderTable tbody').innerHTML = ro.rows.map(x => `<tr><td><span class="status ${ST[x.status][1]}">${ST[x.status][0]}</span></td><td class="name">${esc(x.product)}<span class="skutag">${esc(x.sku)}</span></td>
+    <td class="num">${int(x.stock)}</td><td class="num">${x.perWeek ? x.perWeek.toFixed(1) : '0'}</td><td class="num">${isFinite(x.daysLeft) ? Math.max(0, Math.floor(x.daysLeft)) : '–'}</td><td class="num">${int(x.leadDays)}</td><td class="num"><strong>${x.suggested ? int(x.suggested) : '–'}</strong></td></tr>`).join('');
+}
+$('#exportReorder').addEventListener('click', () => {
+  const r = state.lastResult; if (!r) return;
+  download('reorder-list.csv', toCSV([['status', 'sku', 'product', 'stock', 'units_per_week', 'days_left', 'lead_time_days', 'suggested_order'], ...r.reorder.rows.map(x => [ST[x.status][0], x.sku, x.product, x.stock, x.perWeek.toFixed(2), isFinite(x.daysLeft) ? Math.floor(x.daysLeft) : '', x.leadDays, x.suggested])]));
+});
+
+// ---------- helpers ----------
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+let toastEl;
+function toast(msg) {
+  if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'tip'; toastEl.setAttribute('role', 'status'); toastEl.style.cssText = 'left:50%;bottom:24px;transform:translateX(-50%);position:fixed;max-width:90vw;font-size:.9rem;padding:10px 14px'; document.body.appendChild(toastEl); }
+  toastEl.textContent = msg; toastEl.hidden = false;
+  clearTimeout(toastEl._t); toastEl._t = setTimeout(() => { toastEl.hidden = true; }, 4200);
+}
+// tooltips for anything with data-tip
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+document.addEventListener('pointermove', e => {
+  const el = e.target.closest?.('[data-tip]');
+  if (!el) { tip.hidden = true; return; }
+  tip.textContent = el.dataset.tip; tip.hidden = false;
+  const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY + 16) + 'px';
+});
+document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { const el = e.target.closest?.('[data-tip]'); if (el) { tip.textContent = el.dataset.tip; tip.hidden = false; tip.style.left = Math.min(e.clientX, window.innerWidth - 250) + 'px'; tip.style.top = (e.clientY - 50) + 'px'; } else tip.hidden = true; } });
+
+load();
+if (new URLSearchParams(location.search).get('sample') === 'etsy') loadSample('etsy');
+else if (new URLSearchParams(location.search).has('sample')) loadSample('shopify');

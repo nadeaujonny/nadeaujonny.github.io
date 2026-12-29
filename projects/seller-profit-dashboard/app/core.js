@@ -1,0 +1,496 @@
+// Seller Profit Dashboard: core logic (no DOM). Runs in the browser and in Node tests.
+// Everything here is pure: text in, numbers out. Nothing is ever sent anywhere.
+
+// ---------- CSV ----------
+export function detectDelimiter(text) {
+  const firstLine = text.slice(0, 5000).split(/\r?\n/)[0] || '';
+  const counts = { ',': 0, ';': 0, '\t': 0 };
+  let inQ = false;
+  for (const ch of firstLine) {
+    if (ch === '"') inQ = !inQ;
+    else if (!inQ && ch in counts) counts[ch]++;
+  }
+  let best = ',';
+  for (const d of Object.keys(counts)) if (counts[d] > counts[best]) best = d;
+  return best;
+}
+
+export function parseCSV(text, delimiter) {
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  const d = delimiter || detectDelimiter(text);
+  const rows = [];
+  let row = [], field = '', i = 0, inQ = false;
+  const n = text.length;
+  while (i < n) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+        inQ = false; i++; continue;
+      }
+      field += ch; i++; continue;
+    }
+    if (ch === '"' && field === '') { inQ = true; i++; continue; }
+    if (ch === d) { row.push(field); field = ''; i++; continue; }
+    if (ch === '\r') { i++; continue; }
+    if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+    field += ch; i++;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+
+export function toObjects(rows) {
+  if (!rows.length) return { headers: [], records: [] };
+  const headers = rows[0].map(h => h.trim());
+  const records = rows.slice(1).map(r => {
+    const o = {};
+    headers.forEach((h, k) => { o[h] = (r[k] ?? '').trim(); });
+    return o;
+  });
+  return { headers, records };
+}
+
+export function toCSV(rows) {
+  return rows.map(r => r.map(v => {
+    const s = v == null ? '' : String(v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(',')).join('\r\n') + '\r\n';
+}
+
+// ---------- values ----------
+export function parseMoney(v) {
+  if (v == null) return 0;
+  let s = String(v).trim();
+  if (!s) return 0;
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  if (s.endsWith('-')) { neg = true; s = s.slice(0, -1); }
+  s = s.replace(/[^0-9.,\-]/g, '');
+  // "1.234,56" (European) vs "1,234.56"
+  if (/,\d{1,2}$/.test(s) && s.indexOf('.') !== -1 && s.lastIndexOf('.') < s.lastIndexOf(',')) {
+    s = s.replace(/\./g, '').replace(',', '.');
+  } else if (/^-?\d+,\d{1,2}$/.test(s)) {
+    s = s.replace(',', '.');
+  } else {
+    s = s.replace(/,/g, '');
+  }
+  const x = parseFloat(s);
+  if (!isFinite(x)) return 0;
+  return neg ? -Math.abs(x) : x;
+}
+
+const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
+
+// Returns a Date at UTC midnight of the calendar day written in the file, or null.
+export function parseDate(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return utc(+m[1], +m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+  if (m) {
+    let y = +m[3]; if (y < 100) y += 2000;
+    return utc(y, +m[1] - 1, +m[2]);
+  }
+  m = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/);
+  if (m) { const mo = monthIndex(m[1]); if (mo !== undefined) return utc(+m[3], mo, +m[2]); }
+  m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})/);
+  if (m) { const mo = monthIndex(m[2]); if (mo !== undefined) return utc(+m[3], mo, +m[1]); }
+  return null;
+}
+function monthIndex(w) { const k = w.toLowerCase(); return MONTHS[k.slice(0, 4)] ?? MONTHS[k.slice(0, 3)]; }
+function utc(y, mo, d) {
+  const dt = new Date(Date.UTC(y, mo, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo || dt.getUTCDate() !== d) return null;
+  return dt;
+}
+export const DAY = 86400000;
+export function ymd(d) { return d ? d.toISOString().slice(0, 10) : ''; }
+export function monthKey(d) { return d.toISOString().slice(0, 7); }
+
+export function normName(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+// ---------- format detection ----------
+const has = (headers, ...names) => names.every(n => headers.some(h => h.toLowerCase() === n.toLowerCase()));
+export function detectOrderFormat(headers) {
+  if (has(headers, 'Name', 'Lineitem quantity', 'Lineitem price')) return 'shopify';
+  if (has(headers, 'Sale Date', 'Item Name', 'Quantity', 'Price')) return 'etsy';
+  if (has(headers, 'Sale Date', 'Order ID', 'Number of Items')) return 'etsy-orders';
+  return 'generic';
+}
+
+// Column guesses for a generic file: lower-cased header -> role
+const GENERIC_GUESS = {
+  orderId: ['order id', 'order', 'order number', 'order #', 'order no', 'name', 'id'],
+  date: ['date', 'order date', 'created at', 'created', 'sale date', 'paid at'],
+  sku: ['sku', 'item sku', 'product sku', 'variant sku', 'lineitem sku'],
+  product: ['product', 'product name', 'item', 'item name', 'title', 'lineitem name', 'description'],
+  qty: ['quantity', 'qty', 'units', 'lineitem quantity'],
+  price: ['price', 'unit price', 'item price', 'lineitem price'],
+  lineTotal: ['line total', 'total', 'item total', 'amount', 'sales', 'revenue'],
+  shipping: ['shipping', 'shipping charged', 'order shipping', 'shipping price'],
+  discount: ['discount', 'discount amount', 'line discount'],
+  tax: ['tax', 'taxes', 'sales tax'],
+  refund: ['refund', 'refunded', 'refunded amount'],
+};
+export function guessColumns(headers) {
+  const map = {};
+  const lower = headers.map(h => h.toLowerCase());
+  for (const [role, names] of Object.entries(GENERIC_GUESS)) {
+    for (const n of names) {
+      const k = lower.indexOf(n);
+      if (k !== -1 && !Object.values(map).includes(headers[k])) { map[role] = headers[k]; break; }
+    }
+  }
+  return map;
+}
+
+// ---------- normalize orders ----------
+// Output: { orders: [{id, date, platform, itemsGross, discount, shipping, tax, refund, total, lines:[{sku, product, qty, gross}]}], warnings: [] }
+export function normalizeOrders(records, format, columnMap) {
+  if (format === 'shopify') return normShopify(records);
+  if (format === 'etsy') return normEtsy(records);
+  if (format === 'etsy-orders') return { orders: [], warnings: ['This looks like Etsy\u2019s \u201cSold Orders\u201d file, which has no item lines. Download \u201cSold Order Items\u201d instead (Shop Manager \u2192 Settings \u2192 Options \u2192 Download Data).'] };
+  return normGeneric(records, columnMap || {});
+}
+
+function normShopify(records) {
+  const byId = new Map();
+  const warnings = [];
+  let skippedCancelled = 0;
+  for (const r of records) {
+    const id = r['Name'];
+    if (!id) continue;
+    let o = byId.get(id);
+    if (!o) {
+      o = { id, date: null, platform: 'shopify', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [], status: '', cancelled: false, gateway: '' };
+      byId.set(id, o);
+    }
+    // order-level fields are filled on the first row only
+    if (r['Financial Status'] || r['Total'] || r['Created at']) {
+      o.date = o.date || parseDate(r['Created at'] || r['Paid at']);
+      o.status = (r['Financial Status'] || o.status).toLowerCase();
+      if (r['Subtotal'] !== undefined && r['Subtotal'] !== '') o.subtotal = parseMoney(r['Subtotal']);
+      if (r['Shipping'] !== '') o.shipping = parseMoney(r['Shipping']);
+      if (r['Taxes'] !== '') o.tax = parseMoney(r['Taxes']);
+      if (r['Total'] !== '') o.total = parseMoney(r['Total']);
+      if (r['Discount Amount'] !== '') o.discount = Math.abs(parseMoney(r['Discount Amount']));
+      if (r['Refunded Amount']) o.refund = Math.abs(parseMoney(r['Refunded Amount']));
+      if (r['Cancelled at']) o.cancelled = true;
+      if (r['Payment Method'] || r['Payment Gateway']) o.gateway = r['Payment Method'] || r['Payment Gateway'];
+    }
+    const qty = parseInt(r['Lineitem quantity'], 10);
+    if (qty > 0) {
+      const price = parseMoney(r['Lineitem price']);
+      o.lines.push({ sku: r['Lineitem sku'] || '', product: r['Lineitem name'] || '(no name)', qty, gross: price * qty, lineDiscount: Math.abs(parseMoney(r['Lineitem discount'])) });
+    }
+  }
+  const orders = [];
+  for (const o of byId.values()) {
+    if (o.cancelled || o.status === 'voided') { skippedCancelled++; continue; }
+    if (!o.date) continue;
+    o.itemsGross = o.lines.reduce((a, l) => a + l.gross, 0);
+    // Shopify's Discount Amount is the whole order's discount; line discounts are part of it.
+    if (!o.total) o.total = o.itemsGross - o.discount + o.shipping + o.tax;
+    orders.push(o);
+  }
+  if (skippedCancelled) warnings.push(`${skippedCancelled} cancelled or voided order${skippedCancelled > 1 ? 's were' : ' was'} left out.`);
+  return { orders, warnings };
+}
+
+function normEtsy(records) {
+  const byId = new Map();
+  const warnings = [];
+  for (const r of records) {
+    const id = r['Order ID'] || r['Transaction ID'];
+    if (!id) continue;
+    let o = byId.get(id);
+    if (!o) {
+      o = { id, date: parseDate(r['Sale Date']), platform: 'etsy', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [] };
+      byId.set(id, o);
+    }
+    const qty = parseInt(r['Quantity'], 10) || 1;
+    const price = parseMoney(r['Price']);
+    o.lines.push({ sku: r['SKU'] || '', product: r['Item Name'] || '(no name)', qty, gross: price * qty, lineDiscount: 0 });
+    // order-level values repeat on every item row of the order: take the largest, never add
+    o.shipping = Math.max(o.shipping, parseMoney(r['Order Shipping']));
+    o.tax = Math.max(o.tax, parseMoney(r['Order Sales Tax']));
+    o.discount = Math.max(o.discount, Math.abs(parseMoney(r['Discount Amount'])));
+    o.shippingDiscount = Math.max(o.shippingDiscount || 0, Math.abs(parseMoney(r['Shipping Discount'])));
+  }
+  const orders = [];
+  for (const o of byId.values()) {
+    if (!o.date) continue;
+    o.itemsGross = o.lines.reduce((a, l) => a + l.gross, 0);
+    o.shipping = Math.max(0, o.shipping - (o.shippingDiscount || 0));
+    o.total = o.itemsGross - o.discount + o.shipping + o.tax;
+    orders.push(o);
+  }
+  if (orders.length) warnings.push('Etsy\u2019s item file doesn\u2019t include refunds, so refunded orders still count as sales here.');
+  return { orders, warnings };
+}
+
+function normGeneric(records, map) {
+  const warnings = [];
+  if (!map.product && !map.sku) return { orders: [], warnings: ['Pick which column holds the product name or SKU.'] };
+  if (!map.price && !map.lineTotal) return { orders: [], warnings: ['Pick which column holds the price or line total.'] };
+  if (!map.date) return { orders: [], warnings: ['Pick which column holds the order date.'] };
+  const byId = new Map();
+  let n = 0;
+  for (const r of records) {
+    n++;
+    const id = map.orderId ? r[map.orderId] : 'row' + n;
+    if (!id) continue;
+    let o = byId.get(id);
+    if (!o) {
+      o = { id, date: parseDate(r[map.date]), platform: 'other', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [] };
+      byId.set(id, o);
+    }
+    const qty = map.qty ? (parseFloat(r[map.qty]) || 0) : 1;
+    if (qty <= 0) continue;
+    const gross = map.lineTotal ? parseMoney(r[map.lineTotal]) : parseMoney(r[map.price]) * qty;
+    o.lines.push({ sku: map.sku ? r[map.sku] : '', product: map.product ? r[map.product] : r[map.sku], qty, gross, lineDiscount: 0 });
+    if (map.shipping) o.shipping = Math.max(o.shipping, parseMoney(r[map.shipping]));
+    if (map.tax) o.tax = Math.max(o.tax, parseMoney(r[map.tax]));
+    if (map.discount) o.discount = Math.max(o.discount, Math.abs(parseMoney(r[map.discount])));
+    if (map.refund) o.refund = Math.max(o.refund, Math.abs(parseMoney(r[map.refund])));
+  }
+  const orders = [];
+  let noDate = 0;
+  for (const o of byId.values()) {
+    if (!o.date) { noDate++; continue; }
+    o.itemsGross = o.lines.reduce((a, l) => a + l.gross, 0);
+    o.total = o.itemsGross - o.discount + o.shipping + o.tax;
+    orders.push(o);
+  }
+  if (noDate) warnings.push(`${noDate} order${noDate > 1 ? 's' : ''} had a date the tool couldn\u2019t read and ${noDate > 1 ? 'were' : 'was'} left out.`);
+  return { orders, warnings };
+}
+
+// ---------- costs ----------
+// costs file: sku, product, unit_cost, stock, lead_time_days, ship_cost (optional per unit)
+const COST_GUESS = {
+  sku: ['sku', 'variant sku', 'item sku'],
+  product: ['product', 'name', 'product name', 'title', 'item'],
+  unitCost: ['unit_cost', 'unit cost', 'cost', 'cost per item', 'cogs', 'cost per unit'],
+  stock: ['stock', 'on hand', 'on_hand', 'inventory', 'quantity', 'available', 'in stock'],
+  leadDays: ['lead_time_days', 'lead time days', 'lead time', 'lead_time', 'lead days'],
+  shipCost: ['ship_cost', 'shipping cost', 'ship cost', 'shipping cost per unit'],
+};
+export function parseCosts(records, headers) {
+  const lower = headers.map(h => h.toLowerCase().trim());
+  const col = {};
+  for (const [role, names] of Object.entries(COST_GUESS)) {
+    for (const nm of names) { const k = lower.indexOf(nm); if (k !== -1) { col[role] = headers[k]; break; } }
+  }
+  const out = [];
+  for (const r of records) {
+    const sku = col.sku ? r[col.sku] : '';
+    const product = col.product ? r[col.product] : '';
+    if (!sku && !product) continue;
+    out.push({
+      sku, product,
+      unitCost: col.unitCost && r[col.unitCost] !== '' ? parseMoney(r[col.unitCost]) : null,
+      stock: col.stock && r[col.stock] !== '' ? parseFloat(r[col.stock]) : null,
+      leadDays: col.leadDays && r[col.leadDays] !== '' ? parseFloat(r[col.leadDays]) : null,
+      shipCost: col.shipCost && r[col.shipCost] !== '' ? parseMoney(r[col.shipCost]) : null,
+    });
+  }
+  return out;
+}
+
+export function productKey(line) {
+  return line.sku ? 'sku:' + line.sku.trim().toLowerCase() : 'name:' + normName(line.product);
+}
+
+export function buildCostIndex(costs) {
+  const idx = new Map();
+  for (const c of costs) {
+    if (c.sku) idx.set('sku:' + c.sku.trim().toLowerCase(), c);
+    if (c.product) { const k = 'name:' + normName(c.product); if (!idx.has(k)) idx.set(k, c); }
+  }
+  return idx;
+}
+export function findCost(idx, line) {
+  if (line.sku) { const c = idx.get('sku:' + line.sku.trim().toLowerCase()); if (c) return c; }
+  return idx.get('name:' + normName(line.product)) || null;
+}
+
+// ---------- fees ----------
+export const FEE_PRESETS = {
+  'shopify-basic': { label: 'Shopify Basic (Shopify Payments)', pct: 2.9, fixed: 0.30, extraPct: 0, basis: 'total' },
+  'shopify-grow': { label: 'Shopify Grow (Shopify Payments)', pct: 2.7, fixed: 0.30, extraPct: 0, basis: 'total' },
+  'shopify-advanced': { label: 'Shopify Advanced (Shopify Payments)', pct: 2.5, fixed: 0.30, extraPct: 0, basis: 'total' },
+  'shopify-plus': { label: 'Shopify Plus (Shopify Payments)', pct: 2.25, fixed: 0.30, extraPct: 0, basis: 'total' },
+  'shopify-basic-3p': { label: 'Shopify Basic, outside payment provider (+2%)', pct: 2.9, fixed: 0.30, extraPct: 2, basis: 'total' },
+  'etsy-us': { label: 'Etsy (US seller)', transactionPct: 6.5, pct: 3, fixed: 0.25, listingFee: 0.20, basis: 'etsy' },
+  custom: { label: 'Custom', pct: 3, fixed: 0.30, extraPct: 0, basis: 'total' },
+};
+
+// Fee for one order, given settings {preset, pct, fixed, extraPct, transactionPct, listingFee, offsiteAdsPct, offsiteAdsShare}
+export function orderFees(o, s) {
+  const net = Math.max(0, o.itemsGross - o.discount);
+  if (s.basis === 'etsy') {
+    const units = o.lines.reduce((a, l) => a + l.qty, 0);
+    const transaction = (s.transactionPct / 100) * (net + o.shipping);
+    const processing = (s.pct / 100) * o.total + s.fixed;
+    const listing = (s.listingFee || 0) * units;
+    const ads = ((s.offsiteAdsShare || 0) / 100) * Math.min(((s.offsiteAdsPct || 15) / 100) * (net + o.shipping), 100);
+    return { transaction, processing, listing, ads, total: transaction + processing + listing + ads };
+  }
+  const processing = (s.pct / 100) * o.total + s.fixed;
+  const transaction = ((s.extraPct || 0) / 100) * o.total;
+  return { transaction, processing, listing: 0, ads: 0, total: transaction + processing };
+}
+
+// ---------- analysis ----------
+// settings: fee settings + {shipCostPerOrder, packagingPerOrder, monthlyFixed, from, to, velocityDays, safetyDays, coverDays}
+export function analyze(orders, costs, settings) {
+  const idx = buildCostIndex(costs);
+  const from = settings.from ? settings.from.getTime() : -Infinity;
+  const to = settings.to ? settings.to.getTime() : Infinity;
+  const inRange = orders.filter(o => o.date.getTime() >= from && o.date.getTime() <= to);
+  const products = new Map();
+  const months = new Map();
+  const totals = { orders: 0, units: 0, gross: 0, discounts: 0, refunds: 0, shippingCharged: 0, tax: 0, fees: 0, feeParts: { transaction: 0, processing: 0, listing: 0, ads: 0 }, cogs: 0, shipCost: 0, packaging: 0, profit: 0, revenue: 0 };
+  const missingCost = new Map();
+
+  for (const o of inRange) {
+    const fees = orderFees(o, settings);
+    const net = o.itemsGross - o.discount;
+    const units = o.lines.reduce((a, l) => a + l.qty, 0);
+    // label cost: a per-unit ship cost from the costs table wins for that line; the flat
+    // per-order cost covers whatever lines have none
+    const lineCost = o.lines.map(l => findCost(idx, l));
+    const overrides = o.lines.map((l, k) => (lineCost[k] && lineCost[k].shipCost != null) ? lineCost[k].shipCost * l.qty : null);
+    const anyFlat = overrides.some(v => v == null);
+    const flatShip = anyFlat ? (settings.shipCostPerOrder || 0) : 0;
+    const shipCost = overrides.reduce((a, v) => a + (v || 0), 0) + flatShip;
+    // how order-level money is split across lines: by item value (default) or by units
+    const byUnits = settings.allocation === 'units';
+    const weightOf = (l) => byUnits ? l.qty : l.gross;
+    const wTotal = o.lines.reduce((a, l) => a + weightOf(l), 0);
+    const wFlat = o.lines.reduce((a, l, k) => a + (overrides[k] == null ? weightOf(l) : 0), 0);
+    const packaging = settings.packagingPerOrder || 0;
+    const refund = Math.min(o.refund || 0, o.total || Infinity);
+
+    totals.orders++; totals.units += units; totals.gross += o.itemsGross; totals.discounts += o.discount;
+    totals.shippingCharged += o.shipping; totals.tax += o.tax; totals.refunds += refund; totals.fees += fees.total;
+    for (const k of Object.keys(totals.feeParts)) totals.feeParts[k] += fees[k];
+    totals.shipCost += shipCost; totals.packaging += packaging;
+
+    const mk = monthKey(o.date);
+    let m = months.get(mk);
+    if (!m) { m = { month: mk, orders: 0, revenue: 0, profit: 0, fees: 0, cogs: 0 }; months.set(mk, m); }
+    m.orders++;
+
+    o.lines.forEach((l, li) => {
+      const share = wTotal > 0 ? weightOf(l) / wTotal : 1 / o.lines.length;
+      const valueShare = o.itemsGross > 0 ? l.gross / o.itemsGross : 1 / o.lines.length;
+      const lineNet = l.gross - o.discount * valueShare;
+      const shipIn = o.shipping * share;
+      // refunds include tax; take the line's share of the refund, minus its tax part
+      const refundExTax = o.total > 0 ? refund * ((lineNet + shipIn) / o.total) : 0;
+      const feeShare = fees.total * share;
+      const shipShare = overrides[li] != null ? overrides[li] : (wFlat > 0 ? flatShip * weightOf(l) / wFlat : 0);
+      const packShare = packaging * share;
+      const c = lineCost[li];
+      const unitCost = c && c.unitCost != null ? c.unitCost : null;
+      const cogs = unitCost != null ? unitCost * l.qty : 0;
+      const key = c ? (c.sku ? 'sku:' + c.sku.trim().toLowerCase() : 'name:' + normName(c.product)) : productKey(l);
+      if (unitCost == null) missingCost.set(key, { sku: l.sku, product: l.product });
+      let p = products.get(key);
+      if (!p) {
+        p = { key, sku: (c && c.sku) || l.sku, product: (c && c.product) || l.product, units: 0, orders: 0, gross: 0, discounts: 0, revenue: 0, shippingCharged: 0, refunds: 0, fees: 0, cogs: 0, shipCost: 0, packaging: 0, profit: 0, hasCost: unitCost != null, unitCost, stock: c ? c.stock : null, leadDays: c ? c.leadDays : null, sales: [] };
+        products.set(key, p);
+      }
+      const revenue = lineNet + shipIn - refundExTax;
+      const profit = revenue - feeShare - cogs - shipShare - packShare;
+      p.units += l.qty; p.orders++; p.gross += l.gross; p.discounts += o.discount * valueShare; p.shippingCharged += shipIn;
+      p.refunds += refundExTax; p.revenue += revenue; p.fees += feeShare; p.cogs += cogs; p.shipCost += shipShare; p.packaging += packShare; p.profit += profit;
+      p.sales.push([o.date.getTime(), l.qty]);
+      totals.cogs += cogs; totals.revenue += revenue; totals.profit += profit;
+      m.revenue += revenue; m.profit += profit; m.fees += feeShare; m.cogs += cogs;
+    });
+  }
+  const productList = [...products.values()].map(p => ({
+    ...p,
+    margin: p.revenue > 0 ? p.profit / p.revenue : null,
+    profitPerUnit: p.units ? p.profit / p.units : null,
+    feeRate: p.revenue > 0 ? p.fees / p.revenue : null,
+  }));
+  productList.sort((a, b) => b.profit - a.profit);
+  const monthList = [...months.values()].sort((a, b) => a.month < b.month ? -1 : 1);
+  const span = inRange.length ? spanMonths(inRange) : 0;
+  const monthlyFixed = settings.monthlyFixed || 0;
+  const fixedTotal = monthlyFixed * span;
+  for (const m of monthList) m.profitAfterFixed = m.profit - monthlyFixed;
+  totals.margin = totals.revenue > 0 ? totals.profit / totals.revenue : null;
+  totals.fixed = fixedTotal;
+  totals.profitAfterFixed = totals.profit - fixedTotal;
+  totals.aov = totals.orders ? (totals.gross - totals.discounts + totals.shippingCharged) / totals.orders : 0;
+  return {
+    totals, products: productList, months: monthList,
+    missingCost: [...missingCost.values()],
+    reorder: reorderPlan(productList, orders, settings),
+    range: inRange.length ? { from: new Date(Math.min(...inRange.map(o => o.date.getTime()))), to: new Date(Math.max(...inRange.map(o => o.date.getTime()))) } : null,
+    months_span: span,
+  };
+}
+
+function spanMonths(orders) {
+  const ks = new Set(orders.map(o => monthKey(o.date)));
+  return ks.size;
+}
+
+// Reorder alerts use the most recent sales in the whole file, not the chosen date range,
+// so a historical filter never hides a stock problem today.
+export function reorderPlan(products, allOrders, settings) {
+  const velocityDays = settings.velocityDays || 30;
+  const safety = settings.safetyDays ?? 7;
+  const cover = settings.coverDays || 30;
+  const end = allOrders.length ? Math.max(...allOrders.map(o => o.date.getTime())) : Date.now();
+  const start = end - (velocityDays - 1) * DAY;
+  const unitsRecent = new Map();
+  const idx = buildCostIndex(settings.costs || []);
+  for (const o of allOrders) {
+    if (o.date.getTime() < start) continue;
+    for (const l of o.lines) {
+      const c = findCost(idx, l);
+      const key = c ? (c.sku ? 'sku:' + c.sku.trim().toLowerCase() : 'name:' + normName(c.product)) : productKey(l);
+      unitsRecent.set(key, (unitsRecent.get(key) || 0) + l.qty);
+    }
+  }
+  const out = [];
+  const seen = new Set();
+  const consider = [...products];
+  // products with stock in the costs file but no sales at all in range still deserve a row
+  for (const c of settings.costs || []) {
+    const key = c.sku ? 'sku:' + c.sku.trim().toLowerCase() : 'name:' + normName(c.product);
+    if (!products.some(p => p.key === key)) consider.push({ key, sku: c.sku, product: c.product, stock: c.stock, leadDays: c.leadDays });
+  }
+  for (const p of consider) {
+    if (seen.has(p.key)) continue; seen.add(p.key);
+    if (p.stock == null) continue;
+    const recent = unitsRecent.get(p.key) || 0;
+    const perDay = recent / velocityDays;
+    const lead = p.leadDays ?? settings.defaultLeadDays ?? 14;
+    const reorderPoint = perDay * (lead + safety);
+    const daysLeft = perDay > 0 ? p.stock / perDay : Infinity;
+    let status;
+    if (perDay === 0) status = p.stock <= 0 ? 'out' : 'idle';
+    else if (p.stock <= 0) status = 'out';
+    else if (p.stock <= reorderPoint) status = 'now';
+    else if (daysLeft <= lead + safety + 14) status = 'soon';
+    else status = 'ok';
+    const suggested = perDay > 0 ? Math.max(0, Math.ceil(perDay * (lead + safety + cover) - Math.max(0, p.stock))) : 0;
+    out.push({ key: p.key, sku: p.sku, product: p.product, stock: p.stock, perDay, perWeek: perDay * 7, daysLeft, leadDays: lead, reorderPoint, status, suggested,
+      runOutDate: isFinite(daysLeft) ? new Date(end + Math.floor(daysLeft) * DAY) : null });
+  }
+  const rank = { out: 0, now: 1, soon: 2, ok: 3, idle: 4 };
+  out.sort((a, b) => rank[a.status] - rank[b.status] || a.daysLeft - b.daysLeft);
+  return { asOf: new Date(end), velocityDays, rows: out };
+}

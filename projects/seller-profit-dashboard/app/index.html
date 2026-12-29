@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seller Profit Dashboard: true margin per product for Shopify and Etsy</title>
+<meta name="description" content="Load a Shopify or Etsy order export and your product costs, and see true profit per product after platform fees, payment fees, shipping labels and refunds, with reorder alerts. Runs in your browser; your files never leave your computer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Cpath d='M8 22l6-6 4 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><div><h1>Seller Profit Dashboard</h1><p class="sub">True margin per product for Shopify and Etsy</p></div></div>
+    <nav class="top-links"><a href="../">About this tool</a></nav>
+  </div>
+</header>
+
+<main id="main">
+  <p class="privacy" role="note"><strong>Private by design.</strong> Everything runs in your browser. Your order files are read on your own computer and are never uploaded anywhere. Only your cost table and settings are saved, in this browser, so you don't have to type them again.</p>
+
+  <section id="start" class="card start">
+    <h2>Start with your orders</h2>
+    <p>Drop in an order export, or try it first with a made-up shop.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose order files">
+      <strong>Drop order CSV files here</strong><span>or click to choose. Shopify orders export, Etsy Sold Order Items, or any CSV with one row per item.</span>
+      <input type="file" id="orderFile" accept=".csv,text/csv,.txt" multiple hidden>
+    </div>
+    <div class="row gap">
+      <button class="btn primary" id="sampleShopify">Try the Shopify sample</button>
+      <button class="btn" id="sampleEtsy">Try the Etsy sample</button>
+    </div>
+    <details class="help">
+      <summary>Where do I get these files?</summary>
+      <ul>
+        <li><strong>Shopify:</strong> Admin → Orders → Export. Pick the date range, choose “CSV for Excel, Numbers, or other spreadsheet programs”, and export. Shopify emails a download link for large exports.</li>
+        <li><strong>Etsy:</strong> Shop Manager → Settings → Options → Download Data. Under Orders, choose the year (and month), type “Order Items”, and download. Use the <em>Sold Order Items</em> file, not Sold Orders, because only the items file has one row per product.</li>
+        <li><strong>Anything else:</strong> any CSV with a date, a product or SKU, a quantity and a price. You'll pick the columns.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="mapping" class="card" hidden>
+    <h2>Which column is which?</h2>
+    <p>This file isn't a format the tool knows, so pick the columns. The guesses are already filled in.</p>
+    <div id="mapFields" class="map-grid"></div>
+    <div class="row gap"><button class="btn primary" id="applyMap">Use these columns</button><button class="btn" id="cancelMap">Cancel</button></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card files">
+      <div class="row between wrap">
+        <div id="fileList" class="file-list"></div>
+        <div class="row gap wrap">
+          <label class="btn small">Add orders<input type="file" id="moreOrders" accept=".csv,text/csv,.txt" multiple hidden></label>
+          <button class="btn small ghost" id="reset">Start over</button>
+        </div>
+      </div>
+      <ul id="warnings" class="warnings"></ul>
+    </section>
+
+    <section class="card setup">
+      <details id="setupDetails">
+        <summary><h2>Your fees and costs</h2><span class="hint">Change anything and the numbers update.</span></summary>
+        <div class="setup-grid">
+          <fieldset>
+            <legend>Platform fees</legend>
+            <label>Fee plan
+              <select id="preset"></select>
+            </label>
+            <div id="feeFields" class="fields"></div>
+            <p class="fine">Defaults are the published US rates as of December 2026. Check your own statement: rates change, and Etsy adds fees in some countries.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Shipping and overhead</legend>
+            <label>Shipping label cost per order <span class="unit">$</span><input type="number" id="shipCost" step="0.01" min="0"></label>
+            <label>Packaging per order <span class="unit">$</span><input type="number" id="packaging" step="0.01" min="0"></label>
+            <label>Monthly fixed costs <span class="unit">$</span><input type="number" id="monthlyFixed" step="1" min="0"><span class="fine">Apps, plan fee, ads you pay for every month.</span></label>
+            <label>Split order costs across items by
+              <select id="allocation"><option value="value">Item value</option><option value="units">Number of units</option></select>
+            </label>
+            <p class="fine">A per-unit shipping cost in the product table below replaces the per-order label cost for that product. Use it for heavy or oversize items.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Reorder alerts</legend>
+            <label>Measure sales over the last <input type="number" id="velocityDays" min="7" max="365" step="1"> days</label>
+            <label>Safety stock <input type="number" id="safetyDays" min="0" max="120" step="1"> days</label>
+            <label>Order enough to last <input type="number" id="coverDays" min="7" max="365" step="1"> days after it arrives</label>
+            <label>Lead time if a product has none <input type="number" id="defaultLead" min="0" max="365" step="1"> days</label>
+          </fieldset>
+        </div>
+        <div class="costs-head row between wrap">
+          <h3>Product costs and stock</h3>
+          <div class="row gap wrap">
+            <label class="btn small">Load costs CSV<input type="file" id="costFile" accept=".csv,text/csv,.txt" hidden></label>
+            <button class="btn small" id="downloadCosts">Download this table</button>
+            <a class="btn small ghost" href="sample/product-costs-template.csv" download>Blank template</a>
+          </div>
+        </div>
+        <p class="fine">Every product in your orders is listed. Fill in what one unit costs you to make or buy, and stock on hand if you want reorder alerts. Columns in a costs file: sku, product, unit_cost, stock, lead_time_days, ship_cost.</p>
+        <div class="table-wrap"><table class="costs" id="costTable"><thead><tr><th>SKU</th><th>Product</th><th class="num">Unit cost</th><th class="num">Stock</th><th class="num">Lead days</th><th class="num">Ship cost / unit</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </section>
+
+    <section class="range card row between wrap">
+      <div class="seg" role="radiogroup" aria-label="Date range" id="rangeSeg">
+        <button data-range="all" class="on">All</button><button data-range="90">Last 90 days</button><button data-range="30">Last 30 days</button><button data-range="custom">Months…</button>
+      </div>
+      <div id="customRange" class="row gap" hidden>
+        <label>From <select id="fromMonth"></select></label>
+        <label>To <select id="toMonth"></select></label>
+      </div>
+      <p id="rangeLabel" class="fine"></p>
+    </section>
+
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+
+    <section class="grid2">
+      <div class="card">
+        <h2>Where each dollar of sales goes</h2>
+        <div id="dollarBar"></div>
+      </div>
+      <div class="card">
+        <h2>Sales and profit by month</h2>
+        <div id="monthChart" class="chart"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row between wrap">
+        <h2>Profit by product</h2>
+        <div class="row gap wrap">
+          <input type="search" id="productSearch" placeholder="Filter products" aria-label="Filter products">
+          <button class="btn small" id="exportProducts">Export CSV</button>
+        </div>
+      </div>
+      <div id="productBars" class="chart"></div>
+      <div class="table-wrap"><table id="productTable" class="data"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="fine">Revenue is what buyers paid for the item and its share of shipping, after discounts and refunds, without sales tax. Profit takes off platform and payment fees, your product cost, shipping labels and packaging. Order-level money is split across the items in each order.</p>
+    </section>
+
+    <section class="card">
+      <div class="row between wrap">
+        <h2>Reorder alerts</h2>
+        <button class="btn small" id="exportReorder">Export CSV</button>
+      </div>
+      <p id="reorderNote" class="fine"></p>
+      <div class="table-wrap"><table id="reorderTable" class="data"><thead><tr><th>Status</th><th>Product</th><th class="num">Stock</th><th class="num">Sells / week</th><th class="num">Days left</th><th class="num">Lead days</th><th class="num">Order</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+</main>
+<footer class="foot"><p>Built by <a href="/">Jonathan Nadeau</a>. Plain JavaScript, no tracking, no server. <a href="../">How it works</a></p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
