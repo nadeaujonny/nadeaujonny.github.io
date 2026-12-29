@@ -295,3 +295,16 @@ test('month rows add up to the totals (for the monthly export)', () => {
   assert.ok(Math.abs(sum('refunds') - r.products.reduce((a, p) => a + p.refunds, 0)) < 0.01); // refunds without tax
   assert.equal(r.months[0].shopCosts, 20);
 });
+
+test('Etsy statement: real Offsite Ads fees replace the estimate inside the statement dates', () => {
+  const read = (f) => C.toObjects(C.parseCSV(readFileSync(new URL('../app/sample/' + f, import.meta.url), 'utf8')));
+  const st = C.normalizeOrders(read('etsy-statement-sample.csv').records, 'etsy-statement').statement;
+  assert.ok(st.adsByOrder.size > 10);
+  const orders = C.applyEtsyStatement(C.normalizeOrders(read('etsy-sold-order-items-sample.csv').records, 'etsy').orders, st);
+  const withAds = orders.filter(o => o.actualAds > 0), none = orders.filter(o => o.actualAds === 0);
+  assert.equal(withAds.length, st.adsByOrder.size);
+  assert.ok(none.length > 800);
+  const s = { ...C.FEE_PRESETS['etsy-us'], offsiteAdsShare: 50 }; // the estimate would charge half of all orders
+  assert.equal(C.orderFees(none[0], s).ads, 0);
+  assert.ok(Math.abs(C.orderFees(withAds[0], s).ads - withAds[0].actualAds) < 1e-9);
+});

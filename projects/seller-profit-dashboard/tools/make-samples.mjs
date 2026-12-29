@@ -129,6 +129,7 @@ function makeOrders(n, platform) {
       const heavy = o.lines.some(l => l.p.ship);
       const label = heavy ? 16.40 + (oid % 7) * 0.31 : 4.35 + (units - 1) * 1.10 + (oid % 5) * 0.17; // Ground Advantage, by weight
       stRows.push([longDate(dt), 'Shipping', 'USPS shipping label', `Order #${oid}`, 'USD', '--', '-$' + money(label), '-$' + money(label), '']);
+      if (oid % 23 === 0) { const sale = o.lines.reduce((a, l) => a + l.p.price * l.qty, 0) + (o.lines.reduce((a, l) => a + l.p.price * l.qty, 0) >= 35 ? 0 : 5.95); const fee = Math.min(sale * 0.15, 100); stRows.push([longDate(dt), 'Fee', `Offsite Ads fee for Order #${oid}`, `Order #${oid}`, 'USD', '--', '-$' + money(fee), '-$' + money(fee), '']); }
       if (oid % 9 === 0) stRows.push([longDate(dt), 'Fee', `Transaction fee: ${o.lines[0].p.name}`, `Order #${oid}`, 'USD', '--', '-$' + money(o.lines[0].p.price * 0.065), '-$' + money(o.lines[0].p.price * 0.065), '']);
       const mk = dt.toISOString().slice(0, 7);
       if (!adMonths.has(mk)) { adMonths.add(mk); const bill = 38 + (dt.getUTCMonth() * 7) % 30; stRows.push([longDate(dt), 'Marketing', 'Etsy Ads', 'Etsy Ads bill', 'USD', '--', '-$' + money(bill), '-$' + money(bill), '']); }

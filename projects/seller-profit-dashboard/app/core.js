@@ -292,18 +292,24 @@ export function applyEtsyExtras(orders, extras) {
 // dashboard already works those out per order.
 export function parseEtsyStatement(records) {
   const order = detectDateOrder(records.map(r => r['Date']));
-  const labelsByOrder = new Map(), extra = [];
-  let labels = 0, labelTotal = 0, matched = 0;
+  const labelsByOrder = new Map(), adsByOrder = new Map(), extra = [];
+  let labels = 0, labelTotal = 0, matched = 0, first = null, last = null;
   for (const r of records) {
     const type = String(r['Type'] || '').trim(), title = String(r['Title'] || ''), info = String(r['Info'] || '');
     const date = parseDate(r['Date'], order);
     if (!date) continue;
+    if (!first || date < first) first = date; if (!last || date > last) last = date;
     const net = parseMoney(r['Net']), fee = parseMoney(r['Fees & Taxes']), amt = parseMoney(r['Amount']);
     const cost = net < 0 ? -net : fee < 0 ? -fee : amt < 0 ? -amt : 0; // money taken by Etsy
     const credit = net > 0 ? net : 0;                                  // e.g. a label refunded
     const what = (type + ' ' + title).toLowerCase();
     if (/sale|deposit|payment|refund|tax|vat|gst|transaction|listing/.test(type.toLowerCase()) && !/label|postage|shipping/.test(type.toLowerCase())) continue;
-    if (/offsite/.test(what)) continue;
+    if (/offsite/.test(what)) {
+      // Etsy's Offsite Ads fee for one order: the real number, used in place of the estimate
+      const m = (info + ' ' + title).match(/order\s*#?\s*(\d{5,})/i);
+      if (m && (cost || credit)) adsByOrder.set(m[1], (adsByOrder.get(m[1]) || 0) + (cost || -credit));
+      continue;
+    }
     if (/label|postage|shipping/.test(what)) {
       const signed = cost || -credit;
       if (!signed) continue;
@@ -317,7 +323,7 @@ export function parseEtsyStatement(records) {
       if (cost || credit) extra.push({ date, amount: cost || -credit, kind: 'subscription' });
     }
   }
-  return { labelsByOrder, extra, labels, labelTotal, matched };
+  return { labelsByOrder, adsByOrder, extra, labels, labelTotal, matched, first, last };
 }
 // Shopify Payments transactions export (Finances > Payouts > export transactions):
 // Type, Order, Amount, Fee, Net... The Fee column is what Shopify really charged on each order.
@@ -343,11 +349,16 @@ export function applyShopifyPayouts(orders, fees) {
 }
 // Put each matched label's real cost on its Etsy order.
 export function applyEtsyStatement(orders, st) {
-  if (!st || !st.labelsByOrder.size) return orders;
+  if (!st || (!st.labelsByOrder.size && !st.adsByOrder?.size && !st.extra.length)) return orders;
   return orders.map(o => {
     if (o.platform !== 'etsy') return o;
-    const c = st.labelsByOrder.get(String(o.id).replace(/\D/g, ''));
-    return c != null ? { ...o, labelCost: c } : o;
+    const id = String(o.id).replace(/\D/g, '');
+    const c = st.labelsByOrder.get(id);
+    // inside the statement's dates, an order with no Offsite Ads line had no Offsite Ads fee
+    const covered = st.first && o.date && o.date >= st.first && o.date <= new Date(st.last.getTime() + 86400000);
+    const ads = st.adsByOrder?.get(id) ?? (covered ? 0 : null);
+    if (c == null && ads == null) return o;
+    return { ...o, ...(c != null ? { labelCost: c } : {}), ...(ads != null ? { actualAds: ads } : {}) };
   });
 }
 // What-if: every item price changes by pct percent, units stay the same.
@@ -359,7 +370,7 @@ export function scalePrices(orders, pct) {
     const itemsGross = o.itemsGross * f, discount = o.discount * f;
     const taxRate = (o.itemsGross - o.discount) > 0 ? o.tax / (o.itemsGross - o.discount) : 0;
     const tax = (itemsGross - discount) * taxRate;
-    return { ...o, lines, itemsGross, discount, tax, total: itemsGross - discount + o.shipping + tax, refund: (o.refund || 0) * f, actualProcessing: o.actualProcessing != null ? o.actualProcessing * f : o.actualProcessing };
+    return { ...o, lines, itemsGross, discount, tax, total: itemsGross - discount + o.shipping + tax, refund: (o.refund || 0) * f, actualProcessing: o.actualProcessing != null ? o.actualProcessing * f : o.actualProcessing, actualAds: o.actualAds != null ? o.actualAds * f : o.actualAds };
   });
 }
 
@@ -487,7 +498,7 @@ export function orderFees(o, s) {
     const transaction = (s.transactionPct / 100) * (net + o.shipping);
     const processing = o.actualProcessing != null && s.useActualFees !== false ? o.actualProcessing : (s.pct / 100) * o.total + s.fixed;
     const listing = (s.listingFee || 0) * units;
-    const ads = ((s.offsiteAdsShare || 0) / 100) * Math.min(((s.offsiteAdsPct || 15) / 100) * (net + o.shipping), 100);
+    const ads = o.actualAds != null ? o.actualAds : ((s.offsiteAdsShare || 0) / 100) * Math.min(((s.offsiteAdsPct || 15) / 100) * (net + o.shipping), 100);
     return { transaction, processing, listing, ads, total: transaction + processing + listing + ads };
   }
   const processing = o.actualProcessing != null && s.useActualFees !== false ? o.actualProcessing : (s.pct / 100) * o.total + s.fixed;
