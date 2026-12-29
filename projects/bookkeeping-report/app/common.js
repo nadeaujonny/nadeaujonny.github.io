@@ -539,6 +539,97 @@
     return out;
   }
 
+  /* ---------------- Reading .xlsx (first sheet) ---------------- */
+  async function inflateRaw(bytes) {
+    if (typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate-raw');
+      const out = new Response(new Blob([bytes]).stream().pipeThrough(ds));
+      return new Uint8Array(await out.arrayBuffer());
+    }
+    if (typeof require === 'function') return new Uint8Array(require('zlib').inflateRawSync(bytes));
+    throw new Error('This browser cannot open .xlsx files; save the sheet as CSV.');
+  }
+  /** Files inside a zip: { name: Uint8Array }, only the names asked for (or all). */
+  async function unzip(buf, want) {
+    const b = new Uint8Array(buf), dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let eocd = -1;
+    for (let i = b.length - 22; i >= Math.max(0, b.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('Not a zip file');
+    const n = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    const dec = new TextDecoder(), out = {};
+    for (let k = 0; k < n; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+      const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const name = dec.decode(b.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      if (want && !want(name)) continue;
+      const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+      const data = b.subarray(start, start + csize);
+      if (method === 0) out[name] = data; else if (method === 8) out[name] = await inflateRaw(data);
+    }
+    return out;
+  }
+  function xmlText(s) { return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&amp;/g, '&'); }
+  function isDateFormat(id, code) {
+    if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return true;
+    if (!code) return false;
+    const c = code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '');
+    return /[dy]/i.test(c) || /m/i.test(c) && !/0/.test(c);
+  }
+  /**
+   * Rows of the first worksheet of an .xlsx file as strings (dates as YYYY-MM-DD, numbers as plain digits).
+   * Enough for bank and accounting exports; formulas use their saved values.
+   */
+  async function readXLSX(buf) {
+    const files = await unzip(buf, n => /^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|worksheets\/[^/]+\.xml)$/.test(n));
+    const dec = new TextDecoder(), get = n => files[n] ? dec.decode(files[n]) : '';
+    const wb = get('xl/workbook.xml'), rels = get('xl/_rels/workbook.xml.rels');
+    let sheetPath = '';
+    const first = wb.match(/<sheet\b[^>]*\br:id="([^"]+)"/) || wb.match(/<sheet\b[^>]*\bid="([^"]+)"/);
+    if (first) { const r = rels.match(new RegExp('<Relationship\\b[^>]*Id="' + first[1] + '"[^>]*Target="([^"]+)"')) || rels.match(new RegExp('<Relationship\\b[^>]*Target="([^"]+)"[^>]*Id="' + first[1] + '"')); if (r) sheetPath = 'xl/' + r[1].replace(/^\/?xl\//, '').replace(/^\.\//, ''); }
+    if (!files[sheetPath]) sheetPath = Object.keys(files).filter(n => /^xl\/worksheets\//.test(n)).sort()[0];
+    if (!sheetPath) throw new Error('No worksheet found');
+    const shared = [...get('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => xmlText([...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t => t[1]).join('')));
+    const styles = get('xl/styles.xml');
+    const custom = {}; for (const m of styles.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)) custom[m[1]] = xmlText(m[2]);
+    const xfs = ((styles.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/) || [])[1] || '').match(/<xf\b[^>]*>/g) || [];
+    const dateStyle = xfs.map(x => { const id = +((x.match(/numFmtId="(\d+)"/) || [])[1] || 0); return isDateFormat(id, custom[id]); });
+    const colNum = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+    const rows = [];
+    const sheet = get(sheetPath);
+    for (const rm of sheet.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
+      const rIdx = +((rm[1].match(/\br="(\d+)"/) || [])[1] || rows.length + 1) - 1;
+      const row = [];
+      let auto = 0;
+      for (const cm of rm[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const a = cm[1], body = cm[2] || '';
+        const ref = (a.match(/\br="([A-Z]+)\d*"/) || [])[1];
+        const ci = ref ? colNum(ref) : auto; auto = ci + 1;
+        const t = (a.match(/\bt="(\w+)"/) || [])[1] || 'n', st = +((a.match(/\bs="(\d+)"/) || [])[1] || 0);
+        const v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+        let val = '';
+        if (t === 's') val = shared[+v] || '';
+        else if (t === 'inlineStr') val = xmlText([...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join(''));
+        else if (t === 'str' || t === 'e') val = v != null ? xmlText(v) : '';
+        else if (t === 'b') val = v === '1' ? 'TRUE' : 'FALSE';
+        else if (v != null && v !== '') {
+          const num = Number(v);
+          if (dateStyle[st] && num > 0 && num < 2958466) { const d = new Date(Math.round((num - 25569) * 86400000)); val = d.toISOString().slice(0, 10); }
+          else val = isFinite(num) ? String(Math.round(num * 1e6) / 1e6) : v;
+        }
+        row[ci] = val;
+      }
+      for (let i = 0; i < row.length; i++) if (row[i] == null) row[i] = '';
+      rows[rIdx] = row;
+    }
+    for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+    return rows;
+  }
+  /** Plain CSV text (no formula guard) for rows read from a spreadsheet, so they import like a CSV download. */
+  function rowsToPlainCSV(rows) { return rows.map(r => r.map(v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n') + '\r\n'; }
+
   /* ---------------- Download / storage ---------------- */
   function download(filename, content, type) {
     const blob = content instanceof Blob ? content : new Blob([content], { type: type || 'text/plain;charset=utf-8' });
@@ -550,6 +641,9 @@
   function readFileText(file) {
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsText(file); });
   }
+  function readFileBuffer(file) {
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(file); });
+  }
   function store(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } }
   function load(key) { try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 
@@ -559,7 +653,7 @@
     parseAmount, round2, fmtMoney, fmtPct, fmtShort,
     hashStr, uid, rng, escapeHTML, normHeader,
     barChart, hbarChart, lineChart, niceTicks, toXLSX, rowsToCells, XLSX_TYPE, crc32,
-    statementKind, readStatement,
-    download, readFileText, store, load
+    statementKind, readStatement, readXLSX, rowsToPlainCSV, unzip,
+    download, readFileText, readFileBuffer, store, load
   };
 });

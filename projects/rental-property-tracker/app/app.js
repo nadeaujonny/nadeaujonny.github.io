@@ -316,7 +316,11 @@
   /* ---------------- import ---------------- */
   let pending = null;
   async function importFile(file) {
-    const text = await C.readFileText(file);
+    let text;
+    if (/\.xlsx$/i.test(file.name)) {
+      try { text = C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(file))); }
+      catch (e) { toast("That Excel file couldn't be read. Save it as CSV and try again."); return; }
+    } else text = await C.readFileText(file);
     if (C.statementKind(text) !== 'csv') {
       if (!data.properties.length) { toast('Add a property first, then import its bank file.'); showTab('setup'); return; }
       const st = C.readStatement(text).filter(x => x.amount);

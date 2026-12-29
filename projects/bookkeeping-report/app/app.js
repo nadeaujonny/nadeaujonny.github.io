@@ -151,11 +151,15 @@
     let added = 0;
     for (const file of fileList) {
       if (file.size > 25 * 1024 * 1024) { toast(file.name + ' is over 25 MB; split it into smaller date ranges.'); continue; }
-      const text = await C.readFileText(file);
+      let text;
+      if (/\.xlsx$/i.test(file.name)) {
+        try { text = C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(file))); }
+        catch (e) { toast(file.name + " couldn't be read as an Excel file. Save it as CSV and try again."); continue; }
+      } else text = await C.readFileText(file);
       const fmt = B.sniffFormat(text);
       if (fmt === 'csv' && !C.parseCSV(text).length) { toast(file.name + " doesn't look like a CSV."); continue; }
-      if (fmt === 'csv' && /\.(xlsx?|pdf)$/i.test(file.name)) { toast(file.name + ' is not a CSV. Save it as CSV first, or download the CSV version from your bank.'); continue; }
-      const base = file.name.replace(/\.(csv|txt|tsv|ofx|qfx|qbo|qif)$/i, '').replace(/[_\-]+/g, ' ').trim();
+      if (fmt === 'csv' && /\.(xls|pdf)$/i.test(file.name)) { toast(file.name + ' is an older Excel or PDF file. Save it as CSV or .xlsx first, or download the CSV version from your bank.'); continue; }
+      const base = file.name.replace(/\.(csv|txt|tsv|ofx|qfx|qbo|qif|xlsx)$/i, '').replace(/[_\-]+/g, ' ').trim();
       const nf = { id: C.uid(), name: file.name, account: uniqueAccount(base || 'Account'), text };
       const known = state.formats[headerSig(text)];
       if (known) { if (known.cols) nf.cols = Object.assign({}, known.cols); nf.flip = known.flip; nf.dateOrder = known.dateOrder; nf.reused = true; }

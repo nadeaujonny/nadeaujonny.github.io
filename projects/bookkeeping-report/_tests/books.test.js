@@ -321,3 +321,18 @@ test('common bank and card download layouts read with the right signs', () => {
     assert.ok(r.txns.every(t => /^2026-12-0\d$/.test(t.date)), f + ' dates');
   }
 });
+
+test('reads the first sheet of an .xlsx file, with dates, quotes and accents', async () => {
+  const fs = require('fs'), path = require('path');
+  const rows = await C.readXLSX(fs.readFileSync(path.join(__dirname, 'fixtures', 'excel-download.xlsx')));
+  assert.deepEqual(rows[0], ['Date', 'Description', 'Amount']);
+  assert.deepEqual(rows[1], ['2026-12-01', 'ACME, INC & "SONS"', '-59.99']);
+  assert.equal(rows[3][0], '2026-12-03'); assert.equal(rows[3][1], 'Café ünïcode');
+  const csv = C.rowsToPlainCSV(rows);
+  const m = B.detectMapping(C.parseCSV(csv), 'x.xlsx');
+  assert.deepEqual(B.normalize(C.parseCSV(csv), m, { account: 'A' }).txns.map(t => t.amount), [-59.99, 1240.5, -300]);
+  // this tool's own Excel export reads back
+  const own = C.toXLSX([{ name: 'S', rows: [['Date', 'Description', 'Amount'], ['2026-01-05', 'Coffee', { v: -4.5, money: true }]] }]);
+  const back = await C.readXLSX(own);
+  assert.deepEqual(back[1], ['2026-01-05', 'Coffee', '-4.5']);
+});

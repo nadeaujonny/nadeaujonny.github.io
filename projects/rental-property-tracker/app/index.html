@@ -6,8 +6,8 @@
 <title>Rental Property Tracker: rent roll, cash flow per unit and year-end summary</title>
 <meta name="description" content="Track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent, and get a year-end summary grouped the way landlords report it. Runs in your browser; data stays on your device.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229f">
-<link rel="stylesheet" href="rental.css?v=20261229f">
+<link rel="stylesheet" href="app.css?v=20261229g">
+<link rel="stylesheet" href="rental.css?v=20261229g">
 </head>
 <body>
 <header class="top">
@@ -95,10 +95,10 @@
       <select id="fUnit" aria-label="Unit filter"></select>
       <select id="fMonth" aria-label="Month filter"></select>
       <button class="btn" type="button" id="btnRentMonth">Record a month's rent</button>
-      <label class="btn">Import bank file<input type="file" id="importFile" accept=".csv,.txt,.ofx,.qfx,.qbo,.qif,text/csv" hidden></label>
+      <label class="btn">Import bank file<input type="file" id="importFile" accept=".csv,.txt,.xlsx,.ofx,.qfx,.qbo,.qif,text/csv" hidden></label>
       <button class="btn" type="button" id="btnExport">Export CSV</button>
     </div>
-    <p class="muted small">Import takes a bank download (a CSV with date, description and amount columns, or an OFX, QFX, QBO or QIF file) or a CSV in this tool's own export format. Made-up files to try: <a href="samples/sample-rental-bank.csv" download>bank download for 2027</a> (load the sample data first), <a href="samples/sample-rental-ledger.csv" download>a full year in the export format</a>.</p>
+    <p class="muted small">Import takes a bank download (a CSV or Excel .xlsx file with date, description and amount columns, or an OFX, QFX, QBO or QIF file) or a CSV in this tool's own export format. Made-up files to try: <a href="samples/sample-rental-bank.csv" download>bank download for 2027</a> (load the sample data first), <a href="samples/sample-rental-ledger.csv" download>a full year in the export format</a>.</p>
     <p class="muted small" id="ledgerSummary"></p>
     <div class="table-wrap"><table id="ledgerTable" class="tx"></table></div>
     <p class="center"><button class="btn" id="btnMore" type="button" hidden>Show more</button></p>
@@ -156,9 +156,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229f"></script>
-<script src="rental-core.js?v=20261229f"></script>
-<script src="samples.js?v=20261229f"></script>
-<script src="app.js?v=20261229f"></script>
+<script src="common.js?v=20261229g"></script>
+<script src="rental-core.js?v=20261229g"></script>
+<script src="samples.js?v=20261229g"></script>
+<script src="app.js?v=20261229g"></script>
 </body>
 </html>
