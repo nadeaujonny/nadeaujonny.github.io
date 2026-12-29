@@ -485,13 +485,7 @@
     };
     // columns: one per month, or months added up by quarter or year
     const by = state.settings.plCols || 'month';
-    const G = [];
-    M.forEach((m, i) => {
-      const y = m.slice(0, 4), q = Math.ceil(+m.slice(5, 7) / 3);
-      const key = by === 'year' ? y : by === 'quarter' ? y + '-Q' + q : m;
-      if (!G.length || G[G.length - 1].key !== key) G.push({ key, label: by === 'year' ? y : by === 'quarter' ? `Q${q} ${y}` : C.monthLabel(m, true), idx: [], m: by === 'month' ? m : '' });
-      G[G.length - 1].idx.push(i);
-    });
+    const G = B.columnGroups(M, by).map(g => Object.assign(g, { m: by === 'month' ? M[g.idx[0]] : '' }));
     const agg = vals => G.map(g => C.round2(g.idx.reduce((a, i) => a + vals[i], 0)));
     const head = `<thead><tr><th class="sticky">Line</th>${G.map(g => `<th class="num" ${g.idx.length > 1 ? `title="${C.monthLabel(M[g.idx[0]], true)} to ${C.monthLabel(M[g.idx[g.idx.length - 1]], true)}"` : ''}>${g.label}</th>`).join('')}<th class="num">Total</th><th class="num">% of income</th>${PR ? `<th class="num" title="${C.monthLabel(PR.from, true)} to ${C.monthLabel(PR.to, true)}">Prior ${PR.months.length === 12 ? 'year' : 'period'}${PR.partial ? '*' : ''}</th><th class="num">Change</th>` : ''}${hasBudget ? '<th class="num">Budget</th><th class="num">Difference</th>' : ''}</tr></thead>`;
     const inc = T.income || 0;
@@ -713,21 +707,21 @@
     $('#btnBudgetClear').onclick = () => { state.budgets = {}; save(); renderPL(); renderBudgets(); };
     $('#btnExportXL').onclick = () => {
       if (!report) return;
-      const plRows = C.rowsToCells(B.reportToRows(report));
+      const plRows = C.rowsToCells(B.reportToRows(report, state.settings.plCols));
       const bold = new Set(); plRows.forEach((r, i) => { const l = String(r[0] && r[0].v != null ? r[0].v : r[0] || ''); if (/^(Total|Gross profit|Operating income|Net |Ending|Income$|Cost of sales$|Operating expenses$|Cash flow$|Investing$|Financing$|Other income)/.test(l)) bold.add(i); });
       const inRange = txns.filter(t => { const k = C.monthKey(t.date); return k >= report.from && k <= report.to && selectedAccounts().has(t.account); });
       const tx = [['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group', 'Note']].concat(inRange.map(t => [t.date, t.desc, t.memo, t.account, { v: t.amount, money: true }, t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '', noteOf(t)]));
       const sc = B.scheduleC(report);
       const scRows = [['Schedule C line', 'Name', 'Amount', 'From categories']].concat(sc.lines.map(l => [l.no, l.name, { v: l.amount, money: true }, l.cats.join(', ')]));
       const bytes = C.toXLSX([
-        { name: 'Profit and loss', rows: plRows, boldRows: bold, widths: [34].concat(report.months.map(() => 12), [14]) },
+        { name: 'Profit and loss', rows: plRows, boldRows: bold, widths: [34].concat(plRows[0].slice(1).map(() => 12)) },
         { name: 'Transactions', rows: tx, widths: [11, 40, 24, 20, 12, 26, 20, 40] },
         { name: 'Schedule C lines', rows: scRows, widths: [8, 40, 14, 60] },
         { name: 'Top payees', rows: [['Payee', 'Usual category', 'Payments', 'Total', 'Share of costs']].concat(payees.map(p => [titleCase(p.name), p.category, p.count, { v: p.total, money: true }, C.round2(p.share * 100) + '%'])), widths: [30, 26, 10, 14, 14] }
       ]);
       C.download(`bookkeeping-report-${report.from}-to-${report.to}.xlsx`, new Blob([bytes], { type: C.XLSX_TYPE }));
     };
-    $('#btnExportPL').onclick = () => { if (report) C.download(`profit-and-loss-${report.from}-to-${report.to}.csv`, C.toCSV(B.reportToRows(report)), 'text/csv'); };
+    $('#btnExportPL').onclick = () => { if (report) C.download(`profit-and-loss-${report.from}-to-${report.to}.csv`, C.toCSV(B.reportToRows(report, state.settings.plCols)), 'text/csv'); };
     $('#plCols').onchange = () => { state.settings.plCols = $('#plCols').value; renderPL(); save(); };
     $('#pFrom').onchange = () => { state.settings.from = $('#pFrom').value; if (state.settings.to && state.settings.to < state.settings.from) state.settings.to = state.settings.from; computeReport(); renderReports(); save(); };
     $('#pTo').onchange = () => { state.settings.to = $('#pTo').value; if (state.settings.from && state.settings.from > state.settings.to) state.settings.from = state.settings.to; computeReport(); renderReports(); save(); };

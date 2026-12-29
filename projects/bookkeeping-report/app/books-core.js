@@ -750,10 +750,23 @@
   }
 
   /** P&L as CSV rows (months as columns). */
-  function reportToRows(rep) {
-    const head = ['Line', ...rep.months.map(m => C.monthLabel(m, true)), 'Total'];
+  /** Column groups for a report: each month, or months added up by quarter or year. */
+  function columnGroups(months, by) {
+    const G = [];
+    months.forEach((m, i) => {
+      const y = m.slice(0, 4), q = Math.ceil(+m.slice(5, 7) / 3);
+      const key = by === 'year' ? y : by === 'quarter' ? y + '-Q' + q : m;
+      if (!G.length || G[G.length - 1].key !== key) G.push({ key, label: by === 'year' ? y : by === 'quarter' ? `Q${q} ${y}` : C.monthLabel(m, true), idx: [] });
+      G[G.length - 1].idx.push(i);
+    });
+    return G;
+  }
+  function reportToRows(rep, by) {
+    const G = columnGroups(rep.months, by || 'month');
+    const agg = vals => G.map(g => g.idx.reduce((a, i) => a + vals[i], 0));
+    const head = ['Line', ...G.map(g => g.label), 'Total'];
     const rows = [head];
-    const line = (label, vals, total) => rows.push([label, ...vals.map(v => v.toFixed(2)), (total != null ? total : vals.reduce((s, x) => s + x, 0)).toFixed(2)]);
+    const line = (label, vals, total) => rows.push([label, ...agg(vals).map(v => C.round2(v).toFixed(2)), (total != null ? total : vals.reduce((s, x) => s + x, 0)).toFixed(2)]);
     const sec = (title, list, flip) => { rows.push([title]); for (const r of list) line('  ' + r.name, flip ? r.values.map(v => -v) : r.values, flip ? -r.total : r.total); };
     const S = rep.sections, L = rep.lines;
     sec('Income', S.income.concat(S.uncatIn)); line('Total income', L.totalIncome);
@@ -770,7 +783,7 @@
     sec('Financing', S.financing); line('Net financing', L.financingNet);
     if (S.transfers.length) line('Transfers not paired in imported accounts', L.transferNet);
     line('Net change in cash', L.netCash);
-    rows.push(['Ending balance', ...L.ending.map(v => v.toFixed(2)), rep.ending.toFixed(2)]);
+    rows.push(['Ending balance', ...G.map(g => L.ending[g.idx[g.idx.length - 1]].toFixed(2)), rep.ending.toFixed(2)]);
     return rows;
   }
 
@@ -778,6 +791,6 @@
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
     detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
     ruleMatches, categorize, categoryFromHint, suggestRuleText, balanceCheck, applySplits, uncategorizedGroups, topPayees,
-    buildReport, priorReport, reportToRows, runChecks, scheduleC, SCHEDULE_C
+    buildReport, priorReport, reportToRows, columnGroups, runChecks, scheduleC, SCHEDULE_C
   };
 });

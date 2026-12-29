@@ -368,3 +368,20 @@ test('fuzz: xlsx reader and balance check reject junk without hanging', async ()
     if (b) assert.ok(Array.isArray(b.breaks) && b.days >= 1);
   }
 });
+
+test('profit and loss rows by quarter and year add up to the monthly ones', () => {
+  const S = require('../app/samples.js');
+  const s = S.build(2026);
+  let all = [];
+  for (const f of s.files) { const rows = C.parseCSV(f.text); const m = B.detectMapping(rows, f.name); all = B.mergeTxns(all, B.normalize(rows, m, { account: f.account || f.name }).txns).txns; }
+  B.categorize(all, B.defaultRules(), B.DEFAULT_CATEGORIES);
+  const rep = B.buildReport(all, B.DEFAULT_CATEGORIES, { opening: 24000 });
+  const mon = B.reportToRows(rep), q = B.reportToRows(rep, 'quarter'), y = B.reportToRows(rep, 'year');
+  assert.equal(q[0].length, 6); assert.equal(y[0].length, 3);
+  const net = rows => rows.find(r => r[0] === 'Net income');
+  assert.equal(net(q)[5], net(mon)[13]); assert.equal(net(y)[2], net(mon)[13]);
+  const qsum = net(q).slice(1, 5).reduce((a, v) => a + +v, 0);
+  assert.ok(Math.abs(qsum - +net(mon)[13]) < 0.02);
+  const endQ = q.find(r => r[0] === 'Ending balance'), endM = mon.find(r => r[0] === 'Ending balance');
+  assert.equal(endQ[4], endM[12]);
+});
