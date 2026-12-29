@@ -334,7 +334,7 @@ function renderWhatIf(orders, settings, base) {
 }
 $('#whatIf').addEventListener('input', () => renderSoon());
 function renderFiles() {
-  $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.statement ? `statement: ${int(f.statement.labels)} labels, ${int(f.statement.extra.filter(e => e.kind !== 'labels').length)} ad and plan charges` : f.extras ? int(f.extras.size) + ' orders (refunds and fees)' : int(f.orders.length) + ' orders'}${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
+  $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.statement ? `${int(f.statement.labels)} labels, ${int(f.statement.extra.filter(e => e.kind !== 'labels').length)} ad and plan charges` : f.extras ? int(f.extras.size) + ' orders (refunds and fees)' : int(f.orders.length) + ' orders'}${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
 }
 $('#fileList').addEventListener('click', e => {
   const i = e.target.dataset.rm; if (i == null) return;
@@ -363,7 +363,7 @@ function renderKpis(r, prev) {
   const delta = (cur, old, label) => {
     if (!prev || !old) return '';
     const ch = (cur - old) / Math.abs(old);
-    return `<div class="delta ${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch * 100).toFixed(0)}% vs the ${state.range.mode} days before</div>`;
+    return `<div class="delta ${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch * 100).toFixed(0)}% vs prior ${state.range.mode} days</div>`;
   };
   const shopCosts = (t.fixed || 0) + (t.extra || 0);
   const fixedNote = shopCosts ? `${m0(t.profitAfterFixed)} after ${m0(shopCosts)} of ${t.extra ? 'ads and other shop costs' : 'fixed costs'}` : 'before fixed costs';
