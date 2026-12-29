@@ -12,8 +12,8 @@
     const Y = m => `${year}-${C.pad(m)}`;
     const D = (m, d) => `${Y(m)}-${C.pad(d)}`;
     const properties = [
-      { id: 'p1', name: 'Maple Street Duplex', units: [{ id: 'u1', name: 'Unit A', rent: 2150 }, { id: 'u2', name: 'Unit B', rent: 2195 }] },
-      { id: 'p2', name: 'Oak Court Fourplex', units: [{ id: 'u3', name: '#1', rent: 1695 }, { id: 'u4', name: '#2', rent: 1725 }, { id: 'u5', name: '#3', rent: 1650 }, { id: 'u6', name: '#4', rent: 1750 }] }
+      { id: 'p1', name: 'Maple Street Duplex', value: 780000, invested: 205000, units: [{ id: 'u1', name: 'Unit A', rent: 2150 }, { id: 'u2', name: 'Unit B', rent: 2195 }] },
+      { id: 'p2', name: 'Oak Court Fourplex', value: 1050000, invested: 290000, units: [{ id: 'u3', name: '#1', rent: 1695 }, { id: 'u4', name: '#2', rent: 1725 }, { id: 'u5', name: '#3', rent: 1650 }, { id: 'u6', name: '#4', rent: 1750 }] }
     ];
     const leases = [
       { id: 'l1', unitId: 'u1', tenant: 'Okafor', start: `${year - 1}-09-01`, end: `${year + 1}-08-31`, rent: 2150, deposit: 2150, dueDay: 1 },

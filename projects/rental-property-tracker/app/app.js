@@ -107,8 +107,13 @@
       return `<tr><td class="sticky">${esc(p.name)}</td><td class="num">${p.unitCount}</td><td class="num">${m0(p.T.income)}</td><td class="num">${m0(p.T.expense - p.T.interest)}</td><td class="num b">${m0(p.T.noi)}</td><td class="num">${m0(p.T.interest + p.T.principal + p.T.escrow - p.T.escrowPaid)}</td><td class="num">${m0(p.T.capital)}</td><td class="num b ${p.T.cashFlow < 0 ? 'neg' : ''}">${m0(p.T.cashFlow)}</td><td class="num">${C.fmtPct(occ)}</td></tr>`;
     });
     const T2 = rep.T;
-    if (rep.props.length > 1) rows.push(`<tr class="grand"><td class="sticky">All properties</td><td class="num">${rep.units.length}</td><td class="num">${m0(T2.income)}</td><td class="num">${m0(T2.expense - T2.interest)}</td><td class="num">${m0(T2.noi)}</td><td class="num">${m0(T2.debtService + T2.escrow - T2.escrowPaid)}</td><td class="num">${m0(T2.capital)}</td><td class="num">${m0(T2.cashFlow)}</td><td class="num">${C.fmtPct(T2.occupancy)}</td></tr>`);
-    $('#propTable').innerHTML = `<thead><tr><th class="sticky">Property</th><th class="num">Units</th><th class="num">Income</th><th class="num">Operating exp.</th><th class="num">NOI</th><th class="num">Mortgage</th><th class="num">Improvements</th><th class="num">Cash flow</th><th class="num">Occupancy</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+    const showInv = rep.props.some(p => +(prop(p.id) || {}).value > 0 || +(prop(p.id) || {}).invested > 0);
+    if (showInv) rep.props.forEach((p, i) => {
+      const P = prop(p.id), cap = +P.value > 0 ? C.fmtPct(p.T.noi / P.value) : '–', coc = +P.invested > 0 ? C.fmtPct(p.T.cashFlow / P.invested) : '–';
+      rows[i] = rows[i].replace('</tr>', `<td class="num">${cap}</td><td class="num">${coc}</td></tr>`);
+    });
+    if (rep.props.length > 1) rows.push(`<tr class="grand"><td class="sticky">All properties</td><td class="num">${rep.units.length}</td><td class="num">${m0(T2.income)}</td><td class="num">${m0(T2.expense - T2.interest)}</td><td class="num">${m0(T2.noi)}</td><td class="num">${m0(T2.debtService + T2.escrow - T2.escrowPaid)}</td><td class="num">${m0(T2.capital)}</td><td class="num">${m0(T2.cashFlow)}</td><td class="num">${C.fmtPct(T2.occupancy)}</td>${showInv ? (() => { const ps = rep.props.map(p => prop(p.id)); const V = ps.reduce((a, P) => a + (+P.value || 0), 0), I = ps.reduce((a, P) => a + (+P.invested || 0), 0); const allV = ps.every(P => +P.value > 0), allI = ps.every(P => +P.invested > 0); return `<td class="num">${allV ? C.fmtPct(T2.noi / V) : '–'}</td><td class="num">${allI ? C.fmtPct(T2.cashFlow / I) : '–'}</td>`; })() : ''}</tr>`);
+    $('#propTable').innerHTML = `<thead><tr><th class="sticky">Property</th><th class="num">Units</th><th class="num">Income</th><th class="num">Operating exp.</th><th class="num">NOI</th><th class="num">Mortgage</th><th class="num">Improvements</th><th class="num">Cash flow</th><th class="num">Occupancy</th>${showInv ? '<th class="num" title="NOI divided by the property value you entered">Cap rate</th><th class="num" title="Cash flow divided by the cash you put in">Cash-on-cash</th>' : ''}</tr></thead><tbody>${rows.join('')}</tbody>`;
   }
 
   /* ---------------- rent roll ---------------- */
@@ -339,7 +344,7 @@
     $('#leaseProblems').innerHTML = probs.map(p => `<li class="warn">${esc(p)}</li>`).join('');
     $('#propList').innerHTML = data.properties.length ? data.properties.map(p => `
       <div class="card prop-card">
-        <div class="file-head"><h3>${esc(p.name)}</h3><div><button class="btn small" type="button" data-rename="${p.id}">Rename</button> <button class="btn small danger" type="button" data-delprop="${p.id}">Delete</button></div></div>
+        <div class="file-head"><h3>${esc(p.name)}${p.value ? ` <span class="muted small">value ${m0(p.value)}</span>` : ''}</h3><div><button class="btn small" type="button" data-rename="${p.id}">Edit</button> <button class="btn small danger" type="button" data-delprop="${p.id}">Delete</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>Unit</th><th class="num">Market rent</th><th>Leases</th><th></th></tr></thead><tbody>
         ${p.units.map(u => `<tr><td><button type="button" class="link-btn plain b" data-unit="${u.id}">${esc(u.name)}</button></td><td class="num">${m0(u.rent)}</td><td>${data.leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? -1 : 1).map(l => `<div class="lease"><span>${esc(l.tenant || 'Tenant')}</span> <span class="muted small">${l.start} → ${l.end || 'open-ended'} · ${m0(l.rent)}/mo${l.deposit ? ' · deposit ' + m0(l.deposit) : ''}</span> <button class="btn small" type="button" data-editlease="${l.id}">Edit</button> <button class="btn small danger" type="button" data-dellease="${l.id}" aria-label="Delete lease">×</button></div>`).join('') || '<span class="muted small">No lease (vacant)</span>'}
           <div><button class="btn small" type="button" data-addlease="${u.id}">Add lease</button></div></td>
@@ -348,7 +353,17 @@
         <p><button class="btn small" type="button" data-addunit="${p.id}">Add unit</button></p>
       </div>`).join('') : '<p class="empty">No properties yet. Add one, or press <strong>Try sample data</strong>.</p>';
     const pl = $('#propList');
-    pl.querySelectorAll('[data-rename]').forEach(b => b.onclick = () => { const p = prop(b.dataset.rename); dialog('Rename property', [{ id: 'name', label: 'Name', value: p.name }]).then(v => { if (v && v.name.trim()) { p.name = v.name.trim(); rebuild(); } }); });
+    pl.querySelectorAll('[data-rename]').forEach(b => b.onclick = () => {
+      const p = prop(b.dataset.rename);
+      dialog('Edit property', [
+        { id: 'name', label: 'Name or address', value: p.name },
+        { id: 'value', label: 'Property value (optional, for cap rate)', type: 'number', value: p.value || '' },
+        { id: 'invested', label: 'Cash you put in: down payment, closing costs, upfront repairs (optional, for cash-on-cash return)', type: 'number', value: p.invested || '' }
+      ], 'Value and cash invested stay in this browser like everything else and are only used for the two ratios on the dashboard.').then(v => {
+        if (!v || !v.name.trim()) return;
+        p.name = v.name.trim(); p.value = Math.abs(+v.value) || 0; p.invested = Math.abs(+v.invested) || 0; rebuild();
+      });
+    });
     pl.querySelectorAll('[data-delprop]').forEach(b => b.onclick = () => {
       const p = prop(b.dataset.delprop); const n = data.txns.filter(t => t.propId === p.id).length;
       if (!confirm(`Delete ${p.name}, its units, leases and ${n} entries?`)) return;
@@ -567,7 +582,7 @@
         if (!Array.isArray(d.properties) || !Array.isArray(d.txns) || !Array.isArray(d.leases)) throw new Error('bad');
         const okTx = t => t && C.parseDate(t.date) && R.CAT.has(t.cat) && isFinite(+t.amount);
         const clean = {
-          properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
+          properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), value: Math.abs(+p.value) || 0, invested: Math.abs(+p.invested) || 0, units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
           leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: +l.rent || 0, deposit: +l.deposit || 0, dueDay: +l.dueDay || 1 })),
           txns: d.txns.filter(okTx).map(t => ({ id: String(t.id || C.uid()), date: C.parseDate(t.date), propId: String(t.propId), unitId: t.unitId ? String(t.unitId) : '', cat: t.cat, amount: Math.abs(+t.amount), memo: String(t.memo || '').slice(0, 200), ...(t.fromEscrow ? { fromEscrow: true } : {}) })),
           settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent' })
