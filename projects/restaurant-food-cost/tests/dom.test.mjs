@@ -243,13 +243,27 @@ test('recipes export as CSV', async () => {
   assert.match(app.downloads.at(-1), /^recipes-.*\.csv$/);
 });
 
+test('client quote adds charges and prints prices only', async () => {
+  await tab('catering');
+  button(b => b.dataset.act === 'ev-x-add').click(); await sleep();
+  const l = view.querySelector('[data-exi="label"]'); l.value = 'Delivery'; l.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+  const a = view.querySelector('[data-exi="amount"]'); a.value = '45'; a.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+  const svc = view.querySelector('[data-ev="servicePct"]'); svc.value = '20'; svc.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+  assert.match(view.textContent, /\+ charges \$45/);
+  assert.match(view.textContent, /\+ service/);
+  button(b => b.dataset.act === 'ev-quote').click(); await sleep();
+  const sheet = w.document.querySelector('#print-area').textContent;
+  assert.match(sheet, /Delivery/); assert.match(sheet, /Service charge \(20% of food\)/);
+  assert.ok(!/cost/i.test(sheet), 'no costs on the client quote');
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
   st.ingredients[0].name = evil; st.ingredients[0].supplier = evil; st.recipes[0].name = evil;
   st.ingredients[0].quotes = [{ id: 'q"x', supplier: evil, packQty: 1, packUnit: 'lb', packPrice: 1 }];
   st.waste = [{ id: 'w"1', date: '2026-01-01', type: 'ing', ref: st.ingredients[0].id, qty: 1, unit: 'lb', reason: evil, note: evil }];
-  st.events = [{ id: 'e"1', name: evil, guests: 3, items: [{ ref: st.recipes.find(r => r.kind === 'menu').id, perGuest: 1 }] }];
+  st.events = [{ id: 'e"1', name: evil, guests: 3, extras: [{ label: evil, amount: 5 }], items: [{ ref: st.recipes.find(r => r.kind === 'menu').id, perGuest: 1 }] }];
   pickFile('evil.json', JSON.stringify(st));
   await tab('data');
   button(b => b.dataset.act === 'restore').click(); await sleep(80);

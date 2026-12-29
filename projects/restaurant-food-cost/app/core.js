@@ -410,7 +410,7 @@ export function normalizeState(s) {
     recipes: Array.isArray(s.recipes) ? s.recipes : [],
     counts: Array.isArray(s.counts) ? s.counts : [],
     waste: Array.isArray(s.waste) ? s.waste.filter(w => w && w.id) : [],
-    events: Array.isArray(s.events) ? s.events.filter(e => e && e.id).map(e => ({ ...e, items: Array.isArray(e.items) ? e.items : [] })) : [],
+    events: Array.isArray(s.events) ? s.events.filter(e => e && e.id).map(e => ({ ...e, items: Array.isArray(e.items) ? e.items : [], extras: Array.isArray(e.extras) ? e.extras.filter(x => x && typeof x === 'object') : [] })) : [],
     onHand: s.onHand && typeof s.onHand === 'object' && !Array.isArray(s.onHand) ? s.onHand : {},
   };
   for (const i of st.ingredients) {
@@ -793,5 +793,11 @@ export function eventQuote(state, ev) {
   const portionsById = new Map(rows.map(r => [r.recipe.id, (num(r.recipe.yieldQty) > 0 ? num(r.recipe.yieldQty) : 1) * r.portions]));
   const temp = { ...state, recipes: state.recipes.map(r => r.kind === 'prep' ? r : { ...r, sold: portionsById.get(r.id) || 0 }) };
   const usage = rows.length ? ingredientUsage(temp) : { rows: [], total: 0, problems: [] };
-  return { rows, guests, total, perGuest, target, pricePerGuest, revenue: pricePerGuest * guests, shopping: usage.rows, problems: [...errors, ...usage.problems] };
+  // What the client pays: food at the price per guest, flat charges (staff, rentals, delivery) and a service charge on the food.
+  const revenue = pricePerGuest * guests;
+  const extras = (ev.extras || []).map(x => ({ label: String(x.label || '').trim() || 'Other charge', amount: Math.max(0, num(x.amount)) })).filter(x => x.amount > 0);
+  const extrasTotal = extras.reduce((t, x) => t + x.amount, 0);
+  const servicePct = Math.max(0, num(ev.servicePct)) / 100;
+  const service = revenue * servicePct;
+  return { rows, guests, total, perGuest, target, pricePerGuest, revenue, extras, extrasTotal, servicePct, service, clientTotal: revenue + extrasTotal + service, shopping: usage.rows, problems: [...errors, ...usage.problems] };
 }

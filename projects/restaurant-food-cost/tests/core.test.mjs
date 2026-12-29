@@ -423,3 +423,14 @@ test('recipes export and import back to the same recipes', async () => {
     assert.ok(Math.abs(a.total - b.total) < 1e-6, r.name);
   }
 });
+
+test('event quote adds flat charges and a service charge on food', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const ev = { ...st.events[0], extras: [{ label: 'Delivery', amount: 40 }, { label: '', amount: 0 }], servicePct: 18 };
+  const q = C.eventQuote(st, ev);
+  assert.equal(q.extras.length, 1);
+  assert.equal(q.extrasTotal, 40);
+  assert.ok(Math.abs(q.service - q.revenue * 0.18) < 1e-9);
+  assert.ok(Math.abs(q.clientTotal - (q.revenue + 40 + q.service)) < 1e-9);
+});

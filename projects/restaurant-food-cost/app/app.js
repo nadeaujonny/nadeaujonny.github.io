@@ -782,12 +782,27 @@ function renderCatering() {
     <div class="card kpi"><div class="label">Price per guest</div><div class="value">${money(q.pricePerGuest)}</div><div class="sub">at ${pct(q.target)} food cost</div></div>
     <div class="card kpi"><div class="label">Food sales</div><div class="value">${money(q.revenue, 0)}</div><div class="sub">${money(q.revenue - q.total, 0)} over food cost</div></div>
   </div>
-  <p class="muted small">The price covers food at your target percentage. Add staff, rentals, delivery and service charges on top.</p>
+  <div class="panel" style="margin-top:14px"><div class="row"><h3 style="margin:0">Client quote</h3><span class="spacer"></span><button class="btn sm" data-act="ev-quote">Print client quote</button></div>
+    <p class="muted small">The price per guest covers food at your target. Add flat charges and a service charge here; the printed quote shows prices only, never your costs.</p>
+    ${(ev.extras || []).map((x, k) => `<div class="row" style="margin:6px 0"><input type="text" data-exi="label" data-n="${k}" data-k="exi-l-${k}" value="${esc(x.label || '')}" placeholder="Staff, rentals, delivery" aria-label="Charge" style="flex:1;min-width:140px"><input type="number" min="0" step="0.01" data-exi="amount" data-n="${k}" data-k="exi-a-${k}" value="${n2(x.amount)}" aria-label="Amount" style="width:110px"><button class="btn sm" data-ex-rm="${k}" aria-label="Remove charge">✕</button></div>`).join('')}
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-act="ev-x-add">+ Charge</button><label class="small">Service charge % on food <input type="number" min="0" max="50" step="any" data-ev="servicePct" data-k="ev-svc" value="${n2(ev.servicePct)}" style="width:70px"></label><span class="spacer"></span><b>Client total ${money(q.clientTotal)}</b></div></div>
+  <p class="muted small">Food sales ${money(q.revenue, 0)}${q.extrasTotal ? ` + charges ${money(q.extrasTotal, 0)}` : ''}${q.service ? ` + service ${money(q.service, 0)}` : ''}. Food cost is ${q.clientTotal > 0 ? pct(q.total / q.clientTotal) : '–'} of the client total.</p>
   ${q.problems.length ? `<div class="notice small">Some lines can't be costed: ${q.problems.slice(0, 3).map(esc).join('; ')}</div>` : ''}
   ${q.shopping.length ? `<div class="row" style="margin-top:16px"><h3 style="margin:0">Shopping list</h3><span class="spacer"></span><button class="btn sm" data-act="ev-print">Print prep and shopping list</button></div>
   <div class="table-wrap" style="margin-top:8px"><table class="small"><thead><tr><th>Ingredient</th><th class="hide-sm">Supplier</th><th class="num">To buy</th><th class="num">Packs</th><th class="num" title="What the food used costs, not the full packs">Food cost</th></tr></thead><tbody>
     ${q.shopping.slice().sort((a, b) => (a.ing.supplier || '').localeCompare(b.ing.supplier || '') || a.ing.name.localeCompare(b.ing.name)).map(r => `<tr><td>${esc(r.ing.name)}</td><td class="hide-sm">${esc(r.ing.supplier || '')}</td><td class="num">${amt(r)}</td><td class="num">${r.packs != null ? `${Math.ceil(r.packs - 1e-9)} <span class="muted">× ${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit].label)}</span>` : '–'}</td><td class="num">${money(r.cost, 0)}</td></tr>`).join('')}</tbody></table></div>
   <p class="muted small">Amounts include trim and cooking loss. Packs are rounded up; check what you already have on the shelf.</p>` : ''}`;
+}
+function printQuote() {
+  const ev = curEvent(); if (!ev) return;
+  const q = C.eventQuote(state, ev);
+  printHTML(`<div class="sheet"><h1>Quote</h1><p><b>${esc(ev.name || 'Event')}</b><br>${ev.date ? esc(ev.date) + ' · ' : ''}${q.guests} guests</p>
+    <table><thead><tr><th>Item</th><th class="num">Amount</th></tr></thead><tbody>
+      <tr><td>Food: ${q.rows.map(r => esc(r.recipe.name)).join(', ') || 'menu to be set'}<br><span class="muted">${q.guests} guests × ${money(q.pricePerGuest)}</span></td><td class="num">${money(q.revenue)}</td></tr>
+      ${q.extras.map(x => `<tr><td>${esc(x.label)}</td><td class="num">${money(x.amount)}</td></tr>`).join('')}
+      ${q.service ? `<tr><td>Service charge (${n2(q.servicePct * 100)}% of food)</td><td class="num">${money(q.service)}</td></tr>` : ''}
+    </tbody><tfoot><tr><th>Total</th><th class="num">${money(q.clientTotal)}</th></tr></tfoot></table>
+    <p class="muted">Prices before any sales tax.</p></div>`);
 }
 function printEvent() {
   const ev = curEvent(); if (!ev) return;
@@ -1070,6 +1085,7 @@ view.addEventListener('click', (e) => {
     Object.assign(i, C.switchToQuote(i, t.dataset.switchQ, today()));
     commit(); toast(`${i.name} now from ${i.supplier || 'the new supplier'}. Undo to go back.`); return;
   }
+  if (t.dataset.exRm != null) { const c0 = curEvent(); if (c0) { c0.extras = c0.extras || []; c0.extras.splice(+t.dataset.exRm, 1); commit(); } return; }
   if (t.dataset.evRm != null) { const c0 = curEvent(); if (c0) { c0.items.splice(+t.dataset.evRm, 1); commit(); } return; }
   if (t.dataset.delWaste) { state.waste = (state.waste || []).filter(w => w.id !== t.dataset.delWaste); commit(); toast('Entry deleted. Undo brings it back.'); return; }
   if (t.dataset.delCount) { state.counts = (state.counts || []).filter(c => c.id !== t.dataset.delCount); commit(); return; }
@@ -1118,6 +1134,8 @@ view.addEventListener('click', (e) => {
     case 'ev-new': { const e = { id: uid('ev'), name: 'New event', date: '', guests: 25, targetPct: state.settings.targetPct || 30, items: [] }; state.events = [...(state.events || []), e]; ui.eventId = e.id; commit(); break; }
     case 'ev-copy': { const c0 = curEvent(); if (!c0) break; const e = { ...JSON.parse(JSON.stringify(c0)), id: uid('ev'), name: (c0.name || 'Event') + ' (copy)' }; state.events.push(e); ui.eventId = e.id; commit(); break; }
     case 'ev-del': { const c0 = curEvent(); if (!c0) break; state.events = state.events.filter(e => e.id !== c0.id); ui.eventId = null; commit(); toast('Event deleted. Undo brings it back.'); break; }
+    case 'ev-x-add': { const c0 = curEvent(); if (!c0) break; c0.extras = c0.extras || []; c0.extras.push({ label: '', amount: 0 }); commit(); setTimeout(() => view.querySelector(`[data-k="exi-l-${c0.extras.length - 1}"]`)?.focus(), 0); break; }
+    case 'ev-quote': printQuote(); break;
     case 'ev-add': { const c0 = curEvent(); if (!c0) break; const used = new Set(c0.items.map(i => i.ref)); const d = state.recipes.find(r => r.kind === 'menu' && !used.has(r.id)) || state.recipes.find(r => r.kind === 'menu'); if (!d) { toast('Add a dish to the menu first'); break; } c0.items.push({ ref: d.id, perGuest: 1 }); commit(); break; }
     case 'ev-print': printEvent(); break;
     case 'apply-suggested': {
@@ -1189,7 +1207,8 @@ view.addEventListener('change', (e) => {
   const t = e.target;
   const numv = () => { const v = C.parseNumber(t.value); return Number.isNaN(v) ? 0 : v; };
   if (t.dataset.act === 'ev-pick') { ui.eventId = t.value; render(); return; }
-  if (t.dataset.ev) { const c0 = curEvent(); if (!c0) return; c0[t.dataset.ev] = ['guests', 'targetPct'].includes(t.dataset.ev) ? Math.max(0, numv()) : t.value; save(); later(render); return; }
+  if (t.dataset.ev) { const c0 = curEvent(); if (!c0) return; c0[t.dataset.ev] = ['guests', 'targetPct', 'servicePct'].includes(t.dataset.ev) ? Math.max(0, numv()) : t.value; save(); later(render); return; }
+  if (t.dataset.exi) { const c0 = curEvent(); const x = c0?.extras?.[+t.dataset.n]; if (!x) return; x[t.dataset.exi] = t.dataset.exi === 'amount' ? Math.max(0, numv()) : t.value; save(); later(render); return; }
   if (t.dataset.evi) { const c0 = curEvent(); const it = c0?.items[+t.dataset.n]; if (!it) return; it[t.dataset.evi] = t.dataset.evi === 'perGuest' ? Math.max(0, numv()) : t.value; save(); later(render); return; }
   if (t.matches('[data-waste-ref]')) { const u = t.selectedOptions[0]?.dataset.unit; const sel = t.form?.querySelector('[name="unit"]'); if (u && sel) sel.value = u; return; }
   if (t.dataset.act === 'menu-cat') { ui.menuCat = t.value; render(); return; }
