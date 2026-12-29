@@ -285,6 +285,15 @@ test('time list shows an hours-by-day heat map', async () => {
   assert.ok(svg.querySelectorAll('rect').length > 150);
 });
 
+test('time list can be searched by note, project or client', async () => {
+  await tab('time');
+  const box = view.querySelector('[data-act="tsearch"]');
+  box.value = 'molarity'; box.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(30);
+  const rows = [...view.querySelectorAll('tbody tr')];
+  assert.ok(rows.length > 0 && rows.every(tr => /molarity/i.test(tr.textContent)));
+  const b2 = view.querySelector('[data-act="tsearch"]'); b2.value = ''; b2.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(30);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

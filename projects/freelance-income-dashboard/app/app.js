@@ -118,14 +118,16 @@ function go(tab) {
 }
 function fromHash() { const t = location.hash.slice(1); if (TABS.includes(t)) ui.tab = t; }
 window.addEventListener('hashchange', () => { fromHash(); render(); });
+view.addEventListener('input', (e) => { if (e.target.dataset.act === 'tsearch') { ui.timeSearch = e.target.value; render(); } });
 const later = (f) => setTimeout(f, 0);
 
 function render() {
   const a = document.activeElement;
   const key = a && a.dataset ? a.dataset.k : null;
+  const caret = a && typeof a.selectionStart === 'number' && /^(text|search)$/.test(a.type) ? a.selectionStart : null;
   document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.tab === ui.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
   view.innerHTML = { dashboard: renderDashboard, time: renderTime, invoices: renderInvoices, payments: renderPayments, expenses: renderExpenses, clients: renderClients, taxes: renderTaxes, data: renderData }[ui.tab]();
-  if (key) view.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+  if (key) { const el = view.querySelector(`[data-k="${CSS.escape(key)}"]`); el?.focus({ preventScroll: true }); if (el && caret != null && el.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch {} }
 }
 
 function periodSelect() {
@@ -294,13 +296,14 @@ function weekChart() {
 // ---------- Time ----------
 function renderTime() {
   const r = range();
-  const list = state.time.filter(e => C.inRange(e.date, r) && (!ui.clientFilter || e.clientId === ui.clientFilter)).sort((a, b) => b.date.localeCompare(a.date));
+  const tq = (ui.timeSearch || '').trim().toLowerCase();
+  const list = state.time.filter(e => C.inRange(e.date, r) && (!ui.clientFilter || e.clientId === ui.clientFilter) && (!tq || [e.note, e.project, clientName(e.clientId)].some(x => String(x || '').toLowerCase().includes(tq)))).sort((a, b) => b.date.localeCompare(a.date));
   const total = list.reduce((a, e) => a + (+e.hours || 0), 0);
   const value = list.reduce((a, e) => a + C.entryValue(e, state.clients), 0);
   const inv = new Map(state.invoices.map(i => [i.id, i]));
   const last = state.time.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
   return `
-  <div class="row"><h2>Time</h2><span class="spacer"></span>${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
+  <div class="row"><h2>Time</h2><span class="spacer"></span><input type="search" data-act="tsearch" data-k="tsearch" value="${esc(ui.timeSearch || '')}" placeholder="Search notes, projects" aria-label="Search time entries" style="width:170px">${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
     <button class="btn" data-act="import-time">Import CSV</button><button class="btn" data-act="paste-time" title="Paste rows copied from a spreadsheet">Paste</button></div>
   ${timerPanel()}
   <form class="panel quick" data-form="time" autocomplete="off">
