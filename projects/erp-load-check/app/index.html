@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP Load Check: map, clean and reconcile legacy data</title>
+<meta name="description" content="Browser tool for ERP data migrations. Map legacy CSV exports to load templates, clean values, find bad rows and duplicate vendors, and export load files that reconcile to the old system.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f6b5c'/%3E%3Cpath d='M8 21h9M8 16h14M8 11h6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true">E</div><div><h1>ERP Load Check</h1><small>Legacy data in, clean load files out</small></div></div>
+  <div class="privacy" title="Files are read in this browser. Nothing is sent to a server.">Files stay on this computer</div>
+  <a class="btn sm" href="../">About this tool</a>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" data-tab="summary">Summary</button>
+  <button role="tab" data-tab="map">Files and mapping</button>
+  <button role="tab" data-tab="codes">Codes</button>
+  <button role="tab" data-tab="dupes">Duplicate vendors</button>
+  <button role="tab" data-tab="errors">Held rows</button>
+  <button role="tab" data-tab="clean">What was cleaned</button>
+  <button role="tab" data-tab="export">Reconcile and export</button>
+</div></nav>
+<main class="wrap" id="view" tabindex="-1"><noscript>ERP Load Check needs JavaScript turned on.</noscript></main>
+<footer class="foot wrap">The sample data is made up, with defects planted on purpose. Built by Jonathan Nadeau.</footer>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

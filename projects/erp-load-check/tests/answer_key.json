@@ -1,0 +1,202 @@
+{
+ "errors": [
+  {
+   "file": "vendors",
+   "row": 15,
+   "field": "terms",
+   "kind": "Unknown code"
+  },
+  {
+   "file": "vendors",
+   "row": 42,
+   "field": "terms",
+   "kind": "Unknown code"
+  },
+  {
+   "file": "vendors",
+   "row": 8,
+   "field": "email",
+   "kind": "Bad value"
+  },
+  {
+   "file": "vendors",
+   "row": 30,
+   "field": "name",
+   "kind": "Too long"
+  },
+  {
+   "file": "vendors",
+   "row": 51,
+   "field": "zip",
+   "kind": "Bad value"
+  },
+  {
+   "file": "items",
+   "row": 120,
+   "field": "item_id",
+   "kind": "Duplicate key"
+  },
+  {
+   "file": "items",
+   "row": 58,
+   "field": "uom",
+   "kind": "Unknown code"
+  },
+  {
+   "file": "items",
+   "row": 77,
+   "field": "uom",
+   "kind": "Unknown code"
+  },
+  {
+   "file": "items",
+   "row": 141,
+   "field": "uom",
+   "kind": "Unknown code"
+  },
+  {
+   "file": "items",
+   "row": 160,
+   "field": "uom",
+   "kind": "Missing value"
+  },
+  {
+   "file": "items",
+   "row": 83,
+   "field": "on_hand",
+   "kind": "Bad value"
+  },
+  {
+   "file": "items",
+   "row": 101,
+   "field": "std_cost",
+   "kind": "Bad value"
+  },
+  {
+   "file": "items",
+   "row": 112,
+   "field": "lead_days",
+   "kind": "Bad value"
+  },
+  {
+   "file": "items",
+   "row": 133,
+   "field": "vendor_id",
+   "kind": "Missing reference"
+  },
+  {
+   "file": "items",
+   "row": 150,
+   "field": "vendor_id",
+   "kind": "Missing value"
+  },
+  {
+   "file": "items",
+   "row": 171,
+   "field": "description",
+   "kind": "Too long"
+  },
+  {
+   "file": "items",
+   "row": 188,
+   "field": "vendor_id",
+   "kind": "Waits on another row"
+  },
+  {
+   "file": "boms",
+   "row": 178,
+   "field": "component_id",
+   "kind": "Missing reference"
+  },
+  {
+   "file": "boms",
+   "row": 179,
+   "field": "qty_per",
+   "kind": "Bad value"
+  },
+  {
+   "file": "boms",
+   "row": 180,
+   "field": "component_id",
+   "kind": "Duplicate key"
+  },
+  {
+   "file": "boms",
+   "row": 181,
+   "field": "component_id",
+   "kind": "Waits on another row"
+  },
+  {
+   "file": "boms",
+   "row": 182,
+   "field": "component_id",
+   "kind": "BOM loop"
+  },
+  {
+   "file": "boms",
+   "row": 13,
+   "field": "component_id",
+   "kind": "BOM loop"
+  },
+  {
+   "file": "pos",
+   "row": 7,
+   "field": "due_date",
+   "kind": "Bad value"
+  },
+  {
+   "file": "pos",
+   "row": 19,
+   "field": "qty_open",
+   "kind": "Bad value"
+  },
+  {
+   "file": "pos",
+   "row": 33,
+   "field": "item_id",
+   "kind": "Missing reference"
+  },
+  {
+   "file": "pos",
+   "row": 41,
+   "field": "due_date",
+   "kind": "Bad value"
+  },
+  {
+   "file": "pos",
+   "row": 52,
+   "field": "vendor_id",
+   "kind": "Waits on another row"
+  },
+  {
+   "file": "pos",
+   "row": 60,
+   "field": "unit_price",
+   "kind": "Missing value"
+  },
+  {
+   "file": "pos",
+   "row": 71,
+   "field": "item_id",
+   "kind": "Waits on another row"
+  }
+ ],
+ "duplicates": [
+  [
+   "V104",
+   "V170"
+  ],
+  [
+   "V111",
+   "V171"
+  ],
+  [
+   "V123",
+   "V172"
+  ],
+  [
+   "V137",
+   "V173"
+  ]
+ ]
+}
