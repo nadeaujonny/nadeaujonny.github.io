@@ -603,9 +603,11 @@
     const tr = list.filter(t => t.category === 'Transfer' || t.category === 'Credit card payment');
     const unmatched = [];
     const used = new Set();
+    const byAbs = new Map();
+    for (const t of tr) { const k = Math.abs(t.amount).toFixed(2); if (!byAbs.has(k)) byAbs.set(k, []); byAbs.get(k).push(t); }
     for (const t of tr) {
       if (used.has(t.id)) continue;
-      const m = tr.find(u => !used.has(u.id) && u.id !== t.id && u.account !== t.account && Math.abs(u.amount + t.amount) < 0.01 && Math.abs(C.dayDiff(t.date, u.date)) <= 5);
+      const m = byAbs.get(Math.abs(t.amount).toFixed(2)).find(u => !used.has(u.id) && u.id !== t.id && u.account !== t.account && Math.abs(u.amount + t.amount) < 0.01 && Math.abs(C.dayDiff(t.date, u.date)) <= 5);
       if (m) { used.add(t.id); used.add(m.id); } else unmatched.push(t);
     }
     const accounts = new Set(list.map(t => t.account));
@@ -638,6 +640,45 @@
     return p;
   }
 
+  /* Schedule C (sole proprietor) line names each built-in category is usually reported under. A grouping aid, not advice. */
+  const SCHEDULE_C = [
+    ['1', 'Gross receipts or sales', ['Sales', 'Service income']],
+    ['2', 'Returns and allowances', ['Refunds given']],
+    ['4', 'Cost of goods sold (Part III)', ['Cost of goods sold']],
+    ['6', 'Other income', ['Interest income', 'Other income']],
+    ['8', 'Advertising', ['Advertising & marketing']],
+    ['9', 'Car and truck expenses', ['Vehicle & fuel']],
+    ['11', 'Contract labor', ['Contractors']],
+    ['15', 'Insurance (other than health)', ['Insurance']],
+    ['16b', 'Interest (other)', ['Interest expense']],
+    ['17', 'Legal and professional services', ['Professional fees']],
+    ['18', 'Office expense', ['Office supplies', 'Software & subscriptions']],
+    ['20b', 'Rent or lease (other business property)', ['Rent & lease']],
+    ['21', 'Repairs and maintenance', ['Repairs & maintenance']],
+    ['23', 'Taxes and licenses', ['Taxes & licenses', 'Payroll taxes']],
+    ['24a', 'Travel', ['Travel']],
+    ['24b', 'Deductible meals', ['Meals']],
+    ['25', 'Utilities', ['Utilities & phone']],
+    ['26', 'Wages', ['Payroll & wages']],
+    ['27a', 'Other expenses', ['Bank fees', 'Merchant & payment fees', 'Shipping & postage', 'Other expense', 'Uncategorized expense']]
+  ];
+  /** Totals grouped under Schedule C line names. Categories not on the list (custom ones) are returned in "unmapped". */
+  function scheduleC(rep) {
+    const byName = {};
+    for (const k of Object.keys(rep.sections)) for (const r of rep.sections[k]) byName[r.name] = (byName[r.name] || 0) + r.total;
+    const used = new Set();
+    const lines = SCHEDULE_C.map(([no, name, cats]) => {
+      let v = 0; for (const c of cats) if (byName[c] != null) { v += byName[c]; used.add(c); }
+      const incomeLine = ['1', '2', '6'].includes(no);
+      return { no, name, cats, amount: C.round2(incomeLine ? v : -v) };
+    });
+    const skip = new Set(['transfer', 'financing', 'investing', 'uncat_in']);
+    const unmapped = [];
+    for (const k of Object.keys(rep.sections)) for (const r of rep.sections[k]) if (!used.has(r.name) && !skip.has(r.group)) unmapped.push({ name: r.name, amount: r.total });
+    const uncatIn = (rep.sections.uncatIn || []).reduce((s, r) => s + r.total, 0);
+    return { lines, unmapped, uncatIn: C.round2(uncatIn) };
+  }
+
   /** P&L as CSV rows (months as columns). */
   function reportToRows(rep) {
     const head = ['Line', ...rep.months.map(m => C.monthLabel(m, true)), 'Total'];
@@ -667,6 +708,6 @@
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
     detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
     ruleMatches, categorize, categoryFromHint, suggestRuleText, applySplits, uncategorizedGroups,
-    buildReport, priorReport, reportToRows, runChecks
+    buildReport, priorReport, reportToRows, runChecks, scheduleC, SCHEDULE_C
   };
 });

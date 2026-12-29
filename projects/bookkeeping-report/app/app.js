@@ -34,7 +34,7 @@
 
   function save() {
     if (!state.settings.remember) { $('#saveState').textContent = 'Not saved on this device.'; return; }
-    const ok = C.store(KEY, state);
+    const ok = C.store(KEY, JSON.parse(JSON.stringify(state, (k, v) => k.startsWith('_') ? undefined : v)));
     $('#saveState').innerHTML = ok ? 'Saved in this browser only. <a href="#" id="forget">Stop saving</a>'
       : 'Too much data to save in this browser; it will be gone when you close the tab.';
     const f = $('#forget');
@@ -49,11 +49,17 @@
   function rebuild() {
     let all = [];
     for (const f of state.files) {
+      const sig = JSON.stringify([f.account, f.cols || null, f.flip, f.dateOrder, f.headerRow, state.customCats.length]);
+      if (f._cache && f._cache.sig === sig) {
+        const merged = B.mergeTxns(all, f._cache.txns.map(t => Object.assign({}, t, { category: null, rule: null, manual: false })));
+        f._info.dupes = merged.dupes; all = merged.txns; continue;
+      }
       const fmt = B.sniffFormat(f.text);
       if (fmt !== 'csv') {
         const res = fmt === 'ofx' ? B.parseOFX(f.text, { source: f.name, account: f.account }) : B.parseQIF(f.text, { source: f.name, account: f.account });
         if (f.flip) for (const t of res.txns) t.amount = -t.amount;
         f._info = { kind: res.kind, rows: res.txns.length, txns: res.txns.length, skipped: 0, headers: null, cols: null, fmt };
+        f._cache = { sig, txns: res.txns };
         const merged = B.mergeTxns(all, res.txns); f._info.dupes = merged.dupes; all = merged.txns;
         continue;
       }
@@ -65,6 +71,7 @@
       if (f.headerRow != null) mapping.headerRow = f.headerRow;
       const res = B.normalize(rows, mapping, { source: f.name, account: f.account, categories: categories() });
       f._info = { kind: det.kind, rows: rows.length, txns: res.txns.length, skipped: res.skipped, headers: mapping.headerRow >= 0 ? rows[mapping.headerRow] : det.headers, cols: mapping.cols, qb: det.qb };
+      f._cache = { sig: JSON.stringify([f.account, f.cols || null, f.flip, f.dateOrder, f.headerRow, state.customCats.length]), txns: res.txns };
       const merged = B.mergeTxns(all, res.txns);
       f._info.dupes = merged.dupes;
       all = merged.txns;
@@ -507,12 +514,24 @@
       <div class="card sum-chart"><div id="sumChart"></div></div>
       <h3>Profit and loss</h3>${pl}
       <h3>Notes</h3><ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+      ${scheduleCHtml()}
       <p class="muted tiny">Prepared with Bookkeeping Report from the owner's bank and card exports, on a cash basis. Not reviewed by an accountant and not tax advice.</p>`;
     C.barChart($('#sumChart'), {
       labels: M.map(m => C.monthLabel(m)), height: 200, aria: 'Monthly income and net income',
       bars: [{ name: 'Income', values: L.totalIncome, cls: 'c-in' }],
       line: { name: 'Net income', values: L.netIncome, cls: 'c-net' }, tipTitle: i => C.monthLabel(M[i], true)
     });
+  }
+
+  function scheduleCHtml() {
+    const sc = B.scheduleC(report);
+    const rows = sc.lines.filter(l => Math.abs(l.amount) >= 0.005).map(l => `<tr class="ind"><td><span class="muted">${l.no}</span> ${esc(l.name)}</td><td class="muted small">${esc(l.cats.join(', '))}</td><td class="num">${money(l.amount, { parens: true })}</td></tr>`).join('');
+    const um = sc.unmapped.filter(u => Math.abs(u.amount) >= 0.005);
+    return `<details class="sc"><summary><strong>Totals by Schedule C line</strong> <span class="muted small">(for sole proprietors; a grouping to hand your tax preparer)</span></summary>
+      <table class="sum-table"><thead><tr><th>Line</th><th>From categories</th><th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+      ${um.length ? `<p class="small">Your own categories aren't assigned a line: ${um.map(u => esc(u.name) + ' ' + money(u.amount)).join(', ')}.</p>` : ''}
+      ${sc.uncatIn ? `<p class="small">${money(sc.uncatIn)} of uncategorized money in isn't on any line. Sort it first.</p>` : ''}
+      <p class="muted tiny">Owner draws, loan principal, transfers and equipment purchases are left out; equipment is usually depreciated. Meals are shown in full even though usually only part is deductible. Not tax advice.</p></details>`;
   }
 
   /* ---------------- Shell ---------------- */

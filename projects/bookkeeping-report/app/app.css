@@ -189,6 +189,9 @@ polyline.line { fill: none !important; }
 .sum-table tr.tot td { font-weight: 700; }
 .sum-table tr.grand td { font-weight: 800; border-top: 2px solid var(--text); }
 .sum-chart { padding: 8px; }
+details.sc { margin-top: 14px; }
+details.sc summary { margin-bottom: 6px; }
+@media print { details.sc:not([open]) { display: none; } }
 
 /* quick rules */
 .quick { border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }

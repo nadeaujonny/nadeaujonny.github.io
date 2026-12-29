@@ -236,3 +236,19 @@ test('uncategorized groups', () => {
   const g = B.uncategorizedGroups(t);
   assert.deepStrictEqual(g.map(x => [x.text, x.count, x.total, x.sign]), [['costco whse', 2, -30, 'out'], ['zelle from pat', 1, 50, 'in']]);
 });
+
+test('Schedule C grouping covers every built-in P&L category once', () => {
+  const inSC = B.SCHEDULE_C.flatMap(l => l[2]);
+  assert.strictEqual(new Set(inSC).size, inSC.length);
+  const pl = B.DEFAULT_CATEGORIES.filter(c => ['income', 'cogs', 'expense', 'other_income', 'other_expense', 'uncat_out'].includes(c.group)).map(c => c.name);
+  for (const n of pl) assert.ok(inSC.includes(n), n + ' not on a Schedule C line');
+  const s = S.build(2026);
+  let all = [];
+  for (const f of s.files) { const rows = C.parseCSV(f.text); all = B.mergeTxns(all, B.normalize(rows, B.detectMapping(rows, f.name), { source: f.name, account: f.account }).txns).txns; }
+  B.categorize(all, s.rules.concat(B.defaultRules()));
+  const rep = B.buildReport(all, B.DEFAULT_CATEGORIES, {});
+  const sc = B.scheduleC(rep);
+  const inc = sc.lines.filter(l => ['1', '2', '6'].includes(l.no)).reduce((a, l) => a + l.amount, 0);
+  const exp = sc.lines.filter(l => !['1', '2', '6'].includes(l.no)).reduce((a, l) => a + l.amount, 0);
+  assert.ok(Math.abs(inc - exp - rep.totals.net) < 0.05, (inc - exp) + ' vs ' + rep.totals.net);
+});

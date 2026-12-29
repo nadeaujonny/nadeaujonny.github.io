@@ -41,7 +41,7 @@ stack:
     <li><strong>Split transactions.</strong> One card charge that was part supplies and part inventory can be split across categories; the parts always add back up to the charge.</li>
     <li><strong>Cash flow.</strong> Starting from an opening balance, it splits each month's change in cash into operating, investing (equipment) and financing (owner draws, loan payments, sales tax), so an owner can see why the bank balance moved even in a profitable month.</li>
     <li><strong>Checks.</strong> It flags uncategorized transactions, transfers with no other side, and unusually large one-off items.</li>
-    <li><strong>Printable summary and exports.</strong> A one-page summary by quarter with written notes (best and weakest month, largest costs, why cash moved), plus CSV exports of the categorized transactions and the full P&amp;L.</li>
+    <li><strong>Printable summary and exports.</strong> A one-page summary by quarter with written notes (best and weakest month, largest costs, why cash moved), plus CSV exports of the categorized transactions and the full P&amp;L. For sole proprietors, the summary can also total the year under Schedule C line names to hand to a tax preparer.</li>
   </ul>
   </div>
 </details>
