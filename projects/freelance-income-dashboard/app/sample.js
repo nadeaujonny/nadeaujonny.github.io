@@ -32,7 +32,7 @@ export function sampleState(todayIso = iso(new Date())) {
     if (holiday(d)) continue;
     if (inSchool(d) && (dow === 2 || dow === 4) && rand() > 0.08) time.push({ id: id('t'), date: ds, clientId: 'c_rivera', hours: 1, note: pick(['Quadratics', 'Logarithms', 'Test review', 'Homework help', 'Functions', 'Systems of equations']) });
     // prepaid: a 10-hour package bought whenever the balance runs low, one session most Mondays
-    if (inSchool(d) && dow === 1 && d.getDate() % 7 !== 0) {
+    if (inSchool(d) && dow === 1 && (d.getDate() + d.getMonth()) % 5 !== 0) {
       const bought = payments.filter(p => p.clientId === 'c_chen').reduce((t, p) => t + p.packageHours, 0);
       const used = time.filter(t => t.clientId === 'c_chen').reduce((t, e) => t + e.hours, 0);
       if (bought - used < 1.25) payments.push({ id: id('p'), date: ds, clientId: 'c_chen', amount: 650, fee: 0, packageHours: 10, method: 'Venmo', note: '10-hour package' });
