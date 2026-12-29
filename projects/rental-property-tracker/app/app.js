@@ -166,10 +166,25 @@
         ${line('Cash flow', u.cashFlow, 'grand')}
       </tbody></table></div>
       <h3 style="margin-top:12px">Leases</h3>
-      <ul class="plain">${leases.map(l => `<li>${esc(l.tenant || 'Tenant')}: ${l.start} → ${l.end || 'open-ended'}, ${money(l.rent)} a month${l.deposit ? `, deposit ${money(l.deposit)}` : ''}</li>`).join('') || '<li class="muted">No leases.</li>'}</ul>
-      <p><button class="btn small" type="button" id="unitLedger">See this unit's entries</button></p>`;
+      <ul class="plain">${leases.map(l => `<li>${esc(l.tenant || 'Tenant')}: ${l.start} → ${l.end || 'open-ended'}, ${money(l.rent)} a month${l.deposit ? `, deposit ${money(l.deposit)}` : ''} <button class="link-btn plain" type="button" data-tl="${l.id}">Tenant ledger</button></li>`).join('') || '<li class="muted">No leases.</li>'}</ul>
+      <p><button class="btn small" type="button" id="unitLedger">See this unit's entries</button></p>
+      <div id="tenantLedger"></div>`;
+    box.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => showTenantLedger(data.leases.find(l => l.id === b.dataset.tl), u));
     $('#closeUnit').onclick = () => { ui.unit = null; box.hidden = true; };
     $('#unitLedger').onclick = () => showLedgerFor(u.id, '');
+  }
+  function showTenantLedger(l, u) {
+    if (!l) return;
+    const tl = R.tenantLedger(data, l, TODAY);
+    const name = l.tenant || 'Tenant';
+    const csvRows = [['Date', 'Item', 'Charged', 'Paid', 'Balance']].concat(tl.rows.map(r => [r.date, r.text, r.charge ? r.charge.toFixed(2) : '', r.paid ? r.paid.toFixed(2) : '', r.balance.toFixed(2)]));
+    $('#tenantLedger').innerHTML = `<div class="card tl-card"><div class="file-head"><h3>Tenant ledger: ${esc(name)}, ${esc(u.propName)} · ${esc(u.name)}</h3><span><button class="btn small" type="button" id="tlCsv">Download CSV</button> <button class="btn small" type="button" id="tlClose">Close</button></span></div>
+      <p class="muted small">Lease ${l.start} to ${l.end || 'open-ended'} at ${money(l.rent)} a month, shown from ${tl.from} through ${tl.through}${tl.from > l.start ? ' (the first month with entries for this unit)' : ''}. Rent is charged on the 1st (or the move-in day), prorated by day for partial months.</p>
+      <div class="kpis">${kpi('Charged', m0(tl.charged))}${kpi('Paid', m0(tl.paid))}${kpi(tl.balance > 0 ? 'Owes' : tl.balance < 0 ? 'Paid ahead' : 'Balance', m0(Math.abs(tl.balance)), '', tl.balance > 0.005 ? 'warn' : '')}${kpi('Deposit held', m0(tl.deposit), tl.deposit ? 'from deposit entries' : 'no deposit entries')}</div>
+      <div class="table-wrap"><table class="pl"><thead><tr><th>Date</th><th>Item</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead><tbody>${tl.rows.map(r => `<tr><td class="nowrap">${r.date}</td><td>${esc(r.text)}</td><td class="num">${r.charge ? money(r.charge) : ''}</td><td class="num">${r.paid ? money(r.paid) : ''}</td><td class="num ${r.balance > 0.005 ? 'neg' : ''}">${money(r.balance)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nothing yet.</td></tr>'}</tbody></table></div></div>`;
+    $('#tlClose').onclick = () => { $('#tenantLedger').innerHTML = ''; };
+    $('#tlCsv').onclick = () => C.download(`tenant-ledger-${(name + '-' + u.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, C.toCSV(csvRows), 'text/csv');
+    $('#tenantLedger').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function renewLease(l) {
     const start = C.addDays(l.end, 1);

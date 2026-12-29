@@ -203,3 +203,26 @@ test('lease calendar has an end event and a renewal reminder for each future lea
   for (const line of cal.text.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
   assert.equal((cal.text.match(/BEGIN:VEVENT/g) || []).length, 2);
 });
+
+test('tenant ledger charges prorated rent, takes payments and keeps a running balance', () => {
+  const data = { properties: [{ id: 'p', name: 'P', units: [{ id: 'u', name: 'U' }] }],
+    leases: [{ id: 'l', unitId: 'u', tenant: 'T', start: '2026-01-15', end: '2026-04-30', rent: 1550, deposit: 1550 }],
+    txns: [
+      { id: 'a', date: '2026-01-15', cat: 'deposit_in', amount: 1550, unitId: 'u' },
+      { id: 'b', date: '2026-01-15', cat: 'rent', amount: 850, unitId: 'u' },
+      { id: 'c', date: '2026-02-01', cat: 'rent', amount: 1550, unitId: 'u' },
+      { id: 'd', date: '2026-03-08', cat: 'rent', amount: 1000, unitId: 'u' },
+      { id: 'e', date: '2026-03-08', cat: 'late_fee', amount: 50, unitId: 'u' },
+      { id: 'f', date: '2026-04-02', cat: 'rent', amount: 1550, unitId: 'u' }] };
+  const tl = R.tenantLedger(data, data.leases[0], '2026-12-29');
+  assert.equal(tl.rows.filter(r => r.kind === 'charge').length, 4);
+  assert.equal(tl.rows[0].charge, 850); // 17 of 31 days of 1550
+  assert.equal(tl.charged, 850 + 1550 * 3 + 50);
+  assert.equal(tl.balance, 550); // March short by 550
+  assert.equal(tl.deposit, 1550);
+  assert.equal(tl.rows[tl.rows.length - 1].balance, 550);
+  // records that start mid-lease don't invent years of unpaid rent
+  const late = { properties: data.properties, leases: [{ id: 'm', unitId: 'u', start: '2023-05-01', end: '', rent: 1000 }], txns: [{ id: 'x', date: '2026-11-01', cat: 'rent', amount: 1000, unitId: 'u' }] };
+  const t2 = R.tenantLedger(late, late.leases[0], '2026-12-15');
+  assert.equal(t2.from, '2026-11-01'); assert.equal(t2.balance, 1000);
+});

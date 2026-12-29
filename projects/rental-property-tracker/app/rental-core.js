@@ -429,6 +429,41 @@
   }
 
   /**
+   * Tenant ledger for one lease: rent charged each month (prorated for partial months) through `until`, rent and late
+   * fees received, and a running balance (positive = tenant owes). Security deposit held is reported separately.
+   */
+  function tenantLedger(data, lease, until) {
+    const end = lease.end && lease.end < until ? lease.end : until;
+    // Records may start partway through a long lease: begin with the first month that has any entry for this unit,
+    // so years before the tool was used don't show up as unpaid rent.
+    const firstEntry = (data.txns || []).filter(t => t.unitId === lease.unitId).map(t => t.date).sort()[0];
+    const fromMonth = firstEntry && firstEntry.slice(0, 7) > lease.start.slice(0, 7) ? firstEntry.slice(0, 7) : lease.start.slice(0, 7);
+    const from = fromMonth > lease.start.slice(0, 7) ? fromMonth + '-01' : lease.start;
+    const rows = [];
+    if (end >= from) {
+      for (const mk of C.monthsBetween(fromMonth, end.slice(0, 7))) {
+        const due = expectedRent([lease], lease.unitId, mk);
+        if (due) rows.push({ date: from > mk + '-01' ? from : mk + '-01', kind: 'charge', text: 'Rent for ' + C.monthLabel(mk, true), charge: due, paid: 0 });
+      }
+    }
+    const later = (data.leases || []).filter(l => l.unitId === lease.unitId && l.start > lease.start).map(l => l.start).sort()[0];
+    const stop = later ? C.addDays(later, -1) : '9999-12-31';
+    let deposit = 0;
+    for (const t of data.txns || []) {
+      if (t.unitId !== lease.unitId || t.date < from || t.date > stop) continue;
+      if (t.cat === 'rent') rows.push({ date: t.date, kind: 'payment', text: 'Rent received' + (t.memo ? ' (' + t.memo + ')' : ''), charge: 0, paid: Number(t.amount) });
+      else if (t.cat === 'late_fee') rows.push({ date: t.date, kind: 'fee', text: 'Late fee received', charge: Number(t.amount), paid: Number(t.amount) });
+      else if (t.cat === 'deposit_in') deposit += Number(t.amount);
+      else if (t.cat === 'deposit_out') deposit -= Number(t.amount);
+    }
+    const order = { charge: 0, fee: 1, payment: 2 };
+    rows.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : order[a.kind] - order[b.kind]);
+    let bal = 0;
+    for (const r of rows) { bal = C.round2(bal + r.charge - r.paid); r.balance = bal; }
+    return { rows, balance: bal, charged: C.round2(rows.reduce((a, r) => a + r.charge, 0)), paid: C.round2(rows.reduce((a, r) => a + r.paid, 0)), deposit: C.round2(deposit), through: end, from };
+  }
+
+  /**
    * Calendar file (.ics) with an all-day event on each lease end from today on, plus a reminder a set number of days
    * earlier so there's time to offer a renewal. Plain RFC 5545 text that calendar apps import.
    */
@@ -465,6 +500,6 @@
     addMonths, paymentFor, amortize,
     CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
     leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
-    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar
+    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar, tenantLedger
   };
 });
