@@ -1269,3 +1269,10 @@ updateUndo();
 
 // Offline support: only on a real https site, never in tests or when opened from a file.
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Press / to jump to the search box on the current tab, as on many sites.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], dialog'))) return;
+  const box = document.querySelector('#view input[type=search], main input[type=search]');
+  if (box) { e.preventDefault(); box.focus(); box.select(); }
+});
