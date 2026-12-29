@@ -19,12 +19,40 @@ function load() {
   return C.normalizeState(sampleState());
 }
 let saveTimer;
+// Undo: every save keeps the version before it (up to 30), so an accidental delete or import can be taken back.
+let lastSaved = JSON.stringify(state);
+const undoStack = [];
 function save() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast('Could not save in this browser (storage full or blocked).'); } }, 150);
+  saveTimer = setTimeout(flush, 150);
 }
+function flush() {
+  clearTimeout(saveTimer);
+  const now = JSON.stringify(state);
+  if (now === lastSaved) return;
+  undoStack.push(lastSaved);
+  if (undoStack.length > 30) undoStack.shift();
+  lastSaved = now;
+  try { localStorage.setItem(KEY, now); } catch { toast('Could not save in this browser (storage full or blocked).'); }
+  updateUndo();
+}
+function undo() {
+  flush();
+  const prev = undoStack.pop();
+  if (!prev) { toast('Nothing to undo'); return; }
+  state = C.normalizeState(JSON.parse(prev));
+  lastSaved = prev;
+  try { localStorage.setItem(KEY, prev); } catch {}
+  updateUndo();
+  render();
+  toast('Undone');
+}
+function updateUndo() { const b = document.getElementById('undo-btn'); if (b) b.disabled = !undoStack.length; }
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.closest('input, textarea, select, dialog')) { e.preventDefault(); undo(); }
+});
 function commit() { save(); render(); }
-window.addEventListener('pagehide', () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} });
+window.addEventListener('pagehide', flush);
 
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -932,3 +960,5 @@ view.addEventListener('change', (e) => {
 
 fromHash();
 render();
+document.getElementById('undo-btn')?.addEventListener('click', undo);
+updateUndo();

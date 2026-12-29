@@ -78,6 +78,16 @@ test('supplier price list import updates prices', async () => {
   assert.match(w.document.querySelector('#toast').textContent, /1 added, 1 updated/);
 });
 
+test('undo brings back a cleared menu', async () => {
+  await sleep(200);
+  await tab('data');
+  button(b => b.dataset.act === 'clear').click(); await sleep(200);
+  await tab('menu');
+  assert.equal(view.querySelectorAll('tr[data-open]').length, 0);
+  w.document.querySelector('#undo-btn').click(); await sleep(200);
+  assert.equal(view.querySelectorAll('tr[data-open]').length, 8);
+});
+
 test('saved data survives a reload', async () => {
   await sleep(250);
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

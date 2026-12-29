@@ -79,4 +79,16 @@ test('CSV time import skips duplicates and bad rows', async () => {
   assert.deepEqual(errors, []);
 });
 
+test('undo brings back a deleted payment', async () => {
+  await sleep(200);
+  await tab('payments');
+  const count = () => +view.textContent.match(/(\d+) payments ·/)[1];
+  const n = count();
+  button(b => b.dataset.editPay).click(); await sleep();
+  dlg.close('delete'); await sleep(200);
+  assert.equal(count(), n - 1);
+  w.document.querySelector('#undo-btn').click(); await sleep(200);
+  assert.equal(count(), n);
+});
+
 test.after(() => setTimeout(() => process.exit(0), 50));
