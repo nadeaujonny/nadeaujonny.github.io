@@ -151,9 +151,9 @@
     const headerRow = findHeaderRow(rows);
     let headers;
     if (headerRow === -1) {
-      const w = Math.max(...rows.slice(0, 10).map(r => r.length));
+      const w = Math.max(0, ...rows.slice(0, 10).map(r => r.length));
       headers = Array.from({ length: w }, (_, i) => 'Column ' + (i + 1));
-    } else headers = rows[headerRow];
+    } else headers = rows[headerRow] || [];
     const used = new Set();
     const take = (names) => { const i = findCol(headers, names, used); if (i >= 0) used.add(i); return i; };
     const cols = {};
@@ -166,7 +166,12 @@
       used.add(cols.amount); cols.fee = fi; used.add(fi);
       cols.status = take(H.status); cols.currency = take(H.currency);
       cols.refunded = take(H.refunded); cols.refundDate = cols.refunded >= 0 ? take(H.refundDate) : -1;
-    } else cols.amount = take(H.amount);
+    } else {
+      // "Debit Amount"/"Credit Amount" are two sides and "Value Date" is a date: neither is the one signed amount column
+      const ai = findCol(headers, H.amount, used);
+      const bad = ai >= 0 && /debit|credit|withdraw|deposit|date|balance/.test(C.normHeader(headers[ai]));
+      if (ai >= 0 && !bad) { cols.amount = ai; used.add(ai); } else cols.amount = -1;
+    }
     cols.debit = cols.amount >= 0 ? -1 : take(H.debit);
     cols.credit = cols.amount >= 0 ? -1 : take(H.credit);
     cols.desc = take(H.desc);
@@ -197,7 +202,10 @@
     let flip = false;
     const name = String(fileName || '').toLowerCase();
     // QuickBooks report exports have a title block above the header and group rows
-    const qb = headerRow > 0 && rows.slice(0, headerRow).some(r => /transaction|general ledger|journal|profit|detail|quickbooks/i.test(r.join(' '))) || /transaction type/.test(hl) && /split|account/.test(hl);
+    // a "Transaction Type" column alone isn't enough: Mint and Monarch exports have one too, filled with debit/credit
+    const typeVals = cols.type >= 0 ? body.slice(0, 200).map(r => String(r[cols.type] || '').trim().toLowerCase()).filter(Boolean) : [];
+    const qbWords = typeVals.filter(v => /^(expense|deposit|bill|bill payment|check|cheque|journal entry|invoice|payment|sales receipt|transfer|credit card (expense|credit|payment)|refund|receive payment)/.test(v)).length;
+    const qb = headerRow > 0 && rows.slice(0, headerRow).some(r => /transaction|general ledger|journal|profit|detail|quickbooks/i.test(r.join(' '))) || /transaction type/.test(hl) && /split|account/.test(hl) && qbWords > typeVals.length / 2;
     // fees: some exports show them as money out (negative), others as a positive charge
     let feeFlip = false, mainCur = '';
     if (cols.fee >= 0) {
@@ -216,7 +224,9 @@
     else if (/running bal/.test(hl)) kind = 'Bank of America CSV';
     else if (/debit/.test(hl) && /credit/.test(hl)) kind = 'Bank CSV with debit and credit columns';
     // Sign heuristic for single-amount card exports: if most rows are positive and the "payment" rows are negative, positives are charges.
-    if (!qb && !flip && cols.amount >= 0) {
+    const hasBalance = /(^|\|)(running )?bal(ance)?\b|\bbalance(\||$)/.test(hl);
+    const typeSets = typeVals.length && typeVals.filter(v => /^(debit|dr|credit|cr|withdrawal|deposit|sale|purchase)$/.test(v)).length > typeVals.length / 2;
+    if (!qb && !flip && cols.amount >= 0 && cols.fee < 0 && !hasBalance && !typeSets) {
       let pos = 0, neg = 0, payNeg = 0, payPos = 0;
       for (const r of body.slice(0, 400)) {
         const v = C.parseAmount(r[cols.amount]); if (v == null) continue;
@@ -261,7 +271,7 @@
     [/^(sales|revenue|income|gross receipts)|sales of product|service revenue|sales income/i, 'Sales'],
     [/service (income|revenue|sales)|services income|consulting income|fees earned/i, 'Service income'],
     [/refund/i, 'Refunds given'],
-    [/cost of (goods|sales)|cogs|purchases|inventory|materials|supplies & materials/i, 'Cost of goods sold'],
+    [/cost of (goods|sales)|cogs|^purchases$|inventory|materials|supplies & materials/i, 'Cost of goods sold'],
     [/merchant|processing fee|payment processing|stripe fee|paypal fee/i, 'Merchant & payment fees'],
     [/shipping|postage|freight|delivery/i, 'Shipping & postage'],
     [/advertis|marketing|promotion/i, 'Advertising & marketing'],
@@ -290,6 +300,7 @@
     [/transfer/i, 'Transfer'],
     [/credit card|card payment/i, 'Credit card payment']
   ];
+  const INCOME_HINT_CATS = new Set(['Sales', 'Service income', 'Interest income', 'Other income']);
   function categoryFromHint(hint, categories) {
     if (!hint) return null;
     const h = String(hint).trim();
@@ -297,13 +308,17 @@
     // QuickBooks style "Expenses:Advertising" or "Advertising & Marketing:Ads": try last then first part
     const parts = h.split(/[:>]/).map(s => s.trim()).filter(Boolean);
     const names = categories.map(c => c.name.toLowerCase());
-    for (const p of parts.slice().reverse()) {
-      const exact = names.indexOf(p.toLowerCase());
-      if (exact >= 0) return categories[exact].name;
-    }
-    for (const [re, cat] of HINTS) if (re.test(h)) return cat;
-    for (const p of parts.slice().reverse()) for (const [re, cat] of HINTS) if (re.test(p)) return cat;
-    return null;
+    const exactOf = p => { const i = names.indexOf(p.toLowerCase()); return i >= 0 ? categories[i].name : null; };
+    // "Rental income", "Other revenue": income, never the Rent & lease expense
+    const incomeLike = x => /\b(income|revenue|receipts|earned)\b/i.test(x) && !/expense|tax|cost/i.test(x);
+    const pick = x => {
+      if (incomeLike(x)) { for (const [re, cat] of HINTS) if (re.test(x) && INCOME_HINT_CATS.has(cat)) return cat; return names.includes('other income') && !/sales|service/i.test(x) ? categories[names.indexOf('other income')].name : null; }
+      for (const [re, cat] of HINTS) if (re.test(x)) return cat;
+      return null;
+    };
+    // the most specific part first ("Cost of Goods Sold:Shipping" is shipping), by exact name then by pattern
+    for (const p of parts.slice().reverse()) { const c = exactOf(p) || pick(p); if (c) return c; }
+    return pick(h);
   }
 
   /* ---------------- Normalizing rows into transactions ---------------- */
@@ -454,16 +469,38 @@
 
   /** Merge new transactions into existing, dropping exact duplicates (same date, amount, description) from other files. */
   function mergeTxns(existing, incoming) {
-    const keyCount = new Map();
-    for (const t of existing) keyCount.set(t.key, (keyCount.get(t.key) || 0) + 1);
+    // Repeats within one account are duplicates (overlapping statements). Across accounts they're usually real: two cards
+    // can pay the same subscription on the same day. The exception is the same file imported again under a new name:
+    // when most of an incoming file matches one other account, compare against that account too.
+    const kOf = t => (t.account || '') + '|' + t.key;
+    const keyCount = new Map(), byAcct = new Map();
+    for (const t of existing) {
+      keyCount.set(kOf(t), (keyCount.get(kOf(t)) || 0) + 1);
+      if (!byAcct.has(t.account || '')) byAcct.set(t.account || '', new Map());
+      const m = byAcct.get(t.account || ''); m.set(t.key, (m.get(t.key) || 0) + 1);
+    }
+    const inAccts = new Set(incoming.map(t => t.account || ''));
+    let alias = null;
+    if (incoming.length && inAccts.size === 1) {
+      const mine = [...inAccts][0];
+      let best = 0;
+      for (const [acct, m] of byAcct) {
+        if (acct === mine) continue;
+        const left = new Map(m); let hit = 0;
+        for (const t of incoming) { const n = left.get(t.key) || 0; if (n > 0) { hit++; left.set(t.key, n - 1); } }
+        if (hit > best) { best = hit; alias = acct; }
+      }
+      if (!(best >= Math.max(1, Math.ceil(incoming.length * 0.6)))) alias = null;
+    }
     const out = existing.slice();
     let dupes = 0;
     const incomingCount = new Map();
     for (const t of incoming) {
-      const k = t.key;
+      const k = kOf(t);
       const n = (incomingCount.get(k) || 0) + 1; incomingCount.set(k, n);
+      const have = (keyCount.get(k) || 0) + (alias != null ? (byAcct.get(alias).get(t.key) || 0) : 0);
       // a duplicate if an existing txn with the same key exists at least n times (allows genuine repeats within one file)
-      if ((keyCount.get(k) || 0) >= n) { dupes++; continue; }
+      if (have >= n) { dupes++; continue; }
       out.push(t);
     }
     out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
@@ -493,9 +530,14 @@
     const out = [];
     const isCard = /<CCSTMTRS>/i.test(text);
     const acct = ofxTag(text, 'ACCTID');
-    const blocks = text.split(/<STMTTRN>/i).slice(1).map(b => b.split(/<\/STMTTRN>/i)[0]);
+    // one file can hold several statements (checking and savings): each keeps its own account so transfers pair up
+    const stmts = text.split(/<(?:CC)?STMTRS>/i).slice(1);
+    const ids = stmts.map(st => ofxTag(st, 'ACCTID'));
+    const many = new Set(ids.filter(Boolean)).size > 1;
+    const blocks = [];
+    (stmts.length ? stmts : [text]).forEach((st, k) => st.split(/<STMTTRN>/i).slice(1).forEach(b => blocks.push({ b: b.split(/<\/STMTTRN>/i)[0], id: ids[k] || acct, card: /<CCACCTFROM>/i.test(st) || isCard })));
     let i = 0;
-    for (const b of blocks) {
+    for (const { b, id: aid, card } of blocks) {
       const date = ofxDate(ofxTag(b, 'DTPOSTED')) || ofxDate(ofxTag(b, 'DTUSER'));
       const amount = C.parseAmount(ofxTag(b, 'TRNAMT'));
       if (!date || amount == null) continue;
@@ -503,7 +545,7 @@
       const memo = decodeEntities(ofxTag(b, 'MEMO'));
       const fitid = ofxTag(b, 'FITID');
       const desc = (name || memo || '(no description)').replace(/\s+/g, ' ').trim();
-      const account = opts.account || (isCard ? 'Card' : 'Bank') + (acct ? ' ' + acct.slice(-4) : '');
+      const account = many ? (opts.account ? opts.account + ' ' : (card ? 'Card ' : 'Bank ')) + String(aid || '').slice(-4) : opts.account || (isCard ? 'Card' : 'Bank') + (acct ? ' ' + acct.slice(-4) : '');
       out.push({
         id: C.hashStr(['ofx', fitid || i, date, amount, account].join('|')),
         key: [date, amount.toFixed(2), desc.toLowerCase()].join('|'),
@@ -519,7 +561,8 @@
     opts = opts || {};
     const out = [];
     let cur = {}, i = 0;
-    const order = /^D\d{1,2}\/\d{1,2}/m.test(text) ? (C.guessDateOrder((text.match(/^D(.*)$/gm) || []).map(l => l.slice(1))) ) : 'MDY';
+    // dates like 05/12'26 or 05.12.2026: normalise the same way flush() does before guessing day/month order
+    const order = C.guessDateOrder((text.match(/^D(.*)$/gm) || []).map(l => l.slice(1).replace(/'\s*/, '/').replace(/\s+/g, '')));
     const flush = () => {
       if (cur.D && cur.T != null) {
         const ds = cur.D.replace(/'\s*/, '/').replace(/\s+/g, '');
@@ -913,7 +956,8 @@
     const used = new Set();
     const lines = SCHEDULE_C.map(([no, name, cats]) => {
       let v = 0; for (const c of cats) if (byName[c] != null) { v += byName[c]; used.add(c); }
-      const incomeLine = ['1', '2', '6'].includes(no);
+      // line 2 (returns) is written as a positive amount that the form subtracts from line 1
+      const incomeLine = ['1', '6'].includes(no);
       return { no, name, cats, amount: C.round2(incomeLine ? v : -v) };
     });
     const skip = new Set(['transfer', 'financing', 'investing', 'uncat_in']);

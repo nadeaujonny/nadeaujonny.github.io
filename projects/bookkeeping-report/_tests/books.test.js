@@ -248,7 +248,7 @@ test('Schedule C grouping covers every built-in P&L category once', () => {
   B.categorize(all, s.rules.concat(B.defaultRules()));
   const rep = B.buildReport(all, B.DEFAULT_CATEGORIES, {});
   const sc = B.scheduleC(rep);
-  const inc = sc.lines.filter(l => ['1', '2', '6'].includes(l.no)).reduce((a, l) => a + l.amount, 0);
+  const inc = sc.lines.filter(l => ['1', '6'].includes(l.no)).reduce((a, l) => a + l.amount, 0) - sc.lines.find(l => l.no === '2').amount;
   const exp = sc.lines.filter(l => !['1', '2', '6'].includes(l.no)).reduce((a, l) => a + l.amount, 0);
   assert.ok(Math.abs(inc - exp - rep.totals.net) < 0.05, (inc - exp) + ' vs ' + rep.totals.net);
 });
@@ -550,4 +550,43 @@ test('amounts with CR/DR stuck to the number, and old Mac line endings', () => {
   assert.equal(C.parseAmount('80.00CR'), 80);
   assert.deepEqual(C.parseCSV('a,b\r1,2\r3,4\r'), [['a', 'b'], ['1', '2'], ['3', '4']]);
   assert.deepEqual(C.parseCSV('a,b\r\n1,"x\r\ny"\r\n'), [['a', 'b'], ['1', 'x\r\ny']]);
+});
+
+test('merge: the same charge on two different cards is kept twice, a re-imported file is still caught', () => {
+  const mk = (d, a, desc, acct) => ({ id: Math.random() + '', key: [d, a.toFixed(2), desc].join('|'), date: d, amount: a, desc, account: acct });
+  const checking = [mk('2026-12-01', -15, 'monthly service fee', 'Checking'), mk('2026-12-02', -40, 'shell oil', 'Checking'), mk('2026-12-03', 900, 'deposit', 'Checking')];
+  const savings = [mk('2026-12-01', -15, 'monthly service fee', 'Savings'), mk('2026-12-05', 2, 'interest', 'Savings')];
+  assert.equal(B.mergeTxns(checking, savings).txns.length, 5);
+  const again = checking.map(t => Object.assign({}, t, { id: 'x' + t.id, account: 'Checking 2' }));
+  const r = B.mergeTxns(checking, again);
+  assert.equal(r.dupes, 3); assert.equal(r.txns.length, 3);
+});
+
+test('importer: Mint-style exports, Debit Amount/Credit Amount columns, payout-heavy checking, UK Quicken dates, hints', () => {
+  const mint = 'Date,Description,Original Description,Amount,Transaction Type,Category,Account Name\n12/01/2026,Adobe,ADOBE,54.99,debit,Software,Visa\n12/02/2026,Client,CLIENT PMT,900.00,credit,Income,Checking\n';
+  let rows = C.parseCSV(mint), m = B.detectMapping(rows, 'transactions.csv');
+  assert.equal(m.qb, false);
+  assert.deepEqual(B.normalize(rows, m, {}).txns.map(t => t.amount), [-54.99, 900]);
+  const dc = 'Date,Description,Debit Amount,Credit Amount\n12/01/2026,Rent,1200.00,\n12/02/2026,Deposit,,800.00\n';
+  rows = C.parseCSV(dc); m = B.detectMapping(rows, 'bank.csv');
+  assert.deepEqual(B.normalize(rows, m, {}).txns.map(t => t.amount), [-1200, 800]);
+  let chk = 'Date,Description,Amount,Balance\n';
+  for (let i = 1; i <= 20; i++) chk += `12/${String(i).padStart(2, '0')}/2026,STRIPE TRANSFER,${100 + i}.00,${1000 + i}.00\n`;
+  chk += '12/21/2026,CHASE CARD AUTOPAY PAYMENT,-1200.00,0.00\n';
+  rows = C.parseCSV(chk); m = B.detectMapping(rows, 'checking.csv');
+  assert.equal(m.flip, false);
+  const qif = "!Type:Bank\nD05/12'26\nT-10.00\nPCoffee\n^\nD25/12'26\nT-20.00\nPLunch\n^\n";
+  assert.deepEqual(B.parseQIF(qif, {}).txns.map(t => t.date), ['2026-12-05', '2026-12-25']);
+  const cats = B.DEFAULT_CATEGORIES;
+  assert.notEqual(B.categoryFromHint('Rental Income', cats), 'Rent & lease');
+  assert.equal(B.categoryFromHint('Cost of Goods Sold:Shipping', cats), 'Shipping & postage');
+  assert.equal(B.categoryFromHint('Equipment purchases', cats), 'Equipment purchase');
+  assert.doesNotThrow(() => B.detectMapping([], 'empty.csv'));
+});
+
+test('an OFX file with two statements keeps each account apart', () => {
+  const ofx = '<OFX><STMTRS><BANKACCTFROM><ACCTID>1111</BANKACCTFROM><STMTTRN><DTPOSTED>20261201<TRNAMT>-500<NAME>XFER TO SAV</STMTTRN></STMTRS><STMTRS><BANKACCTFROM><ACCTID>2222</BANKACCTFROM><STMTTRN><DTPOSTED>20261201<TRNAMT>500<NAME>XFER FROM CHK</STMTTRN></STMTRS></OFX>';
+  assert.deepEqual(B.parseOFX(ofx, { account: 'My bank' }).txns.map(t => t.account), ['My bank 1111', 'My bank 2222']);
+  const one = '<OFX><STMTRS><BANKACCTFROM><ACCTID>1111</BANKACCTFROM><STMTTRN><DTPOSTED>20261201<TRNAMT>-5<NAME>FEE</STMTTRN></STMTRS></OFX>';
+  assert.deepEqual(B.parseOFX(one, { account: 'My bank' }).txns.map(t => t.account), ['My bank']);
 });
