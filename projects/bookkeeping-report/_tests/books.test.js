@@ -306,3 +306,18 @@ test('amounts with a typographic minus or non-breaking space separators', () => 
   assert.equal(C.parseAmount('\u20135.25'), -5.25);
   assert.equal(C.parseAmount('1\u00a0234,56'), 1234.56);
 });
+
+test('common bank and card download layouts read with the right signs', () => {
+  const fs = require('fs'), path = require('path');
+  const expect = {
+    chase: [-59.99, 1240.5, -300], chasecard: [-48.2, 500, 25.99], amex: [-23.45, 800, -61.1],
+    bofa: [2000, -500], capone: [-12, 250], wells: [-45, 1500]
+  };
+  for (const [f, amts] of Object.entries(expect)) {
+    const rows = C.parseCSV(fs.readFileSync(path.join(__dirname, 'fixtures', f + '.csv'), 'utf8'));
+    const m = B.detectMapping(rows, f + '.csv');
+    const r = B.normalize(rows, m, { account: f });
+    assert.deepEqual(r.txns.map(t => t.amount), amts, f);
+    assert.ok(r.txns.every(t => /^2026-12-0\d$/.test(t.date)), f + ' dates');
+  }
+});
