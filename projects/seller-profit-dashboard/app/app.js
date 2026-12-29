@@ -297,9 +297,9 @@ function renderWarnings(r) {
   const w = [];
   const hasEtsyOrders = state.files.some(f => f.extras && f.extras.size);
   for (const f of state.files) w.push(...f.warnings.filter(x => !(hasEtsyOrders && x.startsWith('Etsy\u2019s item file'))));
-  if (hasEtsyOrders) { const n = allOrders().filter(o => o.actualProcessing != null).length; w.push(`Refunds and actual card fees were matched for ${int(n)} Etsy orders from the Sold Orders file.`); }
+  if (hasEtsyOrders) { const n = allOrders().filter(o => o.actualProcessing != null).length; w.push({ info: true, text: `Refunds and actual card fees were matched for ${int(n)} Etsy orders from the Sold Orders file.` }); }
   if (r.missingCost.length) w.push(`${r.missingCost.length} product${r.missingCost.length > 1 ? 's have' : ' has'} no unit cost yet, so ${r.missingCost.length > 1 ? 'their' : 'its'} profit is overstated: ${r.missingCost.slice(0, 4).map(m => m.product).join(', ')}${r.missingCost.length > 4 ? ', …' : ''}. Add costs under “Your fees and costs”.`);
-  $('#warnings').innerHTML = w.map(x => `<li>${esc(x)}</li>`).join('');
+  $('#warnings').innerHTML = w.map(x => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li class="info">${esc(x.text)}</li>`).join('');
 }
 function renderKpis(r) {
   const t = r.totals;

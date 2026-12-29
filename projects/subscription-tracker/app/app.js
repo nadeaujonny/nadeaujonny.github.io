@@ -3,7 +3,7 @@ import { parseCSV, toObjects, toCSV, readBankFile, findRecurring, summarize, mon
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const STORE = 'subscription-tracker:v1';
-const state = { expanded: new Set(), files: [], decisions: {}, sample: false, result: null, search: '', sort: { key: 'yearly', dir: -1 }, pending: null };
+const state = { showAllLooks: false, showAllUp: false, expanded: new Set(), files: [], decisions: {}, sample: false, result: null, search: '', sort: { key: 'yearly', dir: -1 }, pending: null };
 
 try { state.decisions = JSON.parse(localStorage.getItem(STORE) || '{}').decisions || {}; } catch { }
 const saveDecisions = () => { if (state.sample) return; try { localStorage.setItem(STORE, JSON.stringify({ decisions: state.decisions })); } catch { } };
@@ -124,10 +124,11 @@ function renderLooks(series) {
   const rank = { double: 0, unused: 1, increase: 2, new: 3, overlap: 4, renewal: 5 };
   const list = series.filter(s => s.active && s.flags.some(f => f.type in rank))
     .sort((a, b) => Math.min(...a.flags.map(f => rank[f.type] ?? 9)) - Math.min(...b.flags.map(f => rank[f.type] ?? 9)) || b.yearly - a.yearly);
-  $('#looks').innerHTML = list.map(s => `<div class="look"><div class="head"><strong>${esc(s.name)}</strong><span class="cost">${m2(s.lastAmount)} <span class="fine">${esc(s.cadence.label.toLowerCase())}</span></span></div>
+  const shown = state.showAllLooks ? list : list.slice(0, 6);
+  $('#looks').innerHTML = shown.map(s => `<div class="look"><div class="head"><strong>${esc(s.name)}</strong><span class="cost">${m2(s.lastAmount)} <span class="fine">${esc(s.cadence.label.toLowerCase())}</span></span></div>
     <ul>${s.flags.filter(f => f.type in rank).map(f => `<li>${esc(f.text)}</li>`).join('')}</ul>
     ${s.tip ? `<p class="tip">${esc(s.tip)}</p>` : ''}
-    <div class="row between wrap gap"><span class="fine">${m0(s.yearly)} a year</span>${decideHTML(s)}</div></div>`).join('') || '<p class="fine">Nothing stands out. No price rises, double charges or overlaps found.</p>';
+    <div class="row between wrap gap"><span class="fine">${m0(s.yearly)} a year</span>${decideHTML(s)}</div></div>`).join('') + (list.length > 6 ? `<button class="btn small ghost" id="moreLooks">${state.showAllLooks ? 'Show fewer' : `Show all ${list.length}`}</button>` : '') || '<p class="fine">Nothing stands out. No price rises, double charges or overlaps found.</p>';
 }
 const COLS = [['name', 'Subscription', false], ['cadence', 'How often', false], ['last', 'Last charge', true], ['next', 'Next expected', true], ['monthly', 'Per month', true], ['yearly', 'Per year', true], ['flags', '', false], ['decide', 'Your call', false]];
 function renderTable(series) {
@@ -158,6 +159,8 @@ $('#subsTable').addEventListener('click', e => {
 $('#unhide').addEventListener('click', () => { for (const k of Object.keys(state.decisions)) if (state.decisions[k] === 'hide') delete state.decisions[k]; saveDecisions(); render(); });
 $('#search').addEventListener('input', e => { state.search = e.target.value; render(); });
 document.addEventListener('click', e => {
+  if (e.target.id === 'moreLooks') { state.showAllLooks = !state.showAllLooks; render(); return; }
+  if (e.target.id === 'moreUp') { state.showAllUp = !state.showAllUp; render(); return; }
   const b = e.target.closest('.decide button'); if (!b) return;
   const id = b.dataset.id, d = b.dataset.d;
   state.decisions[id] = state.decisions[id] === d ? '' : d;
@@ -183,7 +186,8 @@ function historyHTML(s) {
 function renderUpcoming(series, asOf) {
   const items = upcoming(series.filter(s => decisionOf(s) !== 'cancel'), asOf, 45);
   $('#upNote').textContent = `Expected in the 45 days after ${shortDate(asOf)}, the last day in your file. Dates are worked out from past charges, so they can be a day or two off.`;
-  $('#upcoming').innerHTML = items.map(it => `<li><span class="when">${MON[it.date.getUTCMonth()]} ${it.date.getUTCDate()}</span><span>${esc(it.s.name)}${it.s.cadence.days >= 300 ? ' <span class="badge b-renewal">yearly</span>' : ''}</span><span class="amt">${it.s.kind === 'bill' ? '~' : ''}${m2(it.amount)}</span></li>`).join('') || '<li>Nothing expected.</li>';
+  const shownUp = state.showAllUp ? items : items.slice(0, 10);
+  $('#upcoming').innerHTML = shownUp.map(it => `<li><span class="when">${MON[it.date.getUTCMonth()]} ${it.date.getUTCDate()}</span><span>${esc(it.s.name)}${it.s.cadence.days >= 300 ? ' <span class="badge b-renewal">yearly</span>' : ''}</span><span class="amt">${it.s.kind === 'bill' ? '~' : ''}${m2(it.amount)}</span></li>`).join('') + (items.length > 10 ? `<li><button class="btn small ghost" id="moreUp">${state.showAllUp ? 'Show fewer' : `Show all ${items.length}, ${m0(items.reduce((a, i) => a + i.amount, 0))} in total`}</button></li>` : '') || '<li>Nothing expected.</li>';
   state.upcomingItems = items;
 }
 $('#ics').addEventListener('click', () => {
