@@ -1,0 +1,193 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as C from '../app/core.js';
+import { sampleState } from '../app/sample.js';
+
+const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
+
+test('unit parsing and aliases', () => {
+  assert.equal(C.parseUnit('LBS'), 'lb');
+  assert.equal(C.parseUnit('fl oz'), 'floz');
+  assert.equal(C.parseUnit('T'), 'tbsp');
+  assert.equal(C.parseUnit('t'), 'tsp');
+  assert.equal(C.parseUnit('#'), 'lb');
+  assert.equal(C.parseUnit('furlong'), null);
+});
+
+test('number parsing', () => {
+  close(C.parseNumber('$1,234.50'), 1234.5);
+  close(C.parseNumber('1 1/2'), 1.5);
+  close(C.parseNumber('3/4'), 0.75);
+  close(C.parseNumber('½'), 0.5);
+  close(C.parseNumber('(12.00)'), -12);
+  assert.ok(Number.isNaN(C.parseNumber('abc')));
+  assert.ok(Number.isNaN(C.parseNumber('')));
+});
+
+test('pack size parsing', () => {
+  assert.deepEqual(C.parsePackSize('50 lb'), { qty: 50, unit: 'lb' });
+  assert.deepEqual(C.parsePackSize('6 x 1 gal'), { qty: 6, unit: 'gal' });
+  assert.deepEqual(C.parsePackSize('4x5lb'), { qty: 20, unit: 'lb' });
+  assert.equal(C.parsePackSize('case'), null);
+});
+
+test('ingredient unit cost with yield', () => {
+  const uc = C.ingredientUnitCost({ name: 'x', packQty: 10, packUnit: 'lb', packPrice: 45.3592, yieldPct: 50 });
+  assert.equal(uc.dim, 'mass');
+  close(uc.cost, 45.3592 / 4535.9237 / 0.5);
+  assert.throws(() => C.ingredientUnitCost({ name: 'x', packQty: 0, packUnit: 'lb', packPrice: 1 }), C.CostError);
+  assert.throws(() => C.ingredientUnitCost({ name: 'x', packQty: 1, packUnit: 'lb', packPrice: 1, yieldPct: 0 }), C.CostError);
+});
+
+test('conversions across dimensions need density or each weight', () => {
+  const flour = { name: 'flour', gramsPerCup: 125 };
+  close(C.toBase(1, 'cup', 'mass', flour), 125);
+  close(C.toBase(250, 'g', 'vol', flour), 2 * C.UNITS.cup.f);
+  const egg = { name: 'egg', gramsEach: 50 };
+  close(C.toBase(2, 'ea', 'mass', egg), 100);
+  close(C.toBase(1, 'dozen', 'count', egg), 12);
+  assert.throws(() => C.toBase(1, 'cup', 'mass', { name: 'salt' }), /weight of 1 cup/);
+  assert.throws(() => C.toBase(1, 'ea', 'mass', { name: 'lemon' }), /weight of 1 each/);
+});
+
+test('recipe cost: simple and with prep recipes', () => {
+  const st = {
+    ingredients: [
+      { id: 'a', name: 'A', packQty: 1000, packUnit: 'g', packPrice: 10 },
+      { id: 'b', name: 'B', packQty: 1, packUnit: 'l', packPrice: 4 },
+    ],
+    recipes: [
+      { id: 'p', kind: 'prep', name: 'P', yieldQty: 500, yieldUnit: 'ml', lines: [{ type: 'ing', ref: 'b', qty: 500, unit: 'ml' }, { type: 'ing', ref: 'a', qty: 100, unit: 'g' }] },
+      { id: 'm', kind: 'menu', name: 'M', price: 10, yieldQty: 2, lines: [{ type: 'ing', ref: 'a', qty: 200, unit: 'g' }, { type: 'recipe', ref: 'p', qty: 250, unit: 'ml' }] },
+    ],
+  };
+  // prep: 2 + 1 = 3 for 500 ml -> 0.006/ml. menu batch: 2 + 1.5 = 3.5, per portion 1.75
+  const r = C.costRecipe(st.recipes[1], st);
+  close(r.total, 3.5);
+  close(r.perPortion, 1.75);
+  const m = C.menuItemMetrics(st.recipes[1], st, undefined, { targetPct: 25, priceStep: 0.25 });
+  close(m.foodCostPct, 0.175);
+  close(m.margin, 8.25);
+  close(m.suggestedPrice, 7);
+});
+
+test('circular prep recipes are reported, not infinite', () => {
+  const st = {
+    ingredients: [],
+    recipes: [
+      { id: 'x', kind: 'prep', name: 'X', yieldQty: 1, yieldUnit: 'ea', lines: [{ type: 'recipe', ref: 'y', qty: 1, unit: 'ea' }] },
+      { id: 'y', kind: 'prep', name: 'Y', yieldQty: 1, yieldUnit: 'ea', lines: [{ type: 'recipe', ref: 'x', qty: 1, unit: 'ea' }] },
+    ],
+  };
+  const r = C.costRecipe(st.recipes[0], st);
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /circular/);
+});
+
+test('missing references and bad units become line errors', () => {
+  const st = { ingredients: [{ id: 'a', name: 'Salt', packQty: 1, packUnit: 'kg', packPrice: 2 }], recipes: [] };
+  const r = C.costRecipe({ id: 'm', kind: 'menu', name: 'M', lines: [
+    { type: 'ing', ref: 'zzz', qty: 1, unit: 'g' },
+    { type: 'ing', ref: 'a', qty: 1, unit: 'cup' },
+    { type: 'ing', ref: 'a', qty: 10, unit: 'g' },
+  ] }, st);
+  assert.equal(r.errors.length, 2);
+  close(r.total, 0.02);
+});
+
+test('sample menu costs every line with no errors and sane food cost', () => {
+  const st = sampleState();
+  const items = C.menuMetrics(st);
+  assert.equal(items.length, 8);
+  for (const i of items) {
+    assert.deepEqual(i.errors, [], i.name);
+    assert.ok(i.foodCostPct > 0.08 && i.foodCostPct < 0.4, `${i.name} ${i.foodCostPct}`);
+  }
+  for (const r of st.recipes.filter(r => r.kind === 'prep')) assert.deepEqual(C.costRecipe(r, st).errors, [], r.name);
+});
+
+test('menu engineering classifies with Kasavana-Smith rules', () => {
+  const items = [
+    { name: 'A', price: 10, cost: 2, margin: 8, sold: 100 },
+    { name: 'B', price: 10, cost: 7, margin: 3, sold: 100 },
+    { name: 'C', price: 10, cost: 2, margin: 8, sold: 5 },
+    { name: 'D', price: 10, cost: 7, margin: 3, sold: 5 },
+    { name: 'E', price: 10, cost: 7, margin: 3, sold: 0 },
+  ];
+  const me = C.menuEngineering(items);
+  assert.equal(me.items.length, 4);
+  const cls = Object.fromEntries(me.items.map(i => [i.name, i.cls]));
+  assert.deepEqual(cls, { A: 'Star', B: 'Plowhorse', C: 'Puzzle', D: 'Dog' });
+  close(me.avgMargin, 5.5);
+  close(me.popThreshold, 0.7 / 4);
+  close(me.foodCostPct, (2 * 105 + 7 * 105) / (10 * 210));
+});
+
+test('sample menu has all four menu engineering classes', () => {
+  const me = C.menuEngineering(C.menuMetrics(sampleState()));
+  const set = new Set(me.items.map(i => i.cls));
+  for (const c of ['Star', 'Plowhorse', 'Puzzle', 'Dog']) assert.ok(set.has(c), c);
+});
+
+test('price impact of one ingredient and of a category', () => {
+  const st = sampleState();
+  const one = C.priceImpact(st, { ingredientId: 'beef', pct: 10 });
+  assert.deepEqual(one.rows.map(r => r.id), ['m_burger']);
+  assert.ok(one.rows[0].delta > 0);
+  const cat = C.priceImpact(st, { category: 'Dairy', pct: 10 });
+  assert.ok(cat.rows.length >= 4);
+  assert.ok(cat.monthlyTotal > 0);
+  // the original state is untouched
+  assert.equal(st.ingredients.find(i => i.id === 'beef').packPrice, 48.9);
+});
+
+test('usedBy follows prep recipes', () => {
+  const st = sampleState();
+  const names = C.usedBy(st, 'potato').map(r => r.id).sort();
+  assert.deepEqual(names, ['m_burger', 'm_fish', 'm_fries', 'p_fries']);
+});
+
+test('CSV parse handles quotes, CRLF, semicolons and BOM', () => {
+  const rows = C.parseCSV('\ufeffname,price\r\n"Tomatoes, roma","$1,200.50"\r\n"He said ""hi""",3\r\n\r\n');
+  assert.deepEqual(rows, [['name', 'price'], ['Tomatoes, roma', '$1,200.50'], ['He said "hi"', '3']]);
+  assert.deepEqual(C.parseCSV('a;b\n1;2'), [['a', 'b'], ['1', '2']]);
+});
+
+test('CSV export escapes and blocks formula injection', () => {
+  const s = C.toCSV([['=SUM(A1)', 'a,b', -3, '-12.5']]);
+  assert.equal(s, "'=SUM(A1),\"a,b\",-3,-12.5");
+});
+
+test('supplier price list import and merge', () => {
+  const rows = C.parseCSV('Item Description,Vendor,Pack Size,Case Price,Yield\nGround beef 80/20,Valley Meats,10 lb,$52.00,\nShallots,Harbor Produce,5 x 2 lb,18.40,0.85\nMystery,,case,abc,');
+  const map = C.guessMapping(rows[0]);
+  assert.equal(map.name, 0);
+  assert.equal(map.packPrice, 3);
+  const { items, problems } = C.ingredientsFromCSV(rows.slice(1), map);
+  assert.equal(items.length, 3);
+  assert.deepEqual([items[1].packQty, items[1].packUnit, items[1].yieldPct], [10, 'lb', 85]);
+  assert.equal(problems.length, 2);
+  let n = 0;
+  const merged = C.mergeIngredients(sampleState().ingredients, items.slice(0, 2), () => 'new' + n++, '2026-01-01');
+  assert.equal(merged.added, 1);
+  assert.equal(merged.updated, 1);
+  assert.equal(merged.priceChanges, 1);
+  const beef = merged.ingredients.find(i => i.id === 'beef');
+  assert.equal(beef.packPrice, 52);
+  assert.equal(beef.history.at(-1).packPrice, 48.9);
+});
+
+test('normalizeState fills defaults and rejects junk', () => {
+  const s = C.normalizeState({ ingredients: [{ id: 'a', packUnit: 'pounds' }], recipes: [{ id: 'r', kind: 'weird' }] });
+  assert.equal(s.ingredients[0].packUnit, 'lb');
+  assert.equal(s.recipes[0].kind, 'menu');
+  assert.equal(s.settings.targetPct, 30);
+  assert.throws(() => C.normalizeState(null));
+  assert.throws(() => C.normalizeState({ ingredients: [{}] }));
+});
+
+test('roundUp to price step', () => {
+  close(C.roundUp(7.01, 0.25), 7.25);
+  close(C.roundUp(7.0, 0.25), 7.0);
+  close(C.roundUp(7.3, 0), 7.3);
+});

@@ -607,6 +607,23 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 </div>
 
+<h2 class="projects-section-heading" id="small-business-tools">Small Business Tools</h2>
+
+<div class="grid">
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2a0f04 0%, #7c2d12 55%, #c2410c 100%);" href="/projects/restaurant-food-cost/" aria-label="Open Small Business Tools project: Plate Cost restaurant food cost calculator">
+      <div class="project-card-content">
+        <h2>JavaScript · SVG · Node tests</h2>
+        <h3>Plate Cost – Restaurant Food Cost Calculator</h3>
+        <p>Supplier prices in, plate cost, food cost % and margin out for every dish, with nested prep recipes, yields, unit conversion, what-if price changes, supplier CSV import and a menu engineering chart. Runs in the browser; data stays on the device.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+</div>
+
 <h2 class="projects-section-heading" id="games-media">Games &amp; Media</h2>
 
 <div class="grid">

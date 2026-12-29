@@ -1,0 +1,424 @@
+// Plate Cost core: units, costing, menu engineering, CSV.
+// Pure functions only (no DOM), so they can be tested in Node.
+
+export const UNITS = {
+  g: { dim: 'mass', f: 1, label: 'g' },
+  kg: { dim: 'mass', f: 1000, label: 'kg' },
+  oz: { dim: 'mass', f: 28.349523125, label: 'oz' },
+  lb: { dim: 'mass', f: 453.59237, label: 'lb' },
+  ml: { dim: 'vol', f: 1, label: 'ml' },
+  l: { dim: 'vol', f: 1000, label: 'L' },
+  tsp: { dim: 'vol', f: 4.92892159375, label: 'tsp' },
+  tbsp: { dim: 'vol', f: 14.78676478125, label: 'tbsp' },
+  floz: { dim: 'vol', f: 29.5735295625, label: 'fl oz' },
+  cup: { dim: 'vol', f: 236.5882365, label: 'cup' },
+  pt: { dim: 'vol', f: 473.176473, label: 'pint' },
+  qt: { dim: 'vol', f: 946.352946, label: 'quart' },
+  gal: { dim: 'vol', f: 3785.411784, label: 'gallon' },
+  ea: { dim: 'count', f: 1, label: 'each' },
+  dozen: { dim: 'count', f: 12, label: 'dozen' },
+};
+
+export const UNIT_ORDER = ['g', 'kg', 'oz', 'lb', 'ml', 'l', 'tsp', 'tbsp', 'floz', 'cup', 'pt', 'qt', 'gal', 'ea', 'dozen'];
+
+const ALIASES = {
+  g: 'g', gram: 'g', grams: 'g', gr: 'g', gm: 'g',
+  kg: 'kg', kgs: 'kg', kilo: 'kg', kilos: 'kg', kilogram: 'kg', kilograms: 'kg',
+  oz: 'oz', ozs: 'oz', ounce: 'oz', ounces: 'oz',
+  lb: 'lb', lbs: 'lb', pound: 'lb', pounds: 'lb', '#': 'lb',
+  ml: 'ml', milliliter: 'ml', milliliters: 'ml', millilitre: 'ml', millilitres: 'ml', cc: 'ml',
+  l: 'l', lt: 'l', ltr: 'l', liter: 'l', liters: 'l', litre: 'l', litres: 'l',
+  tsp: 'tsp', t: 'tsp', teaspoon: 'tsp', teaspoons: 'tsp',
+  tbsp: 'tbsp', tbs: 'tbsp', tbl: 'tbsp', tablespoon: 'tbsp', tablespoons: 'tbsp',
+  floz: 'floz', 'fl oz': 'floz', 'fl. oz': 'floz', 'fl.oz': 'floz', 'fluid ounce': 'floz', 'fluid ounces': 'floz',
+  cup: 'cup', cups: 'cup', c: 'cup',
+  pt: 'pt', pint: 'pt', pints: 'pt',
+  qt: 'qt', qts: 'qt', quart: 'qt', quarts: 'qt',
+  gal: 'gal', gals: 'gal', gallon: 'gal', gallons: 'gal',
+  ea: 'ea', each: 'ea', ct: 'ea', count: 'ea', pc: 'ea', pcs: 'ea', piece: 'ea', pieces: 'ea', unit: 'ea', units: 'ea', portion: 'ea', portions: 'ea', serving: 'ea', servings: 'ea',
+  dozen: 'dozen', dz: 'dozen', doz: 'dozen',
+};
+
+export function parseUnit(s) {
+  if (s == null) return null;
+  // "T" (capital) is tablespoon in many recipes, lowercase "t" teaspoon.
+  if (String(s).trim() === 'T') return 'tbsp';
+  const k = String(s).trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, '');
+  if (UNITS[k]) return k;
+  if (ALIASES[k]) return ALIASES[k];
+  return null;
+}
+
+// Parses numbers like "1,234.5", "$3.20", "1 1/2", "3/4", "½".
+export function parseNumber(s) {
+  if (typeof s === 'number') return Number.isFinite(s) ? s : NaN;
+  if (s == null) return NaN;
+  let t = String(s).trim().replace(/[$€£¥\s]+/g, ' ').trim();
+  const vulgar = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
+  let extra = 0;
+  for (const [ch, v] of Object.entries(vulgar)) {
+    if (t.includes(ch)) { extra += v; t = t.replace(ch, '').trim(); }
+  }
+  if (t === '') return extra || NaN;
+  let neg = false;
+  if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1).trim(); }
+  if (t.startsWith('-')) { neg = !neg; t = t.slice(1).trim(); }
+  let m = t.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  let v;
+  if (m) v = +m[1] + (+m[2]) / (+m[3]);
+  else if ((m = t.match(/^(\d+)\/(\d+)$/))) v = (+m[1]) / (+m[2]);
+  else {
+    const clean = t.replace(/,/g, '');
+    v = /^\d*\.?\d+(e-?\d+)?$/i.test(clean) || /^\d+\.$/.test(clean) ? parseFloat(clean) : NaN;
+  }
+  if (Number.isNaN(v)) return NaN;
+  v += extra;
+  return neg ? -v : v;
+}
+
+// "50 lb", "6 x 1 gal", "6x#10"? -> {qty, unit}. Returns null if not understood.
+export function parsePackSize(s) {
+  if (s == null) return null;
+  const t = String(s).trim().toLowerCase();
+  let m = t.match(/^([\d.,\/ ]+?)\s*[x×*]\s*([\d.,\/ ]+?)\s*([a-z#. ]+)$/);
+  if (m) {
+    const a = parseNumber(m[1]), b = parseNumber(m[2]), u = parseUnit(m[3]);
+    if (!Number.isNaN(a) && !Number.isNaN(b) && u) return { qty: a * b, unit: u };
+  }
+  m = t.match(/^([\d.,\/ ½¼¾]+?)\s*([a-z#][a-z#. ]*)$/);
+  if (m) {
+    const a = parseNumber(m[1]), u = parseUnit(m[2]);
+    if (!Number.isNaN(a) && u) return { qty: a, unit: u };
+  }
+  return null;
+}
+
+export class CostError extends Error {}
+
+// Convert qty in unit -> amount in base unit of target dimension, using item density/each weight.
+export function toBase(qty, unit, dim, item = {}) {
+  const u = UNITS[unit];
+  if (!u) throw new CostError(`Unknown unit "${unit}"`);
+  const base = qty * u.f; // base of its own dim
+  if (u.dim === dim) return base;
+  const gPerMl = num(item.gramsPerCup) > 0 ? item.gramsPerCup / UNITS.cup.f : null;
+  const gEach = num(item.gramsEach) > 0 ? item.gramsEach : null;
+  // to grams first
+  let grams;
+  if (u.dim === 'mass') grams = base;
+  else if (u.dim === 'vol') { if (!gPerMl) throw convErr(unit, dim, item); grams = base * gPerMl; }
+  else { if (!gEach) throw convErr(unit, dim, item); grams = base * gEach; }
+  if (dim === 'mass') return grams;
+  if (dim === 'vol') { if (!gPerMl) throw convErr(unit, dim, item); return grams / gPerMl; }
+  if (dim === 'count') { if (!gEach) throw convErr(unit, dim, item); return grams / gEach; }
+  throw new CostError('Bad dimension');
+}
+
+function convErr(unit, dim, item) {
+  const dims = [UNITS[unit].dim, dim];
+  const needs = [];
+  if (dims.includes('vol') && !(num(item.gramsPerCup) > 0)) needs.push('the weight of 1 cup');
+  if (dims.includes('count') && !(num(item.gramsEach) > 0)) needs.push('the weight of 1 each');
+  return new CostError(`Can't convert ${UNITS[unit].label} to ${dimName(dim)} for "${item.name || 'item'}". Add ${needs.join(' and ') || 'a conversion'} to it, or use a ${dimName(dim)} unit.`);
+}
+
+export function dimName(d) { return d === 'mass' ? 'weight' : d === 'vol' ? 'volume' : 'count'; }
+function num(x) { const v = Number(x); return Number.isFinite(v) ? v : 0; }
+
+// Cost of one base unit (g / ml / each) of usable ingredient, after yield.
+export function ingredientUnitCost(ing) {
+  const u = UNITS[ing.packUnit];
+  if (!u) throw new CostError(`"${ing.name}" has no valid pack unit`);
+  const packBase = num(ing.packQty) * u.f;
+  if (!(packBase > 0)) throw new CostError(`"${ing.name}" needs a pack size above zero`);
+  let y = ing.yieldPct === '' || ing.yieldPct == null ? 100 : num(ing.yieldPct);
+  if (!(y > 0)) throw new CostError(`"${ing.name}" needs a yield above 0%`);
+  y = Math.min(y, 100);
+  return { dim: u.dim, cost: num(ing.packPrice) / packBase / (y / 100) };
+}
+
+export function indexState(state) {
+  const ing = new Map(state.ingredients.map(i => [i.id, i]));
+  const rec = new Map(state.recipes.map(r => [r.id, r]));
+  return { ing, rec };
+}
+
+// Returns {total, perPortion, lines:[{cost,error}], errors:[]}
+export function costRecipe(recipe, state, idx = indexState(state), stack = []) {
+  if (stack.includes(recipe.id)) throw new CostError(`"${recipe.name}" uses itself (circular recipe)`);
+  const nextStack = [...stack, recipe.id];
+  const lines = [];
+  const errors = [];
+  let total = 0;
+  for (const line of recipe.lines || []) {
+    try {
+      const c = costLine(line, state, idx, nextStack);
+      lines.push({ cost: c });
+      total += c;
+    } catch (e) {
+      if (!(e instanceof CostError)) throw e;
+      lines.push({ cost: 0, error: e.message });
+      errors.push(e.message);
+    }
+  }
+  const portions = num(recipe.yieldQty) > 0 ? num(recipe.yieldQty) : 1;
+  const perPortion = recipe.kind === 'prep' ? total : total / portions;
+  return { total, perPortion, lines, errors };
+}
+
+export function costLine(line, state, idx = indexState(state), stack = []) {
+  const qty = num(line.qty);
+  if (qty < 0) throw new CostError('Quantity cannot be negative');
+  if (line.type === 'recipe') {
+    const sub = idx.rec.get(line.ref);
+    if (!sub) throw new CostError('Missing prep recipe');
+    const unitCost = prepUnitCost(sub, state, idx, stack);
+    const amt = toBase(qty, line.unit, unitCost.dim, sub);
+    return amt * unitCost.cost;
+  }
+  const ing = idx.ing.get(line.ref);
+  if (!ing) throw new CostError('Missing ingredient');
+  const uc = ingredientUnitCost(ing);
+  const amt = toBase(qty, line.unit, uc.dim, ing);
+  return amt * uc.cost;
+}
+
+// cost per base unit of a prep recipe's yield
+export function prepUnitCost(sub, state, idx, stack) {
+  const r = costRecipe(sub, state, idx, stack);
+  if (r.errors.length) throw new CostError(`Prep "${sub.name}": ${r.errors[0]}`);
+  const u = UNITS[sub.yieldUnit];
+  if (!u) throw new CostError(`Prep "${sub.name}" has no yield unit`);
+  const yb = num(sub.yieldQty) * u.f;
+  if (!(yb > 0)) throw new CostError(`Prep "${sub.name}" needs a yield above zero`);
+  return { dim: u.dim, cost: r.total / yb };
+}
+
+export function menuItemMetrics(recipe, state, idx = indexState(state), settings = state.settings || {}) {
+  const c = costRecipe(recipe, state, idx);
+  const price = num(recipe.price);
+  const cost = c.perPortion;
+  const target = num(settings.targetPct) > 0 ? num(settings.targetPct) / 100 : 0.3;
+  return {
+    id: recipe.id,
+    name: recipe.name,
+    category: recipe.category || '',
+    price,
+    cost,
+    foodCostPct: price > 0 ? cost / price : null,
+    margin: price - cost,
+    sold: num(recipe.sold),
+    suggestedPrice: cost > 0 ? roundUp(cost / target, num(settings.priceStep) || 0.25) : 0,
+    errors: c.errors,
+  };
+}
+
+export function roundUp(x, step) {
+  if (!(step > 0)) return x;
+  return Math.ceil(x / step - 1e-9) * step;
+}
+
+export function menuMetrics(state) {
+  const idx = indexState(state);
+  return state.recipes.filter(r => r.kind !== 'prep').map(r => menuItemMetrics(r, state, idx));
+}
+
+// Kasavana & Smith menu engineering.
+export function menuEngineering(items, popularityFactor = 0.7) {
+  const sold = items.filter(i => i.sold > 0);
+  const n = sold.length;
+  const totalSold = sold.reduce((a, i) => a + i.sold, 0);
+  if (!n || !totalSold) return { items: [], totalSold: 0, avgMargin: 0, popThreshold: 0, revenue: 0, cost: 0, foodCostPct: null };
+  const revenue = sold.reduce((a, i) => a + i.price * i.sold, 0);
+  const cost = sold.reduce((a, i) => a + i.cost * i.sold, 0);
+  const avgMargin = sold.reduce((a, i) => a + i.margin * i.sold, 0) / totalSold;
+  const popThreshold = (1 / n) * popularityFactor;
+  const out = sold.map(i => {
+    const mix = i.sold / totalSold;
+    const highPop = mix >= popThreshold;
+    const highCM = i.margin >= avgMargin;
+    const cls = highPop && highCM ? 'Star' : highPop ? 'Plowhorse' : highCM ? 'Puzzle' : 'Dog';
+    return { ...i, mix, highPop, highCM, cls, totalMargin: i.margin * i.sold };
+  });
+  return { items: out, totalSold, avgMargin, popThreshold, revenue, cost, foodCostPct: revenue > 0 ? cost / revenue : null };
+}
+
+export const CLASS_ADVICE = {
+  Star: 'Popular and profitable. Keep it consistent and visible; test small price rises.',
+  Plowhorse: 'Popular but low margin. Trim portion or cost, re-engineer the recipe, or raise the price a little.',
+  Puzzle: 'Profitable but slow. Move it up the menu, rename or describe it better, or have staff suggest it.',
+  Dog: 'Low on both. Rework it, swap it for something new, or drop it.',
+};
+
+// Effect of changing one ingredient's pack price (or a % on a category / all).
+export function priceImpact(state, change) {
+  const before = menuMetrics(state);
+  const next = structuredCloneSafe(state);
+  for (const ing of next.ingredients) {
+    if (change.ingredientId && ing.id === change.ingredientId) {
+      if (change.newPrice != null) ing.packPrice = num(change.newPrice);
+      else if (change.pct != null) ing.packPrice = num(ing.packPrice) * (1 + change.pct / 100);
+    } else if (!change.ingredientId && change.pct != null && (!change.category || ing.category === change.category)) {
+      ing.packPrice = num(ing.packPrice) * (1 + change.pct / 100);
+    }
+  }
+  const after = menuMetrics(next);
+  const rows = before.map((b, k) => {
+    const a = after[k];
+    return { id: b.id, name: b.name, price: b.price, oldCost: b.cost, newCost: a.cost, delta: a.cost - b.cost,
+      oldPct: b.foodCostPct, newPct: a.foodCostPct, monthly: (a.cost - b.cost) * b.sold };
+  }).filter(r => Math.abs(r.delta) > 1e-9).sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
+  return { rows, monthlyTotal: rows.reduce((s, r) => s + r.monthly, 0) };
+}
+
+function structuredCloneSafe(o) { return JSON.parse(JSON.stringify(o)); }
+
+// Which recipes (menu and prep) use an ingredient, directly or through a prep recipe.
+export function usedBy(state, ingredientId) {
+  const idx = indexState(state);
+  const uses = (r, seen = new Set()) => {
+    if (seen.has(r.id)) return false;
+    seen.add(r.id);
+    return (r.lines || []).some(l => (l.type !== 'recipe' && l.ref === ingredientId) ||
+      (l.type === 'recipe' && idx.rec.get(l.ref) && uses(idx.rec.get(l.ref), seen)));
+  };
+  return state.recipes.filter(r => uses(r));
+}
+
+// ---------- CSV ----------
+export function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  const sample = text.slice(0, 2000);
+  const delim = [',', ';', '\t'].map(d => [d, (sample.match(new RegExp(d === '\t' ? '\t' : '\\' + d, 'g')) || []).length])
+    .sort((a, b) => b[1] - a[1])[0][0];
+  const rows = [];
+  let row = [], field = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += ch;
+    } else if (ch === '"' && field === '') q = true;
+    else if (ch === delim) { row.push(field); field = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some(f => f.trim() !== '')) rows.push(row);
+      row = [];
+    } else field += ch;
+  }
+  row.push(field);
+  if (row.some(f => f.trim() !== '')) rows.push(row);
+  return rows;
+}
+
+export function toCSV(rows) {
+  return rows.map(r => r.map(v => {
+    let s = v == null ? '' : String(v);
+    // Guard against spreadsheet formula injection.
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s)) s = "'" + s;
+    return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(',')).join('\r\n');
+}
+
+const ING_FIELDS = {
+  name: ['name', 'item', 'ingredient', 'product', 'description', 'item description', 'product name'],
+  supplier: ['supplier', 'vendor', 'distributor', 'brand'],
+  category: ['category', 'type', 'group', 'class'],
+  packQty: ['pack qty', 'pack quantity', 'qty', 'quantity', 'size', 'pack size', 'case size', 'unit size'],
+  packUnit: ['pack unit', 'unit', 'uom', 'unit of measure', 'units'],
+  packPrice: ['price', 'pack price', 'case price', 'cost', 'unit price', 'amount', 'price per case'],
+  yieldPct: ['yield', 'yield %', 'yield pct', 'usable %', 'usable'],
+  sku: ['sku', 'item #', 'item number', 'code', 'product code'],
+};
+
+export function guessMapping(header, fields = ING_FIELDS) {
+  const h = header.map(x => String(x).trim().toLowerCase());
+  const map = {};
+  const used = new Set();
+  for (const [key, names] of Object.entries(fields)) {
+    let idx = h.findIndex((x, i) => !used.has(i) && names.includes(x));
+    if (idx < 0) idx = h.findIndex((x, i) => !used.has(i) && names.some(n => x.includes(n)));
+    if (idx >= 0) { map[key] = idx; used.add(idx); }
+  }
+  return map;
+}
+
+// Turn CSV rows into ingredient objects. Returns {items, problems}
+export function ingredientsFromCSV(rows, mapping) {
+  const items = [];
+  const problems = [];
+  rows.forEach((r, k) => {
+    const get = key => mapping[key] != null ? (r[mapping[key]] ?? '').trim() : '';
+    const name = get('name');
+    if (!name) return;
+    let qty = parseNumber(get('packQty'));
+    let unit = parseUnit(get('packUnit'));
+    if (!unit || Number.isNaN(qty)) {
+      const p = parsePackSize(get('packQty')) || parsePackSize(get('packUnit')) || parsePackSize(`${get('packQty')} ${get('packUnit')}`);
+      if (p) { qty = p.qty; unit = p.unit; }
+    }
+    const price = parseNumber(get('packPrice'));
+    let y = parseNumber(String(get('yieldPct')).replace('%', ''));
+    if (!Number.isNaN(y) && y > 0 && y <= 1) y = y * 100;
+    if (!unit || Number.isNaN(qty) || !(qty > 0)) problems.push(`Row ${k + 2} (${name}): pack size not understood`);
+    if (Number.isNaN(price)) problems.push(`Row ${k + 2} (${name}): price not understood`);
+    items.push({
+      name, supplier: get('supplier'), category: get('category'), sku: get('sku'),
+      packQty: Number.isNaN(qty) ? 0 : qty, packUnit: unit || 'ea',
+      packPrice: Number.isNaN(price) ? 0 : price,
+      yieldPct: Number.isNaN(y) || !(y > 0) ? 100 : Math.min(100, y),
+    });
+  });
+  return { items, problems };
+}
+
+// Merge imported price list into existing ingredients by name (case-insensitive) + supplier.
+export function mergeIngredients(existing, incoming, makeId, today) {
+  const key = i => (i.name || '').trim().toLowerCase();
+  const byKey = new Map(existing.map(i => [key(i), i]));
+  let added = 0, updated = 0, priceChanges = 0;
+  const out = existing.map(i => ({ ...i }));
+  const outByKey = new Map(out.map(i => [key(i), i]));
+  for (const inc of incoming) {
+    const cur = outByKey.get(key(inc));
+    if (cur) {
+      if (Math.abs(num(cur.packPrice) - num(inc.packPrice)) > 1e-9 || cur.packQty !== inc.packQty || cur.packUnit !== inc.packUnit) {
+        cur.history = [...(cur.history || []), { date: today, packPrice: num(cur.packPrice), packQty: cur.packQty, packUnit: cur.packUnit }];
+        priceChanges++;
+      }
+      Object.assign(cur, { packQty: inc.packQty, packUnit: inc.packUnit, packPrice: inc.packPrice,
+        supplier: inc.supplier || cur.supplier, category: inc.category || cur.category, sku: inc.sku || cur.sku });
+      if (inc.yieldPct !== 100) cur.yieldPct = inc.yieldPct;
+      updated++;
+    } else {
+      const n = { id: makeId(), ...inc, history: [] };
+      out.push(n); outByKey.set(key(n), n); added++;
+    }
+  }
+  void byKey;
+  return { ingredients: out, added, updated, priceChanges };
+}
+
+// Validate & migrate an imported/saved state.
+export function normalizeState(s) {
+  if (!s || typeof s !== 'object') throw new Error('Not a Plate Cost file');
+  const st = {
+    version: 1,
+    settings: { currency: 'USD', targetPct: 30, priceStep: 0.25, period: 'month', ...(s.settings || {}) },
+    ingredients: Array.isArray(s.ingredients) ? s.ingredients : [],
+    recipes: Array.isArray(s.recipes) ? s.recipes : [],
+  };
+  for (const i of st.ingredients) {
+    if (!i.id) throw new Error('Ingredient without id');
+    i.history = Array.isArray(i.history) ? i.history : [];
+    if (!UNITS[i.packUnit]) i.packUnit = parseUnit(i.packUnit) || 'ea';
+  }
+  for (const r of st.recipes) {
+    if (!r.id) throw new Error('Recipe without id');
+    r.kind = r.kind === 'prep' ? 'prep' : 'menu';
+    r.lines = Array.isArray(r.lines) ? r.lines : [];
+    if (r.kind === 'prep' && !UNITS[r.yieldUnit]) r.yieldUnit = 'ea';
+  }
+  return st;
+}

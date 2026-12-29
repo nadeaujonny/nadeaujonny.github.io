@@ -1,0 +1,724 @@
+import * as C from './core.js';
+import { sampleState } from './sample.js';
+
+const KEY = 'platecost.v1';
+const $ = (s, el = document) => el.querySelector(s);
+const view = $('#view');
+const dlg = $('#dlg');
+
+// ---------- state ----------
+let state = load();
+const ui = { tab: 'menu', recipeId: null, recipeSearch: '', ingSearch: '', ingCat: '', menuCat: '', sort: { key: 'name', dir: 1 }, impact: { scope: 'ingredient', id: '', category: '', mode: 'pct', value: 10 } };
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return C.normalizeState(JSON.parse(raw));
+  } catch (e) { console.warn('Could not read saved data', e); }
+  return C.normalizeState(sampleState());
+}
+let saveTimer;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { toast('Could not save in this browser (storage full or blocked).'); }
+  }, 150);
+}
+function commit() { save(); render(); }
+
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => new Date().toISOString().slice(0, 10);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function money(v, digits = 2) {
+  if (v == null || !Number.isFinite(v)) return '–';
+  try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: state.settings.currency || 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v); }
+  catch { return v.toFixed(digits); }
+}
+const pct = (v, d = 1) => v == null || !Number.isFinite(v) ? '–' : (v * 100).toFixed(d) + '%';
+const n2 = (v) => Number.isFinite(+v) ? String(Math.round(+v * 1000) / 1000) : '';
+const target = () => (+state.settings.targetPct || 30) / 100;
+
+function pctChip(p) {
+  if (p == null) return '<span class="chip warn">no price</span>';
+  const t = target();
+  const cls = p <= t ? 'good' : p <= t + 0.05 ? 'warn' : 'bad';
+  return `<span class="chip ${cls}">${pct(p)}</span>`;
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---------- tabs & routing ----------
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+function go(tab, opts = {}) {
+  ui.tab = tab;
+  Object.assign(ui, opts);
+  const hash = tab === 'recipes' && ui.recipeId ? `#recipes/${ui.recipeId}` : `#${tab}`;
+  history.replaceState(null, '', hash);
+  render();
+  view.focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+}
+function fromHash() {
+  const [t, id] = location.hash.slice(1).split('/');
+  if (['menu', 'recipes', 'ingredients', 'engineering', 'prices', 'data'].includes(t)) { ui.tab = t; if (id) ui.recipeId = id; }
+}
+window.addEventListener('hashchange', () => { fromHash(); render(); });
+
+// ---------- render with focus restore ----------
+function render() {
+  const a = document.activeElement;
+  const key = a && a.dataset ? a.dataset.k : null;
+  const sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === ui.tab)));
+  const fn = { menu: renderMenu, recipes: renderRecipes, ingredients: renderIngredients, engineering: renderEngineering, prices: renderPrices, data: renderData }[ui.tab];
+  view.innerHTML = fn();
+  if (key) {
+    const el = view.querySelector(`[data-k="${CSS.escape(key)}"]`);
+    if (el) { el.focus({ preventScroll: true }); if (sel && el.setSelectionRange && el.type !== 'number') try { el.setSelectionRange(...sel); } catch {} }
+  }
+}
+// Re-render after the browser has moved focus, so tabbing between fields keeps working.
+const later = (f) => setTimeout(f, 0);
+
+// ---------- Menu tab ----------
+function sortRows(rows) {
+  const { key, dir } = ui.sort;
+  return rows.sort((a, b) => {
+    const x = a[key], y = b[key];
+    if (typeof x === 'string' || typeof y === 'string') return dir * String(x ?? '').localeCompare(String(y ?? ''));
+    return dir * ((x ?? -Infinity) - (y ?? -Infinity));
+  });
+}
+function th(label, key, num = false) {
+  const on = ui.sort.key === key;
+  return `<th class="sortable ${num ? 'num' : ''}" data-sort="${key}" aria-sort="${on ? (ui.sort.dir > 0 ? 'ascending' : 'descending') : 'none'}">${label}${on ? `<span class="arrow">${ui.sort.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`;
+}
+
+function renderMenu() {
+  const all = C.menuMetrics(state);
+  if (!all.length) return `<div class="empty"><h2>No menu items yet</h2><p>Add ingredients, then build your first dish.</p><button class="btn primary" data-act="new-menu">Add a menu item</button> <button class="btn" data-act="load-sample">Load the sample menu</button></div>`;
+  const cats = [...new Set(all.map(i => i.category).filter(Boolean))].sort();
+  const rows = sortRows(all.filter(i => !ui.menuCat || i.category === ui.menuCat));
+  const me = C.menuEngineering(all);
+  const priced = all.filter(i => i.price > 0);
+  const over = priced.filter(i => i.foodCostPct > target());
+  const errs = all.filter(i => i.errors.length);
+  const avgPct = priced.length ? priced.reduce((s, i) => s + i.foodCostPct, 0) / priced.length : null;
+  return `
+  <div class="row"><h2>Menu</h2><span class="spacer"></span>
+    <select data-act="menu-cat" aria-label="Filter by category"><option value="">All categories</option>${cats.map(c => `<option ${c === ui.menuCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+    <button class="btn" data-act="export-report">Export CSV</button>
+    <button class="btn" data-act="print">Print</button>
+    <button class="btn primary" data-act="new-menu">+ Menu item</button></div>
+  <div class="cards">
+    <div class="card kpi"><div class="label">Food cost (sales mix)</div><div class="value">${pct(me.foodCostPct)}</div><div class="sub">${me.totalSold ? `${me.totalSold.toLocaleString()} plates this ${esc(state.settings.period)}` : 'Enter units sold to weight by sales'}</div></div>
+    <div class="card kpi"><div class="label">Average plate</div><div class="value">${pct(avgPct)}</div><div class="sub">Target ${pct(target(), 0)}</div></div>
+    <div class="card kpi"><div class="label">Gross margin</div><div class="value">${me.totalSold ? money(me.revenue - me.cost, 0) : '–'}</div><div class="sub">${me.totalSold ? `on ${money(me.revenue, 0)} food sales` : 'per ' + esc(state.settings.period)}</div></div>
+    <div class="card kpi"><div class="label">Over target</div><div class="value">${over.length}<span class="muted small"> of ${priced.length}</span></div><div class="sub">${over.length ? esc(over.slice(0, 2).map(i => i.name).join(', ')) + (over.length > 2 ? '…' : '') : 'All dishes on target'}</div></div>
+  </div>
+  ${errs.length ? `<div class="notice">${errs.length} dish${errs.length > 1 ? 'es have' : ' has'} a costing problem: ${errs.map(i => `<a href="#recipes/${esc(i.id)}">${esc(i.name)}</a>`).join(', ')}. Their cost leaves out the lines that can't be worked out.</div>` : ''}
+  <div class="table-wrap"><table>
+    <thead><tr>${th('Dish', 'name')}${th('Category', 'category')}${th('Price', 'price', true)}${th('Plate cost', 'cost', true)}${th('Food cost', 'foodCostPct', true)}${th('Margin', 'margin', true)}${th(`Price at ${pct(target(), 0)}`, 'suggestedPrice', true)}${th('Sold', 'sold', true)}</tr></thead>
+    <tbody>${rows.map(i => `<tr class="clickable" data-open="${esc(i.id)}" tabindex="0">
+      <td><b>${esc(i.name)}</b>${i.errors.length ? ' <span class="err" title="' + esc(i.errors[0]) + '">⚠</span>' : ''}</td>
+      <td>${esc(i.category)}</td><td class="num">${money(i.price)}</td><td class="num">${money(i.cost)}</td>
+      <td class="num">${pctChip(i.foodCostPct)}</td><td class="num">${money(i.margin)}</td>
+      <td class="num">${i.foodCostPct > target() ? `<b>${money(i.suggestedPrice)}</b>` : `<span class="muted">${money(i.suggestedPrice)}</span>`}</td>
+      <td class="num">${i.sold ? i.sold.toLocaleString() : '<span class="muted">–</span>'}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <p class="muted small">Plate cost is the theoretical cost of the ingredients in one portion, after trim and waste (yield). Click a dish to edit its recipe.</p>`;
+}
+
+// ---------- Recipes tab ----------
+function recipeList() {
+  const q = ui.recipeSearch.toLowerCase();
+  const idx = C.indexState(state);
+  const item = (r) => {
+    let v = '';
+    try {
+      if (r.kind === 'menu') { const m = C.menuItemMetrics(r, state, idx); v = m.price > 0 ? pct(m.foodCostPct, 0) : money(m.cost); }
+      else { const c = C.costRecipe(r, state, idx); v = money(c.total); }
+    } catch { v = '⚠'; }
+    return `<button class="item" data-pick="${esc(r.id)}" aria-current="${r.id === ui.recipeId}"><span class="n">${esc(r.name || 'Untitled')}</span><span class="v">${v}</span></button>`;
+  };
+  const f = state.recipes.filter(r => !q || (r.name || '').toLowerCase().includes(q) || (r.category || '').toLowerCase().includes(q));
+  const menus = f.filter(r => r.kind === 'menu').sort((a, b) => a.name.localeCompare(b.name));
+  const preps = f.filter(r => r.kind === 'prep').sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="list">
+    <div class="search"><input type="search" placeholder="Search recipes" value="${esc(ui.recipeSearch)}" data-k="rsearch" data-act="rsearch" aria-label="Search recipes"></div>
+    <div class="scroll">
+    <div class="group">Menu items</div>${menus.map(item).join('') || '<div class="muted small" style="padding:4px 12px">None</div>'}
+    <div class="group">Prep recipes (sauces, doughs, batches)</div>${preps.map(item).join('') || '<div class="muted small" style="padding:4px 12px">None</div>'}
+    </div>
+    <div class="search row"><button class="btn sm" data-act="new-menu">+ Menu item</button><button class="btn sm" data-act="new-prep">+ Prep recipe</button></div>
+  </div>`;
+}
+
+const PALETTE = ['#c2410c', '#2563eb', '#15803d', '#9333ea', '#ca8a04', '#0891b2', '#db2777', '#4b5563'];
+
+function renderRecipes() {
+  let r = state.recipes.find(x => x.id === ui.recipeId);
+  if (!r) { r = state.recipes.find(x => x.kind === 'menu') || state.recipes[0]; ui.recipeId = r ? r.id : null; }
+  if (!r) return `<div class="split">${recipeList()}<div class="empty">No recipes yet.</div></div>`;
+  const idx = C.indexState(state);
+  const c = C.costRecipe(r, state, idx);
+  const isMenu = r.kind === 'menu';
+  const m = isMenu ? C.menuItemMetrics(r, state, idx) : null;
+  const ingOpts = [...state.ingredients].sort((a, b) => a.name.localeCompare(b.name));
+  const prepOpts = state.recipes.filter(x => x.kind === 'prep' && x.id !== r.id).sort((a, b) => a.name.localeCompare(b.name));
+  const unitOpts = (sel) => C.UNIT_ORDER.map(u => `<option value="${u}" ${u === sel ? 'selected' : ''}>${C.UNITS[u].label}</option>`).join('');
+  const share = (cost) => c.total > 0 ? cost / c.total : 0;
+  const top = c.lines.map((l, k) => ({ k, cost: l.cost, name: lineName(r.lines[k], idx) })).filter(x => x.cost > 0).sort((a, b) => b.cost - a.cost);
+  const shown = top.slice(0, 6); const rest = top.slice(6).reduce((s, x) => s + x.cost, 0);
+  const prepUnit = !isMenu && C.UNITS[r.yieldUnit] && +r.yieldQty > 0 ? c.total / (+r.yieldQty) : null;
+  const used = !isMenu ? state.recipes.filter(x => (x.lines || []).some(l => l.type === 'recipe' && l.ref === r.id)) : [];
+  return `<div class="split">${recipeList()}
+  <div class="panel">
+    <div class="row"><h2 style="margin:0">${esc(r.name || 'Untitled')}</h2><span class="chip ${isMenu ? 'good' : 'warn'}">${isMenu ? 'Menu item' : 'Prep recipe'}</span><span class="spacer"></span>
+      <button class="btn sm" data-act="dup-recipe">Duplicate</button><button class="btn sm danger" data-act="del-recipe">Delete</button></div>
+    <div class="grid-form" style="margin-top:12px">
+      <label class="field">Name<input type="text" data-k="r-name" data-rf="name" value="${esc(r.name)}"></label>
+      <label class="field">Category<input type="text" data-k="r-cat" data-rf="category" value="${esc(r.category)}" list="catlist"></label>
+      ${isMenu ? `
+      <label class="field">Menu price<input type="number" min="0" step="0.01" data-k="r-price" data-rf="price" value="${n2(r.price)}"></label>
+      <label class="field">Portions this recipe makes<input type="number" min="0.01" step="any" data-k="r-yield" data-rf="yieldQty" value="${n2(r.yieldQty || 1)}"></label>
+      <label class="field">Sold per ${esc(state.settings.period)}<input type="number" min="0" step="1" data-k="r-sold" data-rf="sold" value="${n2(r.sold || 0)}"></label>` : `
+      <label class="field">Batch makes<input type="number" min="0" step="any" data-k="r-yield" data-rf="yieldQty" value="${n2(r.yieldQty)}"></label>
+      <label class="field">Unit<select data-k="r-yunit" data-rf="yieldUnit">${unitOpts(r.yieldUnit)}</select></label>
+      <label class="field" title="Lets other recipes use this batch by weight when it's measured by volume, or the other way round">Weight of 1 cup (g, optional)<input type="number" min="0" step="any" data-k="r-gpc" data-rf="gramsPerCup" value="${n2(r.gramsPerCup || '')}"></label>`}
+    </div>
+    <datalist id="catlist">${[...new Set(state.recipes.map(x => x.category).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="summary">
+      ${isMenu ? `
+      <div class="s"><div class="l">Plate cost</div><div class="v">${money(m.cost)}</div></div>
+      <div class="s"><div class="l">Food cost</div><div class="v">${pctChip(m.foodCostPct)}</div></div>
+      <div class="s"><div class="l">Margin per plate</div><div class="v">${money(m.margin)}</div></div>
+      <div class="s"><div class="l">Price at ${pct(target(), 0)} target</div><div class="v">${money(m.suggestedPrice)}</div>${m.price !== m.suggestedPrice && m.suggestedPrice > 0 ? `<button class="btn sm" data-act="use-suggested" style="margin-top:4px">Use this price</button>` : ''}</div>` : `
+      <div class="s"><div class="l">Batch cost</div><div class="v">${money(c.total)}</div></div>
+      <div class="s"><div class="l">Cost per ${esc(C.UNITS[r.yieldUnit]?.label || 'unit')}</div><div class="v">${prepUnit != null ? money(prepUnit, prepUnit < 1 ? 3 : 2) : '–'}</div></div>
+      <div class="s"><div class="l">Used in</div><div class="v" style="font-size:14px">${used.length ? used.map(u => `<a href="#recipes/${esc(u.id)}">${esc(u.name)}</a>`).join(', ') : '<span class="muted">nothing yet</span>'}</div></div>`}
+    </div>
+    ${shown.length ? `<div class="bar" role="img" aria-label="Cost breakdown">${shown.map((x, k) => `<span style="width:${share(x.cost) * 100}%;background:${PALETTE[k]}" title="${esc(x.name)} ${pct(share(x.cost), 0)}"></span>`).join('')}${rest > 0 ? `<span style="width:${share(rest) * 100}%;background:${PALETTE[7]}"></span>` : ''}</div>
+    <div class="legend">${shown.map((x, k) => `<span><i style="background:${PALETTE[k]}"></i>${esc(x.name)} ${pct(share(x.cost), 0)}</span>`).join('')}${rest > 0 ? `<span><i style="background:${PALETTE[7]}"></i>Other ${pct(share(rest), 0)}</span>` : ''}</div>` : ''}
+    <h3>Ingredients ${isMenu && +r.yieldQty > 1 ? `<span class="muted small">(for ${n2(r.yieldQty)} portions)</span>` : ''}</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Ingredient or prep recipe</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th class="num hide-sm">Share</th><th></th></tr></thead>
+      <tbody>${(r.lines || []).map((l, k) => {
+        const lc = c.lines[k] || {};
+        const val = (l.type === 'recipe' ? 'rec:' : 'ing:') + l.ref;
+        return `<tr>
+          <td><select data-k="l-ref-${k}" data-line="${k}" data-lf="ref" aria-label="Ingredient">
+            <option value="">Choose…</option>
+            <optgroup label="Ingredients">${ingOpts.map(i => `<option value="ing:${esc(i.id)}" ${val === 'ing:' + i.id ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}</optgroup>
+            ${prepOpts.length ? `<optgroup label="Prep recipes">${prepOpts.map(p => `<option value="rec:${esc(p.id)}" ${val === 'rec:' + p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` : ''}
+          </select>${lc.error ? `<div class="err">${esc(lc.error)}</div>` : ''}</td>
+          <td class="num"><input class="w-qty" type="number" min="0" step="any" data-k="l-qty-${k}" data-line="${k}" data-lf="qty" value="${n2(l.qty)}" aria-label="Quantity"></td>
+          <td><select data-k="l-unit-${k}" data-line="${k}" data-lf="unit" aria-label="Unit">${unitOpts(l.unit)}</select></td>
+          <td class="num">${lc.error ? '–' : money(lc.cost, lc.cost < 0.1 ? 3 : 2)}</td>
+          <td class="num hide-sm muted">${lc.error ? '' : pct(share(lc.cost), 0)}</td>
+          <td><button class="btn icon sm" data-del-line="${k}" aria-label="Remove line">✕</button></td></tr>`;
+      }).join('') || `<tr><td colspan="6" class="muted">No ingredients yet.</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="3">Total${isMenu && +r.yieldQty > 1 ? ' (whole recipe)' : ''}</td><td class="num">${money(c.total)}</td><td colspan="2"></td></tr></tfoot>
+    </table></div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="add-line">+ Add ingredient</button><button class="btn" data-act="new-ing-inline">New ingredient…</button></div>
+    <label class="field" style="margin-top:14px">Notes (method, plating, allergens)<textarea rows="3" data-k="r-notes" data-rf="notes">${esc(r.notes || '')}</textarea></label>
+  </div></div>`;
+}
+
+function lineName(l, idx) {
+  if (!l) return '';
+  if (l.type === 'recipe') return idx.rec.get(l.ref)?.name || '?';
+  return idx.ing.get(l.ref)?.name || '?';
+}
+
+function defaultUnitFor(item) {
+  const metric = state.settings.units === 'metric';
+  const dim = item && C.UNITS[item.packUnit || item.yieldUnit]?.dim;
+  if (dim === 'vol') return metric ? 'ml' : 'floz';
+  if (dim === 'count') return 'ea';
+  return metric ? 'g' : 'oz';
+}
+
+// ---------- Ingredients tab ----------
+function unitCostLabel(ing) {
+  try {
+    const uc = C.ingredientUnitCost(ing);
+    const metric = state.settings.units === 'metric';
+    const u = uc.dim === 'mass' ? (metric ? 'kg' : 'lb') : uc.dim === 'vol' ? (metric ? 'l' : 'qt') : 'ea';
+    const v = uc.cost * C.UNITS[u].f;
+    return `${money(v, v < 1 ? 3 : 2)}<span class="muted small"> /${C.UNITS[u].label}</span>`;
+  } catch (e) { return `<span class="err">${esc(e.message)}</span>`; }
+}
+function lastChange(ing) {
+  const h = ing.history || [];
+  if (!h.length) return '';
+  const prev = h[h.length - 1];
+  try {
+    const a = C.ingredientUnitCost({ ...ing, packPrice: prev.packPrice, packQty: prev.packQty ?? ing.packQty, packUnit: prev.packUnit ?? ing.packUnit }).cost;
+    const b = C.ingredientUnitCost(ing).cost;
+    if (!a) return '';
+    const ch = b / a - 1;
+    if (Math.abs(ch) < 0.0005) return '';
+    return `<span class="chip ${ch > 0 ? 'bad' : 'good'}" title="Since ${esc(prev.date)}">${ch > 0 ? '▲' : '▼'} ${pct(Math.abs(ch), 1)}</span>`;
+  } catch { return ''; }
+}
+
+function renderIngredients() {
+  const q = ui.ingSearch.toLowerCase();
+  const cats = [...new Set(state.ingredients.map(i => i.category).filter(Boolean))].sort();
+  const list = state.ingredients
+    .filter(i => (!ui.ingCat || i.category === ui.ingCat) && (!q || [i.name, i.supplier, i.category, i.sku].some(x => (x || '').toLowerCase().includes(q))))
+    .sort((a, b) => (a.category || '').localeCompare(b.category || '') || a.name.localeCompare(b.name));
+  const useCount = new Map(state.ingredients.map(i => [i.id, 0]));
+  for (const r of state.recipes) for (const l of r.lines || []) if (l.type !== 'recipe' && useCount.has(l.ref)) useCount.set(l.ref, useCount.get(l.ref) + 1);
+  return `
+  <div class="row"><h2>Ingredients</h2><span class="muted small">${state.ingredients.length} items</span><span class="spacer"></span>
+    <input type="search" placeholder="Search name, supplier, SKU" data-k="isearch" data-act="isearch" value="${esc(ui.ingSearch)}" aria-label="Search ingredients">
+    <select data-act="ing-cat" aria-label="Filter by category"><option value="">All categories</option>${cats.map(c => `<option ${c === ui.ingCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+    <button class="btn" data-act="import-prices">Import price list (CSV)</button>
+    <button class="btn primary" data-act="new-ing">+ Ingredient</button></div>
+  <p class="muted small">Type the price you pay for a pack or case. Change a price and every dish that uses it updates. Yield is the share you can use after trimming, peeling or cooking loss.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ingredient</th><th class="hide-sm">Supplier</th><th class="num">Pack size</th><th>Unit</th><th class="num">Pack price</th><th class="num">Yield %</th><th class="num">Usable cost</th><th class="num hide-sm">Used in</th><th></th></tr></thead>
+    <tbody>${list.map(i => `<tr>
+      <td><b>${esc(i.name)}</b><div class="muted small">${esc(i.category || '')}</div></td>
+      <td class="hide-sm">${esc(i.supplier || '')}</td>
+      <td class="num"><input class="w-qty" type="number" min="0" step="any" data-k="i-q-${esc(i.id)}" data-ing="${esc(i.id)}" data-if="packQty" value="${n2(i.packQty)}" aria-label="Pack size"></td>
+      <td><select data-k="i-u-${esc(i.id)}" data-ing="${esc(i.id)}" data-if="packUnit" aria-label="Pack unit">${C.UNIT_ORDER.map(u => `<option value="${u}" ${u === i.packUnit ? 'selected' : ''}>${C.UNITS[u].label}</option>`).join('')}</select></td>
+      <td class="num"><input class="w-qty" type="number" min="0" step="0.01" data-k="i-p-${esc(i.id)}" data-ing="${esc(i.id)}" data-if="packPrice" value="${n2(i.packPrice)}" aria-label="Pack price"> ${lastChange(i)}</td>
+      <td class="num"><input class="w-qty" style="width:64px" type="number" min="1" max="100" step="any" data-k="i-y-${esc(i.id)}" data-ing="${esc(i.id)}" data-if="yieldPct" value="${n2(i.yieldPct ?? 100)}" aria-label="Yield percent"></td>
+      <td class="num">${unitCostLabel(i)}</td>
+      <td class="num hide-sm">${useCount.get(i.id) || '<span class="muted">0</span>'}</td>
+      <td><button class="btn sm" data-edit-ing="${esc(i.id)}">Edit</button></td></tr>`).join('') || `<tr><td colspan="9" class="empty">No ingredients match.</td></tr>`}</tbody>
+  </table></div>`;
+}
+
+function ingDialog(id, then) {
+  const isNew = !id;
+  const i = isNew ? { id: uid('i'), name: '', category: '', supplier: '', sku: '', packQty: 1, packUnit: state.settings.units === 'metric' ? 'kg' : 'lb', packPrice: 0, yieldPct: 100, history: [] } : state.ingredients.find(x => x.id === id);
+  if (!i) return;
+  const users = isNew ? [] : C.usedBy(state, i.id);
+  const hist = (i.history || []).slice().reverse();
+  dlg.innerHTML = `<form method="dialog">
+    <div class="dh"><h3>${isNew ? 'New ingredient' : 'Edit ' + esc(i.name)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db">
+      <div class="grid-form">
+        <label class="field" style="grid-column:1/-1">Name<input type="text" name="name" required value="${esc(i.name)}"></label>
+        <label class="field">Category<input type="text" name="category" value="${esc(i.category)}" list="icats"></label>
+        <label class="field">Supplier<input type="text" name="supplier" value="${esc(i.supplier)}" list="isups"></label>
+        <label class="field">SKU / item #<input type="text" name="sku" value="${esc(i.sku || '')}"></label>
+        <label class="field">Pack size<input type="number" name="packQty" min="0" step="any" required value="${n2(i.packQty)}"></label>
+        <label class="field">Pack unit<select name="packUnit">${C.UNIT_ORDER.map(u => `<option value="${u}" ${u === i.packUnit ? 'selected' : ''}>${C.UNITS[u].label}</option>`).join('')}</select></label>
+        <label class="field">Pack price<input type="number" name="packPrice" min="0" step="0.01" required value="${n2(i.packPrice)}"></label>
+        <label class="field">Yield %<input type="number" name="yieldPct" min="1" max="100" step="any" value="${n2(i.yieldPct ?? 100)}"></label>
+        <label class="field" title="Lets recipes measure this by volume (cups, tbsp) when you buy it by weight, or the other way round">Weight of 1 cup (g)<input type="number" name="gramsPerCup" min="0" step="any" value="${n2(i.gramsPerCup || '')}"></label>
+        <label class="field" title="Lets recipes use a count (1 egg, half a lime) when you buy by weight, or the other way round">Weight of 1 each (g)<input type="number" name="gramsEach" min="0" step="any" value="${n2(i.gramsEach || '')}"></label>
+      </div>
+      <datalist id="icats">${[...new Set(state.ingredients.map(x => x.category).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <datalist id="isups">${[...new Set(state.ingredients.map(x => x.supplier).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <p class="muted small">The two weights are only needed when a recipe measures an ingredient differently from how you buy it. For example, flour bought by the pound and measured in cups is about 125 g per cup.</p>
+      ${users.length ? `<p class="small"><b>Used in:</b> ${users.map(u => esc(u.name)).join(', ')}</p>` : ''}
+      ${hist.length ? `<h3>Price history</h3><table><thead><tr><th>Until</th><th class="num">Pack price</th><th>Pack</th></tr></thead><tbody>
+        <tr><td>Now</td><td class="num">${money(+i.packPrice)}</td><td>${n2(i.packQty)} ${esc(C.UNITS[i.packUnit]?.label)}</td></tr>
+        ${hist.map(h => `<tr><td>${esc(h.date)}</td><td class="num">${money(+h.packPrice)}</td><td>${n2(h.packQty ?? i.packQty)} ${esc(C.UNITS[h.packUnit || i.packUnit]?.label)}</td></tr>`).join('')}</tbody></table>` : ''}
+    </div>
+    <div class="df">${!isNew ? `<button class="btn danger" value="delete" type="submit" formnovalidate>Delete</button><span class="spacer"></span>` : ''}<button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save</button></div>
+  </form>`;
+  const form = dlg.querySelector('form');
+  dlg.onclose = () => {
+    const act = dlg.returnValue;
+    if (act === 'delete') {
+      const u = C.usedBy(state, i.id);
+      if (u.length && !confirmInline(`"${i.name}" is used in ${u.length} recipe(s). Delete it anyway? Those lines will show an error.`)) return;
+      state.ingredients = state.ingredients.filter(x => x.id !== i.id);
+      commit(); toast('Ingredient deleted');
+      return;
+    }
+    if (act !== 'save') return;
+    const f = new FormData(form);
+    const num = (k) => { const v = C.parseNumber(f.get(k)); return Number.isNaN(v) ? 0 : v; };
+    const next = { ...i, name: String(f.get('name')).trim() || 'Unnamed', category: String(f.get('category')).trim(), supplier: String(f.get('supplier')).trim(), sku: String(f.get('sku')).trim(),
+      packQty: num('packQty'), packUnit: String(f.get('packUnit')), packPrice: num('packPrice'), yieldPct: num('yieldPct') || 100,
+      gramsPerCup: num('gramsPerCup') || undefined, gramsEach: num('gramsEach') || undefined };
+    if (!isNew) recordPriceChange(i, next);
+    if (isNew) state.ingredients.push(next);
+    else Object.assign(i, next);
+    commit();
+    toast(isNew ? 'Ingredient added' : 'Saved');
+    if (then) then(next);
+  };
+  dlg.showModal();
+}
+function confirmInline(msg) { return window.confirm(msg); }
+
+function recordPriceChange(cur, next) {
+  if (+cur.packPrice !== +next.packPrice || +cur.packQty !== +next.packQty || cur.packUnit !== next.packUnit) {
+    const h = cur.history || [];
+    const last = h[h.length - 1];
+    // Several edits on the same day count as one change.
+    if (last && last.date === today() && last._auto) { /* keep the price from before today's edits */ }
+    else next.history = [...h, { date: today(), packPrice: +cur.packPrice, packQty: +cur.packQty, packUnit: cur.packUnit, _auto: true }];
+  }
+}
+
+// ---------- Menu engineering ----------
+function renderEngineering() {
+  const items = C.menuMetrics(state);
+  const me = C.menuEngineering(items);
+  const missing = items.filter(i => !(i.sold > 0));
+  if (!me.items.length) return `<h2>Menu engineering</h2><div class="empty">Enter how many of each dish you sold in a ${esc(state.settings.period)} to see which dishes earn the most.<br><br>
+    <div class="table-wrap" style="max-width:520px;margin:0 auto;text-align:left">${soldTable(items)}</div></div>`;
+  const by = (c) => me.items.filter(i => i.cls === c).sort((a, b) => b.totalMargin - a.totalMargin);
+  return `
+  <div class="row"><h2>Menu engineering</h2><span class="spacer"></span><span class="muted small">Units sold per ${esc(state.settings.period)} · ${me.totalSold.toLocaleString()} plates</span></div>
+  <div class="cards">
+    <div class="card kpi"><div class="label">Food sales</div><div class="value">${money(me.revenue, 0)}</div></div>
+    <div class="card kpi"><div class="label">Food cost</div><div class="value">${pct(me.foodCostPct)}</div><div class="sub">${money(me.cost, 0)} theoretical</div></div>
+    <div class="card kpi"><div class="label">Average margin</div><div class="value">${money(me.avgMargin)}</div><div class="sub">per plate, weighted by sales</div></div>
+    <div class="card kpi"><div class="label">Popular if over</div><div class="value">${pct(me.popThreshold)}</div><div class="sub">of plates sold (70% of an even share)</div></div>
+  </div>
+  <div class="panel chart">${scatter(me)}</div>
+  <div class="adv">${['Star', 'Plowhorse', 'Puzzle', 'Dog'].map(c => `<div class="card"><h4><span class="chip ${c}">${c}</span><span class="muted small">${by(c).length}</span></h4><p>${esc(C.CLASS_ADVICE[c])}</p>
+    <ul>${by(c).map(i => `<li><a href="#recipes/${esc(i.id)}">${esc(i.name)}</a> <span class="muted small">${money(i.margin)} × ${i.sold.toLocaleString()}</span></li>`).join('') || '<li class="muted">None</li>'}</ul></div>`).join('')}</div>
+  <h3>Units sold</h3>
+  ${missing.length ? `<p class="muted small">${missing.length} dish${missing.length > 1 ? 'es have' : ' has'} no sales entered and ${missing.length > 1 ? 'are' : 'is'} left out of the chart.</p>` : ''}
+  <div class="table-wrap">${soldTable(items, me)}</div>
+  <p class="muted small">Method: Kasavana and Smith (1982). A dish is popular when its share of plates sold is at least 70% of an even share, and profitable when its margin per plate is at least the sales-weighted average. Use your POS product mix report for the counts.</p>`;
+}
+function soldTable(items, me) {
+  const cls = new Map((me?.items || []).map(i => [i.id, i]));
+  return `<table><thead><tr><th>Dish</th><th class="num">Margin</th><th class="num">Sold</th><th class="num">Mix</th><th class="num">Total margin</th><th>Class</th></tr></thead><tbody>
+  ${items.map(i => { const x = cls.get(i.id); return `<tr><td>${esc(i.name)}</td><td class="num">${money(i.margin)}</td>
+    <td class="num"><input class="w-qty" type="number" min="0" step="1" data-k="sold-${esc(i.id)}" data-sold="${esc(i.id)}" value="${n2(i.sold || 0)}" aria-label="Units sold"></td>
+    <td class="num">${x ? pct(x.mix) : '–'}</td><td class="num">${x ? money(x.totalMargin, 0) : '–'}</td><td>${x ? `<span class="chip ${x.cls}">${x.cls}</span>` : ''}</td></tr>`; }).join('')}
+  </tbody></table>`;
+}
+
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; const steps = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]; return steps.find(x => m <= x + 1e-9) * p; }
+function scatter(me) {
+  const W = 760, H = 420, L = 62, R = 18, T = 18, B = 44;
+  const xs = me.items.map(i => i.mix), ys = me.items.map(i => i.margin);
+  const xMax = niceMax(Math.max(...xs, me.popThreshold) * 1.12);
+  const yMin = Math.min(0, ...ys);
+  const yMax = niceMax(Math.max(...ys, me.avgMargin) * 1.12);
+  const X = (v) => L + (v / xMax) * (W - L - R);
+  const Y = (v) => T + (1 - (v - yMin) / (yMax - yMin)) * (H - T - B);
+  const ticks = (max, n = 5) => Array.from({ length: n + 1 }, (_, k) => (max / n) * k);
+  const color = { Star: 'var(--star)', Plowhorse: 'var(--plow)', Puzzle: 'var(--puzzle)', Dog: 'var(--dog)' };
+  // simple label collision avoidance: nudge labels down when too close
+  const placed = [];
+  const pts = me.items.slice().sort((a, b) => b.margin - a.margin).map(i => {
+    let lx = X(i.mix) + 8, ly = Y(i.margin) + 4;
+    for (let tries = 0; tries < 8 && placed.some(p => Math.abs(p.x - lx) < 110 && Math.abs(p.y - ly) < 13); tries++) ly += 13;
+    const anchor = lx > W - 140 ? 'end' : 'start';
+    if (anchor === 'end') lx = X(i.mix) - 8;
+    placed.push({ x: lx, y: ly });
+    return { i, lx, ly, anchor };
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Menu engineering chart: popularity against margin">
+    ${ticks(xMax).map(t => `<line class="axis" x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${H - B}"/><text x="${X(t)}" y="${H - B + 16}" text-anchor="middle">${(t * 100).toFixed(t * 100 < 10 && t > 0 ? 1 : 0)}%</text>`).join('')}
+    ${ticks(yMax - yMin).map(t => t + yMin).map(t => `<line class="axis" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${money(t, 0)}</text>`).join('')}
+    <line class="thr" x1="${X(me.popThreshold)}" x2="${X(me.popThreshold)}" y1="${T}" y2="${H - B}"/>
+    <line class="thr" x1="${L}" x2="${W - R}" y1="${Y(me.avgMargin)}" y2="${Y(me.avgMargin)}"/>
+    <text class="q" x="${W - R - 6}" y="${T + 16}" text-anchor="end" style="fill:var(--star)">STARS</text>
+    <text class="q" x="${L + 6}" y="${T + 16}" style="fill:var(--puzzle)">PUZZLES</text>
+    <text class="q" x="${W - R - 6}" y="${H - B - 8}" text-anchor="end" style="fill:var(--plow)">PLOWHORSES</text>
+    <text class="q" x="${L + 6}" y="${H - B - 8}" style="fill:var(--dog)">DOGS</text>
+    ${pts.map(({ i, lx, ly, anchor }) => `<g><circle cx="${X(i.mix)}" cy="${Y(i.margin)}" r="${5 + Math.sqrt(i.sold) / 6}" fill="${color[i.cls]}" fill-opacity=".8"><title>${esc(i.name)}: ${pct(i.mix)} of plates, ${money(i.margin)} margin</title></circle>
+      <text class="lbl" x="${lx}" y="${ly}" text-anchor="${anchor}">${esc(i.name)}</text></g>`).join('')}
+    <text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Popularity (share of plates sold) →</text>
+    <text x="14" y="${(T + H - B) / 2}" text-anchor="middle" transform="rotate(-90 14 ${(T + H - B) / 2})">Margin per plate →</text>
+  </svg>`;
+}
+
+// ---------- Price changes ----------
+function renderPrices() {
+  const im = ui.impact;
+  const cats = [...new Set(state.ingredients.map(i => i.category).filter(Boolean))].sort();
+  const ings = [...state.ingredients].sort((a, b) => a.name.localeCompare(b.name));
+  if (im.scope === 'ingredient' && !state.ingredients.some(i => i.id === im.id)) im.id = ings[0]?.id || '';
+  const ing = state.ingredients.find(i => i.id === im.id);
+  let change;
+  if (im.scope === 'ingredient') change = im.mode === 'price' ? { ingredientId: im.id, newPrice: +im.value } : { ingredientId: im.id, pct: +im.value };
+  else change = { category: im.scope === 'category' ? im.category : '', pct: +im.value };
+  const res = ing || im.scope !== 'ingredient' ? C.priceImpact(state, change) : { rows: [], monthlyTotal: 0 };
+  const hist = [];
+  for (const i of state.ingredients) for (const h of i.history || []) hist.push({ i, h });
+  hist.sort((a, b) => b.h.date.localeCompare(a.h.date));
+  const sold = state.recipes.some(r => r.kind === 'menu' && +r.sold > 0);
+  return `
+  <h2>Price changes</h2>
+  <div class="panel">
+    <h3 style="margin-top:0">What if a price changes?</h3>
+    <div class="row">
+      <select data-im="scope" data-k="im-scope" aria-label="What changes">
+        <option value="ingredient" ${im.scope === 'ingredient' ? 'selected' : ''}>One ingredient</option>
+        <option value="category" ${im.scope === 'category' ? 'selected' : ''}>A whole category</option>
+        <option value="all" ${im.scope === 'all' ? 'selected' : ''}>Everything</option></select>
+      ${im.scope === 'ingredient' ? `<select data-im="id" data-k="im-id" aria-label="Ingredient">${ings.map(i => `<option value="${esc(i.id)}" ${i.id === im.id ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}</select>
+        <select data-im="mode" data-k="im-mode" aria-label="Change by"><option value="pct" ${im.mode === 'pct' ? 'selected' : ''}>changes by %</option><option value="price" ${im.mode === 'price' ? 'selected' : ''}>new pack price</option></select>` : ''}
+      ${im.scope === 'category' ? `<select data-im="category" data-k="im-cat" aria-label="Category">${cats.map(c => `<option ${c === im.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
+      <input type="number" step="any" data-im="value" data-k="im-val" value="${esc(im.value)}" style="width:110px" aria-label="Amount"> ${im.scope !== 'ingredient' || im.mode === 'pct' ? '%' : ''}
+      ${ing && im.scope === 'ingredient' ? `<span class="muted small">Now ${money(+ing.packPrice)} for ${n2(ing.packQty)} ${esc(C.UNITS[ing.packUnit]?.label)}</span>` : ''}
+    </div>
+    ${res.rows.length ? `
+      <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Dish</th><th class="num">Plate cost now</th><th class="num">After</th><th class="num">Change</th><th class="num">Food cost after</th>${sold ? `<th class="num">Per ${esc(state.settings.period)}</th>` : ''}</tr></thead>
+      <tbody>${res.rows.map(r => `<tr><td>${esc(r.name)}</td><td class="num">${money(r.oldCost)}</td><td class="num">${money(r.newCost)}</td><td class="num">${r.delta > 0 ? '+' : ''}${money(r.delta)}</td><td class="num">${pctChip(r.newPct)}</td>${sold ? `<td class="num">${r.monthly > 0 ? '+' : ''}${money(r.monthly, 0)}</td>` : ''}</tr>`).join('')}</tbody>
+      ${sold ? `<tfoot><tr><td colspan="5">Effect on food cost per ${esc(state.settings.period)} at current sales</td><td class="num">${res.monthlyTotal > 0 ? '+' : ''}${money(res.monthlyTotal, 0)}</td></tr></tfoot>` : ''}</table></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" data-act="apply-impact">Apply this price change</button><span class="muted small">Saves the new prices and keeps the old ones in each ingredient's history.</span></div>`
+      : `<p class="muted">No dish changes cost with this change.</p>`}
+  </div>
+  <h3>Recent price changes</h3>
+  ${hist.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Ingredient</th><th class="num">Old pack price</th><th class="num">Current</th><th class="num">Change since</th><th class="hide-sm">Supplier</th></tr></thead><tbody>
+    ${hist.slice(0, 40).map(({ i, h }) => { let ch = null; try { ch = C.ingredientUnitCost(i).cost / C.ingredientUnitCost({ ...i, packPrice: h.packPrice, packQty: h.packQty ?? i.packQty, packUnit: h.packUnit ?? i.packUnit }).cost - 1; } catch {}
+      return `<tr><td>${esc(h.date)}</td><td>${esc(i.name)}</td><td class="num">${money(+h.packPrice)}</td><td class="num">${money(+i.packPrice)}</td><td class="num">${ch == null || !Number.isFinite(ch) ? '–' : `<span class="chip ${ch > 0 ? 'bad' : 'good'}">${ch > 0 ? '▲' : '▼'} ${pct(Math.abs(ch))}</span>`}</td><td class="hide-sm">${esc(i.supplier || '')}</td></tr>`; }).join('')}
+  </tbody></table></div>` : '<p class="muted">No price changes recorded yet. When you edit a pack price, the old price is kept here.</p>'}`;
+}
+
+function applyImpact() {
+  const im = ui.impact;
+  const touched = [];
+  for (const i of state.ingredients) {
+    let np = null;
+    if (im.scope === 'ingredient' && i.id === im.id) np = im.mode === 'price' ? +im.value : +i.packPrice * (1 + im.value / 100);
+    else if (im.scope === 'category' && i.category === im.category) np = +i.packPrice * (1 + im.value / 100);
+    else if (im.scope === 'all') np = +i.packPrice * (1 + im.value / 100);
+    if (np != null && Number.isFinite(np) && np >= 0 && Math.abs(np - i.packPrice) > 1e-9) {
+      const next = { ...i, packPrice: Math.round(np * 100) / 100 };
+      recordPriceChange(i, next); Object.assign(i, next); touched.push(i.name);
+    }
+  }
+  commit();
+  toast(touched.length ? `Updated ${touched.length} price${touched.length > 1 ? 's' : ''}` : 'Nothing to change');
+}
+
+// ---------- Settings & data ----------
+function renderData() {
+  const s = state.settings;
+  const cur = ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'MXN', 'NZD', 'JPY', 'INR'];
+  return `
+  <h2>Settings &amp; data</h2>
+  <div class="panel"><div class="grid-form">
+    <label class="field">Currency<select data-set="currency" data-k="s-cur">${cur.map(c => `<option ${c === s.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+    <label class="field">Target food cost %<input type="number" min="1" max="99" step="0.5" data-set="targetPct" data-k="s-t" value="${n2(s.targetPct)}"></label>
+    <label class="field">Round suggested prices up to<select data-set="priceStep" data-k="s-step">${[0.01, 0.05, 0.1, 0.25, 0.5, 1].map(v => `<option value="${v}" ${+s.priceStep === v ? 'selected' : ''}>${money(v)}</option>`).join('')}</select></label>
+    <label class="field">Sales are counted per<select data-set="period" data-k="s-per">${['week', 'month', 'quarter', 'year'].map(v => `<option ${v === s.period ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="field">Show costs per<select data-set="units" data-k="s-units"><option value="us" ${s.units !== 'metric' ? 'selected' : ''}>lb, qt, oz (US)</option><option value="metric" ${s.units === 'metric' ? 'selected' : ''}>kg, L, g (metric)</option></select></label>
+  </div></div>
+  <h3>Your data</h3>
+  <div class="panel">
+    <p class="small">Everything is stored in this browser on this device. Nothing is uploaded. To move your menu to another computer, download a backup and open it there.</p>
+    <div class="row">
+      <button class="btn primary" data-act="backup">Download backup (.json)</button>
+      <button class="btn" data-act="restore">Open a backup…</button>
+      <button class="btn" data-act="export-report">Menu report (CSV)</button>
+      <button class="btn" data-act="export-ings">Ingredient list (CSV)</button>
+      <button class="btn" data-act="import-prices">Import supplier price list (CSV)</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" data-act="load-sample">Load the sample menu</button>
+      <button class="btn danger" data-act="clear">Start with an empty menu</button>
+    </div>
+  </div>
+  <h3>Price list import format</h3>
+  <p class="small muted">Most supplier order guides work as they are. Plate Cost looks for columns like <code>Item</code> or <code>Description</code>, <code>Vendor</code>, <code>Pack</code> or <code>Size</code> (for example <code>50 lb</code> or <code>6 x 1 gal</code>), <code>Unit</code>, <code>Price</code> and <code>Yield</code>, and lets you fix the matching before anything is saved. Items with the same name update the existing price and keep the old one in its history.</p>`;
+}
+
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function exportReport() {
+  const items = C.menuMetrics(state);
+  const me = C.menuEngineering(items);
+  const cls = new Map(me.items.map(i => [i.id, i.cls]));
+  const rows = [['Dish', 'Category', 'Price', 'Plate cost', 'Food cost %', 'Margin', `Price at ${state.settings.targetPct}%`, 'Units sold', 'Class']];
+  for (const i of items) rows.push([i.name, i.category, i.price.toFixed(2), i.cost.toFixed(2), i.foodCostPct == null ? '' : (i.foodCostPct * 100).toFixed(1), i.margin.toFixed(2), i.suggestedPrice.toFixed(2), i.sold || 0, cls.get(i.id) || '']);
+  download(`menu-report-${today()}.csv`, C.toCSV(rows), 'text/csv');
+}
+function exportIngs() {
+  const rows = [['Name', 'Category', 'Supplier', 'SKU', 'Pack qty', 'Pack unit', 'Pack price', 'Yield %', 'Grams per cup', 'Grams each']];
+  for (const i of state.ingredients) rows.push([i.name, i.category, i.supplier, i.sku || '', i.packQty, i.packUnit, i.packPrice, i.yieldPct ?? 100, i.gramsPerCup || '', i.gramsEach || '']);
+  download(`ingredients-${today()}.csv`, C.toCSV(rows), 'text/csv');
+}
+
+function pickFile(accept) {
+  return new Promise((resolve) => {
+    const f = $('#filepick');
+    f.accept = accept; f.value = '';
+    f.onchange = () => resolve(f.files[0] || null);
+    f.click();
+  });
+}
+async function restore() {
+  const file = await pickFile('.json,application/json');
+  if (!file) return;
+  try {
+    const st = C.normalizeState(JSON.parse(await file.text()));
+    state = st; ui.recipeId = null; commit(); toast(`Opened ${st.recipes.length} recipes and ${st.ingredients.length} ingredients`);
+  } catch (e) { toast('That file is not a Plate Cost backup.'); }
+}
+
+async function importPrices() {
+  const file = await pickFile('.csv,text/csv,.txt');
+  if (!file) return;
+  const rows = C.parseCSV(await file.text());
+  if (rows.length < 2) { toast('That file has no rows.'); return; }
+  const header = rows[0];
+  let map = C.guessMapping(header);
+  const fields = [['name', 'Ingredient name *'], ['supplier', 'Supplier'], ['category', 'Category'], ['sku', 'SKU'], ['packQty', 'Pack size *'], ['packUnit', 'Pack unit'], ['packPrice', 'Pack price *'], ['yieldPct', 'Yield %']];
+  const preview = () => {
+    const { items, problems } = C.ingredientsFromCSV(rows.slice(1), map);
+    const existing = new Set(state.ingredients.map(i => i.name.trim().toLowerCase()));
+    return `<p class="small">${items.length} items found: ${items.filter(i => existing.has(i.name.toLowerCase())).length} will update existing prices, ${items.filter(i => !existing.has(i.name.toLowerCase())).length} are new.</p>
+      ${problems.length ? `<div class="notice small">${problems.slice(0, 6).map(esc).join('<br>')}${problems.length > 6 ? `<br>…and ${problems.length - 6} more` : ''}</div>` : ''}
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th class="num">Pack</th><th class="num">Price</th><th class="num">Yield</th></tr></thead><tbody>
+      ${items.slice(0, 8).map(i => `<tr><td>${esc(i.name)}</td><td class="num">${n2(i.packQty)} ${esc(C.UNITS[i.packUnit]?.label)}</td><td class="num">${money(i.packPrice)}</td><td class="num">${n2(i.yieldPct)}%</td></tr>`).join('')}</tbody></table></div>`;
+  };
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import price list</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><p class="muted small">${esc(file.name)} · ${rows.length - 1} rows. Check which column holds what.</p>
+      <div class="grid-form">${fields.map(([k, l]) => `<label class="field">${l}<select data-map="${k}"><option value="">(none)</option>${header.map((h, ix) => `<option value="${ix}" ${map[k] === ix ? 'selected' : ''}>${esc(h || 'Column ' + (ix + 1))}</option>`).join('')}</select></label>`).join('')}</div>
+      <div id="imp-prev" style="margin-top:12px">${preview()}</div></div>
+    <div class="df"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="import">Import</button></div></form>`;
+  dlg.querySelectorAll('[data-map]').forEach(s => s.addEventListener('change', () => {
+    map = { ...map }; if (s.value === '') delete map[s.dataset.map]; else map[s.dataset.map] = +s.value;
+    $('#imp-prev', dlg).innerHTML = preview();
+  }));
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'import') return;
+    const { items } = C.ingredientsFromCSV(rows.slice(1), map);
+    const res = C.mergeIngredients(state.ingredients, items, () => uid('i'), today());
+    state.ingredients = res.ingredients; commit();
+    toast(`${res.added} added, ${res.updated} updated, ${res.priceChanges} price changes`);
+  };
+  dlg.showModal();
+}
+
+function newRecipe(kind) {
+  const r = kind === 'prep'
+    ? { id: uid('r'), kind: 'prep', name: 'New prep recipe', category: '', yieldQty: 1, yieldUnit: state.settings.units === 'metric' ? 'l' : 'qt', lines: [] }
+    : { id: uid('r'), kind: 'menu', name: 'New dish', category: '', price: 0, yieldQty: 1, sold: 0, lines: [] };
+  state.recipes.push(r);
+  save();
+  go('recipes', { recipeId: r.id });
+  later(() => { const el = view.querySelector('[data-k="r-name"]'); if (el) { el.focus(); el.select(); } });
+}
+
+// ---------- events ----------
+view.addEventListener('click', (e) => {
+  const t = e.target.closest('button, tr[data-open], th[data-sort], a');
+  if (!t) return;
+  if (t.matches('th[data-sort]')) { const k = t.dataset.sort; ui.sort = { key: k, dir: ui.sort.key === k ? -ui.sort.dir : (k === 'name' || k === 'category' ? 1 : -1) }; render(); return; }
+  if (t.matches('tr[data-open]')) { go('recipes', { recipeId: t.dataset.open }); return; }
+  if (t.dataset.pick) { ui.recipeId = t.dataset.pick; history.replaceState(null, '', `#recipes/${ui.recipeId}`); render(); return; }
+  if (t.dataset.editIng) { ingDialog(t.dataset.editIng); return; }
+  if (t.dataset.delLine != null) { const r = cur(); r.lines.splice(+t.dataset.delLine, 1); commit(); return; }
+  const act = t.dataset.act;
+  if (!act) return;
+  const r = cur();
+  switch (act) {
+    case 'new-menu': newRecipe('menu'); break;
+    case 'new-prep': newRecipe('prep'); break;
+    case 'add-line': {
+      const last = r.lines[r.lines.length - 1];
+      const first = state.ingredients[0];
+      r.lines.push({ type: 'ing', ref: '', qty: 1, unit: last ? last.unit : defaultUnitFor(first) });
+      commit(); later(() => view.querySelector(`[data-k="l-ref-${r.lines.length - 1}"]`)?.focus());
+      break;
+    }
+    case 'new-ing-inline': ingDialog(null, (ing) => { r.lines.push({ type: 'ing', ref: ing.id, qty: 1, unit: defaultUnitFor(ing) }); commit(); }); break;
+    case 'dup-recipe': { const copy = JSON.parse(JSON.stringify(r)); copy.id = uid('r'); copy.name = r.name + ' (copy)'; state.recipes.push(copy); save(); go('recipes', { recipeId: copy.id }); break; }
+    case 'del-recipe': {
+      const users = state.recipes.filter(x => (x.lines || []).some(l => l.type === 'recipe' && l.ref === r.id));
+      if (!confirmInline(users.length ? `"${r.name}" is used in ${users.map(u => u.name).join(', ')}. Delete it anyway?` : `Delete "${r.name}"?`)) return;
+      state.recipes = state.recipes.filter(x => x.id !== r.id); ui.recipeId = null; commit(); toast('Recipe deleted'); break;
+    }
+    case 'use-suggested': { const m = C.menuItemMetrics(r, state); r.price = Math.round(m.suggestedPrice * 100) / 100; commit(); toast('Price updated'); break; }
+    case 'new-ing': ingDialog(null); break;
+    case 'import-prices': importPrices(); break;
+    case 'export-report': exportReport(); break;
+    case 'export-ings': exportIngs(); break;
+    case 'print': window.print(); break;
+    case 'backup': download(`plate-cost-backup-${today()}.json`, JSON.stringify(state, null, 1), 'application/json'); break;
+    case 'restore': restore(); break;
+    case 'load-sample':
+      if (state.recipes.length && !confirmInline('Replace your current menu with the sample? Download a backup first if you want to keep it.')) return;
+      state = C.normalizeState(sampleState()); ui.recipeId = null; commit(); toast('Sample menu loaded'); break;
+    case 'clear':
+      if (!confirmInline('Delete every ingredient and recipe in this browser? This cannot be undone unless you have a backup.')) return;
+      state = C.normalizeState({ settings: state.settings, ingredients: [], recipes: [] }); ui.recipeId = null; commit(); toast('Started an empty menu'); break;
+    case 'apply-impact': applyImpact(); break;
+  }
+});
+view.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('tr[data-open]')) go('recipes', { recipeId: e.target.dataset.open });
+});
+
+function cur() { return state.recipes.find(x => x.id === ui.recipeId); }
+
+view.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.act === 'rsearch') { ui.recipeSearch = t.value; render(); }
+  else if (t.dataset.act === 'isearch') { ui.ingSearch = t.value; render(); }
+});
+
+view.addEventListener('change', (e) => {
+  const t = e.target;
+  const numv = () => { const v = C.parseNumber(t.value); return Number.isNaN(v) ? 0 : v; };
+  if (t.dataset.act === 'menu-cat') { ui.menuCat = t.value; render(); return; }
+  if (t.dataset.act === 'ing-cat') { ui.ingCat = t.value; render(); return; }
+  if (t.dataset.rf) {
+    const r = cur(); if (!r) return;
+    const f = t.dataset.rf;
+    r[f] = ['price', 'yieldQty', 'sold', 'gramsPerCup'].includes(f) ? numv() : t.value;
+    if (f === 'name' && !r.name.trim()) r.name = 'Untitled';
+    save(); later(render); return;
+  }
+  if (t.dataset.lf) {
+    const r = cur(); const l = r.lines[+t.dataset.line]; if (!l) return;
+    if (t.dataset.lf === 'ref') {
+      const [type, ...rest] = t.value.split(':'); const ref = rest.join(':');
+      l.type = type === 'rec' ? 'recipe' : 'ing'; l.ref = ref;
+      const item = l.type === 'recipe' ? state.recipes.find(x => x.id === ref) : state.ingredients.find(x => x.id === ref);
+      // pick a sensible unit if the current one can't be converted
+      try { C.costLine(l, state); } catch { l.unit = defaultUnitFor(item); }
+    } else if (t.dataset.lf === 'qty') l.qty = numv();
+    else l.unit = t.value;
+    save(); later(render); return;
+  }
+  if (t.dataset.ing) {
+    const i = state.ingredients.find(x => x.id === t.dataset.ing); if (!i) return;
+    const f = t.dataset.if;
+    const next = { ...i, [f]: f === 'packUnit' ? t.value : numv() };
+    if (f === 'yieldPct' && !(next.yieldPct > 0)) next.yieldPct = 100;
+    recordPriceChange(i, next); Object.assign(i, next);
+    save(); later(render); return;
+  }
+  if (t.dataset.sold) { const r = state.recipes.find(x => x.id === t.dataset.sold); if (r) { r.sold = Math.max(0, Math.round(numv())); save(); later(render); } return; }
+  if (t.dataset.set) {
+    const k = t.dataset.set;
+    state.settings[k] = ['targetPct', 'priceStep'].includes(k) ? numv() : t.value;
+    if (k === 'targetPct' && !(state.settings.targetPct > 0 && state.settings.targetPct < 100)) state.settings.targetPct = 30;
+    save(); later(render); return;
+  }
+  if (t.dataset.im) {
+    ui.impact[t.dataset.im] = t.dataset.im === 'value' ? numv() : t.value;
+    if (t.dataset.im === 'scope' && t.value === 'category' && !ui.impact.category) ui.impact.category = state.ingredients.find(i => i.category)?.category || '';
+    later(render); return;
+  }
+});
+
+// Save before leaving, in case a debounce is pending.
+window.addEventListener('pagehide', () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} });
+
+fromHash();
+render();

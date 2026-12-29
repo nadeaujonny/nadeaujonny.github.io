@@ -1,0 +1,77 @@
+---
+layout: default
+title: Plate Cost – Restaurant Food Cost Calculator
+description: "Plate Cost: a free browser tool for restaurants. Enter supplier prices, build recipes and prep batches, and see plate cost, food cost percentage, margin and menu engineering for every dish. Data stays on the user's device."
+stack:
+  - JavaScript
+  - SVG charts
+  - Node test runner
+  - Claude
+---
+
+<a href="/projects/" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
+
+<h1>Plate Cost – Restaurant Food Cost Calculator</h1>
+
+<blockquote>
+  <p>Enter what you pay your suppliers, build each dish from its ingredients, and see what every plate costs, its food cost percentage and how much it earns. Change one price and every dish that uses it updates. A menu engineering chart shows which dishes are your stars and which are dragging the menu down.</p>
+</blockquote>
+
+<div>
+{% include tech-badges.html %}
+{% include project-callout.html label="Try it" text="<a href='/projects/restaurant-food-cost/app/'>Open Plate Cost</a> · runs in your browser with a sample bistro menu, nothing to install, no sign-up" %}
+</div>
+
+<details open>
+  <summary><strong>The problem</strong></summary>
+  <div>
+  <p>Food is usually a restaurant's biggest cost after labor, and most independent owners track it in a spreadsheet that falls out of date the week a supplier raises prices. The hard parts are the conversions and the layers: a case of potatoes bought by the pound loses a fifth to peeling, a burger uses a sauce made in two-quart batches, and the sauce uses mayonnaise bought by the gallon. When beef goes up 10%, the owner wants to know right away which dishes slipped past their target and what price brings them back.</p>
+  </div>
+</details>
+
+<details open>
+  <summary><strong>What it does</strong></summary>
+  <div>
+  <ul>
+    <li><strong>Ingredients at the price you pay:</strong> pack size, pack price and yield (the share left after trimming or cooking loss). Optional weight per cup and weight per each let a recipe use cups or "half a lime" for something bought by the pound.</li>
+    <li><strong>Recipes and prep batches:</strong> dishes are built from ingredients and from prep recipes (sauces, doughs, batters), which can use other prep recipes. Circular recipes are caught and reported instead of hanging the page.</li>
+    <li><strong>Plate cost, food cost % and margin</strong> for every dish, with a cost breakdown bar, a flag on anything over the target food cost, and the menu price that would bring it back to target, rounded to the nearest 25 cents or whatever step you choose.</li>
+    <li><strong>Menu engineering:</strong> enter units sold from the POS product mix report and each dish is placed as a Star, Plowhorse, Puzzle or Dog using the Kasavana and Smith method, on a chart of popularity against margin, with what to do about each group.</li>
+    <li><strong>Price changes:</strong> try "what if beef goes up 12%" or "what if all dairy goes up 8%" before it happens, see the change per plate and per month at current sales, then apply it. Old prices are kept in each ingredient's history.</li>
+    <li><strong>Supplier price lists:</strong> import a CSV order guide. It recognizes common column names and pack sizes like <code>50 lb</code> or <code>6 x 1 gal</code>, shows a preview with any rows it couldn't read, and updates matching ingredients while recording the old price.</li>
+    <li><strong>Your data stays on your device:</strong> everything is saved in the browser. Backups download as a file and can be opened on another computer. Menu reports export as CSV, and the menu view prints cleanly.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>How it works</strong></summary>
+  <div>
+  <ul>
+    <li><strong>Units:</strong> every quantity is converted to grams, milliliters or a count. Moving between weight and volume uses the ingredient's weight per cup; moving between count and weight uses its weight per each. If a conversion isn't possible, that line shows a plain-language error and the rest of the dish is still costed.</li>
+    <li><strong>Costing:</strong> the usable cost of an ingredient is pack price ÷ pack size ÷ yield. A prep recipe's cost per unit is its batch cost ÷ batch size, so a dish that uses 1.5 fl oz of sauce pays exactly for 1.5 fl oz.</li>
+    <li><strong>Menu engineering:</strong> a dish is popular when its share of plates sold is at least 70% of an even share (1 ÷ number of dishes), and profitable when its margin per plate is at least the sales-weighted average margin.</li>
+    <li><strong>Price impact:</strong> the what-if runs the whole costing again on a copy of the menu with the new prices and compares every dish, so a change to an ingredient buried inside a sauce still shows up on the plates that use the sauce.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>How it's built</strong></summary>
+  <div>
+  <ul>
+    <li><strong>Plain JavaScript modules</strong> with no framework, no build step and no server. The costing engine (<code>core.js</code>) has no browser code in it, so it is tested directly in Node.</li>
+    <li><strong>Tests:</strong> 18 automated tests with Node's built-in test runner cover unit conversion, fractions like "1 1/2", yields, nested prep recipes, circular recipes, menu engineering classes, price impact, CSV parsing with quotes and semicolons, formula-injection guarding on export, and importing and merging a supplier price list. A second set of browser-level checks clicks through every screen.</li>
+    <li><strong>Charts</strong> are hand-drawn SVG, so they follow the light or dark theme and print sharply.</li>
+    <li><strong>Built with Claude</strong> from a written spec, with the expected costs for the sample menu worked out by hand before the code ran.</li>
+  </ul>
+  <p><a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/restaurant-food-cost">Source code on GitHub</a></p>
+  </div>
+</details>
+
+<details>
+  <summary><strong>Limits</strong></summary>
+  <div>
+  <p>Plate cost is the theoretical cost of the recipe as written. Actual food cost also includes waste, comps, theft and over-portioning, which only an inventory count shows. The sample menu's prices are made up for the demo, not real supplier quotes.</p>
+  </div>
+</details>

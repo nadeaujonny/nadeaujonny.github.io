@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate Cost – restaurant food cost and menu margin calculator</title>
+<meta name="description" content="Free browser tool for restaurants: enter supplier prices, build recipes and see plate cost, food cost percentage, margin and menu engineering for every dish. Your data stays on your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c2410c'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">$</div>
+      <div><h1>Plate Cost</h1><small>Food cost and menu margins for restaurants</small></div>
+    </div>
+    <div class="privacy" title="Everything you enter is saved in this browser only. Nothing is sent to a server.">Your data stays on this device</div>
+    <div class="actions row">
+      <a class="btn sm" href="../">About this tool</a>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="menu">Menu</button>
+    <button role="tab" data-tab="recipes">Recipes</button>
+    <button role="tab" data-tab="ingredients">Ingredients</button>
+    <button role="tab" data-tab="engineering">Menu engineering</button>
+    <button role="tab" data-tab="prices">Price changes</button>
+    <button role="tab" data-tab="data">Settings &amp; data</button>
+  </div>
+</nav>
+<main class="wrap" id="view" tabindex="-1"><noscript>Plate Cost needs JavaScript turned on.</noscript></main>
+<footer class="foot wrap">
+  Plate Cost saves your menu in this browser's local storage. Clearing your browser data removes it, so use <b>Settings &amp; data → Download backup</b> now and then.
+  Sample prices are made up for the demo. Built by Jonathan Nadeau.
+</footer>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filepick" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
