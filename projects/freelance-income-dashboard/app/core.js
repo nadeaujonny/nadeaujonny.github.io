@@ -118,11 +118,14 @@ const num = (x) => { const v = Number(x); return Number.isFinite(v) ? v : 0; };
 const r2 = (x) => Math.round(x * 100) / 100;
 
 export function invoiceAmount(inv) {
-  const sub = (inv.items || []).reduce((s, it) => s + num(it.qty) * num(it.rate), 0);
+  // A late fee is added after discount and sales tax, not taxed itself.
+  const line = (it) => num(it.qty) * num(it.rate);
+  const sub = (inv.items || []).filter(it => !it.lateFee).reduce((s, it) => s + line(it), 0);
+  const fees = (inv.items || []).filter(it => it.lateFee).reduce((s, it) => s + line(it), 0);
   const disc = num(inv.discount);
   const taxPct = num(inv.salesTaxPct);
   const afterDisc = Math.max(0, sub - disc);
-  return r2(afterDisc + afterDisc * taxPct / 100);
+  return r2(afterDisc + afterDisc * taxPct / 100 + fees);
 }
 
 export function paidOn(invId, payments) {
@@ -233,7 +236,8 @@ export function invoiceFromTime(state, clientId, opts) {
   const client = state.clients.find(c => c.id === clientId);
   // Optional billing increment: each entry rounds up to the next N minutes before it is totalled.
   const step = Math.max(0, num(opts.roundTo));
-  const hrs = (e) => step > 0 ? Math.ceil(num(e.hours) * 60 / step - 1e-9) * step / 60 : num(e.hours);
+  // Hours are stored to 3 decimals (10 min = 0.167 h), so round to the nearest tenth of a minute before stepping up.
+  const hrs = (e) => step > 0 ? Math.ceil(Math.round(num(e.hours) * 600) / 10 / step - 1e-9) * step / 60 : num(e.hours);
   let items;
   if (opts.group === 'project') {
     // One line per project and rate, oldest project first.
@@ -458,11 +462,14 @@ export function paymentsFromCSV(rows, map) {
 }
 
 // Skip rows that look identical to existing ones (same date, client, amount/hours, note).
+// Skip rows already saved. Counted, so two identical sessions on one day in a file both come in,
+// and importing the same file again adds nothing.
 export function dedupe(existing, incoming, keyFn) {
-  const seen = new Set(existing.map(keyFn));
+  const have = new Map();
+  for (const r of existing) { const k = keyFn(r); have.set(k, (have.get(k) || 0) + 1); }
   const out = [];
   let dupes = 0;
-  for (const r of incoming) { const k = keyFn(r); if (seen.has(k)) dupes++; else { seen.add(k); out.push(r); } }
+  for (const r of incoming) { const k = keyFn(r); const n = have.get(k) || 0; if (n > 0) { dupes++; have.set(k, n - 1); } else out.push(r); }
   return { records: out, dupes };
 }
 

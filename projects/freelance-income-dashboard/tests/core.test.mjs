@@ -157,7 +157,8 @@ test('time and payment CSV import (Toggl, Clockify, PayPal style)', () => {
 test('dedupe on import', () => {
   const key = (r) => `${r.date}|${r.amount}`;
   const d = C.dedupe([{ date: '2026-01-01', amount: 5 }], [{ date: '2026-01-01', amount: 5 }, { date: '2026-01-02', amount: 5 }, { date: '2026-01-02', amount: 5 }], key);
-  assert.equal(d.records.length, 1); assert.equal(d.dupes, 2);
+  // The saved row is skipped once; two identical rows in the file are two real sessions.
+  assert.equal(d.records.length, 2); assert.equal(d.dupes, 1);
 });
 
 test('sample data is consistent and has every kind of invoice', () => {
@@ -496,4 +497,12 @@ test('review fixes: invoices, terms, statements, monthly bills and CSV safety', 
   const csv = C.toCSV([["-1+cmd|' /C calc'!A0", '-12.5', '+1 555 0100']]);
   assert.match(csv, /^"?'-1\+cmd/);
   assert.match(csv, /,-12\.5,/);
+});
+
+test('review fixes: billing steps and late fees', () => {
+  const st = { clients: [{ id: 'c', name: 'A', rate: 60 }], time: [{ id: 't', clientId: 'c', date: '2026-01-02', hours: 0.167, billable: true }], invoices: [], payments: [], expenses: [], settings: {} };
+  const r = C.invoiceFromTime(st, 'c', { id: 'i', today: '2026-01-05', number: '1', roundTo: 10 });
+  assert.equal(r.invoice.items[0].qty, 0.1667);
+  const inv = { items: [{ qty: 1, rate: 1000 }, { desc: 'Late fee', qty: 1, rate: 16.5, lateFee: true }], salesTaxPct: 10 };
+  assert.equal(C.invoiceAmount(inv), 1116.5);
 });

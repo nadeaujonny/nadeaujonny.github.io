@@ -79,9 +79,14 @@ test('CSV time import skips duplicates and bad rows', async () => {
   await tab('time');
   pickFile('clockify.csv', 'Project,Client,Description,Billable,Start Date,Duration (decimal)\nSite,New Co,Kickoff,Yes,12/20/2026,2\nSite,New Co,Kickoff,Yes,12/20/2026,2\nSite,X,Bad,Yes,never,1');
   button(b => b.dataset.act === 'import-time').click(); await sleep(60);
-  assert.match(dlg.querySelector('#imp-prev').textContent, /1 new row to add, 1 duplicate skipped/);
+  assert.match(dlg.querySelector('#imp-prev').textContent, /2 new rows to add/);
   dlg.close('import'); await sleep();
-  assert.match(toast(), /Imported 1 row/);
+  assert.match(toast(), /Imported 2 rows/);
+  // The same file again adds nothing.
+  pickFile('clockify.csv', 'Project,Client,Description,Billable,Start Date,Duration (decimal)\nSite,New Co,Kickoff,Yes,12/20/2026,2\nSite,New Co,Kickoff,Yes,12/20/2026,2');
+  button(b => b.dataset.act === 'import-time').click(); await sleep(60);
+  assert.match(dlg.querySelector('#imp-prev').textContent, /0 new rows to add, 2 duplicates skipped/);
+  dlg.close('cancel'); await sleep();
   assert.deepEqual(errors, []);
 });
 
@@ -427,6 +432,16 @@ test('a dialog opens with no answer left over from the last one', async () => {
   dlg.returnValue = 'delete';
   dlg.showModal();
   assert.equal(dlg.returnValue, '');
+  dlg.close('cancel'); await sleep();
+});
+
+test('expense import leaves out refunds', async () => {
+  await tab('expenses');
+  pickFile('card.csv', 'Date,Description,Amount\n12/02/2026,Adobe,-120.00\n12/05/2026,Adobe refund,120.00\n12/09/2026,Paper,-15.50');
+  button(b => b.dataset.act === 'import-exp').click(); await sleep(60);
+  const prev = dlg.querySelector('#imp-prev').textContent;
+  assert.match(prev, /2 new rows to add/);
+  assert.match(prev, /refund or deposit/);
   dlg.close('cancel'); await sleep();
 });
 

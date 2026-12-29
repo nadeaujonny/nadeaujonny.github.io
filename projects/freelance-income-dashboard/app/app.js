@@ -471,7 +471,7 @@ function retainerPanel(t) {
 }
 function createRetainers(list) {
   const t = todayIso();
-  for (const d of list) state.invoices.push(C.retainerInvoice(state, d, { id: uid('i'), today: t }));
+  for (const d of list) state.invoices.push(C.retainerInvoice(state, d, { id: uid('i'), today: t, number: C.nextInvoiceNumber(state.invoices, state.settings.invoicePrefix || 'INV-') }));
   commit();
   toast(list.length === 1 ? `Invoice ${state.invoices.at(-1).number} created` : `${pl(list.length, 'invoice')} created`);
 }
@@ -546,10 +546,17 @@ function invoiceDialog(inv, isNew, entryIds = []) {
     if (act !== 'save') return;
     const f = new FormData(dlg.querySelector('form'));
     inv.number = String(f.get('number')).trim() || C.nextInvoiceNumber(state.invoices, state.settings.invoicePrefix);
+    const prevClient = inv.clientId;
     inv.clientId = f.get('clientId'); inv.issueDate = f.get('issueDate') || t; inv.dueDate = f.get('dueDate') || ''; inv.status = f.get('status');
     if (state.invoices.some(i => i.id !== inv.id && i.number === inv.number)) toast(`Note: another invoice is also numbered ${inv.number}`);
-    if (isNew) { state.invoices.push(inv); for (const e of state.time) if (entryIds.includes(e.id)) e.invoiceId = inv.id; }
-    else { const k = state.invoices.findIndex(i => i.id === inv.id); state.invoices[k] = inv; }
+    // Time is marked as invoiced only on a real invoice for the client it was logged for.
+    const linkTime = inv.status !== 'void' && (entryIds || []).length && state.time.filter(e => entryIds.includes(e.id)).every(e => e.clientId === inv.clientId);
+    if (isNew) { state.invoices.push(inv); if (linkTime) for (const e of state.time) if (entryIds.includes(e.id)) e.invoiceId = inv.id; }
+    else {
+      const k = state.invoices.findIndex(i => i.id === inv.id); state.invoices[k] = inv;
+      // Moving an invoice to another client moves its payments and time with it.
+      if (prevClient && prevClient !== inv.clientId) { for (const p of state.payments) if (p.invoiceId === inv.id) p.clientId = inv.clientId; for (const e of state.time) if (e.invoiceId === inv.id) e.clientId = inv.clientId; }
+    }
     commit(); toast(isNew ? `Invoice ${inv.number} saved` : 'Saved');
   };
   dlg.showModal();
@@ -570,7 +577,7 @@ function newInvoice(clientId, ids, to) {
     return;
   }
   const c = state.clients[0];
-  invoiceDialog({ id: uid('i'), number: C.nextInvoiceNumber(state.invoices, prefix), clientId: '', issueDate: t, dueDate: C.addDays(t, +state.settings.terms || 14), status: 'sent', items: [{ desc: '', qty: 1, rate: 0 }], note: '' }, true);
+  invoiceDialog({ id: uid('i'), number: C.nextInvoiceNumber(state.invoices, prefix), clientId: '', issueDate: t, dueDate: C.addDays(t, C.termsFor(null, state.settings)), status: 'sent', items: [{ desc: '', qty: 1, rate: 0 }], note: '' }, true);
   void c;
 }
 
@@ -578,7 +585,7 @@ function printInvoice(id) {
   const inv = state.invoices.find(i => i.id === id); if (!inv) return;
   const s = C.invoiceStatus(inv, state.payments, todayIso());
   const client = state.clients.find(c => c.id === inv.clientId);
-  const sub = inv.items.reduce((a, it) => a + (+it.qty || 0) * (+it.rate || 0), 0);
+  const sub = inv.items.filter(it => !it.lateFee).reduce((a, it) => a + (+it.qty || 0) * (+it.rate || 0), 0);
   const area = $('#print-area');
   area.innerHTML = `<div class="inv-doc">
     <div class="row" style="align-items:flex-start"><div style="flex:1"><h1>Invoice</h1><div>${esc(inv.number)}</div></div>
@@ -586,10 +593,11 @@ function printInvoice(id) {
     <div class="row" style="margin:24px 0;align-items:flex-start"><div style="flex:1"><div class="muted small">Bill to</div><b>${esc(client?.name || '')}</b><div style="white-space:pre-line">${esc(client?.details || '')}</div></div>
       <div><div><span class="muted small">Issued</span> ${esc(fmtDate(inv.issueDate))}</div><div><span class="muted small">Due</span> ${esc(fmtDate(inv.dueDate))}</div></div></div>
     <table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>
-      ${inv.items.map(it => `<tr><td>${esc(it.desc)}</td><td class="num">${n2(it.qty)}</td><td class="num">${money(+it.rate)}</td><td class="num">${money((+it.qty || 0) * (+it.rate || 0))}</td></tr>`).join('')}</tbody>
+      ${inv.items.filter(it => !it.lateFee).map(it => `<tr><td>${esc(it.desc)}</td><td class="num">${n2(it.qty)}</td><td class="num">${money(+it.rate)}</td><td class="num">${money((+it.qty || 0) * (+it.rate || 0))}</td></tr>`).join('')}</tbody>
       <tfoot>${+inv.discount || +inv.salesTaxPct ? `<tr><td colspan="3">Subtotal</td><td class="num">${money(sub)}</td></tr>` : ''}
         ${+inv.discount ? `<tr><td colspan="3">Discount</td><td class="num">−${money(+inv.discount)}</td></tr>` : ''}
         ${+inv.salesTaxPct ? `<tr><td colspan="3">Sales tax (${n2(inv.salesTaxPct)}%)</td><td class="num">${money(Math.max(0, sub - (+inv.discount || 0)) * inv.salesTaxPct / 100)}</td></tr>` : ''}
+        ${inv.items.filter(it => it.lateFee).map(it => `<tr><td colspan="3">${esc(it.desc)}</td><td class="num">${money((+it.qty || 0) * (+it.rate || 0))}</td></tr>`).join('')}
         <tr class="tot"><td colspan="3">Total</td><td class="num">${money(s.amount)}</td></tr>
         ${s.paid > 0 ? `<tr><td colspan="3">Paid</td><td class="num">${money(s.paid)}</td></tr><tr class="tot"><td colspan="3">Balance due</td><td class="num">${money(s.balance)}</td></tr>` : ''}</tfoot></table>
     ${inv.note ? `<p style="margin-top:20px;white-space:pre-line">${esc(inv.note)}</p>` : ''}
@@ -886,7 +894,7 @@ function ratePlanner() {
 
 function clientDialog(id) {
   const isNew = !id;
-  const c = isNew ? { id: uid('c'), name: '', rate: state.clients[0]?.rate || 50, terms: state.settings.terms || 14, note: '', details: '', noInvoices: false, color: COLORS[state.clients.length % COLORS.length] } : state.clients.find(x => x.id === id);
+  const c = isNew ? { id: uid('c'), name: '', rate: state.clients[0]?.rate || 50, terms: '', note: '', details: '', noInvoices: false, color: COLORS[state.clients.length % COLORS.length] } : state.clients.find(x => x.id === id);
   if (!c) return;
   dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>${isNew ? 'New client' : 'Edit ' + esc(c.name)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
     <div class="db"><div class="grid-form">
@@ -1079,7 +1087,7 @@ function findOrMakeClient(name) {
   if (!n) return '';
   const c = state.clients.find(c => c.name.trim().toLowerCase() === n.toLowerCase());
   if (c) return c.id;
-  const nc = { id: uid('c'), name: n, rate: 0, terms: +state.settings.terms || 14, note: 'Added by import', color: COLORS[state.clients.length % COLORS.length] };
+  const nc = { id: uid('c'), name: n, rate: 0, terms: '', note: 'Added by import', color: COLORS[state.clients.length % COLORS.length] };
   state.clients.push(nc);
   return nc.id;
 }
@@ -1106,30 +1114,35 @@ async function importCSV(kind, text) {
       rows.slice(1).forEach((r, k) => {
         const g = (f) => map[f] != null ? String(r[map[f]] ?? '').trim() : '';
         const name = g('name'); if (!name) { if (r.some(x => String(x).trim())) problems.push(`Row ${k + 2}: no name`); return; }
-        const rate = C.parseNumber(g('rate')), terms = C.parseNumber(g('terms'));
-        records.push({ name, rate: rate > 0 ? rate : 0, terms: terms > 0 ? Math.round(terms) : 0, details: g('details'), note: g('note') });
+        const rate = C.parseNumber(g('rate')), terms = g('terms') === '' ? NaN : C.parseNumber(g('terms'));
+        records.push({ name, rate: rate > 0 ? rate : 0, terms: terms >= 0 ? Math.round(terms) : null, details: g('details'), note: g('note') });
       });
       return { records, problems };
     }
     const order = C.guessDateOrder(rows.slice(1).map(r => r[map.date]));
     const records = [], problems = [];
+    // Spending is whichever sign most rows have; rows with the other sign are refunds or deposits.
+    const signs = rows.slice(1).map(r => C.parseNumber(map.amount != null ? r[map.amount] : '')).filter(v => v);
+    const spendNeg = signs.filter(v => v < 0).length > signs.filter(v => v > 0).length;
     rows.slice(1).forEach((r, k) => {
       const g = (f) => map[f] != null ? String(r[map[f]] ?? '').trim() : '';
-      const date = C.parseDate(g('date'), order); const amount = Math.abs(C.parseNumber(g('amount')));
+      const raw = C.parseNumber(g('amount'));
+      const date = C.parseDate(g('date'), order); const amount = Math.abs(raw);
       if (!date || !(amount > 0)) { problems.push(`Row ${k + 2}: date or amount not understood`); return; }
+      if ((raw < 0) !== spendNeg) { problems.push(`Row ${k + 2}: looks like a refund or deposit, left out`); return; }
       records.push({ date, amount, category: g('category') || 'Other', note: g('note') });
     });
     return { records, problems };
   };
   const keyOf = { time: (r) => `${r.date}|${r.clientName ?? clientName(r.clientId)}|${(+r.hours).toFixed(3)}|${r.note || ''}`.toLowerCase(),
-    pay: (r) => `${r.date}|${(+r.amount).toFixed(2)}|${r.clientName ?? clientName(r.clientId)}`.toLowerCase(),
+    pay: (r) => { const inv = r.invoiceNumber ? state.invoices.find(i => i.number === r.invoiceNumber) : null; return `${r.date}|${(+r.amount).toFixed(2)}|${inv ? clientName(inv.clientId) : (r.clientName ?? clientName(r.clientId))}`.toLowerCase(); },
     exp: (r) => `${r.date}|${(+r.amount).toFixed(2)}|${r.note || ''}`.toLowerCase(),
     cli: (r) => String(r.name || '').trim().toLowerCase() }[kind];
   const existing = kind === 'time' ? state.time : kind === 'pay' ? state.payments : kind === 'cli' ? state.clients : state.expenses;
   const preview = () => {
     const { records, problems } = parse();
     const d = C.dedupe(existing, records, keyOf);
-    const newClients = kind === 'exp' || kind === 'cli' ? [] : [...new Set(d.records.map(r => r.clientName).filter(n => n && !state.clients.some(c => c.name.trim().toLowerCase() === n.trim().toLowerCase())))];
+    const newClients = kind === 'exp' || kind === 'cli' ? [] : [...new Set(d.records.filter(r => !(r.invoiceNumber && state.invoices.some(i => i.number === r.invoiceNumber))).map(r => r.clientName).filter(n => n && !state.clients.some(c => c.name.trim().toLowerCase() === n.trim().toLowerCase())))];
     return `<p class="small">${d.records.length} new ${d.records.length === 1 ? 'row' : 'rows'} to add${d.dupes ? `, ${pl(d.dupes, 'duplicate')} skipped` : ''}.${newClients.length ? ` New clients: ${newClients.slice(0, 5).map(esc).join(', ')}${newClients.length > 5 ? '…' : ''}.` : ''}</p>
       ${problems.length ? `<div class="notice small">${problems.slice(0, 5).map(esc).join('<br>')}${problems.length > 5 ? `<br>…and ${problems.length - 5} more` : ''}</div>` : ''}
       <div class="table-wrap"><table class="small"><tbody>${d.records.slice(0, 6).map(r => kind === 'cli' ? `<tr><td>${esc(r.name)}</td><td class="num">${r.rate ? money(r.rate) + '/h' : ''}</td><td>${r.terms ? esc(r.terms + ' days') : ''}</td><td>${esc(r.details || '')}</td></tr>` : `<tr><td>${esc(r.date)}</td><td>${esc(r.clientName ?? r.category ?? '')}</td><td class="num">${kind === 'time' ? hrs(r.hours) + ' h' : money(r.amount)}</td><td>${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>`;
@@ -1148,10 +1161,11 @@ async function importCSV(kind, text) {
     for (const r of d.records) {
       if (kind === 'time') state.time.push({ id: uid('t'), date: r.date, clientId: findOrMakeClient(r.clientName), hours: r.hours, rate: r.rate, note: r.note, billable: r.billable });
       else if (kind === 'pay') {
-        const clientId = findOrMakeClient(r.clientName);
         const inv = r.invoiceNumber ? state.invoices.find(i => i.number === r.invoiceNumber) : null;
-        state.payments.push({ id: uid('p'), date: r.date, clientId: inv ? inv.clientId : clientId, invoiceId: inv ? inv.id : undefined, amount: r.amount, fee: r.fee, method: 'Imported', note: r.note });
-      } else if (kind === 'cli') state.clients.push({ id: uid('c'), name: r.name, rate: r.rate, terms: r.terms || +state.settings.terms || 14, details: r.details, note: r.note, color: COLORS[state.clients.length % COLORS.length] });
+        // A payment that names an invoice belongs to that invoice's client; only make a client from the payer's name otherwise.
+        const clientId = inv ? inv.clientId : findOrMakeClient(r.clientName);
+        state.payments.push({ id: uid('p'), date: r.date, clientId, invoiceId: inv ? inv.id : undefined, amount: r.amount, fee: r.fee, method: 'Imported', note: r.note });
+      } else if (kind === 'cli') state.clients.push({ id: uid('c'), name: r.name, rate: r.rate, terms: r.terms ?? '', details: r.details, note: r.note, color: COLORS[state.clients.length % COLORS.length] });
       else state.expenses.push({ id: uid('e'), ...r });
     }
     commit(); toast(`Imported ${pl(d.records.length, 'row')}${d.dupes ? `, skipped ${pl(d.dupes, 'duplicate')}` : ''}`);
@@ -1249,7 +1263,7 @@ view.addEventListener('click', (e) => {
     case 'exp-cli': exportCSV('cli'); break;
     case 'exp-exp': exportCSV('exp'); break;
     case 'load-sample':
-      if ((state.time.length || state.payments.length) && !window.confirm('Replace everything here with the sample data? Download a backup first if you want to keep it.')) return;
+      if ((state.time.length || state.payments.length || state.clients.length || state.invoices.length || state.expenses.length || (state.taxPayments || []).length) && !window.confirm('Replace everything here with the sample data? Download a backup first if you want to keep it.')) return;
       state = C.normalizeState(sampleState()); commit(); toast('Sample data loaded'); break;
     case 'clear':
       if (!window.confirm('Delete all clients, time, invoices, payments and expenses in this browser? This cannot be undone unless you have a backup.')) return;
