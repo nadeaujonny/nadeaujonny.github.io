@@ -43,6 +43,7 @@
     { name: 'Loan proceeds', group: 'financing' },
     { name: 'Loan principal', group: 'financing' },
     { name: 'Sales tax paid', group: 'financing' },
+    { name: 'Sales tax collected', group: 'financing' },
     { name: 'Transfer', group: 'transfer' },
     { name: 'Credit card payment', group: 'transfer' },
     { name: 'Uncategorized income', group: 'uncat_in' },
@@ -107,7 +108,8 @@
     status: ['status', 'transaction status'],
     refunded: ['amount refunded', 'refunded amount'],
     refundDate: ['refunded date (utc)', 'refunded date', 'refund date'],
-    currency: ['currency']
+    currency: ['currency'],
+    tax: ['tax', 'sales tax', 'tax collected', 'tax amount']
   };
   // processor rows that never moved money
   const DEAD_STATUS = /^(pending|denied|declined|failed|canceled|cancelled|voided|expired|refused|blocked)$/i;
@@ -160,11 +162,11 @@
     cols.date = take(H.date);
     // a gross column and a fee column: take the gross as the sale and split the fee out as its own entry
     const gi = findCol(headers, H.gross, used), fi = findCol(headers, H.fee, used);
-    cols.fee = -1; cols.status = -1; cols.currency = -1; cols.refunded = -1; cols.refundDate = -1;
+    cols.fee = -1; cols.status = -1; cols.currency = -1; cols.refunded = -1; cols.refundDate = -1; cols.tax = -1;
     if (fi >= 0 && (gi >= 0 || findCol(headers, H.amount, used) >= 0)) {
       cols.amount = gi >= 0 ? gi : findCol(headers, H.amount, used);
       used.add(cols.amount); cols.fee = fi; used.add(fi);
-      cols.status = take(H.status); cols.currency = take(H.currency);
+      cols.status = take(H.status); cols.currency = take(H.currency); cols.tax = take(H.tax);
       cols.refunded = take(H.refunded); cols.refundDate = cols.refunded >= 0 ? take(H.refundDate) : -1;
     } else {
       // "Debit Amount"/"Credit Amount" are two sides and "Value Date" is a date: neither is the one signed amount column
@@ -430,12 +432,27 @@
       desc = (desc || '').replace(/\s+/g, ' ').trim();
       let hint = cols.category >= 0 ? r[cols.category] : '';
       const qbAccount = mapping.qb ? group : null;
+      // a processor's collected total includes the sales tax charged: that's owed to the state, not income, so it comes
+      // out as its own entry beside the sale
+      let taxTxn = null;
+      const tax = cols.tax >= 0 && cols.fee >= 0 && amount > 0 ? Math.abs(C.parseAmount(r[cols.tax], opts.decimalComma) || 0) : 0;
+      if (tax >= 0.005 && tax < amount) {
+        amount = C.round2(amount - tax);
+        const who = mapping.kind.replace(/ (activity )?CSV$/, '').replace(/^Payment processor$/, 'Processing');
+        const tdesc = `${who} sales tax · ${desc || 'payment'}`;
+        taxTxn = {
+          id: C.hashStr([date, tax.toFixed(2), tdesc, account, i, 'tax'].join('|')),
+          key: [date, tax.toFixed(2), tdesc.toLowerCase()].join('|'),
+          date, amount: C.round2(tax), desc: tdesc, memo: '', account, source, hint: 'Sales tax collected', group: '', category: null, rule: null, manual: false
+        };
+      }
       txns.push({
         id: C.hashStr([date, amount.toFixed(2), desc, account, i].join('|')),
         key: [date, amount.toFixed(2), desc.toLowerCase()].join('|'),
         date, amount: C.round2(amount), desc: desc || '(no description)', memo: memo && memo !== desc ? memo : '',
         account, source, hint: hint || '', group: qbAccount || '', category: null, rule: null, manual: false
       });
+      if (taxTxn) txns.push(taxTxn);
       // a payment refunded later (Stripe keeps it on the same row): the refund is its own entry, on its own date
       const refunded = cols.refunded >= 0 ? C.parseAmount(r[cols.refunded], opts.decimalComma) : null;
       if (refunded && Math.abs(refunded) >= 0.005 && amount > 0) {
