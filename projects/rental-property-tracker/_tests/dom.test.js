@@ -81,3 +81,21 @@ test('bank files with separate Debit Amount and Credit Amount columns read both 
   assert.match(a.d.querySelector('#toast').textContent, /date column/);
   assert.deepEqual(a.errors, []);
 });
+
+test('every button and link on every tab can be pressed with no script errors, with and without data', opts, async () => {
+  for (const hash of ['#sample', '']) {
+    const a = load(APP, hash); await a.ready;
+    const skip = /clear|delete|remove|×|restore|back up/i;
+    for (const tab of [...a.d.querySelectorAll('.tabs [role=tab]')]) {
+      await a.tab(tab.dataset.tab);
+      const panel = a.d.querySelector('#tab-' + tab.dataset.tab);
+      const btns = [...panel.querySelectorAll('button, a[href="#"]')].filter(b => !skip.test(`${b.textContent} ${b.id} ${b.getAttribute('aria-label') || ''}`) && !b.closest('[hidden]'));
+      for (const b of btns.slice(0, 60)) {
+        b.click(); await a.sleep(2);
+        for (const dl of a.d.querySelectorAll('dialog')) dl.open = false;
+        if (panel.hidden) await a.tab(tab.dataset.tab);
+      }
+    }
+    assert.deepEqual(a.errors.filter(e => !/navigation/.test(String(e))), [], hash || 'empty');
+  }
+});
