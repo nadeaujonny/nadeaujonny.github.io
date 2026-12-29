@@ -344,13 +344,13 @@
   }
 
   /** Rent roll CSV: one row per unit (or per lease), for setting up many units at once. */
-  const ROLL_HEAD = ['Property', 'Unit', 'Market rent', 'Tenant', 'Lease start', 'Lease end', 'Lease rent', 'Deposit'];
+  const ROLL_HEAD = ['Property', 'Unit', 'Market rent', 'Tenant', 'Lease start', 'Lease end', 'Lease rent', 'Deposit', 'Due day', 'Late fee', 'Grace days'];
   function rollRows(data) {
     const out = [ROLL_HEAD];
     for (const p of data.properties) for (const u of p.units) {
       const ls = data.leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? -1 : 1);
-      if (!ls.length) out.push([p.name, u.name, (+u.rent || 0).toFixed(2), '', '', '', '', '']);
-      for (const l of ls) out.push([p.name, u.name, (+u.rent || 0).toFixed(2), l.tenant || '', l.start, l.end || '', (+l.rent || 0).toFixed(2), (+l.deposit || 0).toFixed(2)]);
+      if (!ls.length) out.push([p.name, u.name, (+u.rent || 0).toFixed(2), '', '', '', '', '', '', '', '']);
+      for (const l of ls) out.push([p.name, u.name, (+u.rent || 0).toFixed(2), l.tenant || '', l.start, l.end || '', (+l.rent || 0).toFixed(2), (+l.deposit || 0).toFixed(2), String(l.dueDay || 1), l.lateFee ? (+l.lateFee).toFixed(2) : '', l.lateFee ? String(l.graceDays == null ? 5 : l.graceDays) : '']);
     }
     return out;
   }
@@ -359,7 +359,9 @@
     const nh = rows[0].map(C.normHeader);
     const find = (...names) => { for (const n of names) { const i = nh.indexOf(n); if (i >= 0) return i; } for (const n of names) { const i = nh.findIndex(h => h.includes(n)); if (i >= 0) return i; } return -1; };
     const ci = { prop: find('property', 'building', 'address'), unit: find('unit', 'apt', 'apartment'), market: find('market rent'), tenant: find('tenant', 'resident', 'name'),
-      start: find('lease start', 'start', 'move in'), end: find('lease end', 'end', 'move out'), rent: find('lease rent', 'rent'), dep: find('deposit') };
+      start: find('lease start', 'start', 'move in'), end: find('lease end', 'end', 'move out'), rent: find('lease rent', 'rent'), dep: find('deposit'),
+      due: find('due day', 'rent due day'), fee: find('late fee'), grace: find('grace days', 'grace') };
+    if (ci.rent === ci.fee) ci.rent = find('lease rent');
     if (ci.prop < 0 || ci.unit < 0) return null;
     const order = C.guessDateOrder(rows.slice(1).map(r => r[ci.start]));
     const stats = { props: 0, units: 0, leases: 0, skipped: 0 };
@@ -376,7 +378,9 @@
       if (!start) continue;
       const end = ci.end >= 0 ? C.parseDate(r[ci.end], order) || '' : '';
       if (data.leases.some(l => l.unitId === u.id && l.start === start)) { stats.skipped++; continue; }
-      data.leases.push({ id: C.uid(), unitId: u.id, tenant: ci.tenant >= 0 ? String(r[ci.tenant] || '').slice(0, 80) : '', start, end: end && end >= start ? end : '', rent: Math.abs(leaseRent || market || 0), deposit: Math.abs(ci.dep >= 0 ? C.parseAmount(r[ci.dep]) || 0 : 0), dueDay: 1 });
+      data.leases.push({ id: C.uid(), unitId: u.id, tenant: ci.tenant >= 0 ? String(r[ci.tenant] || '').slice(0, 80) : '', start, end: end && end >= start ? end : '', rent: Math.abs(leaseRent || market || 0), deposit: Math.abs(ci.dep >= 0 ? C.parseAmount(r[ci.dep]) || 0 : 0),
+        dueDay: Math.min(28, Math.max(1, ci.due >= 0 ? Math.round(+r[ci.due]) || 1 : 1)), lateFee: Math.abs(ci.fee >= 0 ? C.parseAmount(r[ci.fee]) || 0 : 0),
+        graceDays: Math.min(27, Math.max(0, ci.grace >= 0 && r[ci.grace] !== '' && r[ci.grace] != null ? Math.round(+r[ci.grace]) || 0 : 5)) });
       stats.leases++;
     }
     return stats;

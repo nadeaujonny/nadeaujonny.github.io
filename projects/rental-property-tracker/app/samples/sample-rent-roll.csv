@@ -1,9 +1,9 @@
-Property,Unit,Market rent,Tenant,Lease start,Lease end,Lease rent,Deposit
-Maple Street Duplex,Unit A,2150.00,Okafor,2025-09-01,2027-08-31,2150.00,2150.00
-Maple Street Duplex,Unit B,2195.00,Brandt,2024-07-01,2026-06-30,2050.00,2050.00
-Maple Street Duplex,Unit B,2195.00,Nguyen,2026-08-15,2027-08-14,2195.00,2195.00
-Oak Court Fourplex,#1,1695.00,Haddad,2025-03-01,,1695.00,1700.00
-Oak Court Fourplex,#2,1725.00,Pereira,2025-11-01,2026-10-31,1725.00,1725.00
-Oak Court Fourplex,#2,1725.00,Kowalski,2026-11-01,2027-10-31,1795.00,1795.00
-Oak Court Fourplex,#3,1795.00,Santos,2023-05-01,,1650.00,1500.00
-Oak Court Fourplex,#4,1750.00,Ibrahim,2025-06-01,2027-05-31,1750.00,1750.00
+Property,Unit,Market rent,Tenant,Lease start,Lease end,Lease rent,Deposit,Due day,Late fee,Grace days
+Maple Street Duplex,Unit A,2150.00,Okafor,2025-09-01,2027-08-31,2150.00,2150.00,1,,
+Maple Street Duplex,Unit B,2195.00,Brandt,2024-07-01,2026-06-30,2050.00,2050.00,1,,
+Maple Street Duplex,Unit B,2195.00,Nguyen,2026-08-15,2027-08-14,2195.00,2195.00,1,,
+Oak Court Fourplex,#1,1695.00,Haddad,2025-03-01,,1695.00,1700.00,1,,
+Oak Court Fourplex,#2,1725.00,Pereira,2025-11-01,2026-10-31,1725.00,1725.00,1,,
+Oak Court Fourplex,#2,1725.00,Kowalski,2026-11-01,2027-10-31,1795.00,1795.00,1,,
+Oak Court Fourplex,#3,1795.00,Santos,2023-05-01,,1650.00,1500.00,1,75.00,5
+Oak Court Fourplex,#4,1750.00,Ibrahim,2025-06-01,2027-05-31,1750.00,1750.00,1,,
