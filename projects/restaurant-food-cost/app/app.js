@@ -579,14 +579,19 @@ function recordPriceChange(cur, next) {
 
 // ---------- Menu engineering ----------
 function renderEngineering() {
-  const items = C.menuMetrics(state);
+  const all = C.menuMetrics(state);
+  const engCats = [...new Set(all.filter(i => i.sold > 0).map(i => i.category).filter(Boolean))].sort();
+  if (ui.engCat && !engCats.includes(ui.engCat)) ui.engCat = '';
+  // Menu engineering is usually done one menu section at a time, so mains aren't judged against sides.
+  const items = ui.engCat ? all.filter(i => i.category === ui.engCat) : all;
+  const catSel = engCats.length > 1 ? `<select data-act="eng-cat" aria-label="Menu section to analyse"><option value="">Whole menu</option>${engCats.map(c => `<option ${c === ui.engCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : '';
   const me = C.menuEngineering(items);
   const missing = items.filter(i => !(i.sold > 0));
   if (!me.items.length) return `<div class="row"><h2>Menu engineering</h2><span class="spacer"></span><button class="btn" data-act="import-sales">Import sales (CSV)</button><button class="btn" data-act="paste-sales" title="Paste rows copied from a spreadsheet">Paste</button></div><div class="empty">Enter how many of each dish you sold in a ${esc(state.settings.period)} to see which dishes earn the most.<br><br>
     <div class="table-wrap" style="max-width:520px;margin:0 auto;text-align:left">${soldTable(items)}</div></div>`;
   const by = (c) => me.items.filter(i => i.cls === c).sort((a, b) => b.totalMargin - a.totalMargin);
   return `
-  <div class="row"><h2>Menu engineering</h2><span class="spacer"></span><span class="muted small">Units sold per ${esc(state.settings.period)} · ${me.totalSold.toLocaleString()} plates</span><button class="btn" data-act="import-sales">Import sales (CSV)</button><button class="btn" data-act="paste-sales" title="Paste rows copied from a spreadsheet">Paste</button></div>
+  <div class="row"><h2>Menu engineering</h2><span class="spacer"></span>${catSel}<span class="muted small">Units sold per ${esc(state.settings.period)} · ${me.totalSold.toLocaleString()} plates</span><button class="btn" data-act="import-sales">Import sales (CSV)</button><button class="btn" data-act="paste-sales" title="Paste rows copied from a spreadsheet">Paste</button></div>
   <div class="cards">
     <div class="card kpi"><div class="label">Food sales</div><div class="value">${money(me.revenue, 0)}</div></div>
     <div class="card kpi"><div class="label">Food cost</div><div class="value">${pct(me.foodCostPct)}</div><div class="sub">${money(me.cost, 0)} theoretical</div></div>
@@ -1282,6 +1287,7 @@ view.addEventListener('change', (e) => {
   if (t.dataset.evi) { const c0 = curEvent(); const it = c0?.items[+t.dataset.n]; if (!it) return; it[t.dataset.evi] = t.dataset.evi === 'perGuest' ? Math.max(0, numv()) : t.value; save(); later(render); return; }
   if (t.matches('[data-waste-ref]')) { const u = t.selectedOptions[0]?.dataset.unit; const sel = t.form?.querySelector('[name="unit"]'); if (u && sel) sel.value = u; return; }
   if (t.dataset.act === 'menu-cat') { ui.menuCat = t.value; render(); return; }
+  if (t.dataset.act === 'eng-cat') { ui.engCat = t.value; render(); return; }
   if (t.dataset.act === 'ing-cat') { ui.ingCat = t.value; render(); return; }
   if (t.dataset.rf) {
     const r = cur(); if (!r) return;

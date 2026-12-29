@@ -300,6 +300,17 @@ test('recipe search finds dishes by ingredient, through sauces', async () => {
   const b2 = view.querySelector('[data-act="rsearch"]'); b2.value = ''; b2.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(30);
 });
 
+test('menu engineering can look at one menu section', async () => {
+  await tab('engineering');
+  const sel = view.querySelector('[data-act="eng-cat"]');
+  assert.ok(sel, 'section picker shows');
+  const whole = view.textContent.match(/([\d,]+) plates/)[1];
+  sel.value = 'Mains'; sel.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+  const mains = view.textContent.match(/([\d,]+) plates/)[1];
+  assert.ok(+mains.replace(/,/g, '') < +whole.replace(/,/g, ''));
+  const s2 = view.querySelector('[data-act="eng-cat"]'); s2.value = ''; s2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
