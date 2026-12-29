@@ -148,6 +148,27 @@ test('a monthly retainer is offered once and invoiced in one click', async () =>
   assert.match(view.textContent, /Retainers to invoice/);
 });
 
+test('prepaid packages: dashboard balance, a new package, renewal note', async () => {
+  await tab('dashboard');
+  assert.match(view.textContent, /Prepaid hours left/);
+  const left = () => +view.textContent.match(/Chen family[^]*?([\d.]+) h left/)?.[1];
+  const before = left();
+  assert.ok(Number.isFinite(before));
+  await tab('payments');
+  const f = view.querySelector('form[data-form="pay"]');
+  f.querySelector('[name="clientId"]').value = 'c_chen';
+  f.querySelector('[name="amount"]').value = '650';
+  f.querySelector('[name="packageHours"]').value = '10';
+  await submit(f);
+  assert.match(view.textContent, /10 h package/);
+  await tab('dashboard');
+  assert.equal(left(), before + 10);
+  await tab('time');
+  assert.match(view.textContent, /Prepaid/);
+  assert.doesNotMatch(view.textContent.match(/Ready to invoice[^]*/)?.[0] || '', /Chen family/);
+  w.document.querySelector('[data-renew]')?.click();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

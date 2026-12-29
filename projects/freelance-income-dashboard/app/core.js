@@ -180,7 +180,7 @@ export function entryRate(e, clients) {
 export function entryValue(e, clients) { return e.billable === false ? 0 : r2(num(e.hours) * entryRate(e, clients)); }
 
 export function unbilled(state, clientId) {
-  const noInv = new Set(state.clients.filter(c => c.noInvoices).map(c => c.id));
+  const noInv = new Set(state.clients.filter(c => c.noInvoices || c.prepaid).map(c => c.id));
   return state.time.filter(e => e.billable !== false && !e.invoiceId && e.clientId && !noInv.has(e.clientId) && (!clientId || e.clientId === clientId));
 }
 
@@ -544,4 +544,19 @@ export function retainerInvoice(state, due, { id, number, today }) {
     items: [{ desc: `${c.retainerLabel || 'Monthly retainer'} – ${monthName(due.month)}`, qty: 1, rate: due.amount }],
     status: 'sent', note: '', retainerMonth: due.month,
   };
+}
+
+// ---------- prepaid packages ----------
+// A prepaid client buys hours up front (a payment with packageHours). Billable time from the first purchase on
+// draws the balance down; nothing is invoiced.
+export function packageBalance(state, clientId) {
+  const buys = state.payments.filter(p => p.clientId === clientId && num(p.packageHours) > 0).sort((a, b) => a.date.localeCompare(b.date));
+  const bought = buys.reduce((t, p) => t + num(p.packageHours), 0);
+  const since = buys[0]?.date || null;
+  const used = since ? state.time.filter(e => e.clientId === clientId && e.billable !== false && !e.invoiceId && e.date >= since).reduce((t, e) => t + num(e.hours), 0) : 0;
+  const paid = buys.reduce((t, p) => t + num(p.amount), 0);
+  return { bought: r2(bought), used: r2(used), left: r2(bought - used), since, lastBuy: buys.at(-1) || null, ratePerHour: bought > 0 ? r2(paid / bought) : null };
+}
+export function prepaidSummary(state) {
+  return state.clients.filter(c => c.prepaid && !c.archived).map(c => ({ client: c, ...packageBalance(state, c.id) }));
 }

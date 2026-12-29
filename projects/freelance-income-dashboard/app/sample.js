@@ -17,6 +17,7 @@ export function sampleState(todayIso = iso(new Date())) {
     { id: 'c_bakery', name: 'Lakeside Bakery', note: 'Website rebuild and upkeep', rate: 85, terms: 30, color: '#c2410c', retainerAmount: 150, retainerLabel: 'Website hosting and upkeep', retainerDay: 1, retainerStart: todayIso.slice(0, 7) },
     { id: 'c_dental', name: 'Greenway Dental', note: 'Monthly newsletter design', rate: 80, terms: 15, color: '#0891b2' },
     { id: 'c_platform', name: 'Online tutoring platform', note: 'Paid weekly by the platform, 25% fee', rate: 45, noInvoices: true, color: '#15803d' },
+    { id: 'c_chen', name: 'Chen family', note: 'Chemistry, 10-hour packages', rate: 65, prepaid: true, color: '#db2777' },
   ];
   const time = [], invoices = [], payments = [], expenses = [];
   const today = fromIso(todayIso);
@@ -30,6 +31,13 @@ export function sampleState(todayIso = iso(new Date())) {
     const ds = iso(d), dow = d.getDay();
     if (holiday(d)) continue;
     if (inSchool(d) && (dow === 2 || dow === 4) && rand() > 0.08) time.push({ id: id('t'), date: ds, clientId: 'c_rivera', hours: 1, note: pick(['Quadratics', 'Logarithms', 'Test review', 'Homework help', 'Functions', 'Systems of equations']) });
+    // prepaid: a 10-hour package bought whenever the balance runs low, one session most Mondays
+    if (inSchool(d) && dow === 1 && d.getDate() % 7 !== 0) {
+      const bought = payments.filter(p => p.clientId === 'c_chen').reduce((t, p) => t + p.packageHours, 0);
+      const used = time.filter(t => t.clientId === 'c_chen').reduce((t, e) => t + e.hours, 0);
+      if (bought - used < 1.25) payments.push({ id: id('p'), date: ds, clientId: 'c_chen', amount: 650, fee: 0, packageHours: 10, method: 'Venmo', note: '10-hour package' });
+      time.push({ id: id('t'), date: ds, clientId: 'c_chen', hours: 1.25, note: ['Stoichiometry', 'Moles and molarity', 'Gas laws', 'Lab report help', 'Equilibrium'][d.getDate() % 5] });
+    }
     if (satSeason(d) && dow === 6 && rand() > 0.1) time.push({ id: id('t'), date: ds, clientId: 'c_okafor', hours: 1.5, note: pick(['Practice test review', 'Geometry', 'Word problems', 'Timed section']) });
     if ([1, 3, 5].includes(dow) && rand() > 0.2) time.push({ id: id('t'), date: ds, clientId: 'c_platform', hours: pick([1, 1, 1.5, 2, 2.5]), note: 'Platform sessions' });
     if (bakeryBusy(d) && [1, 2, 3, 4].includes(dow) && rand() > 0.35) time.push({ id: id('t'), date: ds, clientId: 'c_bakery', hours: pick([1.5, 2, 2.5, 3]), note: pick(['Menu page', 'Online order form', 'Photo edits', 'Theme setup', 'Client call', 'Launch fixes']) });
@@ -58,7 +66,7 @@ export function sampleState(todayIso = iso(new Date())) {
     const issue = iso(first);
     const prevFrom = iso(new Date(first.getFullYear(), first.getMonth() - 1, 1));
     const prevTo = addDays(issue, -1);
-    for (const c of clients.filter(c => !c.noInvoices)) {
+    for (const c of clients.filter(c => !c.noInvoices && !c.prepaid)) {
       const entries = time.filter(t => t.clientId === c.id && t.date >= prevFrom && t.date <= prevTo && t.billable !== false);
       if (!entries.length) continue;
       const inv = {

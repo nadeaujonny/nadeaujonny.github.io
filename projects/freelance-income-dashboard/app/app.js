@@ -181,9 +181,32 @@ function renderDashboard() {
         ${ag.list.slice(0, 8).map(x => `<tr><td>${esc(x.inv.number)}</td><td>${esc(clientName(x.inv.clientId))}</td><td>${fmtDate(x.inv.dueDate)}</td><td class="num">${money(x.balance)}</td><td>${statusChip(x)}</td><td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-pay-inv="${esc(x.inv.id)}">Record payment</button>${x.status === 'overdue' ? `<button class="btn sm" data-remind="${esc(x.inv.id)}">Reminder</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Every invoice is paid.</p>'}
     </div>
     <div class="panel"><h3 style="margin-top:0">Hours per week</h3>${weekChart()}
+      ${prepaidPanel()}
       ${ub.length ? `<h3>Ready to invoice</h3>${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
     </div>
   </div>`;
+}
+
+function prepaidPanel() {
+  const ps = C.prepaidSummary(state).filter(p => p.bought > 0);
+  if (!ps.length) return '';
+  return `<h3>Prepaid hours left</h3>${ps.map(p => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(p.client.name)} <span class="muted small">${hrs(p.used)} of ${hrs(p.bought)} h used</span></span>
+    ${p.left <= 0 ? `<span class="chip bad">over by ${hrs(-p.left)} h</span>` : `<span class="chip ${p.left <= 2 ? 'warn' : 'good'}">${hrs(p.left)} h left</span>`}${p.left <= 2 ? `<button class="btn sm" data-renew="${esc(p.client.id)}">Renewal note</button>` : ''}</div>`).join('')}`;
+}
+function renewDialog(clientId) {
+  const c = state.clients.find(x => x.id === clientId); if (!c) return;
+  const b = C.packageBalance(state, clientId);
+  const size = +b.lastBuy?.packageHours || 10, price = +b.lastBuy?.amount || size * (+c.rate || 0);
+  const text = `Hi ${c.name},\n\n${b.left > 0 ? `Just a heads-up: there ${b.left === 1 ? 'is' : 'are'} ${hrs(b.left)} hour${b.left === 1 ? '' : 's'} left on your current package.` : `Your current package is used up${b.left < 0 ? `, and we've gone ${hrs(-b.left)} hour${b.left === -1 ? '' : 's'} past it` : ''}.`} When you're ready, the next ${hrs(size)}-hour package is ${money(price)}.\n\nThank you!${state.settings.businessName ? `\n${state.settings.businessName}` : ''}`;
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Renewal note for ${esc(c.name)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><p class="muted small">A note you can copy into your own email or text app. Nothing is sent from here.</p><textarea id="rem-text" rows="8" style="width:100%">${esc(text)}</textarea></div>
+    <div class="df"><button class="btn" value="cancel">Close</button><button class="btn primary" type="button" id="rem-copy">Copy text</button></div></form>`;
+  $('#rem-copy', dlg).addEventListener('click', async () => {
+    const v = $('#rem-text', dlg).value;
+    try { await navigator.clipboard.writeText(v); toast('Copied'); } catch { $('#rem-text', dlg).select(); toast('Press Ctrl+C or Cmd+C to copy'); }
+  });
+  dlg.onclose = null;
+  dlg.showModal();
 }
 
 function paceLine() {
@@ -279,7 +302,8 @@ function renderTime() {
     <tbody>${list.slice(0, ui.timeLimit).map(e => {
       const i = e.invoiceId ? inv.get(e.invoiceId) : null;
       const plat = state.clients.find(c => c.id === e.clientId)?.noInvoices;
-      const st = e.billable === false ? '<span class="chip draft">Not billable</span>' : i ? `<span class="chip paid">${esc(i.number)}</span>` : plat ? '<span class="chip draft">Paid by platform</span>' : '<span class="chip open">Not invoiced</span>';
+      const pre = state.clients.find(c => c.id === e.clientId)?.prepaid;
+      const st = e.billable === false ? '<span class="chip draft">Not billable</span>' : i ? `<span class="chip paid">${esc(i.number)}</span>` : plat ? '<span class="chip draft">Paid by platform</span>' : pre ? '<span class="chip draft">Prepaid</span>' : '<span class="chip open">Not invoiced</span>';
       return `<tr><td>${fmtDate(e.date)}</td><td>${esc(clientName(e.clientId))}</td><td>${esc(e.note || '')}</td><td class="num">${hrs(+e.hours)}</td><td class="num">${e.billable === false ? '' : money(C.entryRate(e, state.clients))}</td><td class="num">${e.billable === false ? '' : money(C.entryValue(e, state.clients))}</td><td>${st}</td>
         <td class="row" style="flex-wrap:nowrap"><button class="btn sm" data-edit-time="${esc(e.id)}">Edit</button></td></tr>`;
     }).join('') || '<tr><td colspan="8" class="empty">No time in this period.</td></tr>'}</tbody>
@@ -562,19 +586,20 @@ function renderPayments() {
   return `
   <div class="row"><h2>Payments received</h2><span class="spacer"></span>${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
     <button class="btn" data-act="import-pay">Import CSV</button></div>
-  <form class="panel quick" data-form="pay" autocomplete="off" style="grid-template-columns:140px minmax(150px,1.2fr) minmax(150px,1.2fr) 110px 90px minmax(100px,1fr) auto">
+  <form class="panel quick" data-form="pay" autocomplete="off" style="grid-template-columns:140px minmax(150px,1.2fr) minmax(150px,1.2fr) 110px 90px 90px minmax(100px,1fr) auto">
     <label class="field">Date<input type="date" name="date" value="${t}" required></label>
     <label class="field">Client<select name="clientId" data-k="p-client">${clientOptions(ui.payClient || state.clients[0]?.id || '')}</select></label>
     <label class="field">For invoice<select name="invoiceId"><option value="">Not linked</option>${open.filter(i => !ui.payClient || i.clientId === ui.payClient).map(i => `<option value="${esc(i.id)}">${esc(i.number)} · ${money(C.invoiceStatus(i, state.payments, t).balance)}</option>`).join('')}</select></label>
     <label class="field">Amount<input type="number" name="amount" step="0.01" min="0.01" required></label>
     <label class="field">Fee<input type="number" name="fee" step="0.01" min="0" placeholder="0"></label>
+    <label class="field" title="For a prepaid package: how many hours this payment buys">Hours bought<input type="number" name="packageHours" step="0.25" min="0" placeholder="–"></label>
     <label class="field">Method / note<input type="text" name="method" placeholder="Zelle, check…"></label>
     <button class="btn primary" type="submit">Add</button>
   </form>
   <p class="muted small">${list.length} payments · ${money(gross)} received${fees ? ` · ${money(fees)} fees · ${money(gross - fees)} after fees` : ''}</p>
   <div class="table-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Invoice</th><th class="num">Amount</th><th class="num">Fee</th><th class="num">After fees</th><th>Method</th><th></th></tr></thead>
   <tbody>${list.slice(0, ui.payLimit).map(p => `<tr><td>${fmtDate(p.date)}</td><td>${esc(clientName(p.clientId))}</td><td>${p.invoiceId ? esc(inv.get(p.invoiceId)?.number || '') : '<span class="muted">–</span>'}</td>
-    <td class="num">${money(+p.amount)}</td><td class="num">${+p.fee ? money(+p.fee) : ''}</td><td class="num">${money((+p.amount || 0) - (+p.fee || 0))}</td><td>${esc([p.method, p.note].filter(Boolean).join(' · '))}</td>
+    <td class="num">${money(+p.amount)}</td><td class="num">${+p.fee ? money(+p.fee) : ''}</td><td class="num">${money((+p.amount || 0) - (+p.fee || 0))}</td><td>${p.packageHours ? `<span class="chip paid">${hrs(+p.packageHours)} h package</span> ` : ''}${esc([p.method, p.note].filter(Boolean).join(' · '))}</td>
     <td><button class="btn sm" data-edit-pay="${esc(p.id)}">Edit</button></td></tr>`).join('') || '<tr><td colspan="8" class="empty">No payments in this period.</td></tr>'}</tbody></table></div>
   ${list.length > ui.payLimit ? `<p><button class="btn" data-act="more-pay">Show more</button></p>` : ''}
   <p class="muted small">Use the fee column for what a platform or card processor kept. Your real hourly rate is worked out after fees.</p>`;
@@ -613,6 +638,7 @@ function editPayDialog(id) {
       <label class="field">Amount<input type="number" name="amount" step="0.01" min="0.01" value="${n2(p.amount)}" required></label>
       <label class="field">Fee<input type="number" name="fee" step="0.01" min="0" value="${n2(p.fee)}"></label>
       <label class="field">Method<input type="text" name="method" value="${esc(p.method || '')}"></label>
+      <label class="field">Hours bought (prepaid)<input type="number" name="packageHours" step="0.25" min="0" value="${n2(p.packageHours)}"></label>
       <label class="field" style="grid-column:1/-1">Note<input type="text" name="note" value="${esc(p.note || '')}"></label>
     </div></div>
     <div class="df"><button class="btn danger" value="delete" formnovalidate>Delete</button><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save</button></div></form>`;
@@ -625,6 +651,7 @@ function editPayDialog(id) {
     const invoiceId = f.get('invoiceId') || undefined;
     const inv = state.invoices.find(i => i.id === invoiceId);
     Object.assign(p, { date: f.get('date'), clientId: inv ? inv.clientId : f.get('clientId'), invoiceId, amount, fee: +f.get('fee') || 0, method: String(f.get('method')).trim(), note: String(f.get('note')).trim() });
+    if (+f.get('packageHours') > 0) p.packageHours = +f.get('packageHours'); else delete p.packageHours;
     commit(); toast('Saved');
   };
   dlg.showModal();
@@ -745,6 +772,7 @@ function clientDialog(id) {
           <label class="field">Invoice on day<input type="number" name="retainerDay" step="1" min="1" max="28" value="${n2(c.retainerDay || 1)}"></label>
           <label class="field">Starting<input type="month" name="retainerStart" value="${esc(/^\d{4}-\d{2}$/.test(c.retainerStart || '') ? c.retainerStart : todayIso().slice(0, 7))}"></label>
         </div><p class="muted small" style="margin:6px 0 0">Each month the Invoices tab offers a one-click invoice for this amount. Nothing is sent anywhere.</p></fieldset>
+      <label class="check" style="grid-column:1/-1"><input type="checkbox" name="prepaid" ${c.prepaid ? 'checked' : ''}> Pays for packages of hours up front (record each package as a payment with the hours it buys)</label>
       <label class="check" style="grid-column:1/-1"><input type="checkbox" name="noInvoices" ${c.noInvoices ? 'checked' : ''}> A platform pays me for this client's work (no invoices)</label>
       ${!isNew ? `<label class="check"><input type="checkbox" name="archived" ${c.archived ? 'checked' : ''}> Archived</label>` : ''}
     </div></div>
@@ -757,7 +785,7 @@ function clientDialog(id) {
     }
     if (dlg.returnValue !== 'save') return;
     const f = new FormData(dlg.querySelector('form'));
-    Object.assign(c, { name: String(f.get('name')).trim() || 'Unnamed client', rate: +f.get('rate') || 0, terms: +f.get('terms') || 0, color: f.get('color'), note: String(f.get('note')).trim(), details: String(f.get('details')).trim(), noInvoices: f.get('noInvoices') === 'on', archived: f.get('archived') === 'on',
+    Object.assign(c, { name: String(f.get('name')).trim() || 'Unnamed client', rate: +f.get('rate') || 0, terms: +f.get('terms') || 0, color: f.get('color'), note: String(f.get('note')).trim(), details: String(f.get('details')).trim(), noInvoices: f.get('noInvoices') === 'on', prepaid: f.get('prepaid') === 'on', archived: f.get('archived') === 'on',
       retainerAmount: Math.max(0, +f.get('retainerAmount') || 0), retainerLabel: String(f.get('retainerLabel')).trim(), retainerDay: Math.min(28, Math.max(1, Math.round(+f.get('retainerDay') || 1))), retainerStart: /^\d{4}-\d{2}$/.test(String(f.get('retainerStart'))) ? String(f.get('retainerStart')) : todayIso().slice(0, 7) });
     if (isNew) state.clients.push(c);
     commit(); toast(isNew ? 'Client added' : 'Saved');
@@ -975,6 +1003,7 @@ view.addEventListener('click', (e) => {
   if (b.dataset.delPay) { state.payments = state.payments.filter(p => p.id !== b.dataset.delPay); commit(); toast('Payment deleted'); return; }
   if (b.dataset.delExp) { state.expenses = state.expenses.filter(p => p.id !== b.dataset.delExp); commit(); toast('Expense deleted'); return; }
   if (b.dataset.retainer) { const [cid, m] = b.dataset.retainer.split('|'); const d = C.dueRetainers(state, todayIso()).find(x => x.client.id === cid && x.month === m); if (d) createRetainers([d]); return; }
+  if (b.dataset.renew) { renewDialog(b.dataset.renew); return; }
   if (b.dataset.delTax) { state.taxPayments = state.taxPayments.filter(p => p.id !== b.dataset.delTax); commit(); return; }
   switch (b.dataset.act) {
     case 'new-client': clientDialog(null); break;
@@ -1057,8 +1086,8 @@ view.addEventListener('submit', (e) => {
     if (!(amount > 0)) { toast('Amount not understood'); return; }
     const invId = f.get('invoiceId');
     const inv = state.invoices.find(i => i.id === invId);
-    state.payments.push({ id: uid('p'), date: f.get('date'), clientId: inv ? inv.clientId : f.get('clientId'), invoiceId: invId || undefined, amount, fee: +f.get('fee') || 0, method: String(f.get('method')).trim(), note: '' });
-    commit(); toast('Payment added');
+    state.payments.push({ id: uid('p'), date: f.get('date'), clientId: inv ? inv.clientId : f.get('clientId'), invoiceId: invId || undefined, amount, fee: +f.get('fee') || 0, method: String(f.get('method')).trim(), note: '', ...(+f.get('packageHours') > 0 ? { packageHours: +f.get('packageHours') } : {}) });
+    commit(); toast(+f.get('packageHours') > 0 ? `Package of ${hrs(+f.get('packageHours'))} hours added` : 'Payment added');
   } else if (kind === 'exp') {
     const amount = C.parseNumber(f.get('amount'));
     if (!(amount > 0)) { toast('Amount not understood'); return; }

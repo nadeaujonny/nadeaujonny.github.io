@@ -295,3 +295,20 @@ test('monthly retainers come due once per month and stop once invoiced', () => {
   st.clients[0].retainerStart = '2020-01';
   assert.equal(C.dueRetainers(st, '2026-12-20').length, 11);
 });
+
+test('prepaid packages draw down with billable time and are never invoiced', () => {
+  const st = C.normalizeState({ clients: [{ id: 'k', name: 'Kim', rate: 70, prepaid: true }],
+    time: [
+      { id: 't0', date: '2026-01-02', clientId: 'k', hours: 3 },
+      { id: 't1', date: '2026-01-05', clientId: 'k', hours: 1.5 },
+      { id: 't2', date: '2026-01-12', clientId: 'k', hours: 1, billable: false },
+      { id: 't3', date: '2026-02-02', clientId: 'k', hours: 2 },
+    ],
+    payments: [{ id: 'p1', date: '2026-01-05', clientId: 'k', amount: 650, packageHours: 10 }, { id: 'p2', date: '2026-02-01', clientId: 'k', amount: 325, packageHours: 5 }] });
+  const b = C.packageBalance(st, 'k');
+  assert.equal(b.bought, 15); assert.equal(b.used, 3.5); assert.equal(b.left, 11.5);
+  assert.equal(b.ratePerHour, 65);
+  assert.equal(C.unbilled(st).length, 0);
+  assert.equal(C.prepaidSummary(st).length, 1);
+  assert.equal(C.packageBalance(st, 'nobody').bought, 0);
+});
