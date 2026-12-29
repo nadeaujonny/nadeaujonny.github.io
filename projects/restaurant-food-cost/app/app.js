@@ -872,7 +872,7 @@ function renderData() {
       <button class="btn primary" data-act="backup">Download backup (.json)</button>
       <button class="btn" data-act="restore">Open a backup…</button>
       <button class="btn" data-act="export-report">Menu report (CSV)</button>
-      <button class="btn" data-act="export-ings">Ingredient list (CSV)</button><button class="btn" data-act="export-recipes" title="Same layout as recipe import, so it can go back in">Recipes (CSV)</button>
+      <button class="btn" data-act="export-ings">Ingredient list (CSV)</button><button class="btn" data-act="print-book" title="Every recipe card, prep recipes first, one per page">Print all recipe cards</button><button class="btn" data-act="export-recipes" title="Same layout as recipe import, so it can go back in">Recipes (CSV)</button>
       <button class="btn" data-act="export-usage">Usage per ${esc(state.settings.period)} (CSV)</button>
       <button class="btn" data-act="import-prices">Import supplier price list (CSV)</button>
       <button class="btn" data-act="import-recipes">Import recipes (CSV)</button><button class="btn" data-act="paste-recipes">Paste recipes</button>
@@ -1162,6 +1162,12 @@ view.addEventListener('click', (e) => {
       ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Butter', '1', 'lb'], ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Garlic', '1', 'oz']]), 'text/csv'); break;
     case 'export-report': exportReport(); break;
     case 'export-ings': exportIngs(); break;
+    case 'print-book': {
+      const list = [...state.recipes].sort((a, b) => (a.kind === 'prep' ? 0 : 1) - (b.kind === 'prep' ? 0 : 1) || a.name.localeCompare(b.name));
+      if (!list.length) { toast('No recipes yet'); break; }
+      printHTML(list.map(r => `<div style="break-after:page">${recipeCardHTML(r, 1)}</div>`).join(''));
+      break;
+    }
     case 'export-recipes': download(`recipes-${today()}.csv`, C.toCSV(C.recipesToCSVRows(state)), 'text/csv'); break;
     case 'order-csv': {
       const g = C.orderGuide(state, orderOpts());

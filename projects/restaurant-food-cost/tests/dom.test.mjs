@@ -282,6 +282,13 @@ test('recipe shows what heavy portions cost a year', async () => {
   assert.ok(+after.replace(/,/g, '') > +before.replace(/,/g, ''));
 });
 
+test('all recipe cards print in one go', async () => {
+  await tab('data');
+  button(b => b.dataset.act === 'print-book').click(); await sleep();
+  const area = w.document.querySelector('#print-area');
+  assert.equal(area.querySelectorAll('.sheet').length, JSON.parse(w.localStorage.getItem('platecost.v1')).recipes.length);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
