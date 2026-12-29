@@ -105,6 +105,8 @@
     gross: ['total collected', 'gross', 'gross amount', 'gross sales', 'amount gross'],
     fee: ['fee', 'fees', 'processing fee', 'processing fees', 'transaction fee', 'fee amount'],
     status: ['status', 'transaction status'],
+    refunded: ['amount refunded', 'refunded amount'],
+    refundDate: ['refunded date (utc)', 'refunded date', 'refund date'],
     currency: ['currency']
   };
   // processor rows that never moved money
@@ -158,11 +160,12 @@
     cols.date = take(H.date);
     // a gross column and a fee column: take the gross as the sale and split the fee out as its own entry
     const gi = findCol(headers, H.gross, used), fi = findCol(headers, H.fee, used);
-    cols.fee = -1; cols.status = -1; cols.currency = -1;
+    cols.fee = -1; cols.status = -1; cols.currency = -1; cols.refunded = -1; cols.refundDate = -1;
     if (fi >= 0 && (gi >= 0 || findCol(headers, H.amount, used) >= 0)) {
       cols.amount = gi >= 0 ? gi : findCol(headers, H.amount, used);
       used.add(cols.amount); cols.fee = fi; used.add(fi);
       cols.status = take(H.status); cols.currency = take(H.currency);
+      cols.refunded = take(H.refunded); cols.refundDate = cols.refunded >= 0 ? take(H.refundDate) : -1;
     } else cols.amount = take(H.amount);
     cols.debit = cols.amount >= 0 ? -1 : take(H.debit);
     cols.credit = cols.amount >= 0 ? -1 : take(H.credit);
@@ -403,6 +406,17 @@
         date, amount: C.round2(amount), desc: desc || '(no description)', memo: memo && memo !== desc ? memo : '',
         account, source, hint: hint || '', group: qbAccount || '', category: null, rule: null, manual: false
       });
+      // a payment refunded later (Stripe keeps it on the same row): the refund is its own entry, on its own date
+      const refunded = cols.refunded >= 0 ? C.parseAmount(r[cols.refunded], opts.decimalComma) : null;
+      if (refunded && Math.abs(refunded) >= 0.005 && amount > 0) {
+        const rdate = (cols.refundDate >= 0 && C.parseDate(r[cols.refundDate], mapping.dateOrder)) || date;
+        const rdesc = `Refund · ${desc || 'payment'}`, ra = -Math.min(Math.abs(refunded), amount);
+        txns.push({
+          id: C.hashStr([rdate, ra.toFixed(2), rdesc, account, i, 'refund'].join('|')),
+          key: [rdate, ra.toFixed(2), rdesc.toLowerCase()].join('|'),
+          date: rdate, amount: C.round2(ra), desc: rdesc, memo: '', account, source, hint: 'Sales', group: '', category: null, rule: null, manual: false
+        });
+      }
       const fee = feeOf(r, mapping, opts.decimalComma);
       if (fee) {
         const who = mapping.kind.replace(/ (activity )?CSV$/, '').replace(/^Payment processor$/, 'Processing');

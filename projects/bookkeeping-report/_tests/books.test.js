@@ -436,7 +436,10 @@ test('payment processor files: gross in, fee split out, pending and failed rows 
   assert.equal(pp.res.txns[2].category, 'Transfer');
   const st = load('stripe.csv');
   assert.equal(st.m.kind, 'Stripe CSV');
-  assert.deepEqual(st.res.txns.map(t => t.amount), [120, -3.78, 60, -2.04]);
+  assert.deepEqual(st.res.txns.map(t => t.amount), [120, -3.78, 60, -2.04, 80, -80, -2.62]);
+  assert.deepEqual([st.res.txns[5].date, st.res.txns[5].desc], ['2026-02-09', 'Refund · Invoice 1004']);
+  B.categorize(st.res.txns, B.defaultRules(), B.DEFAULT_CATEGORIES);
+  assert.equal(st.res.txns[5].category, 'Sales');
   assert.equal(st.res.txns[1].desc, 'Stripe fee · Invoice 1001');
   const sq = load('square.csv');
   assert.equal(sq.m.kind, 'Square CSV');

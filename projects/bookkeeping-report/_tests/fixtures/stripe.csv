@@ -2,3 +2,4 @@ id,Created (UTC),Amount,Amount Refunded,Currency,Captured,Converted Amount,Conve
 ch_001,2026-02-01 14:02:11,120.00,0.00,usd,true,120.00,0.00,usd,,Invoice 1001,3.78,,SAMPLE CO,Paid,Payment complete.,0.00,card_1,cus_1,,
 ch_002,2026-02-02 09:10:00,45.00,0.00,usd,false,45.00,0.00,usd,card_declined,Invoice 1002,0.00,,SAMPLE CO,Failed,The bank did not return any further details.,0.00,card_2,cus_2,,
 ch_003,2026-02-03 18:20:45,60.00,0.00,usd,true,60.00,0.00,usd,,Invoice 1003,2.04,,SAMPLE CO,Paid,Payment complete.,0.00,card_3,cus_3,,
+ch_004,2026-02-04 10:00:00,80.00,80.00,usd,true,80.00,80.00,usd,,Invoice 1004,2.62,2026-02-09 12:00:00,SAMPLE CO,Refunded,Payment complete.,0.00,card_4,cus_4,,
