@@ -14,10 +14,17 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const st = C.normalizeState(JSON.parse(raw));
-      // Menus saved before allergens existed: fill them in for sample ingredients nobody has edited since.
+      const parsed = JSON.parse(raw);
+      const noQuotes = new Set((parsed.ingredients || []).filter(i => i && i.quotes === undefined).map(i => i.id));
+      const st = C.normalizeState(parsed);
+      // Menus saved before allergens and supplier quotes existed: fill them in for sample ingredients nobody has renamed.
       const sample = new Map(sampleState().ingredients.map(i => [i.id, i]));
-      for (const i of st.ingredients) if (i.allergens === undefined && sample.has(i.id) && sample.get(i.id).name === i.name) i.allergens = sample.get(i.id).allergens || [];
+      for (const i of st.ingredients) {
+        const s0 = sample.get(i.id);
+        if (!s0 || s0.name !== i.name) continue;
+        if (i.allergens === undefined) i.allergens = s0.allergens || [];
+        if (noQuotes.has(i.id) && s0.quotes) i.quotes = s0.quotes.map(q => ({ ...q }));
+      }
       return st;
     }
   } catch (e) { console.warn('Could not read saved data', e); }
