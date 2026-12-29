@@ -688,7 +688,8 @@
   }
   // Many banks' "Excel" downloads are really an HTML table or tab-separated text saved as .xls. Turn those into CSV
   // text; a real old binary .xls (or anything else) gives null.
-  function legacyXlsToCSV(buf) {
+  function legacyXlsToCSV(buf) { try { return legacyXls(buf); } catch (e) { return null; } }
+  function legacyXls(buf) {
     const b = new Uint8Array(buf);
     if (b.length >= 4 && b[0] === 0xD0 && b[1] === 0xCF && b[2] === 0x11 && b[3] === 0xE0) return null;
     let text = new TextDecoder('utf-8').decode(b).replace(/^\uFEFF/, '');
