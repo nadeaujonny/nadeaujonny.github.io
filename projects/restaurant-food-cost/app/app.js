@@ -777,10 +777,10 @@ function renderCatering() {
 function printEvent() {
   const ev = curEvent(); if (!ev) return;
   const q = C.eventQuote(state, ev);
-  printHTML(`<h1>${esc(ev.name || 'Event')}</h1><p>${esc(ev.date || '')} · ${q.guests} guests</p>
+  printHTML(`<div class="sheet"><h1>${esc(ev.name || 'Event')}</h1><p>${esc(ev.date || '')} · ${q.guests} guests</p>
     <h2>Prep</h2><table><thead><tr><th>Dish</th><th class="num">Portions</th></tr></thead><tbody>${q.rows.map(r => `<tr><td>${esc(r.recipe.name)}</td><td class="num">${r.portions.toLocaleString(undefined, { maximumFractionDigits: 1 })}</td></tr>`).join('')}</tbody></table>
     <h2>Shopping list</h2><table><thead><tr><th>Ingredient</th><th>Supplier</th><th class="num">Packs</th></tr></thead><tbody>${q.shopping.map(r => `<tr><td>${esc(r.ing.name)}</td><td>${esc(r.ing.supplier || '')}</td><td class="num">${r.packs != null ? Math.ceil(r.packs - 1e-9) + ' × ' + n2(r.ing.packQty) + ' ' + esc(C.UNITS[r.ing.packUnit].label) : ''}</td></tr>`).join('')}</tbody></table>
-    <p>Food cost ${money(q.total)} (${money(q.perGuest)} per guest).</p>`);
+    <p>Food cost ${money(q.total)} (${money(q.perGuest)} per guest).</p></div>`);
 }
 
 function renderData() {
@@ -1102,7 +1102,7 @@ view.addEventListener('click', (e) => {
     case 'order-clear': state.onHand = {}; commit(); toast('On hand cleared'); break;
     case 'order-print': {
       const o = orderOpts(); const g = C.orderGuide(state, o);
-      printHTML(`<h1>Order sheet</h1><p>${esc(today())} · enough for ${n2(o.days)} days plus ${n2(o.safetyPct)}%</p>${orderTables({ groups: g.groups.map(gr => ({ ...gr, rows: gr.rows.filter(r => r.order > 0) })).filter(gr => gr.rows.length) }, false) || '<p>Nothing to order.</p>'}<p><b>Total ${money(g.total)}</b></p>`);
+      printHTML(`<div class="sheet"><h1>Order sheet</h1><p>${esc(today())} · enough for ${n2(o.days)} days plus ${n2(o.safetyPct)}%</p>${orderTables({ groups: g.groups.map(gr => ({ ...gr, rows: gr.rows.filter(r => r.order > 0) })).filter(gr => gr.rows.length) }, false) || '<p>Nothing to order.</p>'}<p><b>Total ${money(g.total)}</b></p></div>`);
       break;
     }
     case 'export-usage': {
