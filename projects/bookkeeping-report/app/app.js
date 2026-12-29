@@ -409,7 +409,11 @@
     $('#rulesTable').innerHTML = state.rules.length ? `<thead><tr><th>#</th><th>When the description</th><th>Money</th><th>Category</th><th class="num">Matches</th><th></th></tr></thead><tbody>` +
       state.rules.map((r, i) => `<tr>
         <td>${i + 1}</td><td>${opName[r.op] || r.op} <code>${esc(r.value)}</code>${ruleLimitText(r)}</td><td>${signName[r.sign] || 'in or out'}</td>
-        <td>${esc(r.category)}</td><td class="num">${counts.get(r.id) || 0}</td>
+        <td>${esc(r.category)}</td><td class="num">${counts.get(r.id) || 0}${(() => {
+          // matches that a rule higher up (or a hand-picked category) already took: a hint the rule is in the wrong place or not needed
+          const won = counts.get(r.id) || 0, all = txns.filter(t => !t.parentId && B.ruleMatches(r, t)).length;
+          return all > won ? `<div class="muted tiny" title="These match this rule too, but a rule above it or a category you picked came first">+${all - won} taken earlier</div>` : '';
+        })()}</td>
         <td class="nowrap"><button class="btn small" data-up="${i}" ${i === 0 ? 'disabled' : ''} title="Move up" type="button">↑</button>
           <button class="btn small" data-edit="${i}" type="button">Edit</button>
           <button class="btn small danger" data-del="${i}" type="button">Delete</button></td></tr>`).join('') + '</tbody>'
