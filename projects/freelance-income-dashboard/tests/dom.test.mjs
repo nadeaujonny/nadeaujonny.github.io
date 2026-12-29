@@ -79,6 +79,16 @@ test('CSV time import skips duplicates and bad rows', async () => {
   assert.deepEqual(errors, []);
 });
 
+test('logging miles adds a mileage expense at the chosen rate', async () => {
+  await tab('expenses');
+  const f = view.querySelector('form[data-form="miles"]');
+  f.querySelector('[name="miles"]').value = '12.5';
+  f.querySelector('[name="rate"]').value = '0.5';
+  await submit(f);
+  assert.match(view.querySelector('tbody tr').textContent, /Mileage12\.5 mi\$6\.25/);
+  assert.equal(view.querySelector('form[data-form="miles"] [name="rate"]').value, '0.5');
+});
+
 test('undo brings back a deleted payment', async () => {
   await sleep(200);
   await tab('payments');

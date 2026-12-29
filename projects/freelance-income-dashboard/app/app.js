@@ -550,6 +550,15 @@ function renderExpenses() {
     <button class="btn primary" type="submit">Add</button>
     <datalist id="expcats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
   </form>
+  <form class="panel row" data-form="miles" autocomplete="off" style="margin-top:10px">
+    <b>Log miles</b>
+    <input type="date" name="date" value="${todayIso()}" required aria-label="Date of trip">
+    <input type="number" name="miles" step="0.1" min="0.1" placeholder="Miles" required style="width:90px" aria-label="Miles">
+    <input type="text" name="note" placeholder="Trip, e.g. tutoring at client's home" style="flex:1;min-width:160px" aria-label="Trip purpose">
+    <label class="small muted">at <input type="number" name="rate" step="0.001" min="0" value="${n2(state.settings.mileRate)}" placeholder="rate" style="width:80px" aria-label="Rate per mile"> per mile</label>
+    <button class="btn" type="submit">Add trip</button>
+    <span class="muted small" style="flex-basis:100%">Use the rate your tax authority allows for the year (in the US, the IRS standard mileage rate). Freelance Ledger remembers the last rate you used.</span>
+  </form>
   <div class="two" style="margin-top:14px">
     <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead><tbody>
       ${list.slice(0, ui.expLimit).map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.note || '')}</td><td class="num">${money(+e.amount)}</td><td><button class="btn sm" data-del-exp="${esc(e.id)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No expenses in this period.</td></tr>'}
@@ -936,6 +945,13 @@ view.addEventListener('submit', (e) => {
     if (!(amount > 0)) { toast('Amount not understood'); return; }
     state.expenses.push({ id: uid('e'), date: f.get('date'), category: String(f.get('category')).trim() || 'Other', amount, note: String(f.get('note')).trim() });
     commit(); toast('Expense added');
+  } else if (kind === 'miles') {
+    const miles = C.parseNumber(f.get('miles')), rate = C.parseNumber(f.get('rate'));
+    if (!(miles > 0)) { toast('Miles not understood'); return; }
+    if (!(rate > 0)) { toast('Enter the rate per mile you use for this year'); return; }
+    state.settings.mileRate = rate;
+    state.expenses.push({ id: uid('e'), date: f.get('date'), category: 'Mileage', amount: Math.round(miles * rate * 100) / 100, miles, note: `${n2(miles)} mi${String(f.get('note')).trim() ? ' – ' + String(f.get('note')).trim() : ''}` });
+    commit(); toast(`Added ${n2(miles)} miles`);
   } else if (kind === 'taxpay') {
     const amount = C.parseNumber(f.get('amount'));
     if (!(amount > 0)) { toast('Amount not understood'); return; }
