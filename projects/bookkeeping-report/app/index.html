@@ -6,7 +6,7 @@
 <title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
 <meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229h">
+<link rel="stylesheet" href="app.css?v=20261229i">
 </head>
 <body>
 <header class="top">
@@ -110,6 +110,7 @@
     <div class="toolbar period">
       <label>From <select id="pFrom"></select></label>
       <label>To <select id="pTo"></select></label>
+      <label>Columns <select id="plCols"><option value="month">Months</option><option value="quarter">Quarters</option><option value="year">Years</option></select></label>
       <span id="acctBoxes" class="acct-boxes"></span>
       <button class="btn" id="btnExportPL" type="button">Export CSV</button>
       <button class="btn" id="btnExportXL" type="button">Export Excel</button>
@@ -190,9 +191,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229h"></script>
-<script src="books-core.js?v=20261229h"></script>
-<script src="samples.js?v=20261229h"></script>
-<script src="app.js?v=20261229h"></script>
+<script src="common.js?v=20261229i"></script>
+<script src="books-core.js?v=20261229i"></script>
+<script src="samples.js?v=20261229i"></script>
+<script src="app.js?v=20261229i"></script>
 </body>
 </html>
