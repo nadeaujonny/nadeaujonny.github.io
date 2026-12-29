@@ -304,7 +304,7 @@ function weekView() {
     <b>Week of ${esc(fmtDate(start))}</b><button class="btn sm" data-act="week-step" data-n="7" aria-label="Next week">›</button>
     ${start !== C.weekStart(todayIso()) ? '<button class="btn sm" data-act="week-today">This week</button>' : ''}<span class="spacer"></span>
     <span class="muted small">${hrs(g.total)} hours${goal ? ` of ${hrs(goal)} goal` : ''} · ${hrs(g.billable)} billable</span>
-    <button class="btn sm" data-act="week-print">Print timesheet</button></div>
+    <button class="btn sm" data-act="week-print">Print timesheet</button><button class="btn sm" data-act="week-csv">CSV</button></div>
   ${weekTable(g)}`;
 }
 function printWeek() {
@@ -1013,6 +1013,12 @@ view.addEventListener('click', (e) => {
     case 'week-step': ui.week = C.addDays(ui.week || C.weekStart(todayIso()), +b.dataset.n); render(); break;
     case 'week-today': ui.week = null; render(); break;
     case 'week-print': printWeek(); break;
+    case 'week-csv': {
+      const start = ui.week || C.weekStart(todayIso());
+      const g = C.weekGrid(state.time, state.clients, start, ui.clientFilter);
+      const rows = [['Client', ...g.days, 'Total', 'Billable value'], ...g.rows.map(r => [r.clientId ? clientName(r.clientId) : 'No client', ...r.hours.map(h => Math.round(h * 100) / 100), Math.round(r.total * 100) / 100, r.value]), ['Total', ...g.dayTotals.map(h => Math.round(h * 100) / 100), Math.round(g.total * 100) / 100, g.value]];
+      download(`timesheet-${start}.csv`, C.toCSV(rows), 'text/csv'); break;
+    }
     case 'more-pay': ui.payLimit += 100; render(); break;
     case 'more-exp': ui.expLimit += 100; render(); break;
     case 'backup': download(`freelance-ledger-backup-${todayIso()}.json`, JSON.stringify(state, null, 1), 'application/json'); break;

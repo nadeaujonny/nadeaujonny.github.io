@@ -117,6 +117,8 @@ test('week view shows a timesheet and steps between weeks', async () => {
   button(b => b.dataset.act === 'week-step' && b.dataset.n === '-7').click(); await sleep(20);
   assert.notEqual(view.textContent.match(/Week of ([^‹›]+?)›/)?.[1], label);
   assert.ok(button(b => b.dataset.act === 'week-today'));
+  button(b => b.dataset.act === 'week-csv').click(); await sleep();
+  assert.match(app.downloads.at(-1), /^timesheet-/);
   button(b => b.dataset.act === 'week-today').click(); await sleep(20);
   button(b => b.dataset.act === 'time-view' && b.dataset.v === 'list').click(); await sleep(20);
   assert.equal(view.querySelector('table.week'), null);

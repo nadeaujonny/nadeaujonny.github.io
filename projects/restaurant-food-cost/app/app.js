@@ -391,7 +391,7 @@ function orderSection() {
   <div class="row small" style="margin-bottom:8px">Enough for <input type="number" min="0" step="any" data-set="orderDays" data-k="o-days" value="${n2(o.days)}" style="width:64px" aria-label="Days to cover"> days of sales, plus
     <input type="number" min="0" step="any" data-set="orderSafety" data-k="o-safe" value="${n2(o.safetyPct)}" style="width:56px" aria-label="Safety margin percent">% extra.
     <span class="spacer"></span><b>${g.packsToOrder} packs · ${money(g.total, 0)}</b>
-    <button class="btn sm" data-act="order-print">Print order sheet</button><button class="btn sm" data-act="order-clear" ${Object.keys(o.onHand).length ? '' : 'disabled'}>Clear on hand</button></div>
+    <button class="btn sm" data-act="order-print">Print order sheet</button><button class="btn sm" data-act="order-csv">CSV</button><button class="btn sm" data-act="order-clear" ${Object.keys(o.onHand).length ? '' : 'disabled'}>Clear on hand</button></div>
   <p class="muted small">Type what you have on the shelf, in packs (0.5 for half a case). The order is rounded up to whole packs. It comes from units sold per ${esc(state.settings.period)} and your recipes, so a busy weekend or a special needs a manual bump.</p>
   ${orderTables(g, true)}`;
 }
@@ -995,6 +995,12 @@ view.addEventListener('click', (e) => {
       ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Butter', '1', 'lb'], ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Garlic', '1', 'oz']]), 'text/csv'); break;
     case 'export-report': exportReport(); break;
     case 'export-ings': exportIngs(); break;
+    case 'order-csv': {
+      const g = C.orderGuide(state, orderOpts());
+      const rows = [['Supplier', 'Ingredient', 'SKU', 'Pack size', 'Pack unit', 'Need (packs)', 'On hand (packs)', 'Order (packs)', 'Pack price', 'Cost']];
+      for (const gr of g.groups) for (const r of gr.rows) rows.push([gr.supplier, r.ing.name, r.ing.sku || '', r.ing.packQty, C.UNITS[r.ing.packUnit]?.label || r.ing.packUnit, Math.round(r.need * 100) / 100, r.have, r.order, r.ing.packPrice, Math.round(r.cost * 100) / 100]);
+      download(`order-guide-${today()}.csv`, C.toCSV(rows), 'text/csv'); break;
+    }
     case 'order-clear': state.onHand = {}; commit(); toast('On hand cleared'); break;
     case 'order-print': {
       const o = orderOpts(); const g = C.orderGuide(state, o);

@@ -143,6 +143,8 @@ test('order guide rounds up to packs and takes stock on hand off', async () => {
   assert.equal(st.onHand.potato, before + 5);
   button(b => b.dataset.act === 'order-print').click(); await sleep();
   assert.match(w.document.querySelector('#print-area').textContent, /Order sheet/);
+  button(b => b.dataset.act === 'order-csv').click(); await sleep();
+  assert.match(app.downloads.at(-1), /^order-guide-/);
   button(b => b.dataset.act === 'order-clear').click(); await sleep();
   assert.equal(+row(), before);
 });
