@@ -15,8 +15,9 @@
     --bg: #f5f7fa; --surface: #fff; --surface2: #f1f4f8; --surface3: #e8edf3;
     --text: rgba(10,15,20,.92); --muted: rgba(10,15,20,.6); --border: rgba(10,15,20,.13);
     --link: #2563eb; --accent: #2563eb; --accent-ink: #fff;
-    --in: #12a26b; --out: #d94848; --net: #c98a00; --bal: #2563eb; --cogs: #d9731f; --unc: #7c5cd6;
-    --good: #12a26b; --bad: #d94848; --warn: #b07800;
+    /* light mode: darker greens, reds and golds so text in them passes WCAG AA contrast (4.5:1) */
+    --in: #0b8457; --out: #c53030; --net: #946500; --bal: #2563eb; --cogs: #b45309; --unc: #7c5cd6;
+    --good: #0b8457; --bad: #c53030; --warn: #8a5d00;
   }
 }
 * { box-sizing: border-box; }
@@ -241,7 +242,7 @@ dialog form > label { display: flex; flex-direction: column; gap: 4px; margin: 1
 }
 
 @media print {
-  :root { --bg: #fff; --surface: #fff; --surface2: #f3f3f3; --surface3: #eee; --text: #111; --muted: #555; --border: #ccc; --in: #12a26b; --out: #d94848; --net: #b07800; --bal: #2563eb; }
+  :root { --bg: #fff; --surface: #fff; --surface2: #f3f3f3; --surface3: #eee; --text: #111; --muted: #555; --border: #ccc; --in: #0b8457; --out: #c53030; --net: #946500; --good: #0b8457; --bad: #c53030; --warn: #8a5d00; --bal: #2563eb; }
   body { background: #fff; color: #111; font-size: 11pt; }
   .top, .foot, .noprint, .toast, dialog { display: none !important; }
   main { padding: 0; max-width: none; }
