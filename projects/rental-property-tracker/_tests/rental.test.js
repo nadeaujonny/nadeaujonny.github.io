@@ -95,6 +95,7 @@ test('ledger CSV round trip', () => {
   const sum = l => l.reduce((s, t) => s + t.amount, 0);
   assert.ok(Math.abs(sum(res.txns) - sum(d.txns)) < 0.05);
   assert.deepStrictEqual([...new Set(res.txns.map(t => t.cat))].sort(), [...new Set(d.txns.map(t => t.cat))].sort());
+  assert.strictEqual(res.txns.filter(t => t.fromEscrow).length, d.txns.filter(t => t.fromEscrow).length);
 });
 
 test('bank import guesses', () => {
@@ -409,4 +410,10 @@ test('ledger counts rent and deposit paid at signing; turnover month gets one re
   d = { properties: [{ id: 'p', name: 'P', units }], leases: [{ id: 'z', unitId: 'u', start: '2026-01-01', end: '', rent: 2000 }], txns: [] };
   const w = R.unitWeights(d.properties[0], d.leases, C.monthsBetween('2026-01', '2026-12'), 'rent');
   assert.ok(Math.abs(w.get('u') - 0.5) < 1e-9 && Math.abs(w.get('v') - 0.5) < 1e-9);
+});
+
+test('ledger CSV keeps "paid from escrow" through export and import', () => {
+  const d = { properties: [{ id: 'p', name: 'Elm', units: [] }], leases: [], txns: [{ id: '1', date: '2026-04-10', propId: 'p', unitId: '', cat: 'taxes', amount: 3000, fromEscrow: true }, { id: '2', date: '2026-05-01', propId: 'p', unitId: '', cat: 'repairs', amount: 200 }] };
+  const back = R.parseLedger(C.parseCSV(C.toCSV(R.ledgerRows(d, d.txns))), { properties: [], leases: [], txns: [] });
+  assert.deepEqual(back.txns.map(t => !!t.fromEscrow), [true, false]);
 });

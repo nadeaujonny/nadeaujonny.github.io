@@ -310,21 +310,21 @@
   }
 
   /** Rows of our own ledger CSV format (also what Export writes). */
-  const LEDGER_HEAD = ['Date', 'Property', 'Unit', 'Category', 'Amount', 'Memo'];
+  const LEDGER_HEAD = ['Date', 'Property', 'Unit', 'Category', 'Amount', 'Memo', 'Paid from escrow'];
   function ledgerRows(data, txns) {
     const pmap = new Map(data.properties.map(p => [p.id, p]));
     return [LEDGER_HEAD].concat(txns.map(t => {
       const p = pmap.get(t.propId) || { name: '', units: [] };
       const u = p.units.find(x => x.id === t.unitId);
       const c = CAT.get(t.cat);
-      return [t.date, p.name, u ? u.name : '', c ? c.name : t.cat, (Math.abs(Number(t.amount)) || 0).toFixed(2), t.memo || ''];
+      return [t.date, p.name, u ? u.name : '', c ? c.name : t.cat, (Math.abs(Number(t.amount)) || 0).toFixed(2), t.memo || '', t.fromEscrow ? 'yes' : ''];
     }));
   }
   /** Parse our own ledger CSV back. Unknown properties/units are created. Returns {txns, created}. */
   function parseLedger(rows, data) {
     const nh = rows[0].map(C.normHeader);
     const col = n => nh.indexOf(n.toLowerCase());
-    const ci = { date: col('date'), prop: col('property'), unit: col('unit'), cat: col('category'), amt: col('amount'), memo: col('memo') };
+    const ci = { date: col('date'), prop: col('property'), unit: col('unit'), cat: col('category'), amt: col('amount'), memo: col('memo'), esc: col('paid from escrow') };
     if (ci.date < 0 || ci.prop < 0 || ci.cat < 0 || ci.amt < 0) return null;
     const byName = new Map(CATEGORIES.map(c => [c.name.toLowerCase(), c.id]));
     const created = { props: 0, units: 0 };
@@ -344,7 +344,10 @@
       }
       const cname = (r[ci.cat] || '').trim().toLowerCase();
       const cat = byName.get(cname) || (CAT.has(cname) ? cname : guessCategory(cname, amt));
-      out.push({ id: C.uid(), date, propId: p.id, unitId, cat, amount: Math.abs(amt), memo: ci.memo >= 0 ? r[ci.memo] || '' : '' });
+      const t = { id: C.uid(), date, propId: p.id, unitId, cat, amount: Math.abs(amt), memo: ci.memo >= 0 ? r[ci.memo] || '' : '' };
+      // bills the lender paid from escrow stay marked, so cash flow comes back the same after export and import
+      if (ci.esc >= 0 && /^(yes|y|true|1|x)$/i.test(String(r[ci.esc] || '').trim()) && CAT.get(cat) && CAT.get(cat).kind === 'expense') t.fromEscrow = true;
+      out.push(t);
     }
     return { txns: out, created };
   }

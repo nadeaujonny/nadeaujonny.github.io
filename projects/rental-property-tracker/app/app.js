@@ -78,6 +78,8 @@
   function undo() {
     if (!undoStack.length) return;
     data = JSON.parse(undoStack.pop());
+    if (ui.prop && !prop(ui.prop)) ui.prop = '';
+    if (ui.unit && !unitOf(ui.unit)) ui.unit = '';
     undoing = true; try { rebuild(); } finally { undoing = false; }
     lastSnap = JSON.stringify(data);
     $('#btnUndo').disabled = !undoStack.length;
@@ -240,6 +242,19 @@
   }
 
   /* ---------------- rent roll ---------------- */
+  /** The lease running in a given month (the later one in a turnover month). */
+  function leaseInMonth(unitId, mk) {
+    return data.leases.filter(l => l.unitId === unitId && R.leaseDaysInMonth(l, mk) > 0).sort((a, b) => a.start < b.start ? 1 : -1)[0] || null;
+  }
+  /** The lease a payment belongs to: one starting within 30 days after it (rent and deposit paid at signing), else the one running then. */
+  function leaseForPayment(unitId, date) {
+    const ls = data.leases.filter(l => l.unitId === unitId);
+    const soon = ls.filter(l => l.start > date && l.start <= C.addDays(date, 30)).sort((a, b) => a.start < b.start ? -1 : 1)[0];
+    const now = ls.filter(l => l.start <= date && (!l.end || l.end >= C.addDays(date, -31))).sort((a, b) => a.start < b.start ? 1 : -1)[0];
+    // paid in the last 10 days of a lease that ends, with a new lease about to start: the new tenant's first payment
+    if (soon && (!now || (now.end && now.end < C.addDays(date, 10)))) return soon;
+    return now || soon || null;
+  }
   function currentLease(unitId) {
     const ls = data.leases.filter(l => l.unitId === unitId).sort((a, b) => a.start < b.start ? 1 : -1);
     const ref = ui.year === +TODAY.slice(0, 4) ? TODAY : ui.year + '-12-31';
@@ -394,7 +409,7 @@
         { id: 'amount', label: 'Amount', type: 'number', value: short.toFixed(2) }
       ], `Rent due ${money(due)}, recorded so far ${money(paid)}.`, 'Record rent').then(v => {
         if (!v) return showLedgerFor(unitId, mk);
-        data.txns.push({ id: C.uid(), date: v.date, propId: r.p.id, unitId, cat: 'rent', amount: Math.abs(+v.amount), memo: 'Rent' + (currentLease(unitId) ? ' - ' + currentLease(unitId).tenant : '') });
+        data.txns.push({ id: C.uid(), date: v.date, propId: r.p.id, unitId, cat: 'rent', amount: Math.abs(+v.amount), memo: 'Rent' + (leaseInMonth(unitId, mk) && leaseInMonth(unitId, mk).tenant ? ' - ' + leaseInMonth(unitId, mk).tenant : '') });
         sortTx(); rebuild(); toast('Rent recorded.');
       });
     } else showLedgerFor(unitId, mk);
@@ -404,7 +419,7 @@
     if (!t) return;
     const r = unitOf(t.unitId); if (!r) return;
     const go = () => {
-      const lease = data.leases.filter(l => l.unitId === t.unitId && l.start <= t.date && (!l.end || l.end >= C.addDays(t.date, -31))).sort((a, b) => a.start < b.start ? 1 : -1)[0];
+      const lease = leaseForPayment(t.unitId, t.date);
       const box = $('#receipt');
       const no = 'R-' + t.date.replace(/-/g, '') + '-' + String(t.id).slice(-4).toUpperCase();
       box.innerHTML = `<div class="receipt print-target"><h2>Receipt</h2>
@@ -499,7 +514,9 @@
       { id: 'fromEscrow', label: 'Paid by the lender from escrow (expenses only)', type: 'checkbox', value: !!t.fromEscrow }
     ]).then(v => {
       if (!v) return;
-      Object.assign(t, v, { amount: Math.abs(+v.amount) });
+      const d = C.parseDate(v.date);
+      if (!d || !(Math.abs(+v.amount) > 0)) { toast('Enter a date and an amount above zero.'); return; }
+      Object.assign(t, v, { date: d, amount: Math.abs(+v.amount) });
       if (!t.fromEscrow || R.CAT.get(t.cat).kind !== 'expense') delete t.fromEscrow;
       sortTx(); rebuild();
     });
@@ -703,7 +720,7 @@
     const inc = group(['income']), exp = group(['expense']).filter(t => !R.CAT.get(t.cat).noncash), loan = group(['debt', 'escrow']), cap = group(['capital']), dep = group(['deposit']);
     const period = C.monthLabel(st.from, true) + (st.from !== st.to ? ' to ' + C.monthLabel(st.to, true) : '');
     const T = pr.T;
-    const rentRows = r.units.map(u => `<tr><td>${esc(u.name)}</td><td>${esc((currentLease(u.id) || {}).tenant || '–')}</td><td class="num">${money(u.T.expected)}</td><td class="num">${money(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg' : ''}">${u.T.owed ? money(u.T.owed) : '–'}</td></tr>`).join('');
+    const rentRows = r.units.map(u => `<tr><td>${esc(u.name)}</td><td>${esc(data.leases.filter(l => l.unitId === u.id && range.some(m => R.leaseDaysInMonth(l, m) > 0)).sort((a, b) => a.start < b.start ? -1 : 1).map(l => l.tenant).filter(Boolean).join(', ') || '–')}</td><td class="num">${money(u.T.expected)}</td><td class="num">${money(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg' : ''}">${u.T.owed ? money(u.T.owed) : '–'}</td></tr>`).join('');
     $('#statement').innerHTML = `
       <div class="sum-head"><div><h2>${esc(P.name)}</h2><p>Property statement · ${esc(period)}</p></div><p class="muted small">Prepared ${TODAY} · cash basis</p></div>
       <div class="kpis">${kpi('Income', money(T.income))}${kpi('Operating expenses', money(T.expense - T.interest))}${kpi('Net operating income', money(T.noi))}${kpi('Cash after mortgage and improvements', money(T.cashFlow), '', T.cashFlow >= 0 ? 'good' : 'bad')}</div>
@@ -735,14 +752,7 @@
     se.lines.forEach((L, k) => { body += row(L.no, L.name, L.byProp, L.total, k === 0 ? 'tot' : 'ind'); });
     body += row('20', 'Total expenses', se.totalExp, se.totalExpAll, 'tot');
     body += row('21', 'Income or (loss)', se.net, se.netAll, 'grand');
-    const extra = [
-      ['Mortgage principal paid', P.map(p => p.T.principal)],
-      ['Capital improvements (usually depreciated, not deducted)', P.map(p => p.T.capital)],
-      ['Mortgage escrow deposits', P.map(p => p.T.escrow)],
-      ['Bills the lender paid from escrow (already in the lines above)', P.map(p => p.T.escrowPaid)],
-      ['Security deposits received minus returned', P.map(p => p.T.deposits)],
-      ['Cash flow after mortgage and improvements', P.map(p => p.T.cashFlow)]
-    ];
+    const extra = yearEndExtra(P);
     const units = rep.units.map(u => `<tr><td>${esc(u.propName)} · ${esc(u.name)}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${money(u.T.income)}</td><td class="num">${money(u.T.expense)}</td><td class="num">${money(u.T.cashFlow, { parens: true })}</td><td class="num">${u.T.owed ? money(u.T.owed) : '–'}</td></tr>`).join('');
     const scope = ui.prop ? esc(prop(ui.prop).name) : 'All properties';
     $('#yearend').innerHTML = `
@@ -761,10 +771,19 @@
     rows.push(['20', 'Total expenses', ...se.totalExp.map(v => v.toFixed(2)), se.totalExpAll.toFixed(2)]);
     rows.push(['21', 'Income or (loss)', ...se.net.map(v => v.toFixed(2)), se.netAll.toFixed(2)]);
     rows.push([]);
-    rows.push(['', 'Mortgage principal paid', ...P.map(p => p.T.principal.toFixed(2)), P.reduce((s, p) => s + p.T.principal, 0).toFixed(2)]);
-    rows.push(['', 'Capital improvements', ...P.map(p => p.T.capital.toFixed(2)), P.reduce((s, p) => s + p.T.capital, 0).toFixed(2)]);
-    rows.push(['', 'Cash flow', ...P.map(p => p.T.cashFlow.toFixed(2)), P.reduce((s, p) => s + p.T.cashFlow, 0).toFixed(2)]);
+    // the same lines the screen lists under the Schedule E lines, so the files explain cash flow too
+    for (const [name, vals] of yearEndExtra(P)) rows.push(['', name, ...vals.map(v => C.round2(v).toFixed(2)), C.round2(vals.reduce((a, b) => a + b, 0)).toFixed(2)]);
     return rows;
+  }
+  function yearEndExtra(P) {
+    return [
+      ['Mortgage principal paid', P.map(p => p.T.principal)],
+      ['Capital improvements (usually depreciated, not deducted)', P.map(p => p.T.capital)],
+      ['Mortgage escrow deposits', P.map(p => p.T.escrow)],
+      ['Bills the lender paid from escrow (already in the lines above)', P.map(p => p.T.escrowPaid)],
+      ['Security deposits received minus returned', P.map(p => p.T.deposits)],
+      ['Cash flow after mortgage and improvements', P.map(p => p.T.cashFlow)]
+    ];
   }
 
   /* ---------------- generic dialog ---------------- */
@@ -1008,13 +1027,13 @@
       const M = rep.months;
       const roll = [['Property', 'Unit'].concat(M.map(m => C.monthLabel(m)), ['Paid', 'Due', 'Unpaid'])].concat(rep.units.map(u => [u.propName, u.name]
         .concat(M.map((m, i) => u.status[i] === 'vacant' && !u.collected[i] ? 'vacant' : { v: C.round2(u.collected[i]) }),
-          [{ v: C.round2(u.T.collected) }, { v: C.round2(u.T.expected) }, { v: C.round2(u.T.owed) }])));
+          [{ v: C.round2(u.collected.reduce((a, b) => a + b, 0)) }, { v: C.round2(u.T.expected) }, { v: C.round2(u.T.owed) }])));
       const bytes = C.toXLSX([
         { name: 'Year-end ' + ui.year, rows: ye, boldRows: bold, widths: [8, 38].concat(rep.props.map(() => 18), [16]) },
         { name: 'By unit', rows: units, widths: [24, 12, 11, 12, 12, 12, 12, 12, 12] },
         { name: 'Rent by month', rows: roll, widths: [24, 12].concat(M.map(() => 10), [12, 12, 12]) },
         ...forecastSheet(),
-        { name: 'Entries', rows: led, widths: [11, 24, 12, 34, 12, 40] }
+        { name: 'Entries', rows: led, widths: [11, 24, 12, 34, 12, 40, 10] }
       ]);
       C.download(`rental-year-end-${ui.year}.xlsx`, new Blob([bytes], { type: C.XLSX_TYPE }));
     };
