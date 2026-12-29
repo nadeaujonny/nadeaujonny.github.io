@@ -526,6 +526,31 @@
     return [...g.values()].sort((a, b) => b.count - a.count || Math.abs(b.total) - Math.abs(a.total)).slice(0, limit || 6);
   }
 
+  /**
+   * Who the money went to: money out on expense and cost-of-sales lines, grouped by merchant-like text.
+   * opts: { from, to, accounts }. Returns [{ name, count, total (positive), category, share }], largest first.
+   */
+  function topPayees(txns, categories, opts, limit) {
+    opts = opts || {};
+    const cat = new Map((categories || DEFAULT_CATEGORIES).map(c => [c.name, c]));
+    const g = new Map(); let all = 0;
+    for (const t of txns) {
+      if (t.amount >= 0 || (opts.accounts && !opts.accounts.has(t.account))) continue;
+      const k = C.monthKey(t.date);
+      if ((opts.from && k < opts.from) || (opts.to && k > opts.to)) continue;
+      const c = cat.get(t.category);
+      if (!(c ? c.group === 'expense' || c.group === 'cogs' : /^Uncategorized/.test(t.category))) continue;
+      const key = suggestRuleText(t.desc);
+      if (!g.has(key)) g.set(key, { name: key, count: 0, total: 0, cats: new Map(), example: t.desc });
+      const e = g.get(key); e.count++; e.total += -t.amount; all += -t.amount;
+      e.cats.set(t.category, (e.cats.get(t.category) || 0) - t.amount);
+    }
+    return [...g.values()].map(e => ({
+      name: e.name, example: e.example, count: e.count, total: C.round2(e.total), share: all ? e.total / all : 0,
+      category: [...e.cats.entries()].sort((a, b) => b[1] - a[1])[0][0]
+    })).sort((a, b) => b.total - a.total).slice(0, limit || 10);
+  }
+
   /* ---------------- Reports ---------------- */
 
   /**
@@ -707,7 +732,7 @@
   return {
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
     detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
-    ruleMatches, categorize, categoryFromHint, suggestRuleText, applySplits, uncategorizedGroups,
+    ruleMatches, categorize, categoryFromHint, suggestRuleText, applySplits, uncategorizedGroups, topPayees,
     buildReport, priorReport, reportToRows, runChecks, scheduleC, SCHEDULE_C
   };
 });

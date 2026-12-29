@@ -283,3 +283,20 @@ test('fuzz: parsers never throw and keep their contracts on random input', () =>
     B.parseOFX('<OFX>' + s, {}); B.parseQIF('!Type:Bank\n' + s, {});
   }
 });
+
+test('top payees group card and bank payments and ignore transfers and income', () => {
+  const tx = [
+    { id: 'a', date: '2026-01-05', amount: -100, desc: 'SQ *ACME SUPPLY 1234', account: 'Bank', category: 'Office supplies' },
+    { id: 'b', date: '2026-01-20', amount: -50, desc: 'SQ *ACME SUPPLY 9999', account: 'Card', category: 'Office supplies' },
+    { id: 'c', date: '2026-02-02', amount: -300, desc: 'LANDLORD LLC RENT', account: 'Bank', category: 'Rent & lease' },
+    { id: 'd', date: '2026-02-03', amount: 900, desc: 'STRIPE PAYOUT', account: 'Bank', category: 'Sales' },
+    { id: 'e', date: '2026-02-04', amount: -500, desc: 'TRANSFER TO SAVINGS', account: 'Bank', category: 'Transfer' },
+    { id: 'f', date: '2025-12-30', amount: -999, desc: 'LANDLORD LLC RENT', account: 'Bank', category: 'Rent & lease' }
+  ];
+  const cats = B.DEFAULT_CATEGORIES;
+  const p = B.topPayees(tx, cats, { from: '2026-01', to: '2026-02' });
+  assert.equal(p.length, 2);
+  assert.equal(p[0].total, 300);
+  assert.equal(p[1].count, 2); assert.equal(p[1].total, 150);
+  assert.ok(Math.abs(p[0].share + p[1].share - 1) < 1e-9);
+});
