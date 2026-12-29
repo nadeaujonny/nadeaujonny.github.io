@@ -1,0 +1,70 @@
+// Clicks through the Bookkeeping Report in a simulated browser.
+// Run: npm install jsdom && node --test projects/bookkeeping-report/_tests/dom.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs'), path = require('path');
+const { jsdom, load } = require('./dom-harness.js');
+const APP = path.join(__dirname, '..', 'app');
+const fixture = f => ({ name: f, data: fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8') });
+const opts = { skip: jsdom ? false : 'jsdom is not installed (npm install jsdom)' };
+
+test('sample data: every tab renders with no errors, and every form control has a label', opts, async () => {
+  const a = load(APP, '#sample'); await a.ready;
+  for (const t of ['import', 'txns', 'rules', 'pl', 'cash', 'summary']) {
+    const p = await a.tab(t);
+    assert.ok(p.textContent.replace(/\s+/g, ' ').length > 200, t);
+    assert.deepEqual(a.unlabeled(p), [], t);
+  }
+  assert.match(a.d.querySelector('#summary').textContent, /Harbor Bean/);
+  assert.deepEqual(a.errors, []);
+});
+
+test('import a bank file and a PayPal file: fees split out, pending rows left out', opts, async () => {
+  const a = load(APP); await a.ready;
+  await a.pickFiles(a.d.querySelector('#fileInput'), [fixture('chase.csv'), fixture('paypal.csv')]);
+  const list = a.d.querySelector('#fileList').textContent.replace(/\s+/g, ' ');
+  assert.match(list, /PayPal activity CSV/);
+  assert.match(list, /2 of them fees split out/);
+  assert.match(list, /2 pending, failed or other-currency payments left out/);
+  await a.tab('pl');
+  assert.match(a.d.querySelector('#plTable').textContent, /Merchant & payment fees/);
+  assert.deepEqual(a.errors, []);
+});
+
+test('changing a category, then Undo puts it back', opts, async () => {
+  const a = load(APP, '#sample'); await a.ready;
+  await a.tab('txns');
+  const sel = a.d.querySelector('#txTable select[data-cat]'), id = sel.dataset.cat, before = sel.value;
+  assert.ok(a.d.querySelector('#btnUndo').disabled);
+  await a.change(sel, 'Travel');
+  assert.equal(a.d.querySelector(`#txTable select[data-cat="${id}"]`).value, 'Travel');
+  a.d.querySelector('#btnUndo').click(); await a.sleep();
+  assert.equal(a.d.querySelector(`#txTable select[data-cat="${id}"]`).value, before);
+  assert.ok(a.d.querySelector('#btnUndo').disabled);
+  assert.deepEqual(a.errors, []);
+});
+
+test('a rule limited to an amount range sorts only those payments', opts, async () => {
+  const a = load(APP, '#sample'); await a.ready;
+  await a.tab('rules');
+  a.d.querySelector('#btnAddRule').click(); await a.sleep();
+  a.d.querySelector('#rValue').value = 'gusto';
+  await a.change(a.d.querySelector('#rMin'), '4000');
+  assert.match(a.d.querySelector('#rPreview').textContent, /Matches 24 transactions/);
+  a.d.querySelector('#rCat').value = 'Payroll taxes';
+  const ev = new a.w.Event('submit', { cancelable: true }); ev.submitter = a.d.querySelector('#ruleForm button[value=ok]');
+  a.d.querySelector('#ruleForm').dispatchEvent(ev); await a.sleep();
+  assert.match(a.d.querySelector('#rulesTable').textContent, /amount \$4,000 or more/);
+  assert.deepEqual(a.errors, []);
+});
+
+test('Excel export is a real workbook with the expected sheets', opts, async () => {
+  const a = load(APP, '#sample'); await a.ready;
+  await a.tab('summary');
+  a.d.querySelector('#btnExportXL').click(); await a.sleep();
+  const bytes = await a.blobBytes(a.downloads[a.downloads.length - 1]);
+  assert.equal(bytes.slice(0, 2).toString(), 'PK');
+  const text = bytes.toString('latin1');
+  for (const s of ['Profit and loss', 'Cash flow', 'Transactions', 'Recurring charges']) assert.ok(text.includes(s), s);
+  assert.deepEqual(a.errors, []);
+});
