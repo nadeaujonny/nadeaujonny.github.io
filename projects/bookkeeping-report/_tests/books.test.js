@@ -659,3 +659,12 @@ test('date order: undecided slashed dates use the reading that packs them togeth
   assert.equal(C.guessDateOrder(['01/06/2025', '01/09/2024', '01/03/2026', '01/11/2025'], { firstOfMonth: true }), 'DMY');
   assert.equal(C.guessDateOrder(['12/05/2026', '12/20/2026']), 'MDY');
 });
+
+test('bank .xls downloads that are really HTML, tab text or Excel 2003 XML become CSV; a binary .xls does not', () => {
+  const enc = s => new TextEncoder().encode(s).buffer;
+  assert.equal(C.legacyXlsToCSV(enc('<table><tr><th>Date</th><th>Amount</th></tr><tr><td>12/01/2026</td><td>A&amp;B -5.00</td></tr></table>')), 'Date,Amount\r\n12/01/2026,A&B -5.00\r\n');
+  assert.equal(C.legacyXlsToCSV(enc('Date\tAmount\n12/01/2026\t-5\n')), 'Date\tAmount\n12/01/2026\t-5\n');
+  const xml = '<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet><Table><Row><Cell><Data ss:Type="String">Date</Data></Cell><Cell><Data ss:Type="String">Amount</Data></Cell></Row><Row><Cell><Data ss:Type="DateTime">2026-12-01T00:00:00.000</Data></Cell><Cell><Data ss:Type="Number">-5</Data></Cell></Row></Table></Worksheet></Workbook>';
+  assert.equal(C.legacyXlsToCSV(enc(xml)), 'Date,Amount\r\n2026-12-01,-5\r\n');
+  assert.equal(C.legacyXlsToCSV(new Uint8Array([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1]).buffer), null);
+});
