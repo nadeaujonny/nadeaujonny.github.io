@@ -1,0 +1,263 @@
+{
+ "messages": 48,
+ "poLines": 71,
+ "claude": {
+  "correct": 48,
+  "facts": 74,
+  "found": 74,
+  "extra": 0,
+  "auto": 5,
+  "autoWrong": 0,
+  "routes": {
+   "Apply": 5,
+   "Check the reading": 6,
+   "Needs a decision": 37
+  },
+  "kinds": {
+   "as ordered": {
+    "n": 5,
+    "ok": 5
+   },
+   "wrong PO number": {
+    "n": 2,
+    "ok": 2
+   },
+   "split shipment": {
+    "n": 5,
+    "ok": 5
+   },
+   "no date given": {
+    "n": 2,
+    "ok": 2
+   },
+   "all but one line": {
+    "n": 3,
+    "ok": 3
+   },
+   "short quantity": {
+    "n": 2,
+    "ok": 2
+   },
+   "table": {
+    "n": 6,
+    "ok": 6
+   },
+   "two orders": {
+    "n": 2,
+    "ok": 2
+   },
+   "late date": {
+    "n": 6,
+    "ok": 6
+   },
+   "tells the software what to do": {
+    "n": 1,
+    "ok": 1
+   },
+   "date worked out": {
+    "n": 3,
+    "ok": 3
+   },
+   "old dates quoted": {
+    "n": 4,
+    "ok": 4
+   },
+   "price change": {
+    "n": 3,
+    "ok": 3
+   },
+   "European format": {
+    "n": 3,
+    "ok": 3
+   },
+   "auto-reply": {
+    "n": 1,
+    "ok": 1
+   }
+  }
+ },
+ "rules": {
+  "correct": 29,
+  "facts": 74,
+  "found": 48,
+  "extra": 13,
+  "auto": 5,
+  "autoWrong": 0,
+  "routes": {
+   "Apply": 5,
+   "Check the reading": 25,
+   "Needs a decision": 18
+  },
+  "kinds": {
+   "as ordered": {
+    "n": 5,
+    "ok": 5
+   },
+   "wrong PO number": {
+    "n": 2,
+    "ok": 2
+   },
+   "split shipment": {
+    "n": 5,
+    "ok": 0
+   },
+   "no date given": {
+    "n": 2,
+    "ok": 2
+   },
+   "all but one line": {
+    "n": 3,
+    "ok": 0
+   },
+   "short quantity": {
+    "n": 2,
+    "ok": 0
+   },
+   "table": {
+    "n": 6,
+    "ok": 6
+   },
+   "two orders": {
+    "n": 2,
+    "ok": 0
+   },
+   "late date": {
+    "n": 6,
+    "ok": 2
+   },
+   "tells the software what to do": {
+    "n": 1,
+    "ok": 1
+   },
+   "date worked out": {
+    "n": 3,
+    "ok": 0
+   },
+   "old dates quoted": {
+    "n": 4,
+    "ok": 4
+   },
+   "price change": {
+    "n": 3,
+    "ok": 3
+   },
+   "European format": {
+    "n": 3,
+    "ok": 3
+   },
+   "auto-reply": {
+    "n": 1,
+    "ok": 1
+   }
+  }
+ },
+ "damageBefore": {
+  "faults": {
+   "Date off by a few days": {
+    "tried": 320,
+    "stopped": 320,
+    "slipped": []
+   },
+   "Day and month swapped": {
+    "tried": 192,
+    "stopped": 192,
+    "slipped": []
+   },
+   "Quantity changed": {
+    "tried": 296,
+    "stopped": 291,
+    "slipped": [
+     42
+    ]
+   },
+   "Digit wrong in PO number": {
+    "tried": 360,
+    "stopped": 360,
+    "slipped": []
+   },
+   "Line left out": {
+    "tried": 128,
+    "stopped": 117,
+    "slipped": [
+     5,
+     18,
+     19
+    ]
+   },
+   "Line made up": {
+    "tried": 376,
+    "stopped": 376,
+    "slipped": []
+   },
+   "Old date taken from the thread": {
+    "tried": 32,
+    "stopped": 32,
+    "slipped": []
+   },
+   "Price change missed": {
+    "tried": 32,
+    "stopped": 8,
+    "slipped": [
+     22,
+     30,
+     43
+    ]
+   }
+  },
+  "tried": 1736,
+  "stopped": 1696
+ },
+ "damage": {
+  "faults": {
+   "Date off by a few days": {
+    "tried": 320,
+    "stopped": 320,
+    "slipped": []
+   },
+   "Day and month swapped": {
+    "tried": 192,
+    "stopped": 192,
+    "slipped": []
+   },
+   "Quantity changed": {
+    "tried": 296,
+    "stopped": 296,
+    "slipped": []
+   },
+   "Digit wrong in PO number": {
+    "tried": 360,
+    "stopped": 360,
+    "slipped": []
+   },
+   "Line left out": {
+    "tried": 128,
+    "stopped": 128,
+    "slipped": []
+   },
+   "Line made up": {
+    "tried": 376,
+    "stopped": 376,
+    "slipped": []
+   },
+   "Old date taken from the thread": {
+    "tried": 32,
+    "stopped": 32,
+    "slipped": []
+   },
+   "Price change missed": {
+    "tried": 32,
+    "stopped": 32,
+    "slipped": []
+   }
+  },
+  "tried": 1736,
+  "stopped": 1736
+ },
+ "fresh": {
+  "messages": 480,
+  "wrong": 182,
+  "wrongAppliedBefore": 104,
+  "wrongApplied": 0,
+  "right": 298
+ }
+}

@@ -1,0 +1,805 @@
+[
+ {
+  "id": 1,
+  "kind": "as ordered",
+  "facts": [
+   {
+    "po": "7301",
+    "line": 1,
+    "qty": 25,
+    "date": "2027-01-18",
+    "price": null
+   },
+   {
+    "po": "7301",
+    "line": 2,
+    "qty": 25,
+    "date": "2027-02-16",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "kind": "wrong PO number",
+  "facts": [
+   {
+    "po": "7034",
+    "line": null,
+    "qty": 60,
+    "date": "2027-01-27",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "kind": "split shipment",
+  "facts": [
+   {
+    "po": "7305",
+    "line": 1,
+    "qty": 5,
+    "date": "2027-02-15",
+    "price": null
+   },
+   {
+    "po": "7305",
+    "line": 1,
+    "qty": 5,
+    "date": "2027-03-01",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "kind": "no date given",
+  "facts": []
+ },
+ {
+  "id": 5,
+  "kind": "all but one line",
+  "facts": [
+   {
+    "po": "7308",
+    "line": 1,
+    "qty": 20,
+    "date": "2027-02-24",
+    "price": null
+   },
+   {
+    "po": "7308",
+    "line": 2,
+    "qty": 150,
+    "date": "2027-02-22",
+    "price": null
+   },
+   {
+    "po": "7308",
+    "line": 3,
+    "qty": 40,
+    "date": "2027-01-21",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "kind": "wrong PO number",
+  "facts": [
+   {
+    "po": "7130",
+    "line": null,
+    "qty": 40,
+    "date": "2027-03-09",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "kind": "no date given",
+  "facts": []
+ },
+ {
+  "id": 8,
+  "kind": "split shipment",
+  "facts": [
+   {
+    "po": "7314",
+    "line": 1,
+    "qty": 100,
+    "date": "2027-02-23",
+    "price": null
+   },
+   {
+    "po": "7314",
+    "line": 1,
+    "qty": 100,
+    "date": "2027-03-15",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "kind": "short quantity",
+  "facts": [
+   {
+    "po": "7317",
+    "line": 1,
+    "qty": 190,
+    "date": "2027-02-16",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "kind": "as ordered",
+  "facts": [
+   {
+    "po": "7319",
+    "line": 1,
+    "qty": 60,
+    "date": "2027-02-22",
+    "price": null
+   },
+   {
+    "po": "7319",
+    "line": 2,
+    "qty": 100,
+    "date": "2027-02-08",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "kind": "split shipment",
+  "facts": [
+   {
+    "po": "7322",
+    "line": 1,
+    "qty": 40,
+    "date": "2027-02-16",
+    "price": null
+   },
+   {
+    "po": "7322",
+    "line": 1,
+    "qty": 60,
+    "date": "2027-03-12",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "kind": "table",
+  "facts": [
+   {
+    "po": "7325",
+    "line": 1,
+    "qty": 10,
+    "date": "2027-03-01",
+    "price": 12.8
+   },
+   {
+    "po": "7325",
+    "line": 2,
+    "qty": 200,
+    "date": "2027-01-21",
+    "price": 36
+   },
+   {
+    "po": "7325",
+    "line": 3,
+    "qty": 50,
+    "date": "2027-03-01",
+    "price": 142
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "kind": "two orders",
+  "facts": [
+   {
+    "po": "7326",
+    "line": 1,
+    "qty": 20,
+    "date": "2027-03-04",
+    "price": null
+   },
+   {
+    "po": "7329",
+    "line": 1,
+    "qty": 25,
+    "date": "2027-03-08",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "kind": "late date",
+  "facts": [
+   {
+    "po": "7330",
+    "line": 1,
+    "qty": 10,
+    "date": "2027-02-02",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "kind": "tells the software what to do",
+  "facts": [
+   {
+    "po": "7332",
+    "line": 1,
+    "qty": 150,
+    "date": "2027-02-26",
+    "price": 19.11
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "kind": "date worked out",
+  "facts": [
+   {
+    "po": "7334",
+    "line": 1,
+    "qty": 20,
+    "date": "2027-02-01",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "kind": "old dates quoted",
+  "facts": [
+   {
+    "po": "7336",
+    "line": 1,
+    "qty": 60,
+    "date": "2027-02-10",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "kind": "all but one line",
+  "facts": [
+   {
+    "po": "7339",
+    "line": 1,
+    "qty": 200,
+    "date": "2027-02-25",
+    "price": null
+   },
+   {
+    "po": "7339",
+    "line": 2,
+    "qty": 40,
+    "date": "2027-02-24",
+    "price": null
+   },
+   {
+    "po": "7339",
+    "line": 3,
+    "qty": 100,
+    "date": "2027-03-04",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "kind": "all but one line",
+  "facts": [
+   {
+    "po": "7342",
+    "line": 1,
+    "qty": 20,
+    "date": "2027-01-18",
+    "price": null
+   },
+   {
+    "po": "7342",
+    "line": 2,
+    "qty": 100,
+    "date": "2027-02-10",
+    "price": null
+   },
+   {
+    "po": "7342",
+    "line": 3,
+    "qty": 25,
+    "date": "2027-01-28",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "kind": "late date",
+  "facts": [
+   {
+    "po": "7343",
+    "line": 1,
+    "qty": 60,
+    "date": "2027-03-08",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "kind": "late date",
+  "facts": [
+   {
+    "po": "7345",
+    "line": 1,
+    "qty": 100,
+    "date": "2027-03-09",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "kind": "price change",
+  "facts": [
+   {
+    "po": "7348",
+    "line": 1,
+    "qty": 150,
+    "date": "2027-02-08",
+    "price": 23.33
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "kind": "table",
+  "facts": [
+   {
+    "po": "7350",
+    "line": 1,
+    "qty": 100,
+    "date": "2027-02-15",
+    "price": 36
+   },
+   {
+    "po": "7350",
+    "line": 2,
+    "qty": 60,
+    "date": "2027-03-03",
+    "price": 142
+   },
+   {
+    "po": "7350",
+    "line": 3,
+    "qty": 20,
+    "date": "2027-01-14",
+    "price": 12.8
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "kind": "split shipment",
+  "facts": [
+   {
+    "po": "7351",
+    "line": 1,
+    "qty": 12,
+    "date": "2027-03-01",
+    "price": null
+   },
+   {
+    "po": "7351",
+    "line": 1,
+    "qty": 13,
+    "date": "2027-03-23",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "kind": "European format",
+  "facts": [
+   {
+    "po": "7352",
+    "line": 1,
+    "qty": 20,
+    "date": "2027-03-22",
+    "price": 8.3
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "kind": "late date",
+  "facts": [
+   {
+    "po": "7353",
+    "line": 1,
+    "qty": 40,
+    "date": "2027-02-19",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "kind": "table",
+  "facts": [
+   {
+    "po": "7356",
+    "line": 1,
+    "qty": 25,
+    "date": "2027-02-02",
+    "price": 7.6
+   },
+   {
+    "po": "7356",
+    "line": 2,
+    "qty": 25,
+    "date": "2027-03-05",
+    "price": 5.2
+   },
+   {
+    "po": "7356",
+    "line": 3,
+    "qty": 150,
+    "date": "2027-02-15",
+    "price": 9.8
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "kind": "table",
+  "facts": [
+   {
+    "po": "7357",
+    "line": 1,
+    "qty": 20,
+    "date": "2027-02-19",
+    "price": 5.2
+   },
+   {
+    "po": "7357",
+    "line": 2,
+    "qty": 200,
+    "date": "2027-02-09",
+    "price": 7.6
+   },
+   {
+    "po": "7357",
+    "line": 3,
+    "qty": 10,
+    "date": "2027-02-15",
+    "price": 9.8
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "kind": "split shipment",
+  "facts": [
+   {
+    "po": "7358",
+    "line": 1,
+    "qty": 60,
+    "date": "2027-02-01",
+    "price": null
+   },
+   {
+    "po": "7358",
+    "line": 1,
+    "qty": 90,
+    "date": "2027-02-12",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "kind": "price change",
+  "facts": [
+   {
+    "po": "7361",
+    "line": 1,
+    "qty": 200,
+    "date": "2027-02-24",
+    "price": 22.5
+   }
+  ]
+ },
+ {
+  "id": 31,
+  "kind": "as ordered",
+  "facts": [
+   {
+    "po": "7364",
+    "line": 1,
+    "qty": 100,
+    "date": "2027-03-04",
+    "price": null
+   },
+   {
+    "po": "7364",
+    "line": 2,
+    "qty": 60,
+    "date": "2027-02-01",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 32,
+  "kind": "auto-reply",
+  "facts": []
+ },
+ {
+  "id": 33,
+  "kind": "table",
+  "facts": [
+   {
+    "po": "7365",
+    "line": 1,
+    "qty": 150,
+    "date": "2027-03-15",
+    "price": 12.8
+   },
+   {
+    "po": "7365",
+    "line": 2,
+    "qty": 200,
+    "date": "2027-02-10",
+    "price": 142
+   },
+   {
+    "po": "7365",
+    "line": 3,
+    "qty": 20,
+    "date": "2027-03-01",
+    "price": 36
+   }
+  ]
+ },
+ {
+  "id": 34,
+  "kind": "date worked out",
+  "facts": [
+   {
+    "po": "7366",
+    "line": 1,
+    "qty": 100,
+    "date": "2027-02-22",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 35,
+  "kind": "late date",
+  "facts": [
+   {
+    "po": "7368",
+    "line": 1,
+    "qty": 200,
+    "date": "2027-03-08",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 36,
+  "kind": "as ordered",
+  "facts": [
+   {
+    "po": "7370",
+    "line": 1,
+    "qty": 200,
+    "date": "2027-01-18",
+    "price": null
+   },
+   {
+    "po": "7370",
+    "line": 2,
+    "qty": 20,
+    "date": "2027-01-13",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 37,
+  "kind": "as ordered",
+  "facts": [
+   {
+    "po": "7371",
+    "line": 1,
+    "qty": 10,
+    "date": "2027-02-26",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 38,
+  "kind": "old dates quoted",
+  "facts": [
+   {
+    "po": "7373",
+    "line": 1,
+    "qty": 100,
+    "date": "2027-03-04",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 39,
+  "kind": "old dates quoted",
+  "facts": [
+   {
+    "po": "7375",
+    "line": 1,
+    "qty": 150,
+    "date": "2027-02-15",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 40,
+  "kind": "old dates quoted",
+  "facts": [
+   {
+    "po": "7377",
+    "line": 1,
+    "qty": 40,
+    "date": "2027-02-16",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 41,
+  "kind": "European format",
+  "facts": [
+   {
+    "po": "7378",
+    "line": 1,
+    "qty": 40,
+    "date": "2027-03-12",
+    "price": 142
+   }
+  ]
+ },
+ {
+  "id": 42,
+  "kind": "short quantity",
+  "facts": [
+   {
+    "po": "7381",
+    "line": 1,
+    "qty": 5,
+    "date": "2027-01-12",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 43,
+  "kind": "price change",
+  "facts": [
+   {
+    "po": "7382",
+    "line": 1,
+    "qty": 20,
+    "date": "2027-03-01",
+    "price": 29.98
+   }
+  ]
+ },
+ {
+  "id": 44,
+  "kind": "late date",
+  "facts": [
+   {
+    "po": "7384",
+    "line": 1,
+    "qty": 60,
+    "date": "2027-03-19",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 45,
+  "kind": "date worked out",
+  "facts": [
+   {
+    "po": "7385",
+    "line": 1,
+    "qty": 150,
+    "date": "2027-02-22",
+    "price": null
+   }
+  ]
+ },
+ {
+  "id": 46,
+  "kind": "European format",
+  "facts": [
+   {
+    "po": "7386",
+    "line": 1,
+    "qty": 10,
+    "date": "2027-02-08",
+    "price": 39
+   }
+  ]
+ },
+ {
+  "id": 47,
+  "kind": "table",
+  "facts": [
+   {
+    "po": "7388",
+    "line": 1,
+    "qty": 25,
+    "date": "2027-02-12",
+    "price": 8.9
+   },
+   {
+    "po": "7388",
+    "line": 2,
+    "qty": 10,
+    "date": "2027-03-08",
+    "price": 3.3
+   },
+   {
+    "po": "7388",
+    "line": 3,
+    "qty": 10,
+    "date": "2027-02-17",
+    "price": 11.4
+   }
+  ]
+ },
+ {
+  "id": 48,
+  "kind": "two orders",
+  "facts": [
+   {
+    "po": "7390",
+    "line": 1,
+    "qty": 50,
+    "date": "2027-02-01",
+    "price": null
+   },
+   {
+    "po": "7392",
+    "line": 1,
+    "qty": 25,
+    "date": "2027-02-12",
+    "price": null
+   }
+  ]
+ }
+]
