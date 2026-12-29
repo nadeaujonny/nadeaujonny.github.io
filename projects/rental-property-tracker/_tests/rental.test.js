@@ -460,3 +460,10 @@ test('rent roll from property software: property heading rows, Lease From/To, va
   R.parseRoll(C.parseCSV('Rent Roll\nAs of 12/29/2026\n\nUnit,Tenant,Rent,Lease Start,Lease End\nOak Court - 2,Ann,900,2026-01-01,2026-12-31\n'), d2);
   assert.deepEqual(d2.properties.map(p => p.name + ':' + p.units[0].name), ['Oak Court:2']);
 });
+
+test('rent roll without a property column: a vacant unit listed with only its number stays a unit', () => {
+  const csv = 'Unit,Tenant,Rent,Lease Start,Lease End\nHarbor Apartments,,,,\n1A,Jane,1500,2026-01-01,2026-12-31\n2B,,,,\nUnit 3,Bo,1400,2026-02-01,\n';
+  const d = { properties: [], leases: [], txns: [] };
+  R.parseRoll(C.parseCSV(csv), d);
+  assert.deepEqual(d.properties.map(p => p.name + ':' + p.units.map(u => u.name).join(',')), ['Harbor Apartments:1A,2B,Unit 3']);
+});

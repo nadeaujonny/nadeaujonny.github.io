@@ -406,7 +406,8 @@
       const filled = r.filter(v => String(v == null ? '' : v).trim() !== '');
       let pname = ci.prop >= 0 ? (r[ci.prop] || '').trim() : '', uname = (r[ci.unit] || '').trim();
       if (ci.prop < 0) {
-        if (filled.length === 1 && (!uname || /^[-–>]/.test(uname) || (ci.tenant < 0 || !String(r[ci.tenant] || '').trim()) && (ci.rent < 0 || !String(r[ci.rent] || '').trim()))) { const h = String(filled[0]).trim().replace(/^[-–>\s]+/, ''); if (!/^total/i.test(h)) heading = h; continue; }
+        const unitLike = /^(?:#|unit|apt\.?|apartment|suite|ste\.?|no\.?)?\s*[\w-]{1,6}$/i.test(uname) || /^(?:upper|lower|front|rear|basement|garden|main|top|bottom)\b/i.test(uname);
+        if (filled.length === 1 && (!uname || /^[-–>]/.test(uname) || (!unitLike && /\s/.test(uname)))) { const h = String(filled[0]).trim().replace(/^[-–>\s]+/, ''); if (!/^total/i.test(h)) heading = h; continue; }
         const split = /^(.+?)\s+[-–]\s+(.+)$/.exec(uname);
         if (split && !heading) { pname = split[1].trim(); uname = split[2].trim(); }
         else pname = heading || 'Imported property';
