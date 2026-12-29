@@ -575,7 +575,7 @@
     const list = data.txns.filter(t => t.propId === P.id && t.date >= st.from + '-01' && t.date <= st.to + '-31').slice().sort((a, b) => a.date < b.date ? -1 : 1);
     const uname = id => (P.units.find(u => u.id === id) || {}).name || '';
     const group = kinds => list.filter(t => kinds.includes(R.CAT.get(t.cat).kind));
-    const rows = arr => arr.map(t => `<tr><td class="nowrap">${t.date}</td><td>${esc(uname(t.unitId) || 'Property')}</td><td>${esc(R.CAT.get(t.cat).name)}</td><td>${esc(t.memo || '')}${t.fromEscrow ? ' <span class="tag">from escrow</span>' : ''}</td><td class="num">${money(t.amount)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">None</td></tr>';
+    const rows = arr => arr.map(t => `<tr><td class="nowrap">${t.date}</td><td>${esc(uname(t.unitId) || 'Property')}</td><td>${esc(R.CAT.get(t.cat).name)}${t.fromEscrow ? ' <span class="tag">from escrow</span>' : ''}</td><td>${esc(t.memo || '')}</td><td class="num">${money(t.amount)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">None</td></tr>';
     const sum = arr => C.round2(arr.reduce((s, t) => s + Math.abs(+t.amount), 0));
     const inc = group(['income']), exp = group(['expense']).filter(t => !R.CAT.get(t.cat).noncash), loan = group(['debt', 'escrow']), cap = group(['capital']), dep = group(['deposit']);
     const period = C.monthLabel(st.from, true) + (st.from !== st.to ? ' to ' + C.monthLabel(st.to, true) : '');
@@ -586,10 +586,10 @@
       <div class="kpis">${kpi('Income', money(T.income))}${kpi('Operating expenses', money(T.expense - T.interest))}${kpi('Net operating income', money(T.noi))}${kpi('Cash after mortgage and improvements', money(T.cashFlow), '', T.cashFlow >= 0 ? 'good' : 'bad')}</div>
       <h3>Rent</h3>
       <table class="sum-table"><thead><tr><th>Unit</th><th>Tenant</th><th class="num">Due</th><th class="num">Paid</th><th class="num">Unpaid</th></tr></thead><tbody>${rentRows}</tbody></table>
-      <h3>Income</h3><table class="sum-table st-table"><tbody>${rows(inc)}<tr class="tot"><td colspan="4">Total income</td><td class="num">${money(sum(inc))}</td></tr></tbody></table>
-      <h3>Expenses</h3><table class="sum-table st-table"><tbody>${rows(exp)}<tr class="tot"><td colspan="4">Total expenses (including mortgage interest)</td><td class="num">${money(sum(exp))}</td></tr></tbody></table>
-      ${loan.length ? `<h3>Mortgage principal and escrow</h3><table class="sum-table st-table"><tbody>${rows(loan)}<tr class="tot"><td colspan="4">Total</td><td class="num">${money(sum(loan))}</td></tr></tbody></table>` : ''}
-      ${cap.length ? `<h3>Improvements</h3><table class="sum-table st-table"><tbody>${rows(cap)}<tr class="tot"><td colspan="4">Total</td><td class="num">${money(sum(cap))}</td></tr></tbody></table>` : ''}
+      <h3>Income</h3><table class="sum-table st-table"><tbody>${rows(inc)}<tr class="tot"><td colspan="3">Total income</td><td></td><td class="num">${money(sum(inc))}</td></tr></tbody></table>
+      <h3>Expenses</h3><table class="sum-table st-table"><tbody>${rows(exp)}<tr class="tot"><td colspan="3">Total expenses (including mortgage interest)</td><td></td><td class="num">${money(sum(exp))}</td></tr></tbody></table>
+      ${loan.length ? `<h3>Mortgage principal and escrow</h3><table class="sum-table st-table"><tbody>${rows(loan)}<tr class="tot"><td colspan="3">Total</td><td></td><td class="num">${money(sum(loan))}</td></tr></tbody></table>` : ''}
+      ${cap.length ? `<h3>Improvements</h3><table class="sum-table st-table"><tbody>${rows(cap)}<tr class="tot"><td colspan="3">Total</td><td></td><td class="num">${money(sum(cap))}</td></tr></tbody></table>` : ''}
       ${dep.length ? `<h3>Security deposits (held for tenants, not income)</h3><table class="sum-table st-table"><tbody>${rows(dep)}</tbody></table>` : ''}
       <table class="sum-table"><tbody>
         <tr><td>Income</td><td class="num">${money(T.income)}</td></tr>
