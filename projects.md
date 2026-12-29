@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
+description: "64 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -222,6 +222,80 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
   <li><strong>HDL Translator:</strong> Translates synthesizable VHDL to Verilog and proves each translation by simulation plus a structural check. 293 tests; beat the best-known free translator on verified translations in benchmarking.</li>
   <li><strong>Company website redesign:</strong> Stage 1 design previews for the company's public site.</li>
 </ul>
+
+<h2 class="projects-section-heading" id="operations-projects">Operations &amp; Business Systems</h2>
+
+<p class="escape-intro">Personal projects built around everyday work in purchasing, planning, accounts payable, ERP support and reporting. They use public or made-up data and are separate from my work at Escape.</p>
+
+<div class="grid">
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #071a33 0%, #1d4f91 55%, #3f7fca 100%);" href="/projects/planner-workbench/" aria-label="Open Operations and Business Systems project: Planner Workbench">
+      <div class="project-card-content">
+        <h2>JavaScript · Python · MRP</h2>
+        <h3>Planner Workbench – MRP &amp; Clear-to-Build</h3>
+        <p>What to order, what to expedite and which work orders can build. Reruns the whole plan for each late part to show which call to a supplier is worth making first. Matched a second engine in Python on 400 test factories.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #0a1c33 0%, #1757ac 55%, #257de0 100%);" href="/projects/on-time-metric-dbt/" aria-label="Open Operations and Business Systems project: On-Time Delivery, Five Ways">
+      <div class="project-card-content">
+        <h2>dbt · SQL · DuckDB</h2>
+        <h3>On-Time Delivery, Five Ways</h3>
+        <p>The same 99,441 real orders are 93% or 52% on time depending on the definition. Five tested definitions side by side, one of them a common date bug, and a dashboard to switch between them.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #04211c 0%, #0f6b5c 55%, #1b9c86 100%);" href="/projects/erp-load-check/" aria-label="Open Operations and Business Systems project: ERP Load Check">
+      <div class="project-card-content">
+        <h2>JavaScript · Data validation</h2>
+        <h3>ERP Load Check – Data Migration Validator</h3>
+        <p>Maps legacy exports to load templates, cleans values, holds rows that would load wrong, finds duplicate vendors, and reconciles row counts and dollar totals to the old system.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #1c0f2b 0%, #6b3fa0 55%, #9163cc 100%);" href="/projects/ack-reader/" aria-label="Open Operations and Business Systems project: Acknowledgment Reader">
+      <div class="project-card-content">
+        <h2>Claude · AI evaluation · JavaScript</h2>
+        <h3>Acknowledgment Reader – AI with a Safety Net</h3>
+        <p>AI reads supplier emails; code checks every date against the email and the order before it is applied. Tested by damaging 1,736 correct readings on purpose and on 480 fresh emails.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #0b1a0f 0%, #1f5c33 55%, #2f8a4e 100%);" href="/projects/three-way-match/" aria-label="Open Operations and Business Systems project: Three-Way Match">
+      <div class="project-card-content">
+        <h2>Excel · SQL</h2>
+        <h3>Three-Way Match – AP Exceptions Workbook</h3>
+        <p>Matches 441 invoices to orders and receipts with live formulas, ranks the 63 exceptions by dollars, and catches a vendor that overbills just under the limit. Agrees with SQL on every invoice.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2b1405 0%, #8a3d10 55%, #d0641f 100%);" href="/projects/spare-parts-forecasting/" aria-label="Open Operations and Business Systems project: Forecasting Spare Parts">
+      <div class="project-card-content">
+        <h2>Python · NumPy · Backtesting</h2>
+        <h3>Forecasting Spare Parts</h3>
+        <p>Eight forecasting methods against a planner's rule of thumb on 2,509 real car parts, scored by the stock each one needs. The simple rule holds up to 85% fill; above that a lookup across similar parts needs far less.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+</div>
 
 <h2 class="projects-section-heading" id="automated-systems">Automated Systems</h2>
 
