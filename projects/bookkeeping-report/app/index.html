@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
+<meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <a class="home" href="/projects/bookkeeping-report/" title="About this tool">&larr; About</a>
+      <h1>Bookkeeping Report</h1>
+      <p class="tag">Bank, card or QuickBooks CSV in. Monthly profit and loss, cash flow and a printable summary out.</p>
+    </div>
+    <div class="top-actions">
+      <button id="btnSample" class="btn primary" type="button">Try sample data</button>
+      <button id="btnClear" class="btn" type="button">Clear everything</button>
+    </div>
+  </div>
+  <p class="privacy"><strong>Private by design:</strong> everything runs in this browser tab. Your files are never uploaded anywhere. <span id="saveState"></span></p>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="import" aria-selected="true">1. Import</button>
+    <button role="tab" data-tab="txns">2. Transactions <span class="pill" id="pillUncat" hidden></span></button>
+    <button role="tab" data-tab="rules">3. Rules</button>
+    <button role="tab" data-tab="pl">4. Profit &amp; loss</button>
+    <button role="tab" data-tab="cash">5. Cash flow</button>
+    <button role="tab" data-tab="summary">6. Summary</button>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- IMPORT -->
+  <section class="panel" id="tab-import" role="tabpanel">
+    <div id="drop" class="drop" tabindex="0">
+      <p class="drop-big">Drop CSV files here</p>
+      <p>or <label class="link-btn">choose files<input id="fileInput" type="file" accept=".csv,.txt,.tsv,text/csv" multiple hidden></label></p>
+      <p class="muted small">Works with most bank and card downloads (one amount column, or separate debit and credit columns) and QuickBooks report exports such as <em>Transaction Detail by Account</em>, <em>Transaction List by Date</em> and <em>General Ledger</em>. Add several accounts at once; transfers and card payments between them are paired up and left out of profit.</p>
+    </div>
+    <p class="muted small">No files handy? Download made-up ones to try the import: <a href="samples/sample-business-checking.csv" download>checking account</a>, <a href="samples/sample-business-card.csv" download>credit card</a>, <a href="samples/sample-quickbooks-transaction-detail.csv" download>QuickBooks export</a>. Or press <strong>Try sample data</strong> above.</p>
+    <div id="fileList"></div>
+    <details class="help">
+      <summary>How to get a CSV from your bank or QuickBooks</summary>
+      <ul>
+        <li><strong>Most banks and cards:</strong> open the account online, find <em>Download</em> or <em>Export</em> on the activity page, pick a date range and choose CSV (sometimes called "spreadsheet" or "Excel").</li>
+        <li><strong>QuickBooks Online:</strong> Reports &rarr; <em>Transaction Detail by Account</em> (or <em>General Ledger</em>) &rarr; set the dates &rarr; Export &rarr; Export to CSV. Your QuickBooks accounts become the categories.</li>
+        <li><strong>QuickBooks Desktop:</strong> run the same report, then Excel &rarr; Create New Worksheet &rarr; save as CSV.</li>
+        <li>If a file isn't read right, open <em>Columns</em> on that file and pick the date, description and amount columns yourself.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section class="panel" id="tab-txns" role="tabpanel" hidden>
+    <div class="toolbar">
+      <input type="search" id="fSearch" placeholder="Search description or memo" aria-label="Search">
+      <select id="fCat" aria-label="Category filter"></select>
+      <select id="fAcct" aria-label="Account filter"></select>
+      <select id="fMonth" aria-label="Month filter"></select>
+      <label class="chk"><input type="checkbox" id="fUncat"> Uncategorized only</label>
+      <button class="btn" id="btnExportTx" type="button">Export CSV</button>
+    </div>
+    <div class="bulk" id="bulk" hidden>
+      <span id="bulkCount"></span>
+      <select id="bulkCat" aria-label="Category for selected"></select>
+      <button class="btn primary" id="bulkApply" type="button">Set category</button>
+      <button class="btn" id="bulkClear" type="button">Back to automatic</button>
+    </div>
+    <p class="muted small" id="txSummary"></p>
+    <div class="table-wrap"><table class="tx" id="txTable"></table></div>
+    <p class="center"><button class="btn" id="btnMore" type="button" hidden>Show more</button></p>
+  </section>
+
+  <!-- RULES -->
+  <section class="panel" id="tab-rules" role="tabpanel" hidden>
+    <p>Rules decide the category of each transaction. Yours run first, top to bottom; then the category column in your file (for QuickBooks exports, the account); then the built-in rules. A category you pick by hand on the Transactions tab always wins.</p>
+    <div class="toolbar">
+      <button class="btn primary" id="btnAddRule" type="button">Add a rule</button>
+      <button class="btn" id="btnExportRules" type="button">Save rules to a file</button>
+      <label class="btn">Load rules from a file<input type="file" id="rulesFile" accept=".json,application/json" hidden></label>
+    </div>
+    <div class="table-wrap"><table class="rules" id="rulesTable"></table></div>
+    <h3>Categories</h3>
+    <p class="muted small">Add your own categories here. The group decides where a category sits on the profit and loss and cash flow.</p>
+    <div class="toolbar">
+      <input id="newCatName" placeholder="New category name" aria-label="New category name">
+      <select id="newCatGroup" aria-label="Group"></select>
+      <button class="btn" id="btnAddCat" type="button">Add category</button>
+    </div>
+    <div id="catList" class="cat-list"></div>
+    <details class="help">
+      <summary>Built-in rules (<span id="builtInCount"></span>)</summary>
+      <p class="muted small">Common merchants and bank wording. Untick one to turn it off.</p>
+      <div id="builtInList" class="builtins"></div>
+    </details>
+  </section>
+
+  <!-- P&L -->
+  <section class="panel" id="tab-pl" role="tabpanel" hidden>
+    <div class="toolbar period">
+      <label>From <select id="pFrom"></select></label>
+      <label>To <select id="pTo"></select></label>
+      <span id="acctBoxes" class="acct-boxes"></span>
+      <button class="btn" id="btnExportPL" type="button">Export P&amp;L CSV</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h3>Income and expenses by month</h3><div id="chMonthly"></div></div>
+      <div class="card"><h3>Where the money went</h3><div id="chExpenses"></div></div>
+    </div>
+    <div class="card"><h3>Profit and loss by month <span class="muted small">(click an amount to see its transactions)</span></h3>
+      <div class="table-wrap"><table class="pl" id="plTable"></table></div>
+    </div>
+  </section>
+
+  <!-- CASH -->
+  <section class="panel" id="tab-cash" role="tabpanel" hidden>
+    <div class="toolbar period">
+      <label>Opening cash balance <input type="number" id="opening" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+      <span class="muted small">Cash in the selected accounts on the first day of the period, minus anything owed on included credit cards. Uses the same period and accounts as the P&amp;L tab.</span>
+    </div>
+    <div class="kpis" id="cashKpis"></div>
+    <div class="card"><h3>Cash balance and monthly change</h3><div id="chCash"></div></div>
+    <div class="card"><h3>Cash flow by month</h3><div class="table-wrap"><table class="pl" id="cashTable"></table></div></div>
+    <div class="card"><h3>Checks</h3><ul id="checks" class="checks"></ul></div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="panel" id="tab-summary" role="tabpanel" hidden>
+    <div class="toolbar noprint">
+      <label>Business name <input id="bizName" placeholder="Your business"></label>
+      <button class="btn primary" id="btnPrint" type="button">Print or save as PDF</button>
+    </div>
+    <div id="summary" class="summary"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Not tax or accounting advice. This tool sorts and totals what is in your files on a cash basis; check the results, and ask an accountant before you file anything.</p>
+  <p>Built by <a href="/">Jonathan Nadeau</a> · <a href="/projects/bookkeeping-report/">How it works</a> · <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/bookkeeping-report">Source</a></p>
+</footer>
+
+<dialog id="ruleDialog">
+  <form method="dialog" id="ruleForm">
+    <h3 id="ruleDialogTitle">New rule</h3>
+    <label>When the description
+      <select id="rOp"><option value="contains">contains</option><option value="starts">starts with</option><option value="equals">is exactly</option><option value="regex">matches pattern (regex)</option></select>
+    </label>
+    <label>Text <input id="rValue" required></label>
+    <label>Money <select id="rSign"><option value="any">in or out</option><option value="in">coming in</option><option value="out">going out</option></select></label>
+    <label>Set category to <select id="rCat"></select></label>
+    <p class="muted small" id="rPreview"></p>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn" type="submit" formnovalidate>Cancel</button>
+      <button value="ok" class="btn primary" type="submit">Save rule</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="common.js"></script>
+<script src="books-core.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+/* books-core.js - import, categorize and report logic for the Bookkeeping Report tool.
+   No DOM access here, so it can be tested in Node. Depends on common.js (SBCommon). */
+(function (root, factory) {
+  const C = (typeof module === 'object' && module.exports) ? require('./common.js') : root.SBCommon;
+  const api = factory(C);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.BooksCore = api;
+})(typeof self !== 'undefined' ? self : this, function (C) {
+  'use strict';
+
+  /* ---------------- Chart of accounts ---------------- */
+  // group: income | cogs | expense | other_income | other_expense | investing | financing | transfer | uncat_in | uncat_out
+  const DEFAULT_CATEGORIES = [
+    { name: 'Sales', group: 'income' },
+    { name: 'Service income', group: 'income' },
+    { name: 'Refunds given', group: 'income' },
+    { name: 'Cost of goods sold', group: 'cogs' },
+    { name: 'Merchant & payment fees', group: 'cogs' },
+    { name: 'Shipping & postage', group: 'cogs' },
+    { name: 'Advertising & marketing', group: 'expense' },
+    { name: 'Bank fees', group: 'expense' },
+    { name: 'Contractors', group: 'expense' },
+    { name: 'Insurance', group: 'expense' },
+    { name: 'Meals', group: 'expense' },
+    { name: 'Office supplies', group: 'expense' },
+    { name: 'Payroll & wages', group: 'expense' },
+    { name: 'Payroll taxes', group: 'expense' },
+    { name: 'Professional fees', group: 'expense' },
+    { name: 'Rent & lease', group: 'expense' },
+    { name: 'Repairs & maintenance', group: 'expense' },
+    { name: 'Software & subscriptions', group: 'expense' },
+    { name: 'Taxes & licenses', group: 'expense' },
+    { name: 'Travel', group: 'expense' },
+    { name: 'Utilities & phone', group: 'expense' },
+    { name: 'Vehicle & fuel', group: 'expense' },
+    { name: 'Other expense', group: 'expense' },
+    { name: 'Interest income', group: 'other_income' },
+    { name: 'Other income', group: 'other_income' },
+    { name: 'Interest expense', group: 'other_expense' },
+    { name: 'Equipment purchase', group: 'investing' },
+    { name: 'Owner contribution', group: 'financing' },
+    { name: 'Owner draw', group: 'financing' },
+    { name: 'Loan proceeds', group: 'financing' },
+    { name: 'Loan principal', group: 'financing' },
+    { name: 'Sales tax paid', group: 'financing' },
+    { name: 'Transfer', group: 'transfer' },
+    { name: 'Credit card payment', group: 'transfer' },
+    { name: 'Uncategorized income', group: 'uncat_in' },
+    { name: 'Uncategorized expense', group: 'uncat_out' }
+  ];
+  const GROUP_LABELS = {
+    income: 'Income', cogs: 'Cost of sales', expense: 'Operating expenses',
+    other_income: 'Other income', other_expense: 'Other expenses',
+    investing: 'Investing', financing: 'Financing', transfer: 'Transfers (excluded)',
+    uncat_in: 'Uncategorized', uncat_out: 'Uncategorized'
+  };
+  const PL_GROUPS = ['income', 'cogs', 'expense', 'other_income', 'other_expense', 'uncat_in', 'uncat_out'];
+
+  // Default rules: [match text, category, sign]. Match is case-insensitive "contains".
+  const DEFAULT_RULE_LIST = [
+    ['stripe transfer', 'Sales', 'in'], ['stripe payout', 'Sales', 'in'], ['square inc', 'Sales', 'in'], ['sq *', 'Sales', 'in'],
+    ['shopify payout', 'Sales', 'in'], ['etsy deposit', 'Sales', 'in'], ['paypal transfer', 'Sales', 'in'], ['amazon.com services', 'Sales', 'in'],
+    ['interest paid', 'Interest income', 'in'], ['interest earned', 'Interest income', 'in'],
+    ['stripe fee', 'Merchant & payment fees', 'out'], ['square fee', 'Merchant & payment fees', 'out'], ['paypal fee', 'Merchant & payment fees', 'out'], ['shopify', 'Software & subscriptions', 'out'],
+    ['usps', 'Shipping & postage', 'out'], ['ups ', 'Shipping & postage', 'out'], ['fedex', 'Shipping & postage', 'out'], ['shippo', 'Shipping & postage', 'out'], ['pirate ship', 'Shipping & postage', 'out'], ['stamps.com', 'Shipping & postage', 'out'],
+    ['facebk', 'Advertising & marketing', 'out'], ['meta ads', 'Advertising & marketing', 'out'], ['google ads', 'Advertising & marketing', 'out'], ['google *ads', 'Advertising & marketing', 'out'], ['mailchimp', 'Advertising & marketing', 'out'], ['yelp', 'Advertising & marketing', 'out'], ['vistaprint', 'Advertising & marketing', 'out'],
+    ['monthly service fee', 'Bank fees', 'out'], ['service charge', 'Bank fees', 'out'], ['wire fee', 'Bank fees', 'out'], ['overdraft', 'Bank fees', 'out'], ['atm fee', 'Bank fees', 'out'],
+    ['upwork', 'Contractors', 'out'], ['fiverr', 'Contractors', 'out'],
+    ['insurance', 'Insurance', 'out'], ['state farm', 'Insurance', 'out'], ['geico', 'Insurance', 'out'], ['hiscox', 'Insurance', 'out'], ['next insurance', 'Insurance', 'out'],
+    ['doordash', 'Meals', 'out'], ['grubhub', 'Meals', 'out'], ['starbucks', 'Meals', 'out'], ['uber eats', 'Meals', 'out'],
+    ['staples', 'Office supplies', 'out'], ['office depot', 'Office supplies', 'out'],
+    ['gusto', 'Payroll & wages', 'out'], ['adp', 'Payroll & wages', 'out'], ['paychex', 'Payroll & wages', 'out'], ['payroll', 'Payroll & wages', 'out'],
+    ['eftps', 'Payroll taxes', 'out'], ['irs usataxpymt', 'Taxes & licenses', 'out'], ['franchise tax', 'Taxes & licenses', 'out'], ['secretary of state', 'Taxes & licenses', 'out'], ['cdtfa', 'Sales tax paid', 'out'],
+    ['legalzoom', 'Professional fees', 'out'], ['cpa', 'Professional fees', 'out'], ['attorney', 'Professional fees', 'out'],
+    ['rent', 'Rent & lease', 'out'], ['wework', 'Rent & lease', 'out'], ['regus', 'Rent & lease', 'out'],
+    ['adobe', 'Software & subscriptions', 'out'], ['microsoft', 'Software & subscriptions', 'out'], ['google *workspace', 'Software & subscriptions', 'out'], ['google *gsuite', 'Software & subscriptions', 'out'],
+    ['dropbox', 'Software & subscriptions', 'out'], ['slack', 'Software & subscriptions', 'out'], ['zoom.us', 'Software & subscriptions', 'out'], ['quickbooks', 'Software & subscriptions', 'out'], ['intuit', 'Software & subscriptions', 'out'],
+    ['github', 'Software & subscriptions', 'out'], ['aws', 'Software & subscriptions', 'out'], ['canva', 'Software & subscriptions', 'out'], ['squarespace', 'Software & subscriptions', 'out'], ['godaddy', 'Software & subscriptions', 'out'],
+    ['delta air', 'Travel', 'out'], ['united air', 'Travel', 'out'], ['southwest', 'Travel', 'out'], ['american air', 'Travel', 'out'], ['marriott', 'Travel', 'out'], ['hilton', 'Travel', 'out'], ['airbnb', 'Travel', 'out'], ['uber', 'Travel', 'out'], ['lyft', 'Travel', 'out'],
+    ['comcast', 'Utilities & phone', 'out'], ['verizon', 'Utilities & phone', 'out'], ['at&t', 'Utilities & phone', 'out'], ['t-mobile', 'Utilities & phone', 'out'], ['spectrum', 'Utilities & phone', 'out'], ['edison', 'Utilities & phone', 'out'], ['pg&e', 'Utilities & phone', 'out'], ['water dept', 'Utilities & phone', 'out'], ['socalgas', 'Utilities & phone', 'out'],
+    ['shell oil', 'Vehicle & fuel', 'out'], ['chevron', 'Vehicle & fuel', 'out'], ['exxon', 'Vehicle & fuel', 'out'], ['arco', 'Vehicle & fuel', 'out'],
+    ['owner draw', 'Owner draw', 'out'], ['owner contribution', 'Owner contribution', 'in'],
+    ['loan payment', 'Loan principal', 'out'], ['sba loan', 'Loan principal', 'out'],
+    ['online transfer', 'Transfer', 'any'], ['transfer to', 'Transfer', 'any'], ['transfer from', 'Transfer', 'any'], ['xfer', 'Transfer', 'any'],
+    ['payment thank you', 'Credit card payment', 'any'], ['autopay payment', 'Credit card payment', 'any'], ['card payment', 'Credit card payment', 'any'], ['epay', 'Credit card payment', 'out']
+  ];
+  function defaultRules() {
+    return DEFAULT_RULE_LIST.map((r, i) => ({ id: 'd' + i, op: 'contains', value: r[0], category: r[1], sign: r[2] || 'any', builtIn: true }));
+  }
+
+  /* ---------------- Format detection ---------------- */
+
+  const H = {
+    date: ['date', 'transaction date', 'trans date', 'posted date', 'posting date', 'post date', 'txn date', 'booking date', 'value date', 'trans. date'],
+    desc: ['description', 'memo description', 'memo/description', 'payee', 'name', 'merchant', 'details', 'transaction description', 'narrative', 'merchant name', 'transaction', 'original description'],
+    memo: ['memo', 'note', 'notes', 'extended details', 'additional info', 'reference'],
+    amount: ['amount', 'transaction amount', 'amount usd', 'net amount', 'value', 'amt'],
+    debit: ['debit', 'debits', 'withdrawal', 'withdrawals', 'money out', 'paid out', 'spent', 'payment', 'charges', 'debit amount', 'outflow'],
+    credit: ['credit', 'credits', 'deposit', 'deposits', 'money in', 'paid in', 'received', 'credit amount', 'inflow'],
+    category: ['category', 'split', 'account', 'account name', 'class', 'expense category', 'type of expense'],
+    type: ['type', 'transaction type', 'details', 'credit/debit', 'dr/cr']
+  };
+  function findCol(headers, names, used) {
+    const nh = headers.map(C.normHeader);
+    for (const n of names) {
+      const target = C.normHeader(n);
+      const i = nh.findIndex((h, k) => h === target && !(used && used.has(k)));
+      if (i >= 0) return i;
+    }
+    for (const n of names) {
+      const target = C.normHeader(n);
+      if (target.length < 4) continue;
+      const i = nh.findIndex((h, k) => h.includes(target) && !(used && used.has(k)));
+      if (i >= 0) return i;
+    }
+    return -1;
+  }
+
+  /** Find the header row: the first row with a date-ish header and at least 2 filled cells, within the first 15 rows. */
+  function findHeaderRow(rows) {
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const r = rows[i];
+      const filled = r.filter(c => c !== '').length;
+      if (filled < 2) continue;
+      const nh = r.map(C.normHeader);
+      const hasDate = nh.some(h => H.date.map(C.normHeader).includes(h) || /\bdate\b/.test(h));
+      const hasMoney = nh.some(h => /amount|debit|credit|withdraw|deposit|spent|received|charge|value|inflow|outflow/.test(h));
+      if (hasDate && hasMoney) return i;
+    }
+    // headerless file: look for first row whose first cell is a date
+    for (let i = 0; i < Math.min(rows.length, 15); i++) if (C.parseDate(rows[i][0])) return -1;
+    return 0;
+  }
+
+  /**
+   * Inspect a parsed CSV and return a mapping:
+   * { headerRow, headers, cols:{date, desc, memo, amount, debit, credit, category, type}, kind, flip, dateOrder, label }
+   */
+  function detectMapping(rows, fileName) {
+    const headerRow = findHeaderRow(rows);
+    let headers;
+    if (headerRow === -1) {
+      const w = Math.max(...rows.slice(0, 10).map(r => r.length));
+      headers = Array.from({ length: w }, (_, i) => 'Column ' + (i + 1));
+    } else headers = rows[headerRow];
+    const used = new Set();
+    const take = (names) => { const i = findCol(headers, names, used); if (i >= 0) used.add(i); return i; };
+    const cols = {};
+    cols.date = take(H.date);
+    cols.amount = take(H.amount);
+    cols.debit = cols.amount >= 0 ? -1 : take(H.debit);
+    cols.credit = cols.amount >= 0 ? -1 : take(H.credit);
+    cols.desc = take(H.desc);
+    cols.memo = take(H.memo);
+    cols.category = take(H.category);
+    cols.type = take(H.type);
+    const body = rows.slice(headerRow + 1);
+    if (headerRow === -1) {
+      // guess columns from content: date col, then a numeric col, longest text col
+      const w = headers.length;
+      const sample = rows.slice(0, 30);
+      const isDate = j => sample.filter(r => C.parseDate(r[j])).length > sample.length * 0.7;
+      const isNum = j => sample.filter(r => C.parseAmount(r[j]) != null).length > sample.length * 0.7;
+      cols.date = [...Array(w).keys()].find(isDate);
+      const nums = [...Array(w).keys()].filter(j => j !== cols.date && isNum(j));
+      cols.amount = nums.length ? nums[0] : -1;
+      let best = -1, bl = -1;
+      for (let j = 0; j < w; j++) {
+        if (j === cols.date || nums.includes(j)) continue;
+        const L = sample.reduce((s, r) => s + (r[j] || '').length, 0);
+        if (L > bl) { bl = L; best = j; }
+      }
+      cols.desc = best;
+      if (cols.date == null) cols.date = -1;
+    }
+    const hl = headers.map(C.normHeader).join('|');
+    let kind = 'Bank or card CSV';
+    let flip = false;
+    const name = String(fileName || '').toLowerCase();
+    // QuickBooks report exports have a title block above the header and group rows
+    const qb = headerRow > 0 && rows.slice(0, headerRow).some(r => /transaction|general ledger|journal|profit|detail|quickbooks/i.test(r.join(' '))) || /transaction type/.test(hl) && /split|account/.test(hl);
+    if (qb) kind = 'QuickBooks report export';
+    else if (/card member|extended details/.test(hl) || /amex|american express/.test(name)) { kind = 'American Express CSV'; flip = true; }
+    else if (/post date/.test(hl) && /category/.test(hl) && /type/.test(hl)) kind = 'Chase card CSV';
+    else if (/running bal/.test(hl)) kind = 'Bank of America CSV';
+    else if (/debit/.test(hl) && /credit/.test(hl)) kind = 'Bank CSV with debit and credit columns';
+    // Sign heuristic for single-amount card exports: if most rows are positive and the "payment" rows are negative, positives are charges.
+    if (!qb && !flip && cols.amount >= 0) {
+      let pos = 0, neg = 0, payNeg = 0, payPos = 0;
+      for (const r of body.slice(0, 400)) {
+        const v = C.parseAmount(r[cols.amount]); if (v == null) continue;
+        if (v > 0) pos++; else if (v < 0) neg++;
+        const d = (r[cols.desc] || '').toLowerCase();
+        if (/payment|thank you|autopay/.test(d)) { if (v < 0) payNeg++; else payPos++; }
+      }
+      if (pos > neg * 3 && payNeg > payPos && payNeg > 0) { flip = true; kind = 'Credit card CSV (charges positive)'; }
+    }
+    const dateOrder = C.guessDateOrder(body.slice(0, 300).map(r => r[cols.date]));
+    return { headerRow, headers, cols, kind, flip, dateOrder, qb };
+  }
+
+  /* ---------------- Category hints (from QuickBooks Account/Split or bank Category columns) ---------------- */
+  const HINTS = [
+    [/sales tax/i, 'Sales tax paid'],
+    [/payroll.*tax|employer tax/i, 'Payroll taxes'],
+    [/legal|accounting|professional|bookkeep/i, 'Professional fees'],
+    [/^(sales|revenue|income|gross receipts)|sales of product|service revenue|sales income/i, 'Sales'],
+    [/service (income|revenue|sales)|services income|consulting income|fees earned/i, 'Service income'],
+    [/refund/i, 'Refunds given'],
+    [/cost of (goods|sales)|cogs|purchases|inventory|materials|supplies & materials/i, 'Cost of goods sold'],
+    [/merchant|processing fee|payment processing|stripe fee|paypal fee/i, 'Merchant & payment fees'],
+    [/shipping|postage|freight|delivery/i, 'Shipping & postage'],
+    [/advertis|marketing|promotion/i, 'Advertising & marketing'],
+    [/bank (service )?(charge|fee)s?|bank fees/i, 'Bank fees'],
+    [/contract|subcontract|freelanc/i, 'Contractors'],
+    [/insurance/i, 'Insurance'],
+    [/meal|entertain|food|dining|restaurant/i, 'Meals'],
+    [/office (supplies|expense)|supplies/i, 'Office supplies'],
+    [/payroll tax|employer tax/i, 'Payroll taxes'],
+    [/payroll|wages|salar/i, 'Payroll & wages'],
+    [/legal|accounting|professional|bookkeep/i, 'Professional fees'],
+    [/rent|lease/i, 'Rent & lease'],
+    [/repair|maintenance/i, 'Repairs & maintenance'],
+    [/software|subscription|dues|saas|computer|internet service/i, 'Software & subscriptions'],
+    [/taxes? & licen|licens|permit|taxes/i, 'Taxes & licenses'],
+    [/travel|airfare|lodging|hotel/i, 'Travel'],
+    [/utilit|phone|telephone|electric|gas & electric|water/i, 'Utilities & phone'],
+    [/vehicle|auto|fuel|gas$|mileage|car /i, 'Vehicle & fuel'],
+    [/interest (income|earned)/i, 'Interest income'],
+    [/other income/i, 'Other income'],
+    [/interest (expense|paid)/i, 'Interest expense'],
+    [/equipment|fixed asset|furniture/i, 'Equipment purchase'],
+    [/owner'?s? (draw|distribution)|draw|distribution/i, 'Owner draw'],
+    [/owner'?s? (contribution|investment|equity)|capital contribution/i, 'Owner contribution'],
+    [/loan|line of credit|note payable/i, 'Loan principal'],
+    [/sales tax/i, 'Sales tax paid'],
+    [/transfer/i, 'Transfer'],
+    [/credit card|card payment/i, 'Credit card payment']
+  ];
+  function categoryFromHint(hint, categories) {
+    if (!hint) return null;
+    const h = String(hint).trim();
+    if (!h || /^-?split-?$/i.test(h)) return null;
+    // QuickBooks style "Expenses:Advertising" or "Advertising & Marketing:Ads": try last then first part
+    const parts = h.split(/[:>]/).map(s => s.trim()).filter(Boolean);
+    const names = categories.map(c => c.name.toLowerCase());
+    for (const p of parts.slice().reverse()) {
+      const exact = names.indexOf(p.toLowerCase());
+      if (exact >= 0) return categories[exact].name;
+    }
+    for (const [re, cat] of HINTS) if (re.test(h)) return cat;
+    for (const p of parts.slice().reverse()) for (const [re, cat] of HINTS) if (re.test(p)) return cat;
+    return null;
+  }
+
+  /* ---------------- Normalizing rows into transactions ---------------- */
+
+  /**
+   * Turn parsed rows into transactions. amount > 0 = money in, < 0 = money out.
+   * Returns { txns, skipped, issues[] }.
+   */
+  function normalize(rows, mapping, opts) {
+    opts = opts || {};
+    const cols = mapping.cols;
+    const source = opts.source || 'Imported file';
+    const account = opts.account || source;
+    const txns = [];
+    const issues = [];
+    let skipped = 0;
+    let group = null; // QuickBooks account group row
+    const start = mapping.headerRow + 1;
+    for (let i = start; i < rows.length; i++) {
+      const r = rows[i];
+      const first = (r[0] || '').trim();
+      const dateRaw = cols.date >= 0 ? r[cols.date] : '';
+      const date = C.parseDate(dateRaw, mapping.dateOrder);
+      if (!date) {
+        // QuickBooks group heading or total rows
+        const filled = r.filter(c => c !== '');
+        if (mapping.qb && filled.length >= 1 && filled.length <= 2 && !/^total\b/i.test(first) && first) {
+          group = first.replace(/\s*\(\d+\)$/, '');
+          continue;
+        }
+        if (/^total\b/i.test(first)) { continue; }
+        if (filled.length) skipped++;
+        continue;
+      }
+      let amount = null;
+      if (cols.amount >= 0) amount = C.parseAmount(r[cols.amount], opts.decimalComma);
+      else {
+        const d = cols.debit >= 0 ? C.parseAmount(r[cols.debit], opts.decimalComma) : null;
+        const c = cols.credit >= 0 ? C.parseAmount(r[cols.credit], opts.decimalComma) : null;
+        if (d != null || c != null) amount = (c ? Math.abs(c) : 0) - (d ? Math.abs(d) : 0);
+      }
+      if (amount == null) { skipped++; issues.push({ row: i + 1, msg: 'No amount' }); continue; }
+      // explicit type column: debit/credit words
+      if (cols.type >= 0 && cols.amount >= 0 && !mapping.qb) {
+        const t = (r[cols.type] || '').toLowerCase();
+        if (/^(debit|dr|withdrawal|sale|purchase)$/.test(t) && amount > 0) amount = -amount;
+        else if (/^(credit|cr|deposit)$/.test(t) && amount < 0) amount = -amount;
+      }
+      if (mapping.flip) amount = -amount;
+      let desc = cols.desc >= 0 ? r[cols.desc] : '';
+      const memo = cols.memo >= 0 ? r[cols.memo] : '';
+      if (!desc && memo) desc = memo;
+      desc = (desc || '').replace(/\s+/g, ' ').trim();
+      let hint = cols.category >= 0 ? r[cols.category] : '';
+      const qbAccount = mapping.qb ? group : null;
+      txns.push({
+        id: C.hashStr([date, amount.toFixed(2), desc, account, i].join('|')),
+        key: [date, amount.toFixed(2), desc.toLowerCase()].join('|'),
+        date, amount: C.round2(amount), desc: desc || '(no description)', memo: memo && memo !== desc ? memo : '',
+        account, source, hint: hint || '', group: qbAccount || '', category: null, rule: null, manual: false
+      });
+    }
+    // QuickBooks "Transaction Detail by Account" lists income accounts positive and expense accounts positive.
+    if (mapping.qb && txns.some(t => t.group)) {
+      for (const t of txns) {
+        const cat = categoryFromHint(t.group, opts.categories || DEFAULT_CATEGORIES);
+        if (!cat) continue;
+        const g = groupOf(cat, opts.categories || DEFAULT_CATEGORIES);
+        if (['cogs', 'expense', 'other_expense', 'investing', 'uncat_out'].includes(g) || OUT_NORMAL.has(cat)) t.amount = -t.amount;
+        t.hint2 = t.hint; t.hint = t.group;
+      }
+    }
+    return { txns, skipped, issues };
+  }
+
+  // financing categories whose QuickBooks amount is positive when cash goes out
+  const OUT_NORMAL = new Set(['Owner draw', 'Loan principal', 'Sales tax paid']);
+  function groupOf(catName, categories) {
+    const c = (categories || DEFAULT_CATEGORIES).find(x => x.name === catName);
+    return c ? c.group : null;
+  }
+
+  /** Merge new transactions into existing, dropping exact duplicates (same date, amount, description) from other files. */
+  function mergeTxns(existing, incoming) {
+    const keyCount = new Map();
+    for (const t of existing) keyCount.set(t.key, (keyCount.get(t.key) || 0) + 1);
+    const out = existing.slice();
+    let dupes = 0;
+    const incomingCount = new Map();
+    for (const t of incoming) {
+      const k = t.key;
+      const n = (incomingCount.get(k) || 0) + 1; incomingCount.set(k, n);
+      // a duplicate if an existing txn with the same key exists at least n times (allows genuine repeats within one file)
+      if ((keyCount.get(k) || 0) >= n) { dupes++; continue; }
+      out.push(t);
+    }
+    out.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    return { txns: out, dupes };
+  }
+
+  /* ---------------- Rules ---------------- */
+
+  function ruleMatches(rule, t) {
+    if (rule.sign === 'in' && t.amount < 0) return false;
+    if (rule.sign === 'out' && t.amount > 0) return false;
+    if (rule.min != null && rule.min !== '' && Math.abs(t.amount) < Number(rule.min)) return false;
+    if (rule.max != null && rule.max !== '' && Math.abs(t.amount) > Number(rule.max)) return false;
+    if (rule.account && rule.account !== t.account) return false;
+    const text = ((t.desc || '') + ' ' + (t.memo || '')).toLowerCase();
+    const v = String(rule.value || '').toLowerCase();
+    if (!v) return false;
+    switch (rule.op) {
+      case 'starts': return (t.desc || '').toLowerCase().startsWith(v);
+      case 'equals': return (t.desc || '').toLowerCase() === v;
+      case 'regex': try { return new RegExp(rule.value, 'i').test(text); } catch (e) { return false; }
+      default:
+        if (rule.builtIn) { const i = text.indexOf(v); if (i < 0) return false; return i === 0 || !/[a-z0-9]/.test(text[i - 1]) || /^[^a-z0-9]/.test(v); }
+        return text.includes(v);
+    }
+  }
+
+  /** Apply categories. Order: manual > user rules (in order) > file hint (QB account / bank category) > built-in rules > uncategorized. */
+  function categorize(txns, rules, categories) {
+    categories = categories || DEFAULT_CATEGORIES;
+    const user = rules.filter(r => !r.builtIn && !r.disabled);
+    const built = rules.filter(r => r.builtIn && !r.disabled);
+    const names = new Set(categories.map(c => c.name));
+    const stats = { manual: 0, rule: 0, hint: 0, builtIn: 0, uncategorized: 0 };
+    for (const t of txns) {
+      if (t.manual && names.has(t.category)) { stats.manual++; continue; }
+      t.manual = false; t.rule = null;
+      let r = user.find(x => names.has(x.category) && ruleMatches(x, t));
+      if (r) { t.category = r.category; t.rule = r.id; stats.rule++; continue; }
+      const h = categoryFromHint(t.hint, categories) || categoryFromHint(t.hint2, categories);
+      if (h && names.has(h)) {
+        // a hint that disagrees with the sign (e.g. "Sales" on money out) is a refund of that category: keep it.
+        t.category = h; t.rule = 'hint'; stats.hint++; continue;
+      }
+      r = built.find(x => names.has(x.category) && ruleMatches(x, t));
+      if (r) { t.category = r.category; t.rule = r.id; stats.builtIn++; continue; }
+      t.category = t.amount >= 0 ? 'Uncategorized income' : 'Uncategorized expense';
+      t.rule = null; stats.uncategorized++;
+    }
+    return stats;
+  }
+
+  /** Suggest a rule text from a description: drops numbers, dates and store ids, keeps the first two words. */
+  function suggestRuleText(desc) {
+    let s = String(desc || '').toLowerCase()
+      .replace(/\b(pos|debit|purchase|card|ach|recurring|checkcard|visa|dda|withdrawal|pmt|payment|online|web|id:?|ppd|ccd|des:?|indn:?|co id:?)\b/g, ' ')
+      .replace(/[#*]\s*\d+/g, ' ').replace(/\d{2,}[\d\-\/]*/g, ' ').replace(/[^a-z&.' ]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    const words = s.split(' ').filter(w => w.length > 1);
+    return words.slice(0, 2).join(' ') || String(desc || '').slice(0, 12).toLowerCase();
+  }
+
+  /* ---------------- Reports ---------------- */
+
+  /**
+   * Build the monthly P&L and cash flow.
+   * opts: { from:'YYYY-MM', to:'YYYY-MM', accounts:Set|null, opening: number }
+   */
+  function buildReport(txns, categories, opts) {
+    opts = opts || {};
+    categories = categories || DEFAULT_CATEGORIES;
+    const cat = new Map(categories.map(c => [c.name, c]));
+    let list = txns.filter(t => !opts.accounts || opts.accounts.has(t.account));
+    if (!list.length) return null;
+    const allMonths = list.map(t => C.monthKey(t.date)).sort();
+    const from = opts.from || allMonths[0], to = opts.to || allMonths[allMonths.length - 1];
+    list = list.filter(t => { const k = C.monthKey(t.date); return k >= from && k <= to; });
+    const months = C.monthsBetween(from, to);
+    const idx = new Map(months.map((m, i) => [m, i]));
+    const zero = () => months.map(() => 0);
+    const byCat = new Map();
+    const counts = new Map();
+    for (const t of list) {
+      const c = cat.get(t.category) || { name: t.category, group: t.amount >= 0 ? 'uncat_in' : 'uncat_out' };
+      if (!byCat.has(c.name)) byCat.set(c.name, { name: c.name, group: c.group, values: zero(), total: 0 });
+      const row = byCat.get(c.name);
+      const i = idx.get(C.monthKey(t.date));
+      row.values[i] += t.amount; row.total += t.amount;
+      counts.set(c.name, (counts.get(c.name) || 0) + 1);
+    }
+    for (const row of byCat.values()) { row.values = row.values.map(C.round2); row.total = C.round2(row.total); row.count = counts.get(row.name) || 0; }
+    const rowsIn = g => [...byCat.values()].filter(r => r.group === g).sort((a, b) => Math.abs(b.total) - Math.abs(a.total));
+    const sum = rows => months.map((_, i) => C.round2(rows.reduce((s, r) => s + r.values[i], 0)));
+    const tot = v => C.round2(v.reduce((s, x) => s + x, 0));
+    const neg = v => v.map(x => C.round2(-x));
+
+    const income = rowsIn('income'), cogs = rowsIn('cogs'), expense = rowsIn('expense');
+    const otherIn = rowsIn('other_income'), otherOut = rowsIn('other_expense');
+    const uncatIn = rowsIn('uncat_in'), uncatOut = rowsIn('uncat_out');
+    const totalIncome = sum(income.concat(uncatIn));
+    const totalCogs = neg(sum(cogs));
+    const grossProfit = months.map((_, i) => C.round2(totalIncome[i] - totalCogs[i]));
+    const totalExpense = neg(sum(expense.concat(uncatOut)));
+    const operatingIncome = months.map((_, i) => C.round2(grossProfit[i] - totalExpense[i]));
+    const otherNet = sum(otherIn.concat(otherOut));
+    const netIncome = months.map((_, i) => C.round2(operatingIncome[i] + otherNet[i]));
+
+    const investing = rowsIn('investing'), financing = rowsIn('financing'), transfers = rowsIn('transfer');
+    const investingNet = sum(investing), financingNet = sum(financing);
+    const transferNet = sum(transfers);
+    const netCash = months.map((_, i) => C.round2(netIncome[i] + investingNet[i] + financingNet[i] + transferNet[i]));
+    const opening = Number(opts.opening) || 0;
+    const ending = []; let bal = opening;
+    for (let i = 0; i < months.length; i++) { bal = C.round2(bal + netCash[i]); ending.push(bal); }
+
+    const T = {
+      income: tot(totalIncome), cogs: tot(totalCogs), gross: tot(grossProfit), expense: tot(totalExpense),
+      operating: tot(operatingIncome), other: tot(otherNet), net: tot(netIncome),
+      investing: tot(investingNet), financing: tot(financingNet), transfers: tot(transferNet), netCash: tot(netCash)
+    };
+    const uncategorizedCount = (counts.get('Uncategorized income') || 0) + (counts.get('Uncategorized expense') || 0);
+    const checks = runChecks(list, transfers);
+    return {
+      months, from, to, count: list.length,
+      sections: { income, cogs, expense, otherIn, otherOut, uncatIn, uncatOut, investing, financing, transfers },
+      lines: { totalIncome, totalCogs, grossProfit, totalExpense, operatingIncome, otherNet, netIncome, investingNet, financingNet, transferNet, netCash, ending },
+      totals: T, opening, ending: bal,
+      margins: { gross: T.income ? T.gross / T.income : null, net: T.income ? T.net / T.income : null },
+      uncategorizedCount, checks
+    };
+  }
+
+  /** Data checks shown next to the report. */
+  function runChecks(list, transferRows) {
+    const out = [];
+    // transfers that don't net to zero across accounts
+    const tr = list.filter(t => t.category === 'Transfer' || t.category === 'Credit card payment');
+    const unmatched = [];
+    const used = new Set();
+    for (const t of tr) {
+      if (used.has(t.id)) continue;
+      const m = tr.find(u => !used.has(u.id) && u.id !== t.id && u.account !== t.account && Math.abs(u.amount + t.amount) < 0.01 && Math.abs(C.dayDiff(t.date, u.date)) <= 5);
+      if (m) { used.add(t.id); used.add(m.id); } else unmatched.push(t);
+    }
+    const accounts = new Set(list.map(t => t.account));
+    if (unmatched.length && accounts.size > 1) out.push({ level: 'warn', msg: `${unmatched.length} transfer${unmatched.length > 1 ? 's have' : ' has'} no matching other side in another imported account. If the other account isn't imported, that's expected.`, ids: unmatched.map(t => t.id) });
+    else if (tr.length && accounts.size === 1) out.push({ level: 'info', msg: `${tr.length} transfers or card payments are left out of profit. Import the other account too and the tool will pair them up.` });
+    // large one-off items
+    const amts = list.map(t => Math.abs(t.amount)).sort((a, b) => a - b);
+    const p95 = amts[Math.floor(amts.length * 0.95)] || 0;
+    const big = list.filter(t => Math.abs(t.amount) > Math.max(p95 * 4, 2500) && !['Transfer', 'Credit card payment'].includes(t.category));
+    if (big.length) out.push({ level: 'info', msg: `${big.length} unusually large transaction${big.length > 1 ? 's' : ''} (over ${C.fmtMoney(Math.max(p95 * 4, 2500), { decimals: 0 })}). Worth a second look at the category.`, ids: big.map(t => t.id) });
+    const unc = list.filter(t => /^Uncategorized/.test(t.category));
+    if (unc.length) out.push({ level: 'warn', msg: `${unc.length} uncategorized transaction${unc.length > 1 ? 's' : ''} (${C.fmtMoney(unc.reduce((s, t) => s + t.amount, 0))} net).`, ids: unc.map(t => t.id) });
+    return out;
+  }
+
+  /** P&L as CSV rows (months as columns). */
+  function reportToRows(rep) {
+    const head = ['Line', ...rep.months.map(m => C.monthLabel(m, true)), 'Total'];
+    const rows = [head];
+    const line = (label, vals, total) => rows.push([label, ...vals.map(v => v.toFixed(2)), (total != null ? total : vals.reduce((s, x) => s + x, 0)).toFixed(2)]);
+    const sec = (title, list, flip) => { rows.push([title]); for (const r of list) line('  ' + r.name, flip ? r.values.map(v => -v) : r.values, flip ? -r.total : r.total); };
+    const S = rep.sections, L = rep.lines;
+    sec('Income', S.income.concat(S.uncatIn)); line('Total income', L.totalIncome);
+    sec('Cost of sales', S.cogs, true); line('Total cost of sales', L.totalCogs);
+    line('Gross profit', L.grossProfit);
+    sec('Operating expenses', S.expense.concat(S.uncatOut), true); line('Total operating expenses', L.totalExpense);
+    line('Operating income', L.operatingIncome);
+    if (S.otherIn.length || S.otherOut.length) { sec('Other income and expenses', S.otherIn.concat(S.otherOut)); line('Net other', L.otherNet); }
+    line('Net income', L.netIncome);
+    rows.push([]);
+    rows.push(['Cash flow']);
+    line('Net income (cash basis)', L.netIncome);
+    sec('Investing', S.investing); line('Net investing', L.investingNet);
+    sec('Financing', S.financing); line('Net financing', L.financingNet);
+    if (S.transfers.length) line('Transfers not paired in imported accounts', L.transferNet);
+    line('Net change in cash', L.netCash);
+    rows.push(['Ending balance', ...L.ending.map(v => v.toFixed(2)), rep.ending.toFixed(2)]);
+    return rows;
+  }
+
+  return {
+    DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
+    detectMapping, findHeaderRow, normalize, mergeTxns, groupOf,
+    ruleMatches, categorize, categoryFromHint, suggestRuleText,
+    buildReport, reportToRows, runChecks
+  };
+});

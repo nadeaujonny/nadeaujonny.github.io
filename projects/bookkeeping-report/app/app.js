@@ -1,0 +1,521 @@
+/* app.js - screens for the Bookkeeping Report tool. All data stays in this tab (and in localStorage if allowed). */
+(function () {
+  'use strict';
+  const C = window.SBCommon, B = window.BooksCore, S = window.BooksSamples;
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const esc = C.escapeHTML;
+  const money = (v, o) => C.fmtMoney(v, o);
+  const KEY = 'bookkeeping-report:v1';
+
+  /* ---------------- State ---------------- */
+  let state = freshState();
+  let txns = [];
+  let report = null;
+  let txLimit = 200;
+  const selected = new Set();
+
+  function freshState() {
+    return {
+      files: [],            // {id, name, account, text, flip, dateOrder, cols (override or null)}
+      rules: [],            // user rules
+      disabledBuiltIns: [], // ids
+      customCats: [],       // {name, group}
+      overrides: {},        // txn id -> category
+      settings: { opening: '', from: '', to: '', accounts: null, bizName: '', remember: true }
+    };
+  }
+  function categories() { return B.DEFAULT_CATEGORIES.concat(state.customCats); }
+  function allRules() {
+    const off = new Set(state.disabledBuiltIns);
+    return state.rules.concat(B.defaultRules().map(r => Object.assign(r, { disabled: off.has(r.id) })));
+  }
+
+  function save() {
+    if (!state.settings.remember) { $('#saveState').textContent = 'Not saved on this device.'; return; }
+    const ok = C.store(KEY, state);
+    $('#saveState').innerHTML = ok ? 'Saved in this browser only. <a href="#" id="forget">Stop saving</a>'
+      : 'Too much data to save in this browser; it will be gone when you close the tab.';
+    const f = $('#forget');
+    if (f) f.onclick = e => { e.preventDefault(); state.settings.remember = false; try { localStorage.removeItem(KEY); } catch (x) { } save(); toast('Stopped saving. Data in this tab stays until you close it.'); };
+  }
+  function restore() {
+    const s = C.load(KEY);
+    if (s && s.files) { state = Object.assign(freshState(), s); state.settings = Object.assign(freshState().settings, s.settings || {}); }
+  }
+
+  /* ---------------- Pipeline ---------------- */
+  function rebuild() {
+    let all = [];
+    for (const f of state.files) {
+      const rows = C.parseCSV(f.text);
+      const det = B.detectMapping(rows, f.name);
+      const mapping = Object.assign({}, det, f.cols ? { cols: Object.assign({}, det.cols, f.cols) } : {});
+      if (f.flip != null) mapping.flip = f.flip; else f.flip = det.flip;
+      if (f.dateOrder) mapping.dateOrder = f.dateOrder; else f.dateOrder = det.dateOrder;
+      if (f.headerRow != null) mapping.headerRow = f.headerRow;
+      const res = B.normalize(rows, mapping, { source: f.name, account: f.account, categories: categories() });
+      f._info = { kind: det.kind, rows: rows.length, txns: res.txns.length, skipped: res.skipped, headers: mapping.headerRow >= 0 ? rows[mapping.headerRow] : det.headers, cols: mapping.cols, qb: det.qb };
+      const merged = B.mergeTxns(all, res.txns);
+      f._info.dupes = merged.dupes;
+      all = merged.txns;
+    }
+    for (const t of all) if (state.overrides[t.id]) { t.category = state.overrides[t.id]; t.manual = true; }
+    B.categorize(all, allRules(), categories());
+    txns = all;
+    computeReport();
+    renderAll();
+    save();
+  }
+  function selectedAccounts() {
+    const accts = [...new Set(txns.map(t => t.account))];
+    if (!state.settings.accounts) return new Set(accts);
+    const s = new Set(state.settings.accounts.filter(a => accts.includes(a)));
+    return s.size ? s : new Set(accts);
+  }
+  function computeReport() {
+    if (!txns.length) { report = null; return; }
+    const months = [...new Set(txns.map(t => C.monthKey(t.date)))].sort();
+    let from = state.settings.from, to = state.settings.to;
+    if (!from || from < months[0] || from > months[months.length - 1]) from = months[0];
+    if (!to || to > months[months.length - 1] || to < from) to = months[months.length - 1];
+    report = B.buildReport(txns, categories(), { from, to, accounts: selectedAccounts(), opening: state.settings.opening });
+  }
+
+  /* ---------------- Import ---------------- */
+  async function addFiles(fileList) {
+    let added = 0;
+    for (const file of fileList) {
+      if (file.size > 25 * 1024 * 1024) { toast(file.name + ' is over 25 MB; split it into smaller date ranges.'); continue; }
+      const text = await C.readFileText(file);
+      if (!C.parseCSV(text).length) { toast(file.name + " doesn't look like a CSV."); continue; }
+      const base = file.name.replace(/\.(csv|txt|tsv)$/i, '').replace(/[_\-]+/g, ' ').trim();
+      state.files.push({ id: C.uid(), name: file.name, account: uniqueAccount(base || 'Account'), text });
+      added++;
+    }
+    if (added) { rebuild(); toast(`Added ${added} file${added > 1 ? 's' : ''}.`); if (txns.length) showTab(state.files.length === added ? 'pl' : 'import'); }
+  }
+  function uniqueAccount(name) {
+    let n = name, i = 2;
+    while (state.files.some(f => f.account === n)) n = name + ' ' + i++;
+    return n;
+  }
+  function loadSample() {
+    const s = S.build(2026);
+    state = freshState();
+    state.files = s.files.map(f => ({ id: C.uid(), name: f.name, account: f.account, text: f.text }));
+    state.rules = s.rules.map(r => Object.assign({}, r));
+    state.settings.opening = String(s.opening);
+    state.settings.bizName = 'Harbor Bean Coffee Roasters (sample)';
+    rebuild();
+    showTab('pl');
+    toast('Loaded a made-up year for a small coffee roaster: a checking account and a credit card.');
+  }
+
+  function renderFiles() {
+    const box = $('#fileList');
+    if (!state.files.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<h3>Imported files</h3>' + state.files.map(f => {
+      const i = f._info || {};
+      const colSel = (key, label) => {
+        const opts = ['<option value="-1">(none)</option>'].concat((i.headers || []).map((h, k) => `<option value="${k}" ${i.cols && i.cols[key] === k ? 'selected' : ''}>${esc(h || 'Column ' + (k + 1))}</option>`));
+        return `<label>${label} <select data-f="${f.id}" data-col="${key}">${opts.join('')}</select></label>`;
+      };
+      return `<div class="file-card" data-id="${f.id}">
+        <div class="file-head">
+          <div><strong>${esc(f.name)}</strong> <span class="muted small">${esc(i.kind || '')}</span></div>
+          <button class="btn small danger" data-remove="${f.id}" type="button">Remove</button>
+        </div>
+        <div class="file-meta">
+          <label>Account name <input data-acct="${f.id}" value="${esc(f.account)}"></label>
+          <span>${i.txns || 0} transactions${i.dupes ? `, ${i.dupes} duplicates of another file skipped` : ''}${i.skipped ? `, ${i.skipped} non-transaction rows ignored` : ''}</span>
+        </div>
+        <details><summary>Columns, signs and dates</summary>
+          <div class="file-cols">
+            ${colSel('date', 'Date')}${colSel('desc', 'Description')}${colSel('memo', 'Memo')}
+            ${colSel('amount', 'Amount')}${colSel('debit', 'Money out')}${colSel('credit', 'Money in')}${colSel('category', 'Category or account')}
+            <label>Amount sign <select data-flip="${f.id}"><option value="0" ${!f.flip ? 'selected' : ''}>positive = money in</option><option value="1" ${f.flip ? 'selected' : ''}>positive = money out (most credit cards)</option></select></label>
+            <label>Dates <select data-order="${f.id}"><option value="MDY" ${f.dateOrder !== 'DMY' ? 'selected' : ''}>month/day/year</option><option value="DMY" ${f.dateOrder === 'DMY' ? 'selected' : ''}>day/month/year</option></select></label>
+          </div>
+          <p class="muted small">If you pick an Amount column, Money out and Money in are ignored.</p>
+        </details>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+      const f = state.files.find(x => x.id === b.dataset.remove);
+      if (!confirm(`Remove ${f.name}?`)) return;
+      state.files = state.files.filter(x => x !== f); rebuild();
+    });
+    box.querySelectorAll('[data-acct]').forEach(inp => inp.onchange = () => {
+      const f = state.files.find(x => x.id === inp.dataset.acct);
+      const old = f.account; f.account = inp.value.trim() || old;
+      if (state.settings.accounts) state.settings.accounts = state.settings.accounts.map(a => a === old ? f.account : a);
+      rebuild();
+    });
+    box.querySelectorAll('[data-col]').forEach(sel => sel.onchange = () => {
+      const f = state.files.find(x => x.id === sel.dataset.f);
+      f.cols = Object.assign({}, f.cols || {}, { [sel.dataset.col]: Number(sel.value) });
+      if (sel.dataset.col === 'amount' && Number(sel.value) >= 0) { f.cols.debit = -1; f.cols.credit = -1; }
+      rebuild();
+    });
+    box.querySelectorAll('[data-flip]').forEach(sel => sel.onchange = () => { state.files.find(x => x.id === sel.dataset.flip).flip = sel.value === '1'; rebuild(); });
+    box.querySelectorAll('[data-order]').forEach(sel => sel.onchange = () => { state.files.find(x => x.id === sel.dataset.order).dateOrder = sel.value; rebuild(); });
+  }
+
+  /* ---------------- Transactions ---------------- */
+  function catOptions(sel, withAll) {
+    const groups = {};
+    for (const c of categories()) (groups[c.group] = groups[c.group] || []).push(c.name);
+    let h = withAll ? `<option value="">${withAll}</option>` : '';
+    for (const g of Object.keys(groups)) h += `<optgroup label="${esc(B.GROUP_LABELS[g] || g)}">` + groups[g].map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('') + '</optgroup>';
+    return h;
+  }
+  function filteredTxns() {
+    const q = $('#fSearch').value.trim().toLowerCase();
+    const cat = $('#fCat').value, acct = $('#fAcct').value, mon = $('#fMonth').value, unc = $('#fUncat').checked;
+    return txns.filter(t => (!q || (t.desc + ' ' + t.memo).toLowerCase().includes(q))
+      && (!cat || t.category === cat) && (!acct || t.account === acct) && (!mon || t.date.startsWith(mon))
+      && (!unc || /^Uncategorized/.test(t.category)));
+  }
+  function renderTxFilters() {
+    const keep = { cat: $('#fCat').value, acct: $('#fAcct').value, mon: $('#fMonth').value };
+    $('#fCat').innerHTML = catOptions(keep.cat, 'All categories');
+    const accts = [...new Set(txns.map(t => t.account))];
+    $('#fAcct').innerHTML = '<option value="">All accounts</option>' + accts.map(a => `<option ${a === keep.acct ? 'selected' : ''}>${esc(a)}</option>`).join('');
+    const months = [...new Set(txns.map(t => C.monthKey(t.date)))].sort();
+    $('#fMonth').innerHTML = '<option value="">All months</option>' + months.map(m => `<option value="${m}" ${m === keep.mon ? 'selected' : ''}>${C.monthLabel(m, true)}</option>`).join('');
+    $('#bulkCat').innerHTML = catOptions('');
+  }
+  function renderTxns() {
+    const list = filteredTxns();
+    const shown = list.slice(0, txLimit);
+    const sum = list.reduce((s, t) => s + t.amount, 0);
+    $('#txSummary').textContent = txns.length ? `${list.length} of ${txns.length} transactions · net ${money(sum)}` : 'No transactions yet. Import a file or try the sample data.';
+    const unc = txns.filter(t => /^Uncategorized/.test(t.category)).length;
+    const pill = $('#pillUncat'); pill.hidden = !unc; pill.textContent = unc + ' to sort';
+    const ruleName = t => t.manual ? 'set by hand' : t.rule === 'hint' ? 'from file' : t.rule ? (String(t.rule).startsWith('d') ? 'built-in rule' : 'your rule') : '';
+    $('#txTable').innerHTML = `<thead><tr><th class="ck"><input type="checkbox" id="ckAll" aria-label="Select all shown"></th><th>Date</th><th>Description</th><th class="hide-sm">Account</th><th class="num">Amount</th><th>Category</th><th></th></tr></thead><tbody>` +
+      shown.map(t => `<tr data-id="${t.id}" class="${/^Uncategorized/.test(t.category) ? 'unc' : ''}">
+        <td class="ck"><input type="checkbox" data-sel="${t.id}" ${selected.has(t.id) ? 'checked' : ''} aria-label="Select"></td>
+        <td class="nowrap">${t.date}</td>
+        <td class="desc">${esc(t.desc)}${t.memo ? `<div class="muted small">${esc(t.memo)}</div>` : ''}</td>
+        <td class="hide-sm small">${esc(t.account)}</td>
+        <td class="num ${t.amount < 0 ? 'neg' : 'pos'}">${money(t.amount)}</td>
+        <td><select data-cat="${t.id}" aria-label="Category">${catOptions(t.category)}</select><div class="muted tiny">${ruleName(t)}</div></td>
+        <td><button class="btn small" data-mkrule="${t.id}" type="button" title="Make a rule from this transaction">Rule</button></td>
+      </tr>`).join('') + '</tbody>';
+    $('#btnMore').hidden = list.length <= txLimit;
+    $('#txTable').querySelectorAll('[data-cat]').forEach(sel => sel.onchange = () => {
+      state.overrides[sel.dataset.cat] = sel.value; rebuild();
+      const t = txns.find(x => x.id === sel.dataset.cat);
+      const similar = t && txns.filter(x => x !== t && !x.manual && B.suggestRuleText(x.desc) === B.suggestRuleText(t.desc) && x.category !== sel.value).length;
+      if (similar) toast(`${similar} similar transaction${similar > 1 ? 's' : ''} still in another category. Use Rule to sort them all.`);
+    });
+    $('#txTable').querySelectorAll('[data-mkrule]').forEach(b => b.onclick = () => {
+      const t = txns.find(x => x.id === b.dataset.mkrule);
+      openRuleDialog({ op: 'contains', value: B.suggestRuleText(t.desc), sign: t.amount < 0 ? 'out' : 'in', category: /^Uncategorized/.test(t.category) ? '' : t.category });
+    });
+    $('#txTable').querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { c.checked ? selected.add(c.dataset.sel) : selected.delete(c.dataset.sel); renderBulk(); });
+    const all = $('#ckAll');
+    all.onchange = () => { shown.forEach(t => all.checked ? selected.add(t.id) : selected.delete(t.id)); renderTxns(); renderBulk(); };
+    renderBulk();
+  }
+  function renderBulk() {
+    const ids = [...selected].filter(id => txns.some(t => t.id === id));
+    $('#bulk').hidden = !ids.length;
+    $('#bulkCount').textContent = ids.length + ' selected';
+  }
+
+  /* ---------------- Rules ---------------- */
+  function renderRules() {
+    const rules = allRules();
+    const counts = new Map();
+    for (const t of txns) if (t.rule) counts.set(t.rule, (counts.get(t.rule) || 0) + 1);
+    const opName = { contains: 'contains', starts: 'starts with', equals: 'is exactly', regex: 'matches' };
+    const signName = { any: 'in or out', in: 'money in', out: 'money out' };
+    $('#rulesTable').innerHTML = state.rules.length ? `<thead><tr><th>#</th><th>When the description</th><th>Money</th><th>Category</th><th class="num">Matches</th><th></th></tr></thead><tbody>` +
+      state.rules.map((r, i) => `<tr>
+        <td>${i + 1}</td><td>${opName[r.op] || r.op} <code>${esc(r.value)}</code></td><td>${signName[r.sign] || 'in or out'}</td>
+        <td>${esc(r.category)}</td><td class="num">${counts.get(r.id) || 0}</td>
+        <td class="nowrap"><button class="btn small" data-up="${i}" ${i === 0 ? 'disabled' : ''} title="Move up" type="button">↑</button>
+          <button class="btn small" data-edit="${i}" type="button">Edit</button>
+          <button class="btn small danger" data-del="${i}" type="button">Delete</button></td></tr>`).join('') + '</tbody>'
+      : '<tbody><tr><td class="muted">No rules of your own yet. Add one here, or press Rule next to a transaction.</td></tr></tbody>';
+    $('#rulesTable').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { state.rules.splice(+b.dataset.del, 1); rebuild(); });
+    $('#rulesTable').querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; const r = state.rules.splice(i, 1)[0]; state.rules.splice(i - 1, 0, r); rebuild(); });
+    $('#rulesTable').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openRuleDialog(state.rules[+b.dataset.edit], +b.dataset.edit));
+    const built = rules.filter(r => r.builtIn);
+    $('#builtInCount').textContent = built.length;
+    $('#builtInList').innerHTML = built.map(r => `<label class="chk"><input type="checkbox" data-bi="${r.id}" ${r.disabled ? '' : 'checked'}> <code>${esc(r.value)}</code> → ${esc(r.category)} <span class="muted tiny">${counts.get(r.id) || ''}</span></label>`).join('');
+    $('#builtInList').querySelectorAll('[data-bi]').forEach(c => c.onchange = () => {
+      const id = c.dataset.bi; state.disabledBuiltIns = state.disabledBuiltIns.filter(x => x !== id); if (!c.checked) state.disabledBuiltIns.push(id); rebuild();
+    });
+    $('#newCatGroup').innerHTML = Object.keys(B.GROUP_LABELS).filter(g => !g.startsWith('uncat')).map(g => `<option value="${g}">${esc(B.GROUP_LABELS[g])}</option>`).join('');
+    $('#catList').innerHTML = state.customCats.length ? state.customCats.map((c, i) => `<span class="chip">${esc(c.name)} <small>${esc(B.GROUP_LABELS[c.group])}</small> <button data-delcat="${i}" aria-label="Delete ${esc(c.name)}" type="button">×</button></span>`).join('') : '<span class="muted small">No custom categories.</span>';
+    $('#catList').querySelectorAll('[data-delcat]').forEach(b => b.onclick = () => {
+      const c = state.customCats[+b.dataset.delcat];
+      state.customCats.splice(+b.dataset.delcat, 1);
+      state.rules = state.rules.filter(r => r.category !== c.name);
+      for (const k in state.overrides) if (state.overrides[k] === c.name) delete state.overrides[k];
+      rebuild();
+    });
+  }
+  let editingRule = null;
+  function openRuleDialog(rule, index) {
+    editingRule = index == null ? null : index;
+    $('#ruleDialogTitle').textContent = index == null ? 'New rule' : 'Edit rule';
+    $('#rOp').value = rule && rule.op || 'contains';
+    $('#rValue').value = rule && rule.value || '';
+    $('#rSign').value = rule && rule.sign || 'any';
+    $('#rCat').innerHTML = catOptions(rule && rule.category || 'Office supplies');
+    previewRule();
+    $('#ruleDialog').showModal();
+    $('#rValue').focus();
+  }
+  function previewRule() {
+    const r = { op: $('#rOp').value, value: $('#rValue').value, sign: $('#rSign').value };
+    if (!r.value) { $('#rPreview').textContent = ''; return; }
+    const m = txns.filter(t => B.ruleMatches(r, t));
+    $('#rPreview').textContent = `Matches ${m.length} transaction${m.length === 1 ? '' : 's'}` + (m.length ? ', e.g. ' + m.slice(0, 3).map(t => t.desc).join('; ') : '.');
+  }
+
+  /* ---------------- P&L ---------------- */
+  function renderPeriod() {
+    const months = [...new Set(txns.map(t => C.monthKey(t.date)))].sort();
+    const opt = (sel) => months.map(m => `<option value="${m}" ${m === sel ? 'selected' : ''}>${C.monthLabel(m, true)}</option>`).join('');
+    $('#pFrom').innerHTML = opt(report ? report.from : '');
+    $('#pTo').innerHTML = opt(report ? report.to : '');
+    const accts = [...new Set(txns.map(t => t.account))];
+    const sel = selectedAccounts();
+    $('#acctBoxes').innerHTML = accts.length > 1 ? accts.map(a => `<label class="chk"><input type="checkbox" data-acc="${esc(a)}" ${sel.has(a) ? 'checked' : ''}> ${esc(a)}</label>`).join('') : '';
+    $('#acctBoxes').querySelectorAll('[data-acc]').forEach(c => c.onchange = () => {
+      const on = $$('#acctBoxes [data-acc]').filter(x => x.checked).map(x => x.dataset.acc);
+      state.settings.accounts = on.length ? on : null; computeReport(); renderReports(); save();
+    });
+    if (accts.length > 1) $('#acctBoxes').insertAdjacentHTML('afterbegin', '<span class="muted small">Accounts:</span>');
+  }
+  function kpi(label, value, sub, cls) { return `<div class="kpi ${cls || ''}"><div class="kpi-l">${label}</div><div class="kpi-v">${value}</div>${sub ? `<div class="kpi-s">${sub}</div>` : ''}</div>`; }
+  function renderPL() {
+    if (!report) { $('#kpis').innerHTML = emptyMsg(); $('#plTable').innerHTML = ''; $('#chMonthly').innerHTML = ''; $('#chExpenses').innerHTML = ''; return; }
+    const T = report.totals;
+    $('#kpis').innerHTML = kpi('Income', money(T.income, { decimals: 0 })) +
+      kpi('Gross profit', money(T.gross, { decimals: 0 }), C.fmtPct(report.margins.gross) + ' margin') +
+      kpi('Operating expenses', money(T.expense, { decimals: 0 })) +
+      kpi('Net income', money(T.net, { decimals: 0 }), C.fmtPct(report.margins.net) + ' margin', T.net >= 0 ? 'good' : 'bad') +
+      (report.uncategorizedCount ? kpi('To sort', report.uncategorizedCount, '<a href="#" id="goUncat">uncategorized</a>', 'warn') : '');
+    const g = $('#goUncat'); if (g) g.onclick = e => { e.preventDefault(); $('#fUncat').checked = true; showTab('txns'); };
+    const labels = report.months.map(m => C.monthLabel(m, report.months.length > 12 || report.from.slice(0, 4) !== report.to.slice(0, 4)));
+    C.barChart($('#chMonthly'), {
+      labels, aria: 'Monthly income, expenses and net income',
+      bars: [{ name: 'Income', values: report.lines.totalIncome, cls: 'c-in' }, { name: 'Costs and expenses', values: report.months.map((_, i) => report.lines.totalCogs[i] + report.lines.totalExpense[i] - Math.min(0, report.lines.otherNet[i])), cls: 'c-out' }],
+      line: { name: 'Net income', values: report.lines.netIncome, cls: 'c-net' },
+      tipTitle: i => C.monthLabel(report.months[i], true)
+    });
+    const S = report.sections;
+    const exp = S.cogs.concat(S.expense, S.otherOut, S.uncatOut).map(r => ({ label: r.name, value: -r.total, cls: r.group === 'cogs' ? 'c-cogs' : r.group.startsWith('uncat') ? 'c-unc' : 'c-out' }))
+      .filter(x => Math.abs(x.value) >= 0.5).sort((a, b) => b.value - a.value);
+    C.hbarChart($('#chExpenses'), exp.slice(0, 12));
+    // table
+    const M = report.months;
+    const head = `<thead><tr><th class="sticky">Line</th>${M.map(m => `<th class="num">${C.monthLabel(m, true)}</th>`).join('')}<th class="num">Total</th><th class="num">% of income</th></tr></thead>`;
+    const inc = T.income || 0;
+    const pct = v => inc ? C.fmtPct(v / inc) : '–';
+    let body = '';
+    const sec = (title) => { body += `<tr class="sec"><td class="sticky" colspan="${M.length + 3}">${title}</td></tr>`; };
+    const row = (r, flip) => {
+      const vals = flip ? r.values.map(v => -v) : r.values; const tot = flip ? -r.total : r.total;
+      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${M[i]}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td></tr>`;
+    };
+    const total = (label, vals, cls) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || 'tot'}"><td class="sticky">${label}</td>${vals.map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td><td class="num">${pct(t)}</td></tr>`; };
+    const L = report.lines;
+    sec('Income'); S.income.concat(S.uncatIn).forEach(r => row(r)); total('Total income', L.totalIncome);
+    if (S.cogs.length) { sec('Cost of sales'); S.cogs.forEach(r => row(r, true)); total('Total cost of sales', L.totalCogs); total('Gross profit', L.grossProfit, 'key'); }
+    sec('Operating expenses'); S.expense.concat(S.uncatOut).forEach(r => row(r, true)); total('Total operating expenses', L.totalExpense);
+    total('Operating income', L.operatingIncome, 'key');
+    if (S.otherIn.length || S.otherOut.length) { sec('Other income and expenses'); S.otherIn.concat(S.otherOut).forEach(r => row(r)); total('Net other income', L.otherNet); }
+    total('Net income', L.netIncome, 'grand');
+    $('#plTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+    $('#plTable').querySelectorAll('.cell').forEach(td => td.onclick = () => drill(td.dataset.c, td.dataset.m));
+  }
+  function drill(cat, month) {
+    $('#fSearch').value = ''; $('#fUncat').checked = false;
+    renderTxFilters();
+    $('#fCat').value = cat; $('#fMonth').value = month || ''; $('#fAcct').value = '';
+    txLimit = 200; showTab('txns');
+  }
+  function emptyMsg() { return '<p class="empty">Import a file or press <strong>Try sample data</strong> to see a report.</p>'; }
+
+  /* ---------------- Cash ---------------- */
+  function renderCash() {
+    $('#opening').value = state.settings.opening;
+    if (!report) { $('#cashKpis').innerHTML = emptyMsg(); $('#cashTable').innerHTML = ''; $('#chCash').innerHTML = ''; $('#checks').innerHTML = ''; return; }
+    const T = report.totals, L = report.lines, S = report.sections, M = report.months;
+    $('#cashKpis').innerHTML = kpi('Opening balance', money(report.opening, { decimals: 0 })) + kpi('Net change in cash', money(T.netCash, { decimals: 0 }), '', T.netCash >= 0 ? 'good' : 'bad') +
+      kpi('Ending balance', money(report.ending, { decimals: 0 })) + kpi('Lowest month-end', money(Math.min(...L.ending), { decimals: 0 }), C.monthLabel(M[L.ending.indexOf(Math.min(...L.ending))], true));
+    C.barChart($('#chCash'), {
+      labels: M.map(m => C.monthLabel(m)), aria: 'Monthly change in cash and ending balance',
+      bars: [{ name: 'Net change in cash', values: L.netCash, cls: 'c-net' }],
+      line: { name: 'Ending balance', values: L.ending, cls: 'c-bal' },
+      tipTitle: i => C.monthLabel(M[i], true)
+    });
+    const head = `<thead><tr><th class="sticky">Line</th>${M.map(m => `<th class="num">${C.monthLabel(m, true)}</th>`).join('')}<th class="num">Total</th></tr></thead>`;
+    let body = '';
+    const line = (label, vals, cls, name) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || ''}"><td class="sticky ${cls ? '' : 'ind'}">${esc(label)}</td>${vals.map((v, i) => `<td class="num ${name ? 'cell' : ''}" ${name ? `data-c="${esc(name)}" data-m="${M[i]}"` : ''}>${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td></tr>`; };
+    const sec = t => { body += `<tr class="sec"><td class="sticky" colspan="${M.length + 2}">${t}</td></tr>`; };
+    sec('Operating');
+    line('Cash in from income', L.totalIncome.map((v, i) => v + Math.max(0, L.otherNet[i])));
+    line('Cash out for costs and expenses', M.map((_, i) => -(L.totalCogs[i] + L.totalExpense[i]) + Math.min(0, L.otherNet[i])));
+    line('Net operating cash (= net income)', L.netIncome, 'tot');
+    if (S.investing.length) { sec('Investing'); S.investing.forEach(r => line(r.name, r.values, '', r.name)); line('Net investing', L.investingNet, 'tot'); }
+    if (S.financing.length) { sec('Financing'); S.financing.forEach(r => line(r.name, r.values, '', r.name)); line('Net financing', L.financingNet, 'tot'); }
+    if (S.transfers.some(r => Math.abs(r.total) > 0.005 || r.values.some(v => Math.abs(v) > 0.005))) { sec('Transfers'); S.transfers.forEach(r => line(r.name + ' (unpaired)', r.values, '', r.name)); }
+    line('Net change in cash', L.netCash, 'key');
+    body += `<tr class="grand"><td class="sticky">Ending balance</td>${L.ending.map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(report.ending, { decimals: 0, parens: true })}</td></tr>`;
+    $('#cashTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+    $('#cashTable').querySelectorAll('.cell').forEach(td => td.onclick = () => drill(td.dataset.c, td.dataset.m));
+    const checks = report.checks.slice();
+    if (!state.settings.opening) checks.unshift({ level: 'info', msg: 'Enter the opening balance above so the ending balance can be checked against your bank statement.' });
+    checks.push({ level: 'info', msg: 'Ending balance should match your statement for the last month. If it doesn\'t, a file may be missing a date range or a transaction.' });
+    $('#checks').innerHTML = checks.map((c, i) => `<li class="${c.level}">${esc(c.msg)}${c.ids ? ` <a href="#" data-chk="${i}">Show</a>` : ''}</li>`).join('');
+    $('#checks').querySelectorAll('[data-chk]').forEach(a => a.onclick = e => {
+      e.preventDefault();
+      const ids = new Set(checks[+a.dataset.chk].ids);
+      const first = txns.find(t => ids.has(t.id));
+      if (first && /^Uncategorized/.test(first.category)) { $('#fUncat').checked = true; drill('', ''); $('#fUncat').checked = true; renderTxns(); }
+      else { selected.clear(); ids.forEach(id => selected.add(id)); drill(first ? first.category : '', ''); }
+    });
+  }
+
+  /* ---------------- Summary (printable) ---------------- */
+  function renderSummary() {
+    $('#bizName').value = state.settings.bizName || '';
+    if (!report) { $('#summary').innerHTML = emptyMsg(); return; }
+    const T = report.totals, S = report.sections, L = report.lines, M = report.months;
+    const name = state.settings.bizName || 'Your business';
+    const period = C.monthLabel(report.from, true) + (report.from !== report.to ? ' to ' + C.monthLabel(report.to, true) : '');
+    // quarters
+    const qs = []; const qIdx = {};
+    M.forEach((m, i) => { const [y, mo] = m.split('-').map(Number); const q = `Q${Math.ceil(mo / 3)} ${y}`; if (!(q in qIdx)) { qIdx[q] = qs.length; qs.push({ label: q, idx: [] }); } qs[qIdx[q]].idx.push(i); });
+    const useQ = qs.length > 1 && qs.length <= 8;
+    const cols = useQ ? qs : [];
+    const agg = vals => cols.map(q => q.idx.reduce((s, i) => s + vals[i], 0));
+    const inc = T.income || 0;
+    const pct = v => inc ? C.fmtPct(v / inc) : '';
+    const row = (label, vals, tot, cls) => `<tr class="${cls || ''}"><td>${esc(label)}</td>${agg(vals).map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td></tr>`;
+    let pl = `<table class="sum-table"><thead><tr><th></th>${cols.map(q => `<th class="num">${q.label}</th>`).join('')}<th class="num">Total</th><th class="num">%</th></tr></thead><tbody>`;
+    const secRows = (list, flip) => list.forEach(r => { pl += row('  ' + r.name, flip ? r.values.map(v => -v) : r.values, flip ? -r.total : r.total, 'ind'); });
+    pl += `<tr class="sec"><td colspan="${cols.length + 3}">Income</td></tr>`; secRows(S.income.concat(S.uncatIn)); pl += row('Total income', L.totalIncome, T.income, 'tot');
+    if (S.cogs.length) { pl += `<tr class="sec"><td colspan="${cols.length + 3}">Cost of sales</td></tr>`; secRows(S.cogs, true); pl += row('Gross profit', L.grossProfit, T.gross, 'tot'); }
+    pl += `<tr class="sec"><td colspan="${cols.length + 3}">Operating expenses</td></tr>`; secRows(S.expense.concat(S.uncatOut), true); pl += row('Total operating expenses', L.totalExpense, T.expense, 'tot');
+    if (S.otherIn.length || S.otherOut.length) { pl += row('Other income and expenses, net', L.otherNet, T.other, 'ind'); }
+    pl += row('Net income', L.netIncome, T.net, 'grand') + '</tbody></table>';
+    const best = M.reduce((b, m, i) => L.netIncome[i] > L.netIncome[b] ? i : b, 0);
+    const worst = M.reduce((b, m, i) => L.netIncome[i] < L.netIncome[b] ? i : b, 0);
+    const topExp = S.expense.concat(S.cogs).sort((a, b) => a.total - b.total).slice(0, 3);
+    const notes = [];
+    notes.push(`Net income was ${money(T.net, { decimals: 0 })} on ${money(T.income, { decimals: 0 })} of income, a ${C.fmtPct(report.margins.net)} net margin.`);
+    if (M.length > 1) notes.push(`Best month: ${C.monthLabel(M[best], true)} (${money(L.netIncome[best], { decimals: 0 })}). Weakest: ${C.monthLabel(M[worst], true)} (${money(L.netIncome[worst], { decimals: 0 })}).`);
+    if (topExp.length) notes.push('Largest costs: ' + topExp.map(r => `${r.name} ${money(-r.total, { decimals: 0 })}`).join(', ') + '.');
+    notes.push(`Cash went from ${money(report.opening, { decimals: 0 })} to ${money(report.ending, { decimals: 0 })} (${T.netCash >= 0 ? 'up' : 'down'} ${money(Math.abs(T.netCash), { decimals: 0 })}), after ${money(-T.financing, { decimals: 0 })} of net owner, loan and tax payments${T.investing ? ` and ${money(-T.investing, { decimals: 0 })} of equipment` : ''}.`);
+    if (report.uncategorizedCount) notes.push(`${report.uncategorizedCount} transactions are still uncategorized.`);
+    $('#summary').innerHTML = `
+      <div class="sum-head"><div><h2>${esc(name)}</h2><p>Profit and loss and cash summary · ${esc(period)}</p></div><p class="muted small">Cash basis · ${report.count} transactions from ${[...selectedAccounts()].map(esc).join(', ')}</p></div>
+      <div class="kpis">${kpi('Income', money(T.income, { decimals: 0 }))}${kpi('Gross margin', C.fmtPct(report.margins.gross))}${kpi('Net income', money(T.net, { decimals: 0 }), C.fmtPct(report.margins.net) + ' margin')}${kpi('Ending cash', money(report.ending, { decimals: 0 }))}</div>
+      <div class="card sum-chart"><div id="sumChart"></div></div>
+      <h3>Profit and loss</h3>${pl}
+      <h3>Notes</h3><ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+      <p class="muted tiny">Prepared with Bookkeeping Report from the owner's bank and card exports, on a cash basis. Not reviewed by an accountant and not tax advice.</p>`;
+    C.barChart($('#sumChart'), {
+      labels: M.map(m => C.monthLabel(m)), height: 200, aria: 'Monthly income and net income',
+      bars: [{ name: 'Income', values: L.totalIncome, cls: 'c-in' }],
+      line: { name: 'Net income', values: L.netIncome, cls: 'c-net' }, tipTitle: i => C.monthLabel(M[i], true)
+    });
+  }
+
+  /* ---------------- Shell ---------------- */
+  function renderAll() {
+    renderFiles(); renderTxFilters(); renderTxns(); renderRules(); renderReports();
+    $('#btnClear').disabled = !state.files.length;
+  }
+  function renderReports() { renderPeriod(); renderPL(); renderCash(); renderSummary(); }
+  let current = 'import';
+  function showTab(name) {
+    current = name;
+    $$('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+    $$('.panel').forEach(p => p.hidden = p.id !== 'tab-' + name);
+    if (name === 'txns') renderTxns();
+    if (['pl', 'cash', 'summary'].includes(name)) renderReports(); // charts need visible width
+    history.replaceState(null, '', '#' + name);
+    window.scrollTo({ top: 0 });
+  }
+  let toastTimer;
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 4200); }
+
+  function wire() {
+    $$('.tabs [role=tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+    $('#btnSample').onclick = () => { if (state.files.length && !confirm('Replace your files with the sample data?')) return; loadSample(); };
+    $('#btnClear').onclick = () => { if (!confirm('Remove all files, rules and settings from this browser?')) return; state = freshState(); try { localStorage.removeItem(KEY); } catch (e) { } rebuild(); showTab('import'); };
+    const drop = $('#drop');
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+    document.addEventListener('dragover', e => e.preventDefault());
+    document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files.length && current !== 'import') addFiles(e.dataTransfer.files); });
+    drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#fileInput').click(); } });
+    $('#fileInput').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+    ['#fSearch', '#fCat', '#fAcct', '#fMonth', '#fUncat'].forEach(s => $(s).addEventListener('input', () => { txLimit = 200; renderTxns(); }));
+    $('#btnMore').onclick = () => { txLimit += 500; renderTxns(); };
+    $('#bulkApply').onclick = () => { for (const id of selected) state.overrides[id] = $('#bulkCat').value; const n = selected.size; selected.clear(); rebuild(); toast(`Set ${n} transactions to ${$('#bulkCat').value}.`); };
+    $('#bulkClear').onclick = () => { for (const id of selected) delete state.overrides[id]; selected.clear(); rebuild(); };
+    $('#btnExportTx').onclick = () => {
+      const list = filteredTxns();
+      C.download('transactions-categorized.csv', C.toCSV([['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group', 'Source file']].concat(list.map(t => [t.date, t.desc, t.memo, t.account, t.amount.toFixed(2), t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '', t.source]))), 'text/csv');
+    };
+    $('#btnExportPL').onclick = () => { if (report) C.download(`profit-and-loss-${report.from}-to-${report.to}.csv`, C.toCSV(B.reportToRows(report)), 'text/csv'); };
+    $('#pFrom').onchange = () => { state.settings.from = $('#pFrom').value; if (state.settings.to && state.settings.to < state.settings.from) state.settings.to = state.settings.from; computeReport(); renderReports(); save(); };
+    $('#pTo').onchange = () => { state.settings.to = $('#pTo').value; if (state.settings.from && state.settings.from > state.settings.to) state.settings.from = state.settings.to; computeReport(); renderReports(); save(); };
+    $('#opening').onchange = () => { state.settings.opening = $('#opening').value; computeReport(); renderReports(); save(); };
+    $('#bizName').oninput = () => { state.settings.bizName = $('#bizName').value; save(); const h = $('#summary h2'); if (h) h.textContent = state.settings.bizName || 'Your business'; };
+    $('#btnPrint').onclick = () => { showTab('summary'); setTimeout(() => window.print(), 50); };
+    $('#btnAddRule').onclick = () => openRuleDialog(null);
+    ['#rOp', '#rValue', '#rSign'].forEach(s => $(s).addEventListener('input', previewRule));
+    $('#ruleForm').addEventListener('submit', e => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      const r = { id: editingRule != null ? state.rules[editingRule].id : 'u' + C.uid(), op: $('#rOp').value, value: $('#rValue').value.trim(), sign: $('#rSign').value, category: $('#rCat').value };
+      if (!r.value) { e.preventDefault(); return; }
+      if (r.op === 'regex') { try { new RegExp(r.value); } catch (x) { e.preventDefault(); toast('That pattern is not a valid regular expression.'); return; } }
+      if (editingRule != null) state.rules[editingRule] = r; else state.rules.unshift(r);
+      // a new rule should beat older hand-picks only where the user hasn't set them on purpose: keep overrides
+      rebuild();
+      const n = txns.filter(t => t.rule === r.id).length;
+      toast(`Rule saved. It sorted ${n} transaction${n === 1 ? '' : 's'}.`);
+    });
+    $('#btnExportRules').onclick = () => C.download('bookkeeping-rules.json', JSON.stringify({ rules: state.rules, customCats: state.customCats, disabledBuiltIns: state.disabledBuiltIns }, null, 2), 'application/json');
+    $('#rulesFile').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      try {
+        const j = JSON.parse(await C.readFileText(f));
+        const ok = r => r && typeof r.value === 'string' && typeof r.category === 'string';
+        if (Array.isArray(j.customCats)) for (const c of j.customCats) if (c && c.name && B.GROUP_LABELS[c.group] && !categories().some(x => x.name === c.name)) state.customCats.push({ name: String(c.name).slice(0, 60), group: c.group });
+        const rules = (j.rules || []).filter(ok).map(r => ({ id: 'u' + C.uid(), op: ['contains', 'starts', 'equals', 'regex'].includes(r.op) ? r.op : 'contains', value: r.value.slice(0, 200), sign: ['in', 'out'].includes(r.sign) ? r.sign : 'any', category: r.category }));
+        state.rules = rules.concat(state.rules);
+        if (Array.isArray(j.disabledBuiltIns)) state.disabledBuiltIns = j.disabledBuiltIns.filter(x => typeof x === 'string');
+        rebuild(); toast(`Loaded ${rules.length} rules.`);
+      } catch (x) { toast("That file isn't a rules file from this tool."); }
+    };
+    $('#btnAddCat').onclick = () => {
+      const name = $('#newCatName').value.trim();
+      if (!name) return;
+      if (categories().some(c => c.name.toLowerCase() === name.toLowerCase())) { toast('That category already exists.'); return; }
+      state.customCats.push({ name: name.slice(0, 60), group: $('#newCatGroup').value }); $('#newCatName').value = ''; rebuild();
+    };
+    let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (['pl', 'cash', 'summary'].includes(current)) renderReports(); }, 200); });
+  }
+
+  restore();
+  wire();
+  rebuild();
+  const start = (location.hash || '').slice(1);
+  if (start === 'sample' && !state.files.length) loadSample();
+  else showTab(['import', 'txns', 'rules', 'pl', 'cash', 'summary'].includes(start) ? start : (txns.length ? 'pl' : 'import'));
+})();

@@ -1,0 +1,86 @@
+---
+layout: default
+title: Bookkeeping Report – Bank or QuickBooks CSV to Monthly P&L
+description: "A browser tool for small business owners: drop in bank, credit card or QuickBooks CSV exports, sort transactions with editable rules, and get a monthly profit and loss, a cash flow view, charts and a printable summary. Files never leave the computer."
+stack:
+  - JavaScript
+  - HTML/CSS
+  - SVG charts
+  - Node test runner
+  - Claude Code
+---
+
+<a href="/projects/" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
+
+<h1>Bookkeeping Report – Bank or QuickBooks CSV to Monthly P&amp;L</h1>
+
+<blockquote>
+  <p>Most small business owners already have their numbers: they're sitting in a bank download and a credit card download. What they don't have is the hour it takes to sort those rows into categories and add them up by month. This tool does that in the browser. Drop in the files, fix the few transactions it can't place, and get a monthly profit and loss, a cash flow view and a one-page summary to print or send to an accountant.</p>
+</blockquote>
+
+<div>
+{% include tech-badges.html %}
+{% include project-callout.html label="Use it" text="<a href='/projects/bookkeeping-report/app/'>Open Bookkeeping Report</a> · or <a href='/projects/bookkeeping-report/app/#sample'>start with a sample year</a> · works on phone and PC, no sign-up" %}
+{% include project-callout.html label="Private" text="Everything runs in your browser tab. Files are read on your own computer and are never uploaded. If you allow it, your rules and files are saved in this browser only." %}
+</div>
+
+<details open>
+  <summary><strong>What it does</strong></summary>
+  <div>
+  <ul>
+    <li><strong>Reads the files owners already have.</strong> Bank and card CSVs with one amount column or separate debit and credit columns, credit cards that list charges as positive numbers, files with a title block above the header, US or day-first dates, and amounts like <code>(45.00)</code>, <code>12.00-</code> or <code>1.234,56</code>. It also reads QuickBooks report exports such as <em>Transaction Detail by Account</em> and <em>General Ledger</em>, where the QuickBooks accounts become the categories.</li>
+    <li><strong>Sorts transactions with rules you can see.</strong> More than 100 built-in rules cover common merchants and bank wording. You add your own (for example, "description contains <code>green coffee</code>, money going out → Cost of goods sold"), see how many transactions each rule catches, and save the rules to a file for next month. A category picked by hand always wins.</li>
+    <li><strong>Handles more than one account.</strong> Import checking and the credit card together. Card payments and transfers between the two are paired up and kept out of profit, and the same transaction exported twice is only counted once.</li>
+    <li><strong>Monthly profit and loss.</strong> Income, cost of sales, gross profit, operating expenses and net income, month by month, with margins and each line as a share of income. Click any amount to see the transactions behind it.</li>
+    <li><strong>Cash flow.</strong> Starting from an opening balance, it splits each month's change in cash into operating, investing (equipment) and financing (owner draws, loan payments, sales tax), so an owner can see why the bank balance moved even in a profitable month.</li>
+    <li><strong>Checks.</strong> It flags uncategorized transactions, transfers with no other side, and unusually large one-off items.</li>
+    <li><strong>Printable summary and exports.</strong> A one-page summary by quarter with written notes (best and weakest month, largest costs, why cash moved), plus CSV exports of the categorized transactions and the full P&amp;L.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>How it works</strong></summary>
+  <div>
+  <ol>
+    <li><strong>Reading the file.</strong> A small CSV parser handles quoted fields, commas inside names, semicolon or tab separators and byte-order marks. The tool looks through the first rows for the header (so a QuickBooks title block is skipped), matches column names against the wording banks actually use ("Posting Date", "Withdrawals", "Money out"), and if a file has no header at all, picks the columns by what's in them.</li>
+    <li><strong>Getting the sign right.</strong> "Money in" is positive everywhere inside the tool. Credit card exports often list charges as positive, so if most amounts are positive and the payment rows are negative, the file is flipped. Every guess can be changed per file.</li>
+    <li><strong>Sorting.</strong> In order: a category picked by hand, then your rules top to bottom, then the category or account column in the file, then the built-in rules. Built-in rules only match at the start of a word, so "aws" doesn't catch "Lawson".</li>
+    <li><strong>Reporting.</strong> Each category belongs to a group (income, cost of sales, operating expense, other, investing, financing or transfer). The report adds each group up by month on a cash basis; transfers are left out; the cash flow adds investing and financing back so the ending balance can be checked against the bank statement.</li>
+  </ol>
+  </div>
+</details>
+
+<details>
+  <summary><strong>How it was tested</strong></summary>
+  <div>
+  <ul>
+    <li><strong>A full made-up year.</strong> The sample is a fictional coffee roaster with a checking account (around 400 transactions) and a credit card (around 250), generated with a fixed seed. The test suite imports both and checks that the report's ending balance equals the bank file's own running-balance column to the cent, that every card payment pairs with its checking-side twin, and that the profit and loss identity holds.</li>
+    <li><strong>Two routes, one answer.</strong> The same year is also written as a QuickBooks <em>Transaction Detail by Account</em> export. Read through the QuickBooks path, it gives the same net income, financing and change in cash as the bank files.</li>
+    <li><strong>Edge cases.</strong> Unit tests cover quoted CSV fields, separators, the common date formats, including invalid dates like February 30, bracketed and trailing-minus amounts, decimal commas, debit/credit columns, card sign detection, headerless files, duplicate files, rule order and spreadsheet formula injection in exported CSVs. Run them with <code>node --test projects/bookkeeping-report/_tests/</code>.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>Tech</strong></summary>
+  <div>
+  <ul>
+    <li>Plain JavaScript, HTML and CSS with no libraries and no build step, so it loads fast and works offline once opened.</li>
+    <li>Charts are drawn as SVG by a small charting module written for this tool, with tooltips and light and dark themes.</li>
+    <li>The import and report logic sits in its own module with no page code in it, so the same code runs in the browser and in Node's built-in test runner.</li>
+    <li>Built with Claude Code. <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/bookkeeping-report">Source on GitHub</a>.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>Limits</strong></summary>
+  <div>
+  <ul>
+    <li>It reports on a cash basis from what's in the files. It doesn't track invoices that haven't been paid, inventory on hand or depreciation.</li>
+    <li>Not tax or accounting advice. The categories are a starting point for an owner's own records and for a conversation with an accountant.</li>
+    <li>PDF statements aren't read; nearly every bank offers a CSV download instead.</li>
+  </ul>
+  </div>
+</details>

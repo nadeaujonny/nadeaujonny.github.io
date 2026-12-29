@@ -633,6 +633,17 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
     </a>
   </div>
 
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #04152b 0%, #12407a 55%, #2f74c0 100%);" href="/projects/bookkeeping-report/" aria-label="Open Small Business Tools project: Bookkeeping Report, bank or QuickBooks CSV to monthly profit and loss">
+      <div class="project-card-content">
+        <h2>JavaScript · SVG · Node tests</h2>
+        <h3>Bookkeeping Report – Bank or QuickBooks CSV to P&amp;L</h3>
+        <p>Drop in bank, credit card or QuickBooks CSV exports and get a categorized monthly profit and loss, a cash flow view, charts and a printable summary, with editable rules and transfers between accounts paired up. Runs in the browser; files never leave the computer.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
 </div>
 
 <h2 class="projects-section-heading" id="games-media">Games &amp; Media</h2>
