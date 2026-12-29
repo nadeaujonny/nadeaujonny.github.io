@@ -214,10 +214,10 @@ const pickCol = (headers, names) => {
 };
 export function detectBankColumns(headers) {
   return {
-    date: pickCol(headers, ['transaction date', 'trans. date', 'trans date', 'date', 'posting date', 'posted date', 'post date', 'booking date', 'value date']),
-    desc: pickCol(headers, ['description', 'transaction description', 'original description', 'payee', 'name', 'details', 'narrative', 'memo']),
+    date: pickCol(headers, ['transaction date', 'trans. date', 'trans date', 'date', 'posting date', 'posted date', 'post date', 'booking date', 'value date', 'buchungstag', 'datum', 'fecha', 'date opération', 'date de l\'opération', 'data']),
+    desc: pickCol(headers, ['description', 'transaction description', 'original description', 'payee', 'name', 'details', 'narrative', 'memo', 'description 1', 'verwendungszweck', 'beschreibung', 'buchungstext', 'libellé', 'libelle', 'concepto', 'omschrijving', 'descrizione']),
     merchant: pickCol(headers, ['merchant', 'merchant name']),
-    amount: pickCol(headers, ['amount', 'amount (usd)', 'transaction amount', 'amt']),
+    amount: pickCol(headers, ['amount', 'amount (usd)', 'transaction amount', 'amt', 'cad$', 'usd$', 'betrag', 'montant', 'importe', 'bedrag', 'importo']),
     debit: pickCol(headers, ['debit', 'debit amount', 'withdrawal', 'withdrawals', 'money out', 'paid out', 'outflow']),
     credit: pickCol(headers, ['credit', 'credit amount', 'deposit', 'deposits', 'money in', 'paid in', 'inflow']),
     type: pickCol(headers, ['type', 'transaction type']),

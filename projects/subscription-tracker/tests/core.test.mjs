@@ -255,3 +255,16 @@ test('an intro price that ends is not called a price rise', () => {
   assert.ok(!hulu.flags.some(f => f.type === 'increase'));
   assert.ok(nf.flags.some(f => f.type === 'increase'));
 });
+
+test('Canadian (RBC-style) and German-style headers are recognised', () => {
+  const rbc = ['Account Type,Account Number,Transaction Date,Cheque Number,Description 1,Description 2,CAD$,USD$'];
+  for (let m = 1; m <= 6; m++) rbc.push(`Chequing,01234-5678,${m}/8/2026,,SPOTIFY P1234,,-10.99,`);
+  const f = C.readBankFile(rbc.join('\n'), 'rbc.csv');
+  assert.equal(f.cols.amount, 'CAD$'); assert.equal(f.txns.length, 6);
+  assert.ok(C.findRecurring(f.txns).series.some(s => s.name === 'Spotify'));
+  const de = ['Buchungstag;Verwendungszweck;Betrag'];
+  for (let m = 1; m <= 6; m++) de.push(`0${m}.03.2026;NETFLIX.COM;-13,99`);
+  const g = C.readBankFile(de.join('\n'), 'konto.csv');
+  assert.equal(g.dateOrder, 'dmy'); assert.equal(g.txns.length, 6);
+  assert.equal(g.txns[0].amount, 13.99);
+});
