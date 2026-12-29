@@ -5,6 +5,9 @@ const KEY = 'platecost.v1';
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
 const dlg = $('#dlg');
+// Escape closes a dialog without setting returnValue, so clear the last one before each open;
+// otherwise Escape could repeat the previous action (a delete, an import).
+{ const open = dlg.showModal; dlg.showModal = function () { this.returnValue = ''; return open.call(this); }; }
 
 // ---------- state ----------
 let state = load();
@@ -80,7 +83,9 @@ document.addEventListener('keydown', (e) => {
 function commit() { save(); render(); }
 
 const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const today = () => new Date().toISOString().slice(0, 10);
+// Dates are the user's local calendar day (toISOString would give the UTC day, which is tomorrow in the evening in the Americas).
+const isoLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => isoLocal();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function money(v, digits = 2) {
   if (v == null || !Number.isFinite(v)) return '–';
@@ -785,7 +790,7 @@ function renderActual() {
   <form class="panel" data-form="count" autocomplete="off">
     <div class="grid-form">
       <label class="field">Period from<input type="date" name="start" value="${esc(last?.end ? addDaysIso(last.end, 1) : '')}" required></label>
-      <label class="field">to<input type="date" name="end" value="${new Date().toISOString().slice(0, 10)}" required></label>
+      <label class="field">to<input type="date" name="end" value="${today()}" required></label>
       <label class="field">Opening inventory value<input type="number" name="opening" step="0.01" min="0" value="${last ? n2(last.closing) : ''}" required></label>
       <label class="field">Food purchases in the period<input type="number" name="purchases" step="0.01" min="0" required></label>
       <label class="field">Closing inventory value<input type="number" name="closing" step="0.01" min="0" required></label>
@@ -819,7 +824,7 @@ function countChart(counts) {
     </svg></div>`;
 }
 function wasteSection() {
-  const t = new Date().toISOString().slice(0, 10);
+  const t = today();
   const monthStart = t.slice(0, 8) + '01';
   const month = C.wasteSummary(state, monthStart, t);
   const all = C.wasteSummary(state);
@@ -846,7 +851,7 @@ function wasteSection() {
       <td class="num">${cost == null ? '<span class="err" title="Can\'t be costed: check the item and unit">⚠</span>' : money(cost)}</td><td><button class="btn sm" data-del-waste="${esc(w.id)}" aria-label="Delete waste entry">Delete</button></td></tr>`).join('')}</tbody></table></div>
     ${all.rows.length > (ui.wasteLimit || 30) ? '<p><button class="btn" data-act="more-waste">Show more</button></p>' : ''}` : ''}`;
 }
-function addDaysIso(s, n) { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function addDaysIso(s, n) { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return isoLocal(d); }
 
 // ---------- Settings & data ----------
 // ---------- Catering ----------

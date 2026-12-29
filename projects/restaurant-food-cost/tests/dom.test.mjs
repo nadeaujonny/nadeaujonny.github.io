@@ -374,6 +374,13 @@ test('menu sections can have their own targets', async () => {
   w.document.querySelector('#undo-btn').click(); await sleep();
 });
 
+test('a dialog opens with no answer left over from the last one', async () => {
+  dlg.returnValue = 'delete';
+  dlg.showModal();
+  assert.equal(dlg.returnValue, '');
+  dlg.close('cancel'); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

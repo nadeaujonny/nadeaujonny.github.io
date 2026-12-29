@@ -5,7 +5,7 @@ const L = (ref, qty, unit) => ({ type: 'ing', ref, qty, unit });
 const P = (ref, qty, unit) => ({ type: 'recipe', ref, qty, unit });
 
 export function sampleState() {
-  const d = (n) => { const t = new Date(); t.setDate(t.getDate() - n); return t.toISOString().slice(0, 10); };
+  const d = (n) => { const t = new Date(); t.setDate(t.getDate() - n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
   return {
     version: 1,
     settings: { currency: 'USD', targetPct: 30, priceStep: 0.25, period: 'month' },

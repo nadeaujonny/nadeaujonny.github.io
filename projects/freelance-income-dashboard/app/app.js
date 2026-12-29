@@ -5,6 +5,9 @@ const KEY = 'freelanceledger.v1';
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
 const dlg = $('#dlg');
+// Escape closes a dialog without setting returnValue, so clear the last one before each open;
+// otherwise Escape could repeat the previous action (a delete, an import).
+{ const open = dlg.showModal; dlg.showModal = function () { this.returnValue = ''; return open.call(this); }; }
 const TABS = ['dashboard', 'time', 'invoices', 'payments', 'expenses', 'clients', 'taxes', 'data'];
 const EXP_CATS = ['Software', 'Supplies', 'Equipment', 'Phone & internet', 'Advertising', 'Travel', 'Education', 'Fees', 'Rent or office', 'Other'];
 const COLORS = ['#2563eb', '#9333ea', '#c2410c', '#0891b2', '#15803d', '#db2777', '#ca8a04', '#4b5563'];

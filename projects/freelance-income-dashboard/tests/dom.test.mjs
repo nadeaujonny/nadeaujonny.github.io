@@ -423,6 +423,13 @@ test('a duplicated invoice drops the late fee and retainer mark', async () => {
   assert.notEqual(copy.id, inv.id); assert.ok(!copy.retainerMonth); assert.ok(!copy.items.some(i => i.lateFee));
 });
 
+test('a dialog opens with no answer left over from the last one', async () => {
+  dlg.returnValue = 'delete';
+  dlg.showModal();
+  assert.equal(dlg.returnValue, '');
+  dlg.close('cancel'); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
