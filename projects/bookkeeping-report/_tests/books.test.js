@@ -703,3 +703,11 @@ test('budgeting app category names map to the right lines; a bare Interest goes 
   B.categorize(t, B.defaultRules(), B.DEFAULT_CATEGORIES);
   assert.deepEqual(t.map(x => x.category), ['Interest income', 'Interest expense']);
 });
+
+test('built-in rules: new ones keep the old ids, and a narrower rule wins over a broader one', () => {
+  const r = B.defaultRules();
+  assert.equal(r.find(x => x.value === 'stripe transfer').id, 'd0');
+  const t = [{ id: 'a', desc: 'GUSTO TAX & FEES', amount: -400, hint: '' }, { id: 'b', desc: 'GUSTO PAYROLL NET PAY', amount: -4000, hint: '' }, { id: 'c', desc: 'DOCUSIGN INC', amount: -25, hint: '' }];
+  B.categorize(t, r, B.DEFAULT_CATEGORIES);
+  assert.deepEqual(t.map(x => x.category), ['Payroll taxes', 'Payroll & wages', 'Software & subscriptions']);
+});

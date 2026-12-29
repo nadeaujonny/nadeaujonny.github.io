@@ -84,10 +84,17 @@
     ['loan payment', 'Loan principal', 'out'], ['sba loan', 'Loan principal', 'out'],
     ['general withdrawal', 'Transfer', 'any'], ['user initiated withdrawal', 'Transfer', 'any'], ['bank deposit to pp account', 'Transfer', 'any'], ['general card withdrawal', 'Transfer', 'any'],
     ['online transfer', 'Transfer', 'any'], ['transfer to', 'Transfer', 'any'], ['transfer from', 'Transfer', 'any'], ['xfer', 'Transfer', 'any'],
-    ['payment thank you', 'Credit card payment', 'any'], ['autopay payment', 'Credit card payment', 'any'], ['card payment', 'Credit card payment', 'any'], ['epay', 'Credit card payment', 'out']
+    ['payment thank you', 'Credit card payment', 'any'], ['autopay payment', 'Credit card payment', 'any'], ['card payment', 'Credit card payment', 'any'], ['epay', 'Credit card payment', 'out'],
+    // added later: new rules only ever go at the end, since a rule's id is its place in this list (a switched-off
+    // built-in rule is remembered by id). A fourth item 'first' puts a narrower rule ahead of a broader one.
+    ['gusto tax', 'Payroll taxes', 'out', 'first'], ['linkedin ads', 'Advertising & marketing', 'out', 'first'], ['meta platforms', 'Advertising & marketing', 'out'],
+    ['linkedin', 'Software & subscriptions', 'out'], ['notion labs', 'Software & subscriptions', 'out'], ['digitalocean', 'Software & subscriptions', 'out'],
+    ['calendly', 'Software & subscriptions', 'out'], ['docusign', 'Software & subscriptions', 'out'], ['interest payment', 'Interest income', 'in'],
+    ['eidl', 'Loan principal', 'out']
   ];
   function defaultRules() {
-    return DEFAULT_RULE_LIST.map((r, i) => ({ id: 'd' + i, op: 'contains', value: r[0], category: r[1], sign: r[2] || 'any', builtIn: true }));
+    const all = DEFAULT_RULE_LIST.map((r, i) => ({ id: 'd' + i, op: 'contains', value: r[0], category: r[1], sign: r[2] || 'any', builtIn: true, first: r[3] === 'first' }));
+    return all.filter(r => r.first).concat(all.filter(r => !r.first)).map(r => { delete r.first; return r; });
   }
 
   /* ---------------- Format detection ---------------- */
