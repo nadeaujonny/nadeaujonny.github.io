@@ -196,12 +196,21 @@ export function invoiceFromTime(state, clientId, opts) {
     .sort((a, b) => a.date.localeCompare(b.date));
   const client = state.clients.find(c => c.id === clientId);
   let items;
-  if (opts.group === 'rate') {
+  if (opts.group === 'project') {
+    // One line per project and rate, oldest project first.
+    const by = new Map();
+    for (const e of entries) {
+      const pj = String(e.project || '').trim(), r = entryRate(e, state.clients), k = pj.toLowerCase() + '\u0000' + r;
+      if (!by.has(k)) by.set(k, { pj, rate: r, hours: 0, from: e.date, to: e.date });
+      const g = by.get(k); g.hours += num(e.hours); g.to = e.date;
+    }
+    items = [...by.values()].map(g => ({ desc: `${g.pj || 'Other work'}: ${g.from === g.to ? g.from : `${g.from} to ${g.to}`}`, qty: Math.round(g.hours * 100) / 100, rate: g.rate }));
+  } else if (opts.group === 'rate') {
     const byRate = new Map();
     for (const e of entries) { const r = entryRate(e, state.clients); byRate.set(r, (byRate.get(r) || 0) + num(e.hours)); }
     items = [...byRate].map(([rate, hours]) => ({ desc: `Hours ${entries[0]?.date || ''} to ${entries.at(-1)?.date || ''}`, qty: Math.round(hours * 100) / 100, rate }));
   } else {
-    items = entries.map(e => ({ desc: `${e.date}${e.note ? ' – ' + e.note : ''}`, qty: num(e.hours), rate: entryRate(e, state.clients) }));
+    items = entries.map(e => ({ desc: `${e.date}${e.project ? ' – ' + String(e.project).trim() : ''}${e.note ? ' – ' + e.note : ''}`, qty: num(e.hours), rate: entryRate(e, state.clients) }));
   }
   const terms = num(client?.terms) || num(state.settings.terms) || 14;
   const invoice = {
@@ -209,6 +218,13 @@ export function invoiceFromTime(state, clientId, opts) {
     issueDate: opts.today, dueDate: addDays(opts.today, terms), items, status: 'sent', note: '',
   };
   return { invoice, entryIds: entries.map(e => e.id) };
+}
+
+// Project names used so far for a client (or all clients), most recent first.
+export function projectNames(time, clientId = '') {
+  const seen = new Map();
+  for (const e of time) { const p = String(e.project || '').trim(); if (!p || (clientId && e.clientId !== clientId)) continue; if (!seen.has(p.toLowerCase()) || seen.get(p.toLowerCase()).date < e.date) seen.set(p.toLowerCase(), { name: p, date: e.date }); }
+  return [...seen.values()].sort((a, b) => b.date.localeCompare(a.date)).map(x => x.name);
 }
 
 // ---------- income & rates ----------
@@ -538,7 +554,7 @@ export function weekGrid(time, clients, start, clientFilter = '') {
 export function copyWeekEntries(time, fromStart, toStart, clientFilter = '') {
   const shift = daysBetween(fromStart, toStart);
   const fromEnd = addDays(fromStart, 6);
-  const key = (e, date) => [date, e.clientId || '', num(e.hours), String(e.note || '').trim().toLowerCase()].join('|');
+  const key = (e, date) => [date, e.clientId || '', num(e.hours), String(e.project || '').trim().toLowerCase(), String(e.note || '').trim().toLowerCase()].join('|');
   const have = new Set(time.map(e => key(e, e.date)));
   const out = [];
   for (const e of time) {
@@ -548,7 +564,7 @@ export function copyWeekEntries(time, fromStart, toStart, clientFilter = '') {
     const k = key(e, date);
     if (have.has(k)) continue;
     have.add(k);
-    out.push({ date, clientId: e.clientId, hours: num(e.hours), rate: e.rate ?? null, note: e.note || '', billable: e.billable !== false });
+    out.push({ date, clientId: e.clientId, hours: num(e.hours), rate: e.rate ?? null, ...(e.project ? { project: e.project } : {}), note: e.note || '', billable: e.billable !== false });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }

@@ -371,3 +371,17 @@ test('late fee is a share of the balance', () => {
   assert.equal(C.lateFee(-5, 2), 0);
   assert.equal(C.hasLateFee({ items: [{ desc: 'x', lateFee: true }] }), true);
 });
+
+test('projects: names in recent order and one invoice line per project', () => {
+  const st = { clients: [{ id: 'c1', name: 'Acme', rate: 80, terms: 14 }], invoices: [], payments: [], expenses: [], settings: {}, time: [
+    { id: 't1', date: '2026-03-02', clientId: 'c1', hours: 2, project: 'Website', note: 'Wireframes' },
+    { id: 't2', date: '2026-03-03', clientId: 'c1', hours: 1.5, project: 'Logo' },
+    { id: 't3', date: '2026-03-05', clientId: 'c1', hours: 1, project: 'website ', note: 'Review' },
+    { id: 't4', date: '2026-03-06', clientId: 'c1', hours: 0.5 },
+  ] };
+  assert.deepEqual(C.projectNames(st.time), ['website', 'Logo']);
+  const byProject = C.invoiceFromTime(st, 'c1', { id: 'i1', today: '2026-03-10', group: 'project' }).invoice.items;
+  assert.deepEqual(byProject.map(i => [i.desc, i.qty, i.rate]), [['Website: 2026-03-02 to 2026-03-05', 3, 80], ['Logo: 2026-03-03', 1.5, 80], ['Other work: 2026-03-06', 0.5, 80]]);
+  const perEntry = C.invoiceFromTime(st, 'c1', { id: 'i1', today: '2026-03-10' }).invoice.items;
+  assert.equal(perEntry[0].desc, '2026-03-02 – Website – Wireframes');
+});

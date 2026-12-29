@@ -247,10 +247,22 @@ test('a late fee can be added from the reminder, once', async () => {
   w.document.querySelector('#undo-btn').click(); await sleep();
 });
 
+test('time entries can carry a project', async () => {
+  await tab('time');
+  const f = view.querySelector('form[data-form="time"]');
+  f.querySelector('[name=hours]').value = '1'; f.querySelector('[name=project]').value = 'Spring newsletter'; f.querySelector('[name=note]').value = 'Layout';
+  await submit(f);
+  assert.match(view.querySelector('tbody').textContent, /Spring newsletter/);
+  assert.ok([...view.querySelectorAll('#proj-list option')].some(o => o.value === 'Spring newsletter'));
+  w.document.querySelector('#undo-btn').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
   st.clients[0].color = 'red" onmouseover="alert(1)';
+  st.time[0].project = '<img src=x onerror=alert(2)>';
+  st.time[0].note = '<img src=x onerror=alert(3)>';
   pickFile('evil.json', JSON.stringify(st));
   await tab('data');
   button(b => b.dataset.act === 'restore').click(); await sleep(80);
@@ -260,6 +272,11 @@ test('a hostile backup cannot inject markup', async () => {
   await tab('clients');
   assert.equal(view.querySelector('img'), null);
   assert.ok(!view.innerHTML.includes('onmouseover'));
+  for (const t of ['time', 'invoices', 'payments', 'expenses', 'taxes', 'data']) { await tab(t); assert.equal(view.querySelector('img'), null, t); }
+  await tab('time');
+  button(b => b.dataset.act === 'time-view' && b.dataset.v === 'week').click(); await sleep();
+  assert.equal(view.querySelector('img'), null, 'week view');
+  button(b => b.dataset.act === 'time-view' && b.dataset.v === 'list').click(); await sleep();
 });
 
 test.after(() => setTimeout(() => process.exit(0), 50));

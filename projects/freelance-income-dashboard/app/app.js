@@ -307,6 +307,8 @@ function renderTime() {
     <label class="field">Date<input type="date" name="date" value="${todayIso()}" required data-k="q-date"></label>
     <label class="field">Client<select name="clientId" data-k="q-client">${clientOptions(last?.clientId || state.clients[0]?.id || '')}</select></label>
     <label class="field">Hours<input type="text" name="hours" placeholder="1:30 or 1.5" required inputmode="decimal" data-k="q-hours"></label>
+    <label class="field">Project<input type="text" name="project" placeholder="optional" list="proj-list" data-k="q-proj"></label>
+    <datalist id="proj-list">${C.projectNames(state.time).slice(0, 30).map(p => `<option value="${esc(p)}"></option>`).join('')}</datalist>
     <label class="field">What you did<input type="text" name="note" placeholder="Session, task…" data-k="q-note"></label>
     <label class="field">Rate<input type="number" name="rate" step="0.01" min="0" placeholder="client's" data-k="q-rate"></label>
     <label class="check"><input type="checkbox" name="billable" checked> Billable</label>
@@ -321,7 +323,7 @@ function renderTime() {
       const plat = state.clients.find(c => c.id === e.clientId)?.noInvoices;
       const pre = state.clients.find(c => c.id === e.clientId)?.prepaid;
       const st = e.billable === false ? '<span class="chip draft">Not billable</span>' : i ? `<span class="chip paid">${esc(i.number)}</span>` : plat ? '<span class="chip draft">Paid by platform</span>' : pre ? '<span class="chip draft">Prepaid</span>' : '<span class="chip open">Not invoiced</span>';
-      return `<tr><td>${fmtDate(e.date)}</td><td>${esc(clientName(e.clientId))}</td><td>${esc(e.note || '')}</td><td class="num">${hrs(+e.hours)}</td><td class="num">${e.billable === false ? '' : money(C.entryRate(e, state.clients))}</td><td class="num">${e.billable === false ? '' : money(C.entryValue(e, state.clients))}</td><td>${st}</td>
+      return `<tr><td>${fmtDate(e.date)}</td><td>${esc(clientName(e.clientId))}</td><td>${e.project ? `<span class="chip">${esc(e.project)}</span> ` : ''}${esc(e.note || '')}</td><td class="num">${hrs(+e.hours)}</td><td class="num">${e.billable === false ? '' : money(C.entryRate(e, state.clients))}</td><td class="num">${e.billable === false ? '' : money(C.entryValue(e, state.clients))}</td><td>${st}</td>
         <td class="row" style="flex-wrap:nowrap"><button class="btn sm" data-edit-time="${esc(e.id)}">Edit</button></td></tr>`;
     }).join('') || '<tr><td colspan="8" class="empty">No time in this period.</td></tr>'}</tbody>
   </table></div>
@@ -386,6 +388,7 @@ function timeDialog(id) {
       <label class="field">Client<select name="clientId">${clientOptions(e.clientId)}</select></label>
       <label class="field">Hours<input type="text" name="hours" value="${n2(e.hours)}" required></label>
       <label class="field">Rate (blank = client's)<input type="number" step="0.01" min="0" name="rate" value="${n2(e.rate)}"></label>
+      <label class="field">Project<input type="text" name="project" value="${esc(e.project || '')}" list="proj-list-e"></label><datalist id="proj-list-e">${C.projectNames(state.time).slice(0, 30).map(p => `<option value="${esc(p)}"></option>`).join('')}</datalist>
       <label class="field" style="grid-column:1/-1">Note<input type="text" name="note" value="${esc(e.note || '')}"></label>
       <label class="check"><input type="checkbox" name="billable" ${e.billable === false ? '' : 'checked'}> Billable</label>
     </div>${e.invoiceId ? `<p class="muted small">This entry is on invoice ${esc(state.invoices.find(i => i.id === e.invoiceId)?.number || '')}. Changing it does not change the invoice.</p>` : ''}</div>
@@ -397,7 +400,7 @@ function timeDialog(id) {
     const h = C.parseDuration(f.get('hours'));
     if (!(h > 0)) { toast('Hours not understood, nothing changed'); return; }
     const rate = String(f.get('rate')).trim();
-    Object.assign(e, { date: f.get('date'), clientId: f.get('clientId'), hours: Math.round(h * 1000) / 1000, rate: rate === '' ? null : +rate, note: String(f.get('note')).trim(), billable: f.get('billable') === 'on' });
+    Object.assign(e, { date: f.get('date'), clientId: f.get('clientId'), hours: Math.round(h * 1000) / 1000, rate: rate === '' ? null : +rate, project: String(f.get('project') || '').trim(), note: String(f.get('note')).trim(), billable: f.get('billable') === 'on' }); if (!e.project) delete e.project;
     commit(); toast('Saved');
   };
   dlg.showModal();
@@ -957,7 +960,7 @@ function renderData() {
     <label class="field">Currency<select data-set="currency" data-k="s-cur">${cur.map(c => `<option ${c === s.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
     <label class="field">Default payment terms (days)<input type="number" min="0" step="1" data-set="terms" data-k="s-terms" value="${n2(s.terms)}"></label>
     <label class="field">Invoice number prefix<input type="text" data-set="invoicePrefix" data-k="s-prefix" value="${esc(s.invoicePrefix)}"></label>
-    <label class="field">Invoices from time list<select data-set="invoiceGroup" data-k="s-group"><option value="entry" ${s.invoiceGroup !== 'rate' ? 'selected' : ''}>one line per entry</option><option value="rate" ${s.invoiceGroup === 'rate' ? 'selected' : ''}>one line per rate</option></select></label>
+    <label class="field">Invoices from time list<select data-set="invoiceGroup" data-k="s-group"><option value="entry" ${!['rate', 'project'].includes(s.invoiceGroup) ? 'selected' : ''}>one line per entry</option><option value="rate" ${s.invoiceGroup === 'rate' ? 'selected' : ''}>one line per rate</option><option value="project" ${s.invoiceGroup === 'project' ? 'selected' : ''}>one line per project</option></select></label>
     <label class="field">Weekly hours goal<input type="number" min="0" step="1" data-set="weeklyGoal" data-k="s-goal" value="${n2(s.weeklyGoal)}"></label>
     <label class="field" style="grid-column:1/-1">Your name or business (on invoices)<input type="text" data-set="businessName" data-k="s-bn" value="${esc(s.businessName)}"></label>
     <label class="field" style="grid-column:1/-1">Contact and payment details (on invoices)<textarea rows="2" data-set="businessDetails" data-k="s-bd">${esc(s.businessDetails)}</textarea></label>
@@ -990,7 +993,7 @@ function download(name, text, type) {
 function exportCSV(kind) {
   const t = todayIso(), inv = new Map(state.invoices.map(i => [i.id, i]));
   let rows;
-  if (kind === 'time') rows = [['Date', 'Client', 'Hours', 'Rate', 'Value', 'Billable', 'Invoice', 'Note'], ...state.time.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, clientName(e.clientId), e.hours, C.entryRate(e, state.clients), C.entryValue(e, state.clients), e.billable === false ? 'No' : 'Yes', inv.get(e.invoiceId)?.number || '', e.note || ''])];
+  if (kind === 'time') rows = [['Date', 'Client', 'Project', 'Hours', 'Rate', 'Value', 'Billable', 'Invoice', 'Note'], ...state.time.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, clientName(e.clientId), e.project || '', e.hours, C.entryRate(e, state.clients), C.entryValue(e, state.clients), e.billable === false ? 'No' : 'Yes', inv.get(e.invoiceId)?.number || '', e.note || ''])];
   if (kind === 'pay') rows = [['Date', 'Client', 'Invoice', 'Amount', 'Fee', 'After fees', 'Method', 'Note'], ...state.payments.slice().sort((a, b) => a.date.localeCompare(b.date)).map(p => [p.date, clientName(p.clientId), inv.get(p.invoiceId)?.number || '', p.amount, p.fee || 0, ((+p.amount || 0) - (+p.fee || 0)).toFixed(2), p.method || '', p.note || ''])];
   if (kind === 'inv') rows = [['Number', 'Client', 'Issued', 'Due', 'Amount', 'Paid', 'Balance', 'Status'], ...state.invoices.map(i => { const s = C.invoiceStatus(i, state.payments, t); return [i.number, clientName(i.clientId), i.issueDate, i.dueDate, s.amount, s.paid, s.balance, s.status]; })];
   if (kind === 'exp') rows = [['Date', 'Category', 'Amount', 'Note'], ...state.expenses.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, e.category, e.amount, e.note || ''])];
@@ -1187,7 +1190,8 @@ view.addEventListener('submit', (e) => {
     const h = C.parseDuration(f.get('hours'));
     if (!(h > 0)) { toast('Hours not understood. Try 1.5 or 1:30.'); return; }
     const rate = String(f.get('rate') || '').trim();
-    state.time.push({ id: uid('t'), date: f.get('date'), clientId: f.get('clientId'), hours: Math.round(h * 1000) / 1000, rate: rate === '' ? null : +rate, note: String(f.get('note')).trim(), billable: f.get('billable') === 'on' });
+    const project = String(f.get('project') || '').trim();
+    state.time.push({ id: uid('t'), date: f.get('date'), clientId: f.get('clientId'), hours: Math.round(h * 1000) / 1000, rate: rate === '' ? null : +rate, ...(project ? { project } : {}), note: String(f.get('note')).trim(), billable: f.get('billable') === 'on' });
     commit(); toast(`Added ${hrs(h)} h`);
     later(() => view.querySelector('[data-k="q-hours"]')?.focus());
   } else if (kind === 'timer') {
