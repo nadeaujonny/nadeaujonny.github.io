@@ -318,6 +318,12 @@ test('a dish shows how its cost moved with price changes', async () => {
   assert.match(view.textContent, /Plate cost was \$[\d.]+ before/);
 });
 
+test('menu shows a summary by section', async () => {
+  await tab('menu');
+  assert.match(view.textContent, /By menu section/);
+  assert.match(view.textContent, /Share of margin/);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

@@ -585,6 +585,20 @@ export function quoteText(state, ev, money) {
   return lines.join('\n');
 }
 
+// Sales, cost and margin for each menu section, from units sold. Items without a section go under 'Other'.
+export function categorySummary(items) {
+  const by = new Map();
+  for (const i of items) {
+    if (!(i.sold > 0) || i.cost == null) continue;
+    const k = i.category || 'Other';
+    const g = by.get(k) || { category: k, plates: 0, sales: 0, cost: 0 };
+    g.plates += i.sold; g.sales += i.price * i.sold; g.cost += i.cost * i.sold;
+    by.set(k, g);
+  }
+  const total = [...by.values()].reduce((a, g) => a + g.sales - g.cost, 0);
+  return [...by.values()].map(g => ({ ...g, foodCostPct: g.sales > 0 ? g.cost / g.sales : null, margin: g.sales - g.cost, marginShare: total > 0 ? (g.sales - g.cost) / total : null })).sort((a, b) => b.margin - a.margin);
+}
+
 // ---------- plate cost over time ----------
 // Ingredient history entries hold the old price and the date it was replaced. So the price in effect on a day
 // is the first history entry dated after that day, or the current price when there is none.

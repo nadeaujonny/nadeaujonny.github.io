@@ -492,3 +492,12 @@ test('plate cost history follows each recorded price change', async () => {
   assert.ok(h[0].cost < h.at(-1).cost, 'beef went up');
   assert.ok(Math.abs(h.at(-1).cost - C.costRecipe(burger, st).perPortion) < 1e-9, 'last point is today');
 });
+
+test('category summary adds up to the whole menu', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const items = C.menuMetrics(st), me = C.menuEngineering(items), cs = C.categorySummary(items);
+  assert.ok(cs.length >= 3);
+  assert.ok(Math.abs(cs.reduce((a, g) => a + g.sales, 0) - me.revenue) < 1e-6);
+  assert.ok(Math.abs(cs.reduce((a, g) => a + g.marginShare, 0) - 1) < 1e-9);
+});

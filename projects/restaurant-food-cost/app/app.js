@@ -206,6 +206,8 @@ function renderMenu() {
       <td class="num">${i.foodCostPct > target() ? `<b>${money(i.suggestedPrice)}</b>` : `<span class="muted">${money(i.suggestedPrice)}</span>`}</td>
       <td class="num">${i.sold ? i.sold.toLocaleString() : '<span class="muted">–</span>'}</td></tr>`).join('')}</tbody>
   </table></div>
+  ${(() => { const cs = C.categorySummary(C.menuMetrics(state)); return cs.length > 1 && !ui.menuCat ? `<h3 style="margin-top:18px">By menu section</h3><div class="table-wrap"><table class="small"><thead><tr><th>Section</th><th class="num">Plates</th><th class="num">Food sales</th><th class="num">Food cost</th><th class="num">Margin</th><th class="num">Share of margin</th></tr></thead><tbody>
+    ${cs.map(g => `<tr><td>${esc(g.category)}</td><td class="num">${g.plates.toLocaleString()}</td><td class="num">${money(g.sales, 0)}</td><td class="num">${pctChip(g.foodCostPct)}</td><td class="num">${money(g.margin, 0)}</td><td class="num">${pct(g.marginShare, 0)}</td></tr>`).join('')}</tbody></table></div>` : ''; })()}
   <p class="muted small">Plate cost is the theoretical cost of the ingredients in one portion, after trim and waste (yield). Click a dish to edit its recipe.</p>`;
 }
 
