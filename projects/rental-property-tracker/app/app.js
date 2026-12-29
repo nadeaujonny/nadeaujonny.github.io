@@ -299,7 +299,7 @@
       { id: 'end', label: 'New end date (blank for month to month)', type: 'date', value: end },
       { id: 'pct', label: 'Rent increase (%)', type: 'number', value: '3' },
       { id: 'rent', label: 'Or the new rent (overrides the %)', type: 'number', value: '' }
-    ], `Current rent ${money(l.rent)}. The deposit carries over; no new deposit entry is made. Check local rent-increase limits and notice rules before you send the tenant anything.`, 'Renew').then(v => {
+    ], `Current rent ${money(l.rent)}.${(() => { const r = unitOf(l.unitId); const mk = r ? +r.u.rent : 0; return mk > +l.rent ? ` The market rent you set for this unit is ${money(mk)}, ${Math.round((mk / l.rent - 1) * 1000) / 10}% more.` : ''; })()} The deposit carries over; no new deposit entry is made. Check local rent-increase limits and notice rules before you send the tenant anything.`, 'Renew').then(v => {
       if (!v || !v.start) return;
       const rent = +v.rent > 0 ? C.round2(+v.rent) : Math.round(l.rent * (1 + (+v.pct || 0) / 100));
       if (v.end && v.end < v.start) { toast('The end date is before the start date.'); return; }
