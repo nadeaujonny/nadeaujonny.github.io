@@ -436,6 +436,19 @@ function orderTables(g, editable) {
     <tfoot><tr><td colspan="5">${esc(gr.supplier)} total</td><td class="num">${money(gr.total, 0)}</td></tr></tfoot></table></div>`).join('');
 }
 
+// Usable cost per unit over time, so a change of pack size doesn't look like a price change.
+function priceSpark(i) {
+  const pts = [];
+  for (const h of (i.history || []).slice().sort((a, b) => a.date.localeCompare(b.date))) { try { pts.push(C.ingredientUnitCost({ ...i, packPrice: h.packPrice, packQty: h.packQty ?? i.packQty, packUnit: h.packUnit ?? i.packUnit }).cost); } catch {} }
+  try { pts.push(C.ingredientUnitCost(i).cost); } catch {}
+  if (pts.length < 2 || !pts.every(v => v > 0)) return '';
+  const W = 260, H = 44, lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || hi || 1;
+  const xy = pts.map((v, k) => `${(k / (pts.length - 1) * (W - 8) + 4).toFixed(1)},${(H - 6 - (v - lo) / span * (H - 12)).toFixed(1)}`);
+  const ch = pts.at(-1) / pts[0] - 1;
+  return `<div class="row small" style="margin:4px 0 8px"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Usable cost per unit over ${pts.length} prices"><polyline points="${xy.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2"/>${xy.map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="2.5" fill="var(--accent)"/>`).join('')}</svg>
+    <span>${ch >= 0 ? '+' : ''}${(ch * 100).toFixed(1)}% since the first price on record</span></div>`;
+}
+
 function ingDialog(id, then) {
   const isNew = !id;
   const i = isNew ? { id: uid('i'), name: '', category: '', supplier: '', sku: '', packQty: 1, packUnit: state.settings.units === 'metric' ? 'kg' : 'lb', packPrice: 0, yieldPct: 100, history: [] } : state.ingredients.find(x => x.id === id);
@@ -470,7 +483,7 @@ function ingDialog(id, then) {
       <p class="muted small">The two weights are only needed when a recipe measures an ingredient differently from how you buy it. For example, flour bought by the pound and measured in cups is about 125 g per cup.</p>
       <div id="quotes-box"></div>
       ${users.length ? `<p class="small"><b>Used in:</b> ${users.map(u => esc(u.name)).join(', ')}</p>` : ''}
-      ${hist.length ? `<h3>Price history</h3><table><thead><tr><th>Until</th><th class="num">Pack price</th><th>Pack</th></tr></thead><tbody>
+      ${hist.length ? `<h3>Price history</h3>${priceSpark(i)}<table><thead><tr><th>Until</th><th class="num">Pack price</th><th>Pack</th></tr></thead><tbody>
         <tr><td>Now</td><td class="num">${money(+i.packPrice)}</td><td>${n2(i.packQty)} ${esc(C.UNITS[i.packUnit]?.label)}</td></tr>
         ${hist.map(h => `<tr><td>${esc(h.date)}</td><td class="num">${money(+h.packPrice)}</td><td>${n2(h.packQty ?? i.packQty)} ${esc(C.UNITS[h.packUnit || i.packUnit]?.label)}</td></tr>`).join('')}</tbody></table>` : ''}
     </div>

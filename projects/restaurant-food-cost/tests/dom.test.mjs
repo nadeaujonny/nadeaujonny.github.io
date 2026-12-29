@@ -127,6 +127,8 @@ test('supplier quotes: switch to a cheaper one, add one with Enter', async () =>
   assert.ok(cod.quotes.some(q => q.supplier === 'Coast Seafood'));
   await tab('ingredients');
   button(b => b.dataset.editIng === 'beef').click(); await sleep();
+  assert.ok(dlg.querySelector('svg[aria-label^="Usable cost per unit"]'), 'price history sparkline');
+  assert.match(dlg.textContent, /since the first price on record/);
   assert.ok(dlg.open);
   dlg.querySelector('#yt-ap').value = '10'; dlg.querySelector('#yt-ep').value = '7.2';
   dlg.querySelector('#yt-use').click();
