@@ -311,12 +311,29 @@ const COST_GUESS = {
   sku: ['sku', 'variant sku', 'item sku'],
   product: ['product', 'name', 'product name', 'title', 'item'],
   unitCost: ['unit_cost', 'unit cost', 'cost', 'cost per item', 'cogs', 'cost per unit'],
-  stock: ['stock', 'on hand', 'on_hand', 'inventory', 'quantity', 'available', 'in stock'],
+  stock: ['stock', 'on hand', 'on_hand', 'inventory', 'variant inventory qty', 'quantity', 'available', 'in stock'],
   leadDays: ['lead_time_days', 'lead time days', 'lead time', 'lead_time', 'lead days'],
   shipCost: ['ship_cost', 'shipping cost', 'ship cost', 'shipping cost per unit'],
 };
+// Shopify's product export: one row per variant, Title only on the first row of each product.
+export function isCostFile(headers) {
+  const l = headers.map(h => h.toLowerCase().trim());
+  if (l.includes('unit_cost') || l.includes('cost per item') || l.includes('unit cost')) return true;
+  if (l.includes('cost') && !l.some(h => h.includes('quantity') || h === 'qty' || h.includes('lineitem'))) return true;
+  return false;
+}
 export function parseCosts(records, headers) {
   const lower = headers.map(h => h.toLowerCase().trim());
+  if (lower.includes('handle') && lower.includes('variant sku')) {
+    const H = (n) => headers[lower.indexOf(n)];
+    let title = '', handle = '';
+    records = records.map(r => {
+      if (r[H('handle')] !== handle) { handle = r[H('handle')]; title = r[H('title')] || title; }
+      else if (r[H('title')]) title = r[H('title')];
+      const opts = ['option1 value', 'option2 value', 'option3 value'].filter(o => lower.includes(o)).map(o => r[H(o)]).filter(v => v && v !== 'Default Title');
+      return { ...r, [H('title')]: title + (opts.length ? ' – ' + opts.join(' / ') : '') };
+    }).filter(r => r[H('variant sku')] || r[H('cost per item')]);
+  }
   const col = {};
   for (const [role, names] of Object.entries(COST_GUESS)) {
     for (const nm of names) { const k = lower.indexOf(nm); if (k !== -1) { col[role] = headers[k]; break; } }

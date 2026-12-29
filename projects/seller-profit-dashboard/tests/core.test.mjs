@@ -165,3 +165,13 @@ test('price what-if scales item prices and keeps units', () => {
   near(s.itemsGross, 110); near(s.discount, 11); near(s.tax, 9.9); near(s.total, 110 - 11 + 5 + 9.9); assert.equal(s.lines[0].qty, 2);
   assert.equal(C.scalePrices([o], 0)[0], o);
 });
+
+test('Shopify product export works as a costs file, variants named and stock read', () => {
+  const csv = 'Handle,Title,Option1 Name,Option1 Value,Variant SKU,Variant Inventory Qty,Cost per item\nmug,Speckled mug,Color,Blue,MUG-B,12,11.50\nmug,,Color,White,MUG-W,0,11.25\nplate,Dessert plate,Title,Default Title,PLT,40,8.40\n';
+  const { headers, records } = C.toObjects(C.parseCSV(csv));
+  assert.ok(C.isCostFile(headers));
+  const costs = C.parseCosts(records, headers);
+  assert.equal(costs.length, 3);
+  assert.deepEqual(costs.map(c => [c.sku, c.product, c.unitCost, c.stock]), [['MUG-B', 'Speckled mug – Blue', 11.5, 12], ['MUG-W', 'Speckled mug – White', 11.25, 0], ['PLT', 'Dessert plate', 8.4, 40]]);
+  assert.ok(!C.isCostFile(['Name', 'Lineitem quantity', 'Lineitem price']));
+});

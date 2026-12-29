@@ -40,6 +40,7 @@ stack:
     <li><strong>Separates bills from subscriptions:</strong> phone, internet, power and insurance change from month to month, so they get their own table with a typical amount and a range.</li>
     <li><strong>Worth a look:</strong> price rises with what they add per year, two or more services in the same category, a membership like DashPass or Uber One with no orders from that company lately, the same charge twice in a few days, new charges that may have started as free trials, and yearly renewals in the next six weeks.</li>
     <li><strong>Plan the cut:</strong> mark each one Keep or Cancel and see the yearly saving; mark a false match “Not a subscription” to leave it out. Choices are saved in the browser.</li>
+    <li><strong>Maybe recurring:</strong> charges of the exact same amount that don't follow a steady schedule are listed separately, with a button to count one the tool missed. Each subscription also opens to show every charge behind it.</li>
     <li><strong>Coming up:</strong> the charges expected in the next 45 days, which can be saved as a calendar file, and charts of recurring spending by month and by category. Everything exports to CSV.</li>
   </ul>
   </div>
@@ -64,8 +65,8 @@ stack:
   <div>
   <ul>
     <li><strong>No server:</strong> plain JavaScript modules and no libraries. The file is read with the browser's File API and never uploaded; only Keep, Cancel and hide choices are kept, in local storage.</li>
-    <li><strong>Tests:</strong> 20 Node tests cover name cleaning, column and sign detection for Chase, Capital One, Apple Card, American Express, Bank of America and Wells Fargo style layouts, each schedule, price changes, split plans, bills, cancelled plans, every flag, the calendar file, and that regular shopping and transfers are never counted.</li>
-    <li><strong>Sample data:</strong> a generator script makes two years of a made-up checking account with 22 recurring charges planted among about 1,000 ordinary purchases: price rises, a double charge, a cancelled service, a new one, a delivery membership that stopped being used, overlapping streaming services, two Apple plans and a gym's yearly fee. The tracker finds all 22 and nothing else, and a test checks that.</li>
+    <li><strong>Tests:</strong> 21 Node tests cover name cleaning, column and sign detection for Chase, Capital One, Apple Card, American Express, Bank of America and Wells Fargo style layouts, each schedule, price changes, split plans, bills, cancelled plans, every flag, the calendar file, and that regular shopping and transfers are never counted.</li>
+    <li><strong>Sample data:</strong> a generator script makes two years of a made-up checking account with 22 recurring charges planted among about 1,000 ordinary purchases: price rises, a double charge, a cancelled service, a new one, a delivery membership that stopped being used, overlapping streaming services, two Apple plans and a gym's yearly fee, plus a yoga studio paid at odd times. The tracker finds all 22, puts the yoga studio under maybe recurring, and counts nothing else; a test checks that.</li>
   </ul>
   <p>Source: <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/subscription-tracker">projects/subscription-tracker</a> on GitHub.</p>
   </div>

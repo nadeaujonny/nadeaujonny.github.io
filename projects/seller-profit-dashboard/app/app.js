@@ -1,4 +1,4 @@
-import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, scalePrices } from './core.js';
+import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, scalePrices, isCostFile } from './core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -45,10 +45,7 @@ async function readFiles(fileList) {
 function handleOrderText(name, text) {
   const { headers, records } = toObjects(parseCSV(text));
   if (!records.length) { toast(`${name} has no rows.`); return; }
-  const costCols = headers.map(h => h.toLowerCase());
-  if (costCols.includes('unit_cost') || (costCols.includes('cost') && !costCols.some(h => h.includes('quantity') || h.includes('qty')))) {
-    applyCosts(records, headers, name); return;
-  }
+  if (isCostFile(headers)) { applyCosts(records, headers, name); return; }
   const format = detectOrderFormat(headers);
   if (format === 'generic') { showMapping(name, headers, records); return; }
   addFile(name, format, records);

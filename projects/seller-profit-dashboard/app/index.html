@@ -23,7 +23,7 @@
     <h2>Start with your orders</h2>
     <p>Drop in an order export, or try it first with a made-up shop.</p>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose order files">
-      <strong>Drop order CSV files here</strong><span>or click to choose. Shopify orders export, Etsy Sold Order Items, or any CSV with one row per item.</span>
+      <strong>Drop order CSV files here</strong><span>or click to choose. Shopify orders export, Etsy Sold Order Items, or any CSV with one row per item. You can drop a costs file (or Shopify's product export) in with them.</span>
       <input type="file" id="orderFile" accept=".csv,text/csv,.txt" multiple hidden>
     </div>
     <div class="row gap">
@@ -97,7 +97,7 @@
             <a class="btn small ghost" href="sample/product-costs-template.csv" download>Blank template</a>
           </div>
         </div>
-        <p class="fine">Every product in your orders is listed. Fill in what one unit costs you to make or buy, and stock on hand if you want reorder alerts. Columns in a costs file: sku, product, unit_cost, stock, lead_time_days, ship_cost.</p>
+        <p class="fine">Every product in your orders is listed. Fill in what one unit costs you to make or buy, and stock on hand if you want reorder alerts. You can load Shopify's product export (it has Cost per item and inventory), or a file with the columns sku, product, unit_cost, stock, lead_time_days, ship_cost.</p>
         <div class="table-wrap"><table class="costs" id="costTable"><thead><tr><th>SKU</th><th>Product</th><th class="num">Unit cost</th><th class="num">Stock</th><th class="num">Lead days</th><th class="num">Ship cost / unit</th></tr></thead><tbody></tbody></table></div>
       </details>
     </section>

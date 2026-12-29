@@ -125,12 +125,21 @@ test('monthly dates keep the day of the month', () => {
   assert.equal(C.ymd(C.addCycles(d(2026, 1, 31), cad, 2)), '2026-03-31');
   assert.equal(C.ymd(C.addCycles(d(2026, 12, 15), C.CADENCES.find(c => c.key === 'yearly'), 1)), '2027-12-15');
 });
+test('irregular repeats are offered as maybe-recurring and can be counted', () => {
+  const tx = [t(d(2026, 2, 3), 'SQ *SUNSET YOGA STUDIO CA', 60), t(d(2026, 4, 19), 'SQ *SUNSET YOGA STUDIO CA', 60), t(d(2026, 9, 2), 'SQ *SUNSET YOGA STUDIO CA', 60)];
+  const r = C.findRecurring(tx);
+  assert.equal(r.series.length, 0);
+  assert.equal(r.candidates.length, 1); assert.equal(r.candidates[0].count, 3);
+  const r2 = C.findRecurring(tx, { force: new Set([r.candidates[0].key]) });
+  assert.equal(r2.series.length, 1); assert.equal(r2.series[0].confidence, 'yours'); assert.equal(r2.candidates.length, 0);
+});
 test('sample file: finds exactly the planted recurring charges', () => {
   const r = C.readBankFile(readFileSync(new URL('../app/sample/sample-checking.csv', import.meta.url), 'utf8'), 'sample');
   const { series } = C.findRecurring(r.txns);
   const names = series.map(s => s.name.replace(/ ·.*/, '')).sort();
   const expected = ['Adobe', 'Amazon Prime', 'Apple', 'Apple', 'DashPass', 'Dropbox', 'Duolingo', 'Electric', 'GEICO', 'Google One', 'Hulu', 'Max', 'Netflix', 'New York Times', 'NordVPN', 'Paramount+', 'Peacock', 'Planet Fitness', 'Planet Fitness', 'Spotify', 'Verizon', 'Xfinity'].sort();
   assert.deepEqual(names, expected);
+  assert.deepEqual(C.findRecurring(r.txns).candidates.map(c => c.name), ['Sunset Yoga Studio']);
   const card = C.readBankFile(readFileSync(new URL('../app/sample/sample-card-positive-charges.csv', import.meta.url), 'utf8'), 'card');
   assert.equal(card.polarity, 'positive');
 });

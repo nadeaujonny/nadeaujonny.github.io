@@ -39,6 +39,7 @@ add(d(2025, 3, 2), 'Amazon Prime*1K3E44 Amzn.com/bill WA', 139.00); add(d(2026, 
 add(d(2025, 1, 21), 'NORDVPN NORDSEC.COM NL', 99.00); add(d(2026, 1, 21), 'NORDVPN NORDSEC.COM NL', 109.00);
 monthly(20, d(2026, 11, 1), END, (t) => add(t, 'PARAMOUNT+ 888-274-5343 CA', 7.99));
 monthly(8, ...ALL, (t) => add(t, 'DUOLINGO DUOLINGO.COM PA', 12.99));
+for (const t of [d(2026, 2, 3), d(2026, 4, 19), d(2026, 9, 2)]) add(t, 'SQ *SUNSET YOGA STUDIO CA', 60.00);
 // ---- bills ----
 monthly(16, ...ALL, (t, y, m) => add(t, 'VERIZON WIRELESS PAYMENTS', 84 + Math.round(rnd() * 900) / 100, 'ACH_DEBIT'));
 monthly(12, ...ALL, (t, y, m) => add(t, 'SO CAL EDISON CO BILL PAYMT', [92, 84, 71, 66, 88, 131, 178, 189, 152, 97, 74, 89][m - 1] + Math.round(rnd() * 1500) / 100, 'ACH_DEBIT'));

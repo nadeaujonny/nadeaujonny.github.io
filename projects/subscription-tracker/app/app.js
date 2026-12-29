@@ -81,7 +81,8 @@ $('#fileList').addEventListener('click', e => {
 function show() {
   $('#start').hidden = true; $('#app').hidden = false;
   const txns = state.files.flatMap(f => f.txns);
-  state.result = findRecurring(txns);
+  const force = new Set(Object.keys(state.decisions).filter(k => k.startsWith('force:') && state.decisions[k]).map(k => k.slice(6)));
+  state.result = findRecurring(txns, { force });
   render();
 }
 function decisionOf(s) { return state.decisions[s.id] || ''; }
@@ -112,6 +113,7 @@ function render() {
   renderCats(series);
   renderBills(series);
   renderEnded(S.ended);
+  renderMaybe(r);
   $('#saveBanner').textContent = S.cancelCount ? `Cancelling the ${S.cancelCount} you marked would save about ${m0(S.cancelYearly)} a year (${m0(S.cancelYearly / 12)} a month).` : '';
 }
 function renderFiles(r) {
@@ -227,6 +229,20 @@ function renderBills(series) {
   $('#billsHint').textContent = bills.length ? `${bills.length} found, about ${m0(bills.reduce((a, s) => a + s.yearly, 0))} a year` : 'none found';
   $('#billsTable tbody').innerHTML = bills.map(s => { const a = s.charges.map(c => c.amount); return `<tr><td class="name">${esc(s.name)}<span class="cat">“${esc(s.sample.slice(0, 40))}”</span></td><td>${esc(s.cadence.label)}</td><td class="num">${m2(s.lastAmount)}<span class="cat">${shortDate(s.last)}</span></td><td class="num">${m2(s.typical)}</td><td class="num">${m2(s.yearly)}</td><td class="num">${m2(Math.min(...a))} – ${m2(Math.max(...a))}</td></tr>`; }).join('');
 }
+function renderMaybe(r) {
+  const forced = r.series.filter(s => s.confidence === 'yours');
+  const c = r.candidates || [];
+  $('#maybeCard').hidden = !c.length && !forced.length;
+  $('#maybeHint').textContent = `${c.length} to check${forced.length ? `, ${forced.length} counted by you` : ''}`;
+  $('#maybeTable tbody').innerHTML = forced.map(s => `<tr><td class="name">${esc(s.name)}<span class="cat">counted by you</span></td><td class="num">${m2(s.lastAmount)}</td><td class="num">${s.charges.length}</td><td class="num">${shortDate(s.last)}</td><td><button class="btn small" data-force="${esc(s.key)}">Don't count</button></td></tr>`).join('') +
+    c.map(x => `<tr><td class="name">${esc(x.name)}<span class="cat">“${esc(x.sample.slice(0, 40))}”</span></td><td class="num">${m2(x.amount)}</td><td class="num">${x.count}</td><td class="num">${shortDate(x.last)}</td><td><button class="btn small" data-force="${esc(x.key)}">Count it</button></td></tr>`).join('');
+}
+$('#maybeTable').addEventListener('click', e => {
+  const k = e.target.dataset.force; if (!k) return;
+  const id = 'force:' + k;
+  if (state.decisions[id]) delete state.decisions[id]; else state.decisions[id] = 'yes';
+  saveDecisions(); show();
+});
 function renderEnded(ended) {
   $('#endedCard').hidden = !ended.length;
   $('#endedHint').textContent = `${ended.length} that stopped charging`;

@@ -389,7 +389,29 @@ export function findRecurring(txns, opts = {}) {
     g.charges.push(t);
   }
   const series = [];
+  const candidates = [];
+  const force = opts.force || new Set();
   for (const g of groups.values()) {
+    const before = series.length;
+    detectGroup(g);
+    if (series.length > before) continue;
+    // nothing found: if some amount repeats, offer it as "maybe recurring", and count it if the user said so
+    const exact = new Map();
+    for (const c of g.charges) { const k = Math.round(c.amount * 100); exact.set(k, (exact.get(k) || []).concat([c])); }
+    const biggest = [...exact.values()].sort((a, b) => b.length - a.length)[0];
+    if (!biggest || biggest.length < 2) continue;
+    if (!force.has(g.key) && g.charges.length - biggest.length > biggest.length) continue; // mostly other amounts: everyday shopping
+    if (force.has(g.key)) {
+      const dates = biggest.map(c => c.date.getTime());
+      const iv = []; for (let i = 1; i < dates.length; i++) iv.push((dates[i] - dates[i - 1]) / DAY);
+      const med = median(iv);
+      const cad = fitCadence(dates) || CADENCES.reduce((b, c) => Math.abs(c.days - med) < Math.abs(b.days - med) ? c : b, CADENCES[0]);
+      series.push(build(g, { cad: { ...cad, score: 0 }, charges: dedupeSameDay(biggest), kind: 'subscription', confidence: 'yours', steady: true }, g.name));
+    } else if (!NOT_SUBSCRIPTION.test(g.name.toUpperCase())) {
+      candidates.push({ key: g.key, name: g.name, count: biggest.length, amount: biggest[biggest.length - 1].amount, last: biggest[biggest.length - 1].date, sample: biggest[biggest.length - 1].desc, others: g.charges.length - biggest.length });
+    }
+  }
+  function detectGroup(g) {
     const whole = evaluateSeries(g.charges, g.known);
     // Several plans billed under one name (Apple, Google, a gym's monthly fee plus its yearly fee) show up as
     // groups of amounts that run at the same time. A price change shows up as groups that follow each other.
@@ -398,7 +420,7 @@ export function findRecurring(txns, opts = {}) {
     const overlapping = !(whole && whole.kind === 'bill') && valid.some(cl => cl.length >= 3) &&
       valid.some((a, i) => valid.some((b, j) => j > i && a[0].date <= b[b.length - 1].date && b[0].date <= a[a.length - 1].date));
     const coverage = whole ? whole.charges.length / dedupeSameDay(g.charges).length : 0;
-    if (whole && !overlapping && (coverage >= 0.8 || g.charges.length <= 3)) { series.push(build(g, whole, g.name)); continue; }
+    if (whole && !overlapping && (coverage >= 0.8 || g.charges.length <= 3)) { series.push(build(g, whole, g.name)); return; }
     const minLen = g.known ? 2 : 3; // a busy shop paid the same amount twice by chance is not a subscription
     const found = clusters.filter(cl => cl.length >= minLen).map(cl => evaluateSeries(cl, g.known)).filter(Boolean);
     if (found.length) {
@@ -439,7 +461,9 @@ export function findRecurring(txns, opts = {}) {
   }
   addFlags(series, all, asOf, from);
   series.sort((a, b) => (b.active - a.active) || (b.yearly - a.yearly));
-  return { series, asOf, from };
+  // most likely first: repeats that are the merchant's only charges, then by count
+  candidates.sort((a, b) => ((b.others === 0) - (a.others === 0)) || b.count - a.count);
+  return { series, asOf, from, candidates: candidates.slice(0, 40) };
 }
 const fmtPlain = (x) => '$' + x.toFixed(2);
 const OVERLAP_CATS = new Set(['video', 'music', 'cloud', 'security', 'news', 'mealkit', 'dating', 'delivery']);

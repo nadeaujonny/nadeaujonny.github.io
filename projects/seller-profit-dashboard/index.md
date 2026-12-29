@@ -42,6 +42,7 @@ stack:
     <li><strong>Reorder alerts:</strong> from recent sales speed, stock on hand and supplier lead time, each product is marked out of stock, reorder now, reorder soon or OK, with a suggested order quantity.</li>
     <li><strong>Try a price change:</strong> a slider shows what raising or cutting every price would do to profit if the same units sold, and how many fewer (or more) units would earn today's profit.</li>
     <li><strong>Flags what needs attention:</strong> products losing money, margins under 15%, and products with no cost entered, so the profit isn't quietly overstated.</li>
+    <li><strong>Costs from Shopify:</strong> Shopify's product export already holds each variant's cost per item and inventory, so it can be loaded as the cost table.</li>
     <li><strong>Exports:</strong> the product table, the reorder list and the cost table, as CSV.</li>
   </ul>
   </div>
@@ -66,7 +67,7 @@ stack:
   <ul>
     <li><strong>No server:</strong> plain JavaScript modules and no libraries. The CSV parser handles quoted fields, commas and line breaks inside fields, semicolon files and European number formats. Files are read with the browser's File API and never uploaded; only the cost table and settings are kept, in the browser's local storage.</li>
     <li><strong>Charts:</strong> hand-built SVG that follows the system's light or dark mode, with tooltips on touch and mouse.</li>
-    <li><strong>Tests:</strong> 20 Node tests check the parser, the Shopify and Etsy readers (including matching Etsy's two files), each fee formula against hand-worked answers, the order-splitting math (product rows must add up to the total), refunds, per-unit shipping and the reorder math.</li>
+    <li><strong>Tests:</strong> 21 Node tests check the parser, the Shopify and Etsy readers (including matching Etsy's two files), each fee formula against hand-worked answers, the order-splitting math (product rows must add up to the total), refunds, per-unit shipping and the reorder math.</li>
     <li><strong>Sample shops:</strong> a generator script makes a year of orders for a made-up candle and ceramics shop in both Shopify and Etsy formats, with a holiday peak, discount codes, refunds, a sold-out product and one product with no cost entered.</li>
   </ul>
   <p>Source: <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/seller-profit-dashboard">projects/seller-profit-dashboard</a> on GitHub.</p>
