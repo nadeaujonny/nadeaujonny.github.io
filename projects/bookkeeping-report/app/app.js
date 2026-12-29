@@ -794,6 +794,24 @@
     $('#btnMore').onclick = () => { txLimit += 500; renderTxns(); };
     $('#bulkApply').onclick = () => { for (const id of selected) if (!id.includes('#')) state.overrides[id] = $('#bulkCat').value; const n = selected.size; selected.clear(); rebuild(); toast(`Set ${n} transactions to ${$('#bulkCat').value}.`); };
     $('#bulkClear').onclick = () => { for (const id of selected) delete state.overrides[id]; selected.clear(); rebuild(); };
+    // the three-column file QuickBooks Online and Xero take for a bank account upload: one account at a time,
+    // split transactions put back together as the bank shows them
+    $('#btnExportBank').onclick = () => {
+      const list = filteredTxns();
+      const accts = [...new Set(list.map(t => t.account))];
+      if (!list.length) { toast('No transactions shown.'); return; }
+      if (accts.length > 1) { toast('Pick one account in the filter first: bank uploads go in one account at a time.'); $('#fAcct').focus(); return; }
+      const whole = new Map();
+      for (const t of list) {
+        const k = t.parentId || t.id;
+        if (whole.has(k)) whole.get(k).amount = C.round2(whole.get(k).amount + t.amount);
+        else whole.set(k, { date: t.date, desc: t.desc, amount: t.amount });
+      }
+      const rows = [...whole.values()].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
+        .map(t => [`${t.date.slice(5, 7)}/${t.date.slice(8, 10)}/${t.date.slice(0, 4)}`, t.desc, t.amount.toFixed(2)]);
+      C.download(`${accts[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}-bank-upload.csv`, C.toCSV([['Date', 'Description', 'Amount']].concat(rows)), 'text/csv');
+      toast(`${rows.length} transactions in the three-column bank upload format.`);
+    };
     $('#btnExportTx').onclick = () => {
       const list = filteredTxns();
       C.download('transactions-categorized.csv', C.toCSV([['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group', 'Source file', 'Note']].concat(list.map(t => [t.date, t.desc, t.memo, t.account, t.amount.toFixed(2), t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '', t.source, noteOf(t)]))), 'text/csv');
