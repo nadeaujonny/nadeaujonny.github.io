@@ -406,7 +406,7 @@ function soldTable(items, me) {
 
 function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; const steps = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]; return steps.find(x => m <= x + 1e-9) * p; }
 function scatter(me) {
-  const W = 760, H = 420, L = 62, R = 18, T = 18, B = 44;
+  const W = 980, H = 470, L = 62, R = 18, T = 18, B = 44;
   const xs = me.items.map(i => i.mix), ys = me.items.map(i => i.margin);
   const xMax = niceMax(Math.max(...xs, me.popThreshold) * 1.12);
   const yMin = Math.min(0, ...ys);
@@ -415,15 +415,27 @@ function scatter(me) {
   const Y = (v) => T + (1 - (v - yMin) / (yMax - yMin)) * (H - T - B);
   const ticks = (max, n = 5) => Array.from({ length: n + 1 }, (_, k) => (max / n) * k);
   const color = { Star: 'var(--star)', Plowhorse: 'var(--plow)', Puzzle: 'var(--puzzle)', Dog: 'var(--dog)' };
-  // simple label collision avoidance: nudge labels down when too close
-  const placed = [];
-  const pts = me.items.slice().sort((a, b) => b.margin - a.margin).map(i => {
-    let lx = X(i.mix) + 8, ly = Y(i.margin) + 4;
-    for (let tries = 0; tries < 8 && placed.some(p => Math.abs(p.x - lx) < 110 && Math.abs(p.y - ly) < 13); tries++) ly += 13;
-    const anchor = lx > W - 140 ? 'end' : 'start';
-    if (anchor === 'end') lx = X(i.mix) - 8;
-    placed.push({ x: lx, y: ly });
-    return { i, lx, ly, anchor };
+  // Label placement: try right, left, above and below each dot, and take the first spot that
+  // doesn't overlap a label already placed, another dot or the chart edge.
+  const boxes = [];
+  const dots = me.items.map(i => ({ x: X(i.mix), y: Y(i.margin), r: 5 + Math.sqrt(i.sold) / 6 }));
+  const hits = (b) => boxes.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)
+    || dots.some(d => d.x + d.r > b.x0 && d.x - d.r < b.x1 && d.y + d.r > b.y0 && d.y - d.r < b.y1)
+    || b.x0 < L || b.x1 > W - R || b.y0 < T || b.y1 > H - B;
+  const pts = me.items.slice().sort((a, b) => b.sold - a.sold).map(i => {
+    const cx = X(i.mix), cy = Y(i.margin), r = 5 + Math.sqrt(i.sold) / 6;
+    const w = i.name.length * 6.4 + 4, h = 14;
+    const tries = [
+      { x0: cx + r + 4, y0: cy - h / 2, anchor: 'start', tx: cx + r + 4, ty: cy + 4 },
+      { x0: cx - r - 4 - w, y0: cy - h / 2, anchor: 'end', tx: cx - r - 4, ty: cy + 4 },
+      { x0: cx - w / 2, y0: cy - r - 4 - h, anchor: 'middle', tx: cx, ty: cy - r - 7 },
+      { x0: cx - w / 2, y0: cy + r + 4, anchor: 'middle', tx: cx, ty: cy + r + 15 },
+      { x0: cx - w / 2, y0: cy - r - 20 - h, anchor: 'middle', tx: cx, ty: cy - r - 23 },
+      { x0: cx - w / 2, y0: cy + r + 20, anchor: 'middle', tx: cx, ty: cy + r + 31 },
+    ].map(t => ({ ...t, x1: t.x0 + w, y1: t.y0 + h }));
+    const spot = tries.find(t => !hits(t)) || tries[0];
+    boxes.push(spot);
+    return { i, lx: spot.tx, ly: spot.ty, anchor: spot.anchor };
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Menu engineering chart: popularity against margin">
     ${ticks(xMax).map(t => `<line class="axis" x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${H - B}"/><text x="${X(t)}" y="${H - B + 16}" text-anchor="middle">${(t * 100).toFixed(t * 100 < 10 && t > 0 ? 1 : 0)}%</text>`).join('')}
