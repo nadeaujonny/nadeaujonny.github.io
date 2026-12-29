@@ -1,0 +1,64 @@
+row,invoice,problem
+7,101-2033,Billed more than received
+21,103-5863,Billed more than received
+34,110-2846,Price over PO
+37,1035897,Possible duplicate
+62,110-2771,Price over PO
+68,110-2924,Price over PO
+73,115-4949A,Possible duplicate
+83,110-2847,Price over PO
+84,110-2852,Price over PO
+85,1154941,Possible duplicate
+86,110-2897,Price over PO
+89,110-2941,Price over PO
+95,110-2904,Price over PO
+97,110-2945,Price over PO
+101,106-8138,No matching PO
+102,110-2906,Price over PO
+109,110-2928,Price over PO
+113,110-2942,Price over PO
+114,110-2872,Price over PO
+117,108-7954,No matching PO
+122,110-2877,Price over PO
+123,110-2900,Price over PO
+125,110-2915,Price over PO
+136,115-4901,Billed more than received
+144,110-2873,Price over PO
+168,110-2828,Price over PO
+173,105-4647,No matching PO
+192,104-1310,Billed more than received
+198,116-2049,Not received
+206,111-1672,Billed more than received
+217,1073336,Possible duplicate
+223,101-2053,Billed more than received
+224,1041287,Possible duplicate
+262,110-2856,Price over PO
+265,110-2782,Billed more than received
+268,114-7103,No matching PO
+277,110-2854,Price over PO
+283,114-7094,Billed more than received
+299,115-4906,Not received
+312,110-2796,Price over PO
+322,118-6540,Billed more than received
+334,105-4819A,Possible duplicate
+340,110-2800,Price over PO
+342,105-4619,Billed more than received
+343,110-2793,Billed more than received
+344,110-2816,Price over PO
+350,110-2787,Price over PO
+356,110-2808,Price over PO
+359,1154903,Possible duplicate
+365,110-2895,Price over PO
+378,110-2807,Price over PO
+379,110-2819,Price over PO
+388,110-2888,Price over PO
+391,105-4562,Billed more than received
+398,1027482,Possible duplicate
+400,110-2887,Price over PO
+416,110-2783,Price over PO
+419,110-2880,Price over PO
+426,109-7029,Not received
+428,114-7056,Not received
+430,118-6546,No matching PO
+433,113-4003,Billed more than received
+438,110-2882,Price over PO
