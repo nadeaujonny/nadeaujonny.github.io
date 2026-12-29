@@ -368,3 +368,12 @@ test('rent filed under a unit of another property still counts as collected, and
   const u = rep.units.find(x => x.id === 'u');
   assert.ok(u.T.collection <= 1);
 });
+
+test('unit guess matches tenant names as whole words, then rent among same-name tenants', () => {
+  const L = (id, unitId, tenant, rent) => ({ id, unitId, tenant, rent, start: '2026-01-01', end: '' });
+  const leases = [L('1', 'a', 'Lee', 1500), L('2', 'b', 'Kathleen Moss', 1600), L('3', 'c', 'Sam Park', 1700), L('4', 'd', 'Jo Park', 1800)];
+  assert.equal(R.guessUnit('ZELLE FROM KATHLEEN MOSS', 1600, '2026-03-01', leases), 'b');
+  assert.equal(R.guessUnit('ZELLE FROM LEE', 1234, '2026-03-01', leases), 'a');
+  assert.equal(R.guessUnit('ZELLE FROM PARK', 1800, '2026-03-01', leases), 'd');
+  assert.equal(R.guessUnit('ZELLE FROM PARK', 999, '2026-03-01', leases), '');
+});

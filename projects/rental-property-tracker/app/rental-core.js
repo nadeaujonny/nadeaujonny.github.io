@@ -297,9 +297,13 @@
   function guessUnit(desc, amount, date, leases) {
     const active = leases.filter(l => leaseActiveOn(l, date) || leaseActiveOn(l, C.addDays(date, 20)) || leaseActiveOn(l, C.addDays(date, -20)));
     const d = String(desc || '').toLowerCase();
-    const byName = active.filter(l => l.tenant && l.tenant.split(/\s+/).some(w => w.length > 2 && d.includes(w.toLowerCase())));
+    // whole words only, so a tenant named "Lee" isn't found inside "KATHLEEN"
+    const words = ` ${d.replace(/[^a-z0-9]+/g, ' ')} `;
+    const byName = active.filter(l => l.tenant && l.tenant.toLowerCase().split(/[^a-z0-9]+/).some(w => w.length > 2 && words.includes(` ${w} `)));
+    const sameRent = l => Math.abs(Number(l.rent) - amount) < 0.01;
     if (byName.length === 1) return byName[0].unitId;
-    const byAmt = active.filter(l => Math.abs(Number(l.rent) - amount) < 0.01);
+    if (byName.length > 1) { const both = byName.filter(sameRent); if (both.length === 1) return both[0].unitId; }
+    const byAmt = active.filter(sameRent);
     if (byAmt.length === 1) return byAmt[0].unitId;
     return '';
   }
