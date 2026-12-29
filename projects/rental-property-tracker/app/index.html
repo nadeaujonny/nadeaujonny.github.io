@@ -6,8 +6,8 @@
 <title>Rental Property Tracker: rent roll, cash flow per unit and year-end summary</title>
 <meta name="description" content="Track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent, and get a year-end summary grouped the way landlords report it. Runs in your browser; data stays on your device.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229an">
-<link rel="stylesheet" href="rental.css?v=20261229an">
+<link rel="stylesheet" href="app.css?v=20261229ao">
+<link rel="stylesheet" href="rental.css?v=20261229ao">
 </head>
 <body>
 <header class="top">
@@ -81,6 +81,7 @@
       <div class="legend-row"><span class="st paid"></span> paid <span class="st partial"></span> partly paid <span class="st unpaid"></span> unpaid <span class="st vacant"></span> vacant <span class="st future"></span> not due yet</div>
       <div class="table-wrap"><table id="gridTable" class="grid-table"></table></div>
       <p class="muted small">Expected rent comes from the leases, prorated by day for move-ins and move-outs mid-month. Only entries in the Rent category count as rent paid.</p>
+      <div id="chCollect"></div>
     </div>
     <div class="card" id="turnovers" hidden></div>
   </section>
@@ -172,9 +173,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229an"></script>
-<script src="rental-core.js?v=20261229an"></script>
-<script src="samples.js?v=20261229an"></script>
-<script src="app.js?v=20261229an"></script>
+<script src="common.js?v=20261229ao"></script>
+<script src="rental-core.js?v=20261229ao"></script>
+<script src="samples.js?v=20261229ao"></script>
+<script src="app.js?v=20261229ao"></script>
 </body>
 </html>

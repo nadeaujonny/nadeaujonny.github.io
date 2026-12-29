@@ -265,6 +265,12 @@
         return `<td><button type="button" class="st ${s}" data-cell="${u.id}|${m}" title="${esc(t)}" aria-label="${esc(u.name + ' ' + t)}">${s === 'vacant' ? '' : s === 'paid' ? '✓' : s === 'partial' ? '½' : s === 'future' ? '' : '!'}</button></td>`;
       }).join('')}</tr>`).join('') + '</tbody>';
     wireLinks($('#gridTable'));
+    // rent due against rent collected, month by month (months not due yet show what's been paid early, if anything)
+    C.barChart($('#chCollect'), {
+      labels: M.map(m => C.monthLabel(m)), aria: 'Rent due and rent collected by month', height: 200,
+      bars: [{ name: 'Rent due', values: M.map((m, i) => m + '-01' > TODAY ? 0 : rep.tot.expected[i]), cls: 'c-bal' }, { name: 'Collected', values: rep.tot.collected, cls: 'c-in' }],
+      tipTitle: i => C.monthLabel(M[i], true)
+    });
     $('#rollTable').querySelectorAll('[data-unit]').forEach(b => b.onclick = () => { ui.unit = b.dataset.unit; renderUnitDetail(); $('#unitDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     renderUnitDetail();
     $('#rollTable').querySelectorAll('[data-renew]').forEach(b => b.onclick = () => renewLease(data.leases.find(l => l.id === b.dataset.renew)));
