@@ -361,7 +361,8 @@ function renderIngredients() {
       <td class="num hide-sm">${useCount.get(i.id) || '<span class="muted">0</span>'}</td>
       <td><button class="btn sm" data-edit-ing="${esc(i.id)}">Edit</button></td></tr>`).join('') || `<tr><td colspan="9" class="empty">No ingredients match.</td></tr>`}</tbody>
   </table></div>
-  ${usageSection()}`;
+  ${usageSection()}
+  ${orderSection()}`;
 }
 
 function usageSection() {
@@ -378,6 +379,27 @@ function usageSection() {
   </tbody></table></div>
   ${u.rows.length > 10 ? `<p class="muted small">Showing the 10 biggest of ${u.rows.length}. The full list is in the usage CSV on Settings &amp; data.</p>` : ''}
   ${u.problems.length ? `<div class="notice small">Left out: ${u.problems.slice(0, 3).map(esc).join('; ')}</div>` : ''}`;
+}
+
+function orderOpts() { return { days: state.settings.orderDays ?? 7, safetyPct: state.settings.orderSafety ?? 10, onHand: state.onHand || {} }; }
+function orderSection() {
+  if (!state.recipes.some(r => r.kind === 'menu' && +r.sold > 0)) return '';
+  const o = orderOpts();
+  const g = C.orderGuide(state, o);
+  return `<h3 id="order-guide">Order guide</h3>
+  <div class="row small" style="margin-bottom:8px">Enough for <input type="number" min="0" step="any" data-set="orderDays" data-k="o-days" value="${n2(o.days)}" style="width:64px" aria-label="Days to cover"> days of sales, plus
+    <input type="number" min="0" step="any" data-set="orderSafety" data-k="o-safe" value="${n2(o.safetyPct)}" style="width:56px" aria-label="Safety margin percent">% extra.
+    <span class="spacer"></span><b>${g.packsToOrder} packs · ${money(g.total, 0)}</b>
+    <button class="btn sm" data-act="order-print">Print order sheet</button><button class="btn sm" data-act="order-clear" ${Object.keys(o.onHand).length ? '' : 'disabled'}>Clear on hand</button></div>
+  <p class="muted small">Type what you have on the shelf, in packs (0.5 for half a case). The order is rounded up to whole packs. It comes from units sold per ${esc(state.settings.period)} and your recipes, so a busy weekend or a special needs a manual bump.</p>
+  ${orderTables(g, true)}`;
+}
+function orderTables(g, editable) {
+  return g.groups.map(gr => `<div class="table-wrap" style="margin-bottom:10px"><table class="small"><thead><tr><th>${esc(gr.supplier)}</th><th>Pack</th><th class="num">Need</th><th class="num">On hand</th><th class="num">Order</th><th class="num">Cost</th></tr></thead><tbody>
+    ${gr.rows.map(r => `<tr${r.order ? '' : ' class="muted"'}><td>${esc(r.ing.name)}${r.ing.sku ? ` <span class="muted">#${esc(r.ing.sku)}</span>` : ''}</td><td>${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit]?.label)}</td><td class="num">${r.need.toLocaleString(undefined, { maximumFractionDigits: 1 })}</td>
+      <td class="num">${editable ? `<input type="number" min="0" step="any" data-onhand="${esc(r.ing.id)}" data-k="oh-${esc(r.ing.id)}" value="${r.have ? n2(r.have) : ''}" placeholder="0" style="width:64px" aria-label="${esc(r.ing.name)} on hand, packs">` : (r.have ? n2(r.have) : '')}</td>
+      <td class="num"><b>${r.order || ''}</b></td><td class="num">${r.order ? money(r.cost, 0) : ''}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="5">${esc(gr.supplier)} total</td><td class="num">${money(gr.total, 0)}</td></tr></tfoot></table></div>`).join('');
 }
 
 function ingDialog(id, then) {
@@ -972,6 +994,12 @@ view.addEventListener('click', (e) => {
       ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Butter', '1', 'lb'], ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Garlic', '1', 'oz']]), 'text/csv'); break;
     case 'export-report': exportReport(); break;
     case 'export-ings': exportIngs(); break;
+    case 'order-clear': state.onHand = {}; commit(); toast('On hand cleared'); break;
+    case 'order-print': {
+      const o = orderOpts(); const g = C.orderGuide(state, o);
+      printHTML(`<h1>Order sheet</h1><p>${esc(today())} · enough for ${n2(o.days)} days plus ${n2(o.safetyPct)}%</p>${orderTables({ groups: g.groups.map(gr => ({ ...gr, rows: gr.rows.filter(r => r.order > 0) })).filter(gr => gr.rows.length) }, false) || '<p>Nothing to order.</p>'}<p><b>Total ${money(g.total)}</b></p>`);
+      break;
+    }
     case 'export-usage': {
       const u = C.ingredientUsage(state);
       const rows = [['Ingredient', 'Supplier', 'Amount on plates', 'Unit', 'Packs to buy', 'Pack size', 'Cost', 'Share %']];
@@ -1047,10 +1075,11 @@ view.addEventListener('change', (e) => {
     recordPriceChange(i, next); Object.assign(i, next);
     save(); later(render); return;
   }
+  if (t.dataset.onhand) { const v = numv(); state.onHand = { ...(state.onHand || {}) }; if (v > 0) state.onHand[t.dataset.onhand] = v; else delete state.onHand[t.dataset.onhand]; save(); later(render); return; }
   if (t.dataset.sold) { const r = state.recipes.find(x => x.id === t.dataset.sold); if (r) { r.sold = Math.max(0, Math.round(numv())); save(); later(render); } return; }
   if (t.dataset.set) {
     const k = t.dataset.set;
-    state.settings[k] = ['targetPct', 'priceStep'].includes(k) ? numv() : t.value;
+    state.settings[k] = ['targetPct', 'priceStep', 'orderDays', 'orderSafety'].includes(k) ? Math.max(0, numv()) : t.value;
     if (k === 'targetPct' && !(state.settings.targetPct > 0 && state.settings.targetPct < 100)) state.settings.targetPct = 30;
     save(); later(render); return;
   }

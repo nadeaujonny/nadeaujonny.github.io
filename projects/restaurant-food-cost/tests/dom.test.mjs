@@ -128,6 +128,25 @@ test('supplier quotes: switch to a cheaper one, add one with Enter', async () =>
   assert.equal(app.suspicious(), null);
 });
 
+test('order guide rounds up to packs and takes stock on hand off', async () => {
+  await tab('ingredients');
+  assert.match(view.textContent, /Order guide/);
+  const inp = view.querySelector('[data-onhand="potato"]');
+  assert.ok(inp, 'potatoes are on the order guide');
+  const row = () => view.querySelector('[data-onhand="potato"]').closest('tr').children[4].textContent;
+  const before = +row();
+  assert.ok(before >= 1);
+  await fire(inp, String(before + 5));
+  assert.equal(row(), '');
+  await sleep(250);
+  const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
+  assert.equal(st.onHand.potato, before + 5);
+  button(b => b.dataset.act === 'order-print').click(); await sleep();
+  assert.match(w.document.querySelector('#print-area').textContent, /Order sheet/);
+  button(b => b.dataset.act === 'order-clear').click(); await sleep();
+  assert.equal(+row(), before);
+});
+
 test('undo brings back a cleared menu', async () => {
   await sleep(200);
   await tab('data');

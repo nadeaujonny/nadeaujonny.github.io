@@ -334,3 +334,21 @@ test('supplierSavings uses current sales to price a switch', () => {
   assert.ok(s.total > 0);
   assert.ok(!s.rows.some(r => r.ing.id === 'mozz'), 'a dearer quote is not a saving');
 });
+
+test('order guide covers the days asked, minus what is on hand, in whole packs', () => {
+  const st = C.normalizeState({ settings: { period: 'week' }, ingredients: [
+    { id: 'a', name: 'Beef', supplier: 'M', packQty: 10, packUnit: 'lb', packPrice: 50 },
+    { id: 'b', name: 'Buns', supplier: 'B', packQty: 12, packUnit: 'ea', packPrice: 6 },
+  ], recipes: [{ id: 'r', name: 'Burger', kind: 'menu', price: 12, sold: 140, yieldQty: 1, lines: [{ type: 'ing', ref: 'a', qty: 4, unit: 'oz' }, { type: 'ing', ref: 'b', qty: 1, unit: 'ea' }] }] });
+  // 140 burgers a week = 35 lb beef (3.5 packs), 140 buns (11.67 packs)
+  let g = C.orderGuide(st, { days: 7, safetyPct: 0 });
+  assert.deepEqual(g.groups.map(x => x.supplier), ['B', 'M']);
+  const beef = g.groups[1].rows[0];
+  assert.ok(Math.abs(beef.need - 3.5) < 1e-9); assert.equal(beef.order, 4); assert.equal(beef.cost, 200);
+  g = C.orderGuide(st, { days: 3.5, safetyPct: 10, onHand: { a: 1, b: 20 } });
+  // beef: 1.75 * 1.1 = 1.925 - 1 = 0.925 -> 1; buns: 5.83*1.1=6.42 - 20 -> 0
+  assert.equal(g.groups[1].rows[0].order, 1);
+  assert.equal(g.groups[0].rows[0].order, 0);
+  assert.equal(g.total, 50);
+  assert.equal(g.packsToOrder, 1);
+});

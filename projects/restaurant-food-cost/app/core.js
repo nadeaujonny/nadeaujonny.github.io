@@ -409,6 +409,7 @@ export function normalizeState(s) {
     ingredients: Array.isArray(s.ingredients) ? s.ingredients : [],
     recipes: Array.isArray(s.recipes) ? s.recipes : [],
     counts: Array.isArray(s.counts) ? s.counts : [],
+    onHand: s.onHand && typeof s.onHand === 'object' && !Array.isArray(s.onHand) ? s.onHand : {},
   };
   for (const i of st.ingredients) {
     if (!i.id) throw new Error('Ingredient without id');
@@ -687,4 +688,30 @@ export function switchToQuote(ing, quoteId, date) {
     quotes: [...ing.quotes.filter(x => x.id !== quoteId), old],
     history: [...(ing.history || []), { date, packPrice: +ing.packPrice, packQty: +ing.packQty, packUnit: ing.packUnit, supplier: ing.supplier || '' }],
   };
+}
+
+// ---------- order guide ----------
+export const PERIOD_DAYS = { week: 7, month: 30.44, quarter: 91.31, year: 365.25 };
+
+// What to order to cover `days` of sales at the current mix, after what is on hand (in packs),
+// with a safety margin, rounded up to whole packs and grouped by supplier.
+export function orderGuide(state, { days = 7, safetyPct = 10, onHand = state.onHand || {} } = {}) {
+  const u = ingredientUsage(state);
+  const per = PERIOD_DAYS[state.settings.period] || PERIOD_DAYS.month;
+  const groups = new Map();
+  for (const r of u.rows) {
+    if (r.packs == null) continue;
+    const need = r.packs / per * Math.max(0, num(days)) * (1 + Math.max(0, num(safetyPct)) / 100);
+    const have = Math.max(0, num(onHand[r.ing.id]));
+    const order = Math.max(0, Math.ceil(need - have - 1e-9));
+    const sup = r.ing.supplier || 'No supplier';
+    if (!groups.has(sup)) groups.set(sup, { supplier: sup, rows: [], total: 0 });
+    const g = groups.get(sup);
+    const cost = order * num(r.ing.packPrice);
+    g.rows.push({ ing: r.ing, need, have, order, cost });
+    g.total += cost;
+  }
+  const list = [...groups.values()].sort((a, b) => a.supplier.localeCompare(b.supplier));
+  for (const g of list) g.rows.sort((a, b) => a.ing.name.localeCompare(b.ing.name));
+  return { groups: list, total: list.reduce((t, g) => t + g.total, 0), packsToOrder: list.reduce((t, g) => t + g.rows.reduce((a, r) => a + r.order, 0), 0) };
 }
