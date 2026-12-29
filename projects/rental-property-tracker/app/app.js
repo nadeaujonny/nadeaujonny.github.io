@@ -246,13 +246,15 @@
     return ls.find(l => R.leaseActiveOn(l, ref)) || null;
   }
   function renderRoll() {
-    if (!rep || !rep.units.length) { $('#rollTable').innerHTML = '<tbody><tr><td class="muted">No units yet. Add a property and its units on Properties &amp; leases.</td></tr></tbody>'; $('#gridTable').innerHTML = ''; $('#turnovers').hidden = true; return; }
+    if (!rep || !rep.units.length) { $('#rollNotes').innerHTML = ''; $('#rollTable').innerHTML = '<tbody><tr><td class="muted">No units yet. Add a property and its units on Properties &amp; leases.</td></tr></tbody>'; $('#gridTable').innerHTML = ''; $('#turnovers').hidden = true; return; }
     $('#rollTable').innerHTML = `<thead><tr><th>Property</th><th>Unit</th><th>Tenant</th><th class="num">Rent</th><th>Lease ends</th><th class="num">Occupied</th><th class="num">Rent due</th><th class="num">Collected</th><th class="num">Unpaid</th><th class="num">Deposit (lease)</th></tr></thead><tbody>` +
       rep.units.map(u => {
         const l = currentLease(u.id);
         const held = l ? Number(l.deposit) || 0 : 0;
         return `<tr><td>${esc(u.propName)}</td><td><button type="button" class="link-btn plain b" data-unit="${u.id}">${esc(u.name)}</button></td><td>${l ? esc(l.tenant || '–') : '<span class="muted">vacant</span>'}</td><td class="num">${l ? m0(l.rent) : m0(u.rent)}${l && +u.rent > 0 && +l.rent < +u.rent * 0.97 ? `<div class="tiny muted" title="Market rent set for this unit">market ${m0(u.rent)}</div>` : ''}</td><td>${l ? (l.end || 'month to month') : ''}${l && l.end && l.end <= C.addDays(TODAY, 90) && !data.leases.some(x => x.unitId === u.id && x.start > l.end) ? ` <button class="btn small" type="button" data-renew="${l.id}">Renew</button>` : ''}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${m0(u.T.expected)}</td><td class="num">${m0(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg b' : ''}">${u.T.owed ? m0(u.T.owed) : '–'}</td><td class="num">${held ? m0(held) : '–'}</td></tr>`;
-      }).join('') + '</tbody>' + (() => {
+      }).join('') + '</tbody>';
+    // notes under the table, outside its scroll box, so they wrap on a phone instead of running off the side
+    $('#rollNotes').innerHTML = (() => {
         let gap = 0, n = 0;
         for (const u of rep.units) { const l = currentLease(u.id); if (l && +u.rent > 0 && +l.rent < +u.rent * 0.97) { gap += +u.rent - +l.rent; n++; } }
         const lines = [];
@@ -261,12 +263,12 @@
         let dep = 0, dn = 0;
         for (const u of rep.units) { const l = currentLease(u.id); if (l && +l.deposit > 0) { dep += +l.deposit; dn++; } }
         if (dep) lines.push(`Security deposits on the current leases: ${m0(dep)} for ${dn} unit${dn === 1 ? '' : 's'}. That's tenants' money to give back or account for at move-out, not income.`);
-        return lines.length ? `<tfoot>${lines.map(t => `<tr><td colspan="10" class="muted small">${t}</td></tr>`).join('')}</tfoot>` : '';
+        return lines.map(t => `<p class="muted small">${t}</p>`).join('');
       })();
     // turnovers this year
     const tos = R.turnovers(data, rep.months, TODAY).filter(t => rep.units.some(u => u.id === t.unitId));
     $('#turnovers').hidden = !tos.length;
-    $('#turnovers').innerHTML = tos.length ? `<h3>Turnovers in ${ui.year}</h3><ul class="plain">${tos.map(t => `<li><strong>${esc(unitLabel(t.unitId))}</strong>: ${esc(t.tenant || 'tenant')} moved out ${t.end}; ${t.nextStart ? `${esc(t.next || 'next tenant')} moved in ${t.nextStart}` : 'no new lease yet'}. ${t.days ? `${t.days} day${t.days === 1 ? '' : 's'} empty, about ${m0(t.rentLost)} of rent` : 'No empty days'}${t.cost ? `, plus ${m0(t.cost)} spent getting it ready (${t.items.map(x => esc(R.CAT.get(x.cat).name.toLowerCase())).filter((v, i, a) => a.indexOf(v) === i).join(', ')})` : ''}. Total cost ${m0(t.rentLost + t.cost)}.</li>`).join('')}</ul>` : '';
+    $('#turnovers').innerHTML = tos.length ? `<h3>Turnovers in ${ui.year}</h3><ul class="plain">${tos.map(t => `<li><strong>${esc(unitLabel(t.unitId))}</strong>: ${esc(t.tenant || 'tenant')} moved out ${fmtDate(t.end)}; ${t.nextStart ? `${esc(t.next || 'next tenant')} moved in ${fmtDate(t.nextStart)}` : 'no new lease yet'}. ${t.days ? `${t.days} day${t.days === 1 ? '' : 's'} empty, about ${m0(t.rentLost)} of rent` : 'No empty days'}${t.cost ? `, plus ${m0(t.cost)} spent getting it ready (${t.items.map(x => esc(R.CAT.get(x.cat).name.toLowerCase())).filter((v, i, a) => a.indexOf(v) === i).join(', ')})` : ''}. Total cost ${m0(t.rentLost + t.cost)}.</li>`).join('')}</ul>` : '';
     const M = rep.months;
     $('#gridTable').innerHTML = `<thead><tr><th class="sticky">Unit</th>${M.map(m => `<th>${C.monthLabel(m)}</th>`).join('')}</tr></thead><tbody>` +
       rep.units.map(u => `<tr><td class="sticky"><span class="muted tiny">${esc(u.propName)}</span><br>${esc(u.name)}</td>${M.map((m, i) => {
