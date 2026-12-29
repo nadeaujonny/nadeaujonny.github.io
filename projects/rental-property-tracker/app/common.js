@@ -179,8 +179,11 @@
     if (typeof s === 'number') return isFinite(s) ? s : null;
     let t = String(s).replace(/[\u2212\u2012\u2013\u2014\uFE63\uFF0D]/g, "-").replace(/[\u00A0\u202F]/g, " ").trim();
     if (!t) return null;
+    // any currency sign ($(12.00), ₹1,234.50) and Swiss 1'234.50 group marks come off first
+    t = t.replace(/\p{Sc}/gu, '').replace(/(\d)['\u2019](?=\d{3})/g, '$1').trim();
+    if (!t) return null;
     let neg = false;
-    if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+    if (/^-?\(.*\)$/.test(t)) { neg = true; t = t.replace(/^-/, '').slice(1, -1); }
     if (/-$/.test(t)) { neg = true; t = t.slice(0, -1); }
     if (/(^|[\d\s.,)])CR$/i.test(t)) { t = t.replace(/CR$/i, ''); }
     if (/(^|[\d\s.,)])DR$/i.test(t)) { neg = !neg; t = t.replace(/DR$/i, ''); }
@@ -215,8 +218,9 @@
       catch (e) { fmtCache[key] = new Intl.NumberFormat(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
     }
     if (v == null || !isFinite(v)) return '';
-    const r = fmtCache[key].format(Math.abs(v) < 0.005 ? 0 : v);
-    return opts.parens && v < -0.004 ? '(' + fmtCache[key].format(-v) + ')' : r;
+    const half = 0.5 * Math.pow(10, -dec); // anything that rounds to zero shows as 0, never -$0 or (¥0)
+    const r = fmtCache[key].format(Math.abs(v) < half ? 0 : v);
+    return opts.parens && v <= -half ? '(' + fmtCache[key].format(-v) + ')' : r;
   }
   function fmtPct(v, dec) { if (v == null || !isFinite(v)) return '–'; return (v * 100).toFixed(dec == null ? 1 : dec) + '%'; }
   function fmtShort(v) {
@@ -593,9 +597,11 @@
   }
   function xmlText(s) { return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&amp;/g, '&'); }
   function isDateFormat(id, code) {
-    if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return true;
+    // 18-21 and 45-47 are time-only formats (h:mm, mm:ss): those cells aren't dates
+    if ((id >= 14 && id <= 17) || id === 22) return true;
     if (!code) return false;
     const c = code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '');
+    if (/h/i.test(c) && !/[dy]/i.test(c)) return false;
     return /[dy]/i.test(c) || /m/i.test(c) && !/0/.test(c);
   }
   /**
@@ -613,7 +619,7 @@
     if (!files[sheetPath]) sheetPath = Object.keys(files).filter(n => /^xl\/worksheets\//.test(n)).sort()[0];
     if (!sheetPath) throw new Error('No worksheet found');
     // <si/> is an empty string; phonetic guides (<rPh>) aren't part of the text
-    const shared = [...get('xl/sharedStrings.xml').matchAll(/<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g)].map(m => xmlText([...(m[1] || '').replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t => t[1]).join('')));
+    const shared = [...get('xl/sharedStrings.xml').matchAll(/<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g)].map(m => xmlText([...(m[1] || '').replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').matchAll(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g)].map(t => t[1] || '').join('')));
     const styles = get('xl/styles.xml');
     const custom = {}; for (const m of styles.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)) custom[m[1]] = xmlText(m[2]);
     const xfs = ((styles.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/) || [])[1] || '').match(/<xf\b[^>]*>/g) || [];
@@ -621,11 +627,11 @@
     const colNum = ref => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
     const rows = [];
     const sheet = get(sheetPath);
-    for (const rm of sheet.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
+    for (const rm of sheet.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
       const rIdx = +((rm[1].match(/\br="(\d+)"/) || [])[1] || rows.length + 1) - 1;
       const row = [];
       let auto = 0;
-      for (const cm of rm[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      for (const cm of (rm[2] || '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
         const a = cm[1], body = cm[2] || '';
         const ref = (a.match(/\br="([A-Z]+)\d*"/) || [])[1];
         const ci = ref ? colNum(ref) : auto; auto = ci + 1;
@@ -633,12 +639,12 @@
         const v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
         let val = '';
         if (t === 's') val = shared[+v] || '';
-        else if (t === 'inlineStr') val = xmlText([...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join(''));
+        else if (t === 'inlineStr') val = xmlText([...body.matchAll(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g)].map(x => x[1] || '').join(''));
         else if (t === 'str' || t === 'e') val = v != null ? xmlText(v) : '';
         else if (t === 'b') val = v === '1' ? 'TRUE' : 'FALSE';
         else if (v != null && v !== '') {
           const num = Number(v);
-          if (dateStyle[st] && num > 0 && num < 2958466) { const serial = d1904 ? num + 1462 : (num < 60 ? num + 1 : num); const d = new Date(Math.round((serial - 25569) * 86400000)); val = d.toISOString().slice(0, 10); }
+          if (dateStyle[st] && num >= 1 && num < 2958466) { const serial = d1904 ? num + 1462 : (num < 60 ? num + 1 : num); const d = new Date(Math.round((serial - 25569) * 86400000)); val = d.toISOString().slice(0, 10); }
           else val = isFinite(num) ? String(Math.round(num * 1e6) / 1e6) : v;
         }
         row[ci] = val;

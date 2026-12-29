@@ -224,12 +224,20 @@
     else if (/running bal/.test(hl)) kind = 'Bank of America CSV';
     else if (/debit/.test(hl) && /credit/.test(hl)) kind = 'Bank CSV with debit and credit columns';
     // Sign heuristic for single-amount card exports: if most rows are positive and the "payment" rows are negative, positives are charges.
+    // decimal comma is decided once for the whole file: in a file of "-12,50" amounts, "1.500" is 1500, not 1.5
+    let dComma = 0, dPoint = 0;
+    for (const r of body.slice(0, 500)) for (const j of [cols.amount, cols.debit, cols.credit]) {
+      if (!(j >= 0)) continue;
+      const v = String(r[j] || '').trim();
+      if (/\d,\d{1,2}\s*\)?-?$/.test(v)) dComma++; else if (/\d\.\d{1,2}\s*\)?-?$/.test(v)) dPoint++;
+    }
+    const decimalComma = dComma > dPoint ? true : dPoint > 0 ? false : undefined;
     const hasBalance = /(^|\|)(running )?bal(ance)?\b|\bbalance(\||$)/.test(hl);
     const typeSets = typeVals.length && typeVals.filter(v => /^(debit|dr|credit|cr|withdrawal|deposit|sale|purchase)$/.test(v)).length > typeVals.length / 2;
     if (!qb && !flip && cols.amount >= 0 && cols.fee < 0 && !hasBalance && !typeSets) {
       let pos = 0, neg = 0, payNeg = 0, payPos = 0;
       for (const r of body.slice(0, 400)) {
-        const v = C.parseAmount(r[cols.amount]); if (v == null) continue;
+        const v = C.parseAmount(r[cols.amount], decimalComma); if (v == null) continue;
         if (v > 0) pos++; else if (v < 0) neg++;
         const d = (r[cols.desc] || '').toLowerCase();
         if (/payment|thank you|autopay/.test(d)) { if (v < 0) payNeg++; else payPos++; }
@@ -237,7 +245,7 @@
       if (pos > neg * 3 && payNeg > payPos && payNeg > 0) { flip = true; kind = 'Credit card CSV (charges positive)'; }
     }
     const dateOrder = C.guessDateOrder(body.slice(0, 300).map(r => r[cols.date]));
-    return { headerRow, headers, cols, kind, flip, dateOrder, qb, feeFlip, mainCur };
+    return { headerRow, headers, cols, kind, flip, dateOrder, qb, feeFlip, mainCur, decimalComma };
   }
   /** An explicit type column (Debit/Credit words) decides the sign of a single amount column. */
   function typeSign(r, mapping, amount) {
@@ -342,17 +350,17 @@
     for (let i = mapping.headerRow + 1; i < rows.length; i++) {
       const r = rows[i];
       const date = C.parseDate(cols.date >= 0 ? r[cols.date] : '', mapping.dateOrder);
-      const bal = C.parseAmount(r[bi]);
+      const bal = C.parseAmount(r[bi], mapping.decimalComma);
       let amount = null;
-      if (cols.amount >= 0) amount = C.parseAmount(r[cols.amount]);
+      if (cols.amount >= 0) amount = C.parseAmount(r[cols.amount], mapping.decimalComma);
       else {
-        const d = cols.debit >= 0 ? C.parseAmount(r[cols.debit]) : null, c = cols.credit >= 0 ? C.parseAmount(r[cols.credit]) : null;
+        const d = cols.debit >= 0 ? C.parseAmount(r[cols.debit], mapping.decimalComma) : null, c = cols.credit >= 0 ? C.parseAmount(r[cols.credit], mapping.decimalComma) : null;
         if (d != null || c != null) amount = (c ? Math.abs(c) : 0) - (d ? Math.abs(d) : 0);
       }
       if (!date || bal == null || amount == null || deadRow(r, mapping)) continue;
       amount = typeSign(r, mapping, amount);
       if (mapping.flip) amount = -amount;
-      amount += feeOf(r, mapping);
+      amount += feeOf(r, mapping, mapping.decimalComma);
       seq.push({ date, amount, bal });
     }
     if (seq.length < 2) return null;
@@ -375,7 +383,8 @@
   }
 
   function normalize(rows, mapping, opts) {
-    opts = opts || {};
+    opts = Object.assign({}, opts || {});
+    if (opts.decimalComma === undefined) opts.decimalComma = mapping.decimalComma;
     const cols = mapping.cols;
     const source = opts.source || 'Imported file';
     const account = opts.account || source;

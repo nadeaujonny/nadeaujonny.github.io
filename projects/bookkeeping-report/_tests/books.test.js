@@ -590,3 +590,23 @@ test('an OFX file with two statements keeps each account apart', () => {
   const one = '<OFX><STMTRS><BANKACCTFROM><ACCTID>1111</BANKACCTFROM><STMTTRN><DTPOSTED>20261201<TRNAMT>-5<NAME>FEE</STMTTRN></STMTRS></OFX>';
   assert.deepEqual(B.parseOFX(one, { account: 'My bank' }).txns.map(t => t.account), ['My bank']);
 });
+
+test('xlsx: empty spacer rows, empty rich-text runs and time-only cells', async () => {
+  const fs = require('fs'), path = require('path');
+  const rows = await C.readXLSX(fs.readFileSync(path.join(__dirname, 'fixtures', 'odd-cells.xlsx')));
+  const last = rows[rows.length - 1];
+  assert.equal(last[0], '2026-01-02');
+  assert.notEqual(last[1], '1900-01-01');
+  assert.equal(last[2], 'abc');
+});
+
+test('amounts: currency signs anywhere, Swiss group marks, and decimal comma decided per file', () => {
+  assert.equal(C.parseAmount('$(12.00)'), -12);
+  assert.equal(C.parseAmount('₹1,234.50'), 1234.5);
+  assert.equal(C.parseAmount("1'234.50"), 1234.5);
+  const eu = 'Datum,Beschreibung,Betrag\n01.12.2026,Miete,"-1.500"\n02.12.2026,Kaffee,"-12,50"\n03.12.2026,Kunde,"2.000,00"\n';
+  const rows = C.parseCSV(eu), m = B.detectMapping(rows, 'konto.csv');
+  assert.deepEqual(B.normalize(rows, m, {}).txns.map(t => t.amount), [-1500, -12.5, 2000]);
+  C.setCurrency('JPY'); assert.equal(C.fmtMoney(-0.4).includes('-'), false); C.setCurrency('USD');
+  assert.equal(C.fmtMoney(-0.3, { decimals: 0 }).includes('-'), false);
+});
