@@ -607,7 +607,7 @@
       const pAcct = new Set(txns.filter(t => / fee · /.test(t.desc) && t.hint === 'Processing fee').map(t => t.account));
       for (const t of txns) {
         if (t.manual || !t.rule || !built.some(x => x.id === t.rule) || t.amount <= 0 || pAcct.has(t.account) || t.category !== 'Sales') continue;
-        for (const p of procs) if (new RegExp('\\b' + p + '\\b', 'i').test(t.desc)) { t.category = 'Transfer'; t.rule = 'processor'; stats.builtIn++; break; }
+        for (const p of procs) if (new RegExp('\\b' + p + '\\b', 'i').test(t.desc)) { t.category = 'Transfer'; t.rule = 'processor'; break; } // already counted as a built-in match
       }
     }
     return stats;
@@ -843,6 +843,7 @@
 
   /** The same-length period just before rep, or null when no transactions fall in it. */
   function priorReport(txns, categories, rep, opts) {
+    opts = opts || {};
     const n = rep.months.length;
     const from = C.shiftMonth(rep.from, -n), to = C.shiftMonth(rep.from, -1);
     const has = txns.some(t => { const k = C.monthKey(t.date); return k >= from && k <= to && (!opts.accounts || opts.accounts.has(t.account)); });
