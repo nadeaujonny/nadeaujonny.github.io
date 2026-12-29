@@ -171,6 +171,27 @@
     renderYears();
   }
 
+  // the 12-month estimate as a sheet, when it's showing on the dashboard
+  function forecastSheet() {
+    if (ui.year !== +TODAY.slice(0, 4) || !data.leases.length) return [];
+    const F = R.forecast(data, { asOf: TODAY, months: 12, propIds: ui.prop ? new Set([ui.prop]) : null });
+    if (!F.totals.renew) return [];
+    const mv = v => v == null ? '' : { v };
+    const rows = [['Line'].concat(F.months.map(m => C.monthLabel(m, true)), ['Total'])];
+    const add = (label, vals) => rows.push([label].concat(vals.map(mv), [vals.some(v => v == null) ? '' : { v: C.round2(vals.reduce((a, b) => a + b, 0)) }]));
+    add('Rent, signed leases', F.signed);
+    add('Rent if every lease renews', F.renew);
+    if (F.opex != null) {
+      add('Operating expenses (recent average)', F.months.map(() => F.opex));
+      add('Mortgage payments (recent average)', F.months.map(() => F.debt));
+      add('Cash flow, signed leases', F.cashSigned);
+      add('Cash flow if leases renew', F.cashRenew);
+    }
+    rows.push([]);
+    rows.push(['An estimate from the leases on file and the last ' + F.basisMonths + ' months of entries, made ' + TODAY + '.']);
+    return [{ name: 'Next 12 months', rows, boldRows: new Set([0]), widths: [36].concat(F.months.map(() => 11), [12]) }];
+  }
+
   /* ---------------- year by year ---------------- */
   function renderYears() {
     const propIds = ui.prop ? new Set([ui.prop]) : null;
@@ -954,6 +975,7 @@
         { name: 'Year-end ' + ui.year, rows: ye, boldRows: bold, widths: [8, 38].concat(rep.props.map(() => 18), [16]) },
         { name: 'By unit', rows: units, widths: [24, 12, 11, 12, 12, 12, 12, 12, 12] },
         { name: 'Rent by month', rows: roll, widths: [24, 12].concat(M.map(() => 10), [12, 12, 12]) },
+        ...forecastSheet(),
         { name: 'Entries', rows: led, widths: [11, 24, 12, 34, 12, 40] }
       ]);
       C.download(`rental-year-end-${ui.year}.xlsx`, new Blob([bytes], { type: C.XLSX_TYPE }));
