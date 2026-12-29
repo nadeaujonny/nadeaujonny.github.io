@@ -339,6 +339,11 @@ test('ingredients no recipe uses can be listed on their own', async () => {
   const b2 = view.querySelector('[data-act="ing-unused"]'); b2.checked = false; b2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
 });
 
+test('data tab shows how much the browser is holding', async () => {
+  await tab('data');
+  assert.match(view.textContent, /Saved data uses about \d+ KB/);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

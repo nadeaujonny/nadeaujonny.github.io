@@ -316,6 +316,11 @@ test('ticking entries invoices just those', async () => {
   assert.ok(!/entry selected/.test(view.textContent));
 });
 
+test('data tab shows how much the browser is holding', async () => {
+  await tab('data');
+  assert.match(view.textContent, /Saved data uses about \d+ KB/);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

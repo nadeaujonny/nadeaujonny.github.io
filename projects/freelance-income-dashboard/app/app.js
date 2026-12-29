@@ -998,7 +998,7 @@ function renderData() {
   </div></div>
   <h3>Your data</h3>
   <div class="panel">
-    <p class="small">Everything is stored in this browser on this device. Nothing is uploaded. To move to another computer, download a backup and open it there.</p>
+    <p class="small">Everything is stored in this browser on this device. Nothing is uploaded. To move to another computer, download a backup and open it there. ${(() => { const kb = ((localStorage.getItem(KEY) || '').length * 2) / 1024; return `<span class="muted">Saved data uses about ${kb < 1024 ? Math.max(1, Math.round(kb)) + ' KB' : (kb / 1024).toFixed(1) + ' MB'} of the roughly 5 MB a browser allows.${kb > 3500 ? ' That is getting close, so download a backup and clear out old records.' : ''}</span>`; })()}</p>
     <div class="row">
       <button class="btn primary" data-act="backup">Download backup (.json)</button>
       <button class="btn" data-act="restore">Open a backup…</button>
