@@ -286,7 +286,14 @@ function render() {
   state.lastResult = r;
   $('#rangeLabel').textContent = r.range ? `${dateLabel(r.range.from)} to ${dateLabel(r.range.to)} · ${int(r.totals.orders)} orders` : 'No orders in this range';
   renderWarnings(r);
-  renderKpis(r);
+  // the same number of days just before, to compare against (only for the last-30 and last-90 views)
+  let prev = null;
+  if ((state.range.mode === '30' || state.range.mode === '90') && b.from) {
+    const days = +state.range.mode;
+    const pTo = new Date(b.from.getTime() - DAY), pFrom = new Date(b.from.getTime() - days * DAY);
+    if (orders.some(o => o.date <= pTo)) prev = analyze(orders, state.costs, { ...settings, from: pFrom, to: pTo }).totals;
+  }
+  renderKpis(r, prev);
   renderDollar(r);
   renderMonths(r);
   renderProducts(r);
@@ -320,18 +327,23 @@ function renderWarnings(r) {
   if (r.missingCost.length) w.push(`${r.missingCost.length} product${r.missingCost.length > 1 ? 's have' : ' has'} no unit cost yet, so ${r.missingCost.length > 1 ? 'their' : 'its'} profit is overstated: ${r.missingCost.slice(0, 4).map(m => m.product).join(', ')}${r.missingCost.length > 4 ? ', …' : ''}. Add costs under “Your fees and costs”.`);
   $('#warnings').innerHTML = w.map(x => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li class="info">${esc(x.text)}</li>`).join('');
 }
-function renderKpis(r) {
+function renderKpis(r, prev) {
   const t = r.totals;
+  const delta = (cur, old, label) => {
+    if (!prev || !old) return '';
+    const ch = (cur - old) / Math.abs(old);
+    return `<div class="delta ${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch * 100).toFixed(0)}% vs the ${state.range.mode} days before</div>`;
+  };
   const fixedNote = t.fixed ? `${m0(t.profitAfterFixed)} after ${m0(t.fixed)} fixed costs` : 'before fixed costs';
   const k = [
-    ['Revenue', m0(t.revenue), 'after discounts and refunds, no tax'],
-    ['Net profit', m0(t.profit), fixedNote, 'hero'],
-    ['Margin', pct(t.margin, 1), 'profit ÷ revenue'],
-    ['Fees', m0(t.fees), pct(t.revenue ? t.fees / t.revenue : null, 1) + ' of revenue'],
-    ['Orders', int(t.orders), int(t.units) + ' units'],
-    ['Avg order', m2(t.aov), 'incl. shipping charged'],
+    ['Revenue', m0(t.revenue), 'after discounts and refunds, no tax', '', delta(t.revenue, prev?.revenue)],
+    ['Net profit', m0(t.profit), fixedNote, 'hero', delta(t.profit, prev?.profit)],
+    ['Margin', pct(t.margin, 1), 'profit ÷ revenue', '', ''],
+    ['Fees', m0(t.fees), pct(t.revenue ? t.fees / t.revenue : null, 1) + ' of revenue', '', ''],
+    ['Orders', int(t.orders), int(t.units) + ' units', '', delta(t.orders, prev?.orders)],
+    ['Avg order', m2(t.aov), 'incl. shipping charged', '', delta(t.aov, prev?.aov)],
   ];
-  $('#kpis').innerHTML = k.map(([l, v, n, cls]) => `<div class="kpi ${cls || ''}"><div class="label">${l}</div><div class="value ${l === 'Net profit' && t.profit < 0 ? 'neg' : ''}">${v}</div><div class="note">${esc(n)}</div></div>`).join('');
+  $('#kpis').innerHTML = k.map(([l, v, n, cls, d]) => `<div class="kpi ${cls || ''}"><div class="label">${l}</div><div class="value ${l === 'Net profit' && t.profit < 0 ? 'neg' : ''}">${v}</div><div class="note">${esc(n)}</div>${d}</div>`).join('');
 }
 function renderDollar(r) {
   const t = r.totals;

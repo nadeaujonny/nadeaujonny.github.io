@@ -155,3 +155,6 @@ tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white
 .row input[type=search] { width: 220px; max-width: 100%; }
 #moreLooks { grid-column: 1 / -1; justify-self: start; }
 .feeblock + .feeblock { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px; }
+.kpi .delta { font-size: .76rem; font-weight: 700; margin-top: 3px; }
+.kpi .delta.up { color: var(--good); }
+.kpi .delta.down { color: var(--bad); }
