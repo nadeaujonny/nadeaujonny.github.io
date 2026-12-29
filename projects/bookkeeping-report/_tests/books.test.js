@@ -498,3 +498,25 @@ test('checks flag transactions dated after today', () => {
   assert.ok(c); assert.deepEqual(c.ids, ['2']);
   assert.ok(!B.runChecks([t('1', '2026-03-04')], [], '2026-06-01').some(x => /after today/.test(x.msg)));
 });
+
+test('fuzz: payment processor files with random rows keep every amount a number and fees beside their payments', () => {
+  const r = C.rng(29);
+  const pick = a => a[Math.floor(r() * a.length)];
+  for (let k = 0; k < 150; k++) {
+    const lines = ['Date,Name,Type,Status,Currency,Gross,Fee,Net,Amount Refunded,Balance'];
+    let bal = 0;
+    const n = Math.floor(r() * 30);
+    for (let i = 0; i < n; i++) {
+      const g = Math.round((r() - 0.3) * 50000) / 100, f = pick([0, -Math.round(Math.abs(g) * 3) / 100, '']), st = pick(['Completed', 'Completed', 'Pending', 'Denied', '', 'Refunded']);
+      const cur = pick(['USD', 'USD', 'USD', 'EUR', '']);
+      if (st !== 'Pending' && st !== 'Denied' && cur !== 'EUR') bal = C.round2(bal + g + (+f || 0));
+      lines.push([`01/${C.pad(1 + Math.floor(r() * 28))}/2026`, pick(['A, "B"', 'Client', '']), pick(['Payment', 'General Withdrawal', '']), st, cur, g, f, (g + (+f || 0)).toFixed(2), pick(['', '0', String(Math.abs(g))]), bal].map(v => /[",]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(','));
+    }
+    const rows = C.parseCSV(lines.join('\n')), m = B.detectMapping(rows, 'paypal.csv');
+    const res = B.normalize(rows, m, {});
+    for (const t of res.txns) assert.ok(Number.isFinite(t.amount) && /^\d{4}-\d{2}-\d{2}$/.test(t.date));
+    for (const t of res.txns.filter(x => / fee · /.test(x.desc))) assert.ok(Math.abs(t.amount) > 0);
+    const bc = B.balanceCheck(rows, m);
+    if (bc) assert.ok(Array.isArray(bc.breaks));
+  }
+});
