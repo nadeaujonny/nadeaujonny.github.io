@@ -247,3 +247,28 @@ test('year pace projection', () => {
   close(p.projected, 1000 / 90 * 365, 0.01);
   assert.equal(C.yearPace(st, '2026-01-05').projected, null);
 });
+
+test('weekGrid adds hours per client per day for Monday to Sunday', () => {
+  assert.equal(C.weekStart('2026-12-31'), '2026-12-28');
+  assert.equal(C.weekStart('2026-12-28'), '2026-12-28');
+  assert.equal(C.weekStart('2027-01-03'), '2026-12-28');
+  const clients = [{ id: 'a', name: 'A', rate: 50 }, { id: 'b', name: 'B', rate: 40 }];
+  const time = [
+    { date: '2026-12-28', clientId: 'b', hours: 1 },
+    { date: '2026-12-28', clientId: 'a', hours: 2 },
+    { date: '2026-12-28', clientId: 'a', hours: 0.5, billable: false },
+    { date: '2027-01-03', clientId: 'a', hours: 1 },
+    { date: '2027-01-04', clientId: 'a', hours: 9 },
+    { date: '2026-12-27', clientId: 'a', hours: 9 },
+  ];
+  const g = C.weekGrid(time, clients, '2026-12-28');
+  assert.equal(g.days.length, 7);
+  assert.equal(g.days[6], '2027-01-03');
+  assert.deepEqual(g.rows.map(r => r.clientId), ['a', 'b']);
+  assert.deepEqual(g.rows[0].hours, [2.5, 0, 0, 0, 0, 0, 1]);
+  assert.equal(g.rows[0].billable, 3);
+  assert.equal(g.rows[0].value, 150);
+  assert.equal(g.total, 4.5);
+  assert.equal(g.dayTotals[0], 3.5);
+  assert.equal(C.weekGrid(time, clients, '2026-12-28', 'b').total, 1);
+});

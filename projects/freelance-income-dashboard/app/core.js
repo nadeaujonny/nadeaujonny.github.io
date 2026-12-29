@@ -488,3 +488,28 @@ export function yearPace(state, today) {
   const len = daysBetween(`${y}-01-01`, `${+y + 1}-01-01`);
   return { soFar: s.net, projected: day >= 14 ? r2(s.net / day * len) : null, fractionOfYear: day / len };
 }
+
+// Monday of the week that holds `d` (ISO date).
+export function weekStart(d) { const day = (fromIso(d).getDay() + 6) % 7; return addDays(d, -day); }
+
+// Hours per client per day for one Monday-to-Sunday week.
+export function weekGrid(time, clients, start, clientFilter = '') {
+  const days = Array.from({ length: 7 }, (_, k) => addDays(start, k));
+  const end = days[6];
+  const byClient = new Map();
+  for (const e of time) {
+    if (e.date < start || e.date > end) continue;
+    if (clientFilter && e.clientId !== clientFilter) continue;
+    const id = e.clientId || '';
+    if (!byClient.has(id)) byClient.set(id, { clientId: id, hours: Array(7).fill(0), billable: 0, value: 0 });
+    const r = byClient.get(id);
+    const h = +e.hours || 0;
+    r.hours[daysBetween(start, e.date)] += h;
+    if (e.billable !== false) { r.billable += h; r.value += entryValue(e, clients); }
+  }
+  const order = new Map(clients.map((c, k) => [c.id, k]));
+  const rows = [...byClient.values()].map(r => ({ ...r, total: r.hours.reduce((a, b) => a + b, 0) }))
+    .sort((a, b) => (order.get(a.clientId) ?? 1e9) - (order.get(b.clientId) ?? 1e9));
+  const dayTotals = days.map((_, k) => rows.reduce((a, r) => a + r.hours[k], 0));
+  return { days, rows, dayTotals, total: dayTotals.reduce((a, b) => a + b, 0), billable: rows.reduce((a, r) => a + r.billable, 0), value: rows.reduce((a, r) => a + r.value, 0) };
+}

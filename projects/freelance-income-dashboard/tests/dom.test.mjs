@@ -107,6 +107,21 @@ test('undo brings back a deleted payment', async () => {
   assert.equal(count(), n);
 });
 
+test('week view shows a timesheet and steps between weeks', async () => {
+  await tab('time');
+  button(b => b.dataset.act === 'time-view' && b.dataset.v === 'week').click(); await sleep(20);
+  const t = view.querySelector('table.week');
+  assert.ok(t, 'week table shown');
+  assert.equal(t.querySelectorAll('thead th').length, 10);
+  const label = view.textContent.match(/Week of ([^‹›]+?)›/)?.[1];
+  button(b => b.dataset.act === 'week-step' && b.dataset.n === '-7').click(); await sleep(20);
+  assert.notEqual(view.textContent.match(/Week of ([^‹›]+?)›/)?.[1], label);
+  assert.ok(button(b => b.dataset.act === 'week-today'));
+  button(b => b.dataset.act === 'week-today').click(); await sleep(20);
+  button(b => b.dataset.act === 'time-view' && b.dataset.v === 'list').click(); await sleep(20);
+  assert.equal(view.querySelector('table.week'), null);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

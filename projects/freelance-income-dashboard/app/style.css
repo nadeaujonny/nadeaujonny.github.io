@@ -186,3 +186,10 @@ footer.foot { color: var(--muted); font-size: 12.5px; padding: 20px 0 40px; bord
 
 /* keep wide tables from stretching grid columns on phones */
 .two > *, .split > *, .cards > *, .adv > * { min-width: 0; }
+.seg { display: inline-flex; gap: 0; }
+.seg .btn { border-radius: 0; }
+.seg .btn:first-child { border-radius: 8px 0 0 8px; }
+.seg .btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+table.week th.num, table.week td.num { min-width: 46px; }
+table.week td:first-child { white-space: nowrap; }

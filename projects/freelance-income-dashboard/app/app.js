@@ -252,7 +252,8 @@ function renderTime() {
     <label class="check"><input type="checkbox" name="billable" checked> Billable</label>
     <button class="btn primary" type="submit">Add</button>
   </form>
-  <p class="muted small">${list.length} entries · ${hrs(total)} hours · ${money(value)} billable value</p>
+  <div class="row" style="margin:4px 0 8px"><div class="seg" role="group" aria-label="Time view"><button class="btn sm ${ui.timeView !== 'week' ? 'primary' : ''}" data-act="time-view" data-v="list" aria-pressed="${ui.timeView !== 'week'}">List</button><button class="btn sm ${ui.timeView === 'week' ? 'primary' : ''}" data-act="time-view" data-v="week" aria-pressed="${ui.timeView === 'week'}">Week</button></div></div>
+  ${ui.timeView === 'week' ? weekView() : `<p class="muted small">${list.length} entries · ${hrs(total)} hours · ${money(value)} billable value</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Client</th><th>Note</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Value</th><th>Status</th><th></th></tr></thead>
     <tbody>${list.slice(0, ui.timeLimit).map(e => {
@@ -263,7 +264,40 @@ function renderTime() {
         <td class="row" style="flex-wrap:nowrap"><button class="btn sm" data-edit-time="${esc(e.id)}">Edit</button></td></tr>`;
     }).join('') || '<tr><td colspan="8" class="empty">No time in this period.</td></tr>'}</tbody>
   </table></div>
-  ${list.length > ui.timeLimit ? `<p><button class="btn" data-act="more-time">Show ${Math.min(100, list.length - ui.timeLimit)} more</button></p>` : ''}`;
+  ${list.length > ui.timeLimit ? `<p><button class="btn" data-act="more-time">Show ${Math.min(100, list.length - ui.timeLimit)} more</button></p>` : ''}`}`;
+}
+
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function weekTable(g) {
+  const cell = (h) => h ? hrs(h) : '<span class="muted">·</span>';
+  return `<div class="table-wrap"><table class="week">
+    <thead><tr><th>Client</th>${g.days.map((d, k) => `<th class="num">${DOW[k]}<div class="small muted">${esc(fmtDate(d).replace(/,? \d{4}$/, ''))}</div></th>`).join('')}<th class="num">Total</th><th class="num">Billable value</th></tr></thead>
+    <tbody>${g.rows.map(r => `<tr><td><span class="dot" style="background:${clientColor(r.clientId)}"></span>${esc(r.clientId ? clientName(r.clientId) : 'No client')}</td>${r.hours.map(h => `<td class="num">${cell(h)}</td>`).join('')}<td class="num"><b>${hrs(r.total)}</b></td><td class="num">${money(r.value)}</td></tr>`).join('') || `<tr><td colspan="10" class="empty">No time this week.</td></tr>`}</tbody>
+    ${g.rows.length ? `<tfoot><tr class="tot"><td>Total</td>${g.dayTotals.map(h => `<td class="num">${cell(h)}</td>`).join('')}<td class="num">${hrs(g.total)}</td><td class="num">${money(g.value)}</td></tr></tfoot>` : ''}
+  </table></div>`;
+}
+function weekView() {
+  const start = ui.week || C.weekStart(todayIso());
+  const g = C.weekGrid(state.time, state.clients, start, ui.clientFilter);
+  const goal = +state.settings.weeklyGoal || 0;
+  return `<div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="week-step" data-n="-7" aria-label="Previous week">‹</button>
+    <b>Week of ${esc(fmtDate(start))}</b><button class="btn sm" data-act="week-step" data-n="7" aria-label="Next week">›</button>
+    ${start !== C.weekStart(todayIso()) ? '<button class="btn sm" data-act="week-today">This week</button>' : ''}<span class="spacer"></span>
+    <span class="muted small">${hrs(g.total)} hours${goal ? ` of ${hrs(goal)} goal` : ''} · ${hrs(g.billable)} billable</span>
+    <button class="btn sm" data-act="week-print">Print timesheet</button></div>
+  ${weekTable(g)}`;
+}
+function printWeek() {
+  const start = ui.week || C.weekStart(todayIso());
+  const g = C.weekGrid(state.time, state.clients, start, ui.clientFilter);
+  const entries = state.time.filter(e => e.date >= g.days[0] && e.date <= g.days[6] && (!ui.clientFilter || e.clientId === ui.clientFilter)).sort((a, b) => a.date.localeCompare(b.date));
+  $('#print-area').innerHTML = `<div class="inv-doc"><h1>Timesheet</h1><p>${esc(state.settings.businessName || '')}${ui.clientFilter ? ' · ' + esc(clientName(ui.clientFilter)) : ''}<br>${esc(fmtDate(g.days[0]))} to ${esc(fmtDate(g.days[6]))}</p>
+    ${weekTable(g)}
+    <h3 style="margin-top:20px">Entries</h3><table><thead><tr><th>Date</th><th>Client</th><th>Note</th><th class="num">Hours</th></tr></thead><tbody>
+    ${entries.map(e => `<tr><td>${esc(fmtDate(e.date))}</td><td>${esc(clientName(e.clientId))}</td><td>${esc(e.note || '')}${e.billable === false ? ' (not billable)' : ''}</td><td class="num">${hrs(+e.hours)}</td></tr>`).join('') || '<tr><td colspan="4">No entries.</td></tr>'}</tbody></table></div>`;
+  document.body.classList.add('printing-invoice');
+  const done = () => { document.body.classList.remove('printing-invoice'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done); window.print(); setTimeout(done, 1500);
 }
 
 function fmtElapsed(ms) { const t = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60; return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`; }
@@ -931,6 +965,10 @@ view.addEventListener('click', (e) => {
     case 'import-pay': importCSV('pay'); break;
     case 'import-exp': importCSV('exp'); break;
     case 'more-time': ui.timeLimit += 100; render(); break;
+    case 'time-view': ui.timeView = b.dataset.v; render(); break;
+    case 'week-step': ui.week = C.addDays(ui.week || C.weekStart(todayIso()), +b.dataset.n); render(); break;
+    case 'week-today': ui.week = null; render(); break;
+    case 'week-print': printWeek(); break;
     case 'more-pay': ui.payLimit += 100; render(); break;
     case 'more-exp': ui.expLimit += 100; render(); break;
     case 'backup': download(`freelance-ledger-backup-${todayIso()}.json`, JSON.stringify(state, null, 1), 'application/json'); break;
