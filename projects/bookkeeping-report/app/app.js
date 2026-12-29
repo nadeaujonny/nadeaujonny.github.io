@@ -47,6 +47,38 @@
     if (s && s.files) { state = Object.assign(freshState(), s); state.budgets = state.budgets || {}; state.splits = state.splits || {}; state.formats = state.formats || {}; state.settings = Object.assign(freshState().settings, s.settings || {}); }
   }
 
+  /** Check a backup file field by field and keep only what this tool writes, with the types it expects. */
+  function sanitizeBackup(j) {
+    if (!j || j.app !== 'bookkeeping-report' || !j.state || !Array.isArray(j.state.files)) return null;
+    const src = j.state, str = (v, n) => typeof v === 'string' ? v.slice(0, n || 200) : '';
+    const out = freshState();
+    const colKeys = ['date', 'desc', 'memo', 'amount', 'debit', 'credit', 'category', 'account', 'type'];
+    const cleanCols = c => { if (!c || typeof c !== 'object') return null; const o = {}; for (const k of colKeys) if (Number.isInteger(c[k]) && c[k] >= -1 && c[k] < 500) o[k] = c[k]; return o; };
+    for (const f of src.files) {
+      if (!f || typeof f.text !== 'string' || !f.text) continue;
+      const nf = { id: str(f.id, 40) || C.uid(), name: str(f.name, 120) || 'file.csv', account: str(f.account, 60) || 'Account', text: f.text.slice(0, 20e6) };
+      if (typeof f.flip === 'boolean') nf.flip = f.flip;
+      if (['MDY', 'DMY', 'YMD'].includes(f.dateOrder)) nf.dateOrder = f.dateOrder;
+      if (Number.isInteger(f.headerRow) && f.headerRow >= 0) nf.headerRow = f.headerRow;
+      const cols = cleanCols(f.cols); if (cols) nf.cols = cols;
+      out.files.push(nf);
+    }
+    const groups = B.GROUP_LABELS;
+    if (Array.isArray(src.customCats)) for (const c of src.customCats) if (c && typeof c.name === 'string' && groups[c.group] && !B.DEFAULT_CATEGORIES.some(x => x.name === c.name)) out.customCats.push({ name: c.name.slice(0, 60), group: c.group });
+    const catNames = new Set(B.DEFAULT_CATEGORIES.concat(out.customCats).map(c => c.name));
+    if (Array.isArray(src.rules)) for (const r of src.rules) if (r && typeof r.value === 'string' && catNames.has(r.category))
+      out.rules.push({ id: str(r.id, 40) || 'u' + C.uid(), op: ['contains', 'starts', 'equals', 'regex'].includes(r.op) ? r.op : 'contains', value: r.value.slice(0, 200), sign: ['in', 'out'].includes(r.sign) ? r.sign : 'any', category: r.category });
+    if (Array.isArray(src.disabledBuiltIns)) out.disabledBuiltIns = src.disabledBuiltIns.filter(x => typeof x === 'string').slice(0, 1000);
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    for (const [k, v] of Object.entries(obj(src.overrides))) if (catNames.has(v)) out.overrides[str(k, 80)] = v;
+    for (const [k, v] of Object.entries(obj(src.splits))) if (Array.isArray(v) && v.length >= 2 && v.every(p => p && catNames.has(p.category) && isFinite(+p.amount))) out.splits[str(k, 80)] = v.map(p => ({ category: p.category, amount: C.round2(+p.amount) }));
+    for (const [k, v] of Object.entries(obj(src.budgets))) if (catNames.has(k) && +v > 0) out.budgets[k] = C.round2(+v);
+    for (const [k, v] of Object.entries(obj(src.formats))) { const fv = obj(v); out.formats[str(k, 2000)] = { cols: cleanCols(fv.cols), flip: !!fv.flip, dateOrder: ['MDY', 'DMY', 'YMD'].includes(fv.dateOrder) ? fv.dateOrder : undefined }; }
+    const st = obj(src.settings);
+    out.settings = Object.assign(out.settings, { opening: isFinite(+st.opening) && st.opening !== '' ? String(+st.opening) : '', from: /^\d{4}-\d{2}$/.test(st.from) ? st.from : '', to: /^\d{4}-\d{2}$/.test(st.to) ? st.to : '', bizName: str(st.bizName, 80), accounts: Array.isArray(st.accounts) ? st.accounts.filter(a => typeof a === 'string').map(a => a.slice(0, 60)) : null });
+    return out;
+  }
+
   /* ---------------- Pipeline ---------------- */
   function rebuild() {
     let all = [];
@@ -669,6 +701,21 @@
       const n = txns.filter(t => t.rule === r.id).length;
       toast(`Rule saved. It sorted ${n} transaction${n === 1 ? '' : 's'}.`);
     });
+    $('#btnBackup').onclick = () => {
+      if (!state.files.length) { toast('Nothing to back up yet.'); return; }
+      const d = new Date().toISOString().slice(0, 10);
+      C.download(`bookkeeping-backup-${d}.json`, JSON.stringify({ app: 'bookkeeping-report', version: 1, saved: d, state: JSON.parse(JSON.stringify(state, (k, v) => k.startsWith('_') ? undefined : v)) }), 'application/json');
+      toast('Backup saved. It holds your bank files, so keep it somewhere private.');
+    };
+    $('#restoreFile').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      let s;
+      try { const j = JSON.parse(await C.readFileText(f)); s = sanitizeBackup(j); } catch (x) { s = null; }
+      if (!s) { toast("That file isn't a backup from this tool."); return; }
+      if (state.files.length && !confirm(`Replace what's here with the backup (${s.files.length} file${s.files.length === 1 ? '' : 's'})?`)) return;
+      state = s; selected.clear(); rebuild(); renderAll(); showTab(state.files.length ? 'pl' : 'import');
+      toast(`Restored ${s.files.length} file${s.files.length === 1 ? '' : 's'} and ${s.rules.length} rule${s.rules.length === 1 ? '' : 's'}.`);
+    };
     $('#btnExportRules').onclick = () => C.download('bookkeeping-rules.json', JSON.stringify({ rules: state.rules, customCats: state.customCats, disabledBuiltIns: state.disabledBuiltIns }, null, 2), 'application/json');
     $('#rulesFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;

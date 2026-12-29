@@ -22,7 +22,7 @@ stack:
 <div>
 {% include tech-badges.html %}
 {% include project-callout.html label="Use it" text="<a href='/projects/bookkeeping-report/app/'>Open Bookkeeping Report</a> · or <a href='/projects/bookkeeping-report/app/#sample'>start with a sample year</a> · works on phone and PC, no sign-up" %}
-{% include project-callout.html label="Private" text="Everything runs in your browser tab. Files are read on your own computer and are never uploaded. If you allow it, your rules and files are saved in this browser only." %}
+{% include project-callout.html label="Private" text="Everything runs in your browser tab. Files are read on your own computer and are never uploaded. If you allow it, your rules and files are saved in this browser only. Back up writes everything to one file you can restore on another computer." %}
 </div>
 
 <div>
