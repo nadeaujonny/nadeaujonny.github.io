@@ -600,17 +600,21 @@
       if (!saved.has(key)) saved.set(key, data.txns.filter(t => t.propId === pending.propId && t.date === it.date && Math.abs(Math.abs(t.amount) - Math.abs(a)) < 0.005).length);
       it.dupe = seen.get(key) <= saved.get(key);
       if (it.dupe) it.include = false;
+      // a lender payment is interest, principal and often escrow together: filing it all as interest overstates the
+      // deduction, so it's left unticked for the Split a mortgage payment button
+      it.mortgage = it.cat === 'mortgage_interest' && a < 0;
+      if (it.mortgage) it.include = false;
       if (keep != null) it.include = keep;
     }
   }
   function renderImport() {
     const P = pending;
     const nd = P.items.filter(i => i.dupe).length;
-    $('#impInfo').textContent = `${P.items.length} transactions in ${P.name}.${nd ? ` ${nd} look already recorded (same date and amount) and are left unticked.` : ''} Check the category and unit for each, untick anything that isn't for this property, then add them. Money in that doesn't match a lease is left unticked. A mortgage payment comes in whole as Mortgage interest; edit it afterwards to split off the principal.`;
+    $('#impInfo').textContent = `${P.items.length} transactions in ${P.name}.${nd ? ` ${nd} look already recorded (same date and amount) and are left unticked.` : ''} Check the category and unit for each, untick anything that isn't for this property, then add them. Money in that doesn't match a lease is left unticked. Mortgage payments are left unticked: record them with Split a mortgage payment on Income & expenses, so the principal and escrow aren't counted as interest.`;
     $('#impOpts').innerHTML = `<label>Property <select id="impProp">${data.properties.map(p => `<option value="${p.id}" ${p.id === P.propId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       <label class="chk"><input type="checkbox" id="impFlip" ${P.flip ? 'checked' : ''}> Positive amounts are money out (credit card file)</label>`;
     $('#impTable').innerHTML = `<thead><tr><th></th><th>Date</th><th>Description</th><th class="num">Amount</th><th>Category</th><th>Unit</th></tr></thead><tbody>` +
-      P.items.map((it, i) => `<tr><td><input type="checkbox" data-i="${i}" data-k="include" ${it.include ? 'checked' : ''} aria-label="Include"></td><td class="nowrap">${it.date}</td><td class="desc">${esc(it.desc)}${it.dupe ? ' <span class="tag">already recorded?</span>' : ''}</td><td class="num ${(P.flip ? -it.amount : it.amount) < 0 ? 'neg' : 'pos'}">${money(P.flip ? -it.amount : it.amount)}</td>
+      P.items.map((it, i) => `<tr><td><input type="checkbox" data-i="${i}" data-k="include" ${it.include ? 'checked' : ''} aria-label="Include"></td><td class="nowrap">${it.date}</td><td class="desc">${esc(it.desc)}${it.dupe ? ' <span class="tag">already recorded?</span>' : ''}${it.mortgage && !it.dupe ? ' <span class="tag">split it into interest and principal</span>' : ''}</td><td class="num ${(P.flip ? -it.amount : it.amount) < 0 ? 'neg' : 'pos'}">${money(P.flip ? -it.amount : it.amount)}</td>
         <td><select data-i="${i}" data-k="cat">${catOptions(it.cat)}</select></td><td><select data-i="${i}" data-k="unitId">${unitOptions(P.propId, it.unitId)}</select></td></tr>`).join('') + '</tbody>';
     $('#impProp').onchange = () => { P.propId = $('#impProp').value; guessPending(); renderImport(); };
     $('#impFlip').onchange = () => { P.flip = $('#impFlip').checked; guessPending(); renderImport(); };
