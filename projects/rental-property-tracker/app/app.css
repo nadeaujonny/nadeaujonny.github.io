@@ -189,12 +189,17 @@ polyline.line { fill: none !important; }
 .sum-chart { padding: 8px; }
 
 /* dialog & toast */
+.split-row { display: grid; grid-template-columns: 1fr 120px 34px; gap: 6px; align-items: center; margin: 6px 0; }
+.split-rest { text-align: right; font-variant-numeric: tabular-nums; padding-right: 8px; color: var(--muted); }
 dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; width: min(460px, 94vw); }
 dialog::backdrop { background: rgba(0,0,0,.5); }
 dialog form > label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
 .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--surface3); border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,.35); z-index: 50; max-width: 92vw; font-size: .9rem; }
 
+@media (max-width: 860px), (max-height: 640px) {
+  .top { position: static; }
+}
 @media (max-width: 860px) {
   .grid2 { grid-template-columns: 1fr; }
   .hide-sm { display: none; }

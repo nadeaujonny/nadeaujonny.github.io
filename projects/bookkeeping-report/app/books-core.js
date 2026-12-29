@@ -488,6 +488,27 @@
     return words.slice(0, 2).join(' ') || String(desc || '').slice(0, 12).toLowerCase();
   }
 
+  /**
+   * Replace split transactions with their parts. splits: { txnId: [{category, amount}] } where amounts carry the
+   * same sign as the original. The last part absorbs any rounding so the parts always add up to the original.
+   */
+  function applySplits(txns, splits) {
+    if (!splits) return txns;
+    const out = [];
+    for (const t of txns) {
+      const parts = splits[t.id];
+      if (!parts || parts.length < 2) { out.push(t); continue; }
+      let used = 0;
+      parts.forEach((p, k) => {
+        const last = k === parts.length - 1;
+        const amt = last ? C.round2(t.amount - used) : C.round2(Number(p.amount) || 0);
+        used = C.round2(used + amt);
+        out.push(Object.assign({}, t, { id: t.id + '#' + k, parentId: t.id, amount: amt, category: p.category, manual: true, rule: null, splitPart: k + 1, splitOf: parts.length }));
+      });
+    }
+    return out;
+  }
+
   /* ---------------- Reports ---------------- */
 
   /**
@@ -611,7 +632,7 @@
   return {
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
     detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
-    ruleMatches, categorize, categoryFromHint, suggestRuleText,
+    ruleMatches, categorize, categoryFromHint, suggestRuleText, applySplits,
     buildReport, reportToRows, runChecks
   };
 });

@@ -22,6 +22,7 @@
       disabledBuiltIns: [], // ids
       customCats: [],       // {name, group}
       overrides: {},        // txn id -> category
+      splits: {},           // txn id -> [{category, amount}]
       settings: { opening: '', from: '', to: '', accounts: null, bizName: '', remember: true }
     };
   }
@@ -70,7 +71,9 @@
     }
     for (const t of all) if (state.overrides[t.id]) { t.category = state.overrides[t.id]; t.manual = true; }
     B.categorize(all, allRules(), categories());
-    txns = all;
+    const ids = new Set(all.map(t => t.id));
+    for (const k of Object.keys(state.splits || {})) if (!ids.has(k)) delete state.splits[k];
+    txns = B.applySplits(all, state.splits);
     computeReport();
     renderAll();
     save();
@@ -211,8 +214,8 @@
         <td class="desc">${esc(t.desc)}${t.memo ? `<div class="muted small">${esc(t.memo)}</div>` : ''}</td>
         <td class="hide-sm small">${esc(t.account)}</td>
         <td class="num ${t.amount < 0 ? 'neg' : 'pos'}">${money(t.amount)}</td>
-        <td><select data-cat="${t.id}" aria-label="Category">${catOptions(t.category)}</select><div class="muted tiny">${ruleName(t)}</div></td>
-        <td><button class="btn small" data-mkrule="${t.id}" type="button" title="Make a rule from this transaction">Rule</button></td>
+        <td>${t.parentId ? `${esc(t.category)}<div class="muted tiny">part ${t.splitPart} of ${t.splitOf}</div>` : `<select data-cat="${t.id}" aria-label="Category">${catOptions(t.category)}</select><div class="muted tiny">${ruleName(t)}</div>`}</td>
+        <td class="nowrap">${t.parentId ? `<button class="btn small" data-split="${t.parentId}" type="button">Edit split</button>` : `<button class="btn small" data-mkrule="${t.id}" type="button" title="Make a rule from this transaction">Rule</button> <button class="btn small" data-split="${t.id}" type="button" title="Split across categories">Split</button>`}</td>
       </tr>`).join('') + '</tbody>';
     $('#btnMore').hidden = list.length <= txLimit;
     $('#txTable').querySelectorAll('[data-cat]').forEach(sel => sel.onchange = () => {
@@ -225,6 +228,7 @@
       const t = txns.find(x => x.id === b.dataset.mkrule);
       openRuleDialog({ op: 'contains', value: B.suggestRuleText(t.desc), sign: t.amount < 0 ? 'out' : 'in', category: /^Uncategorized/.test(t.category) ? '' : t.category });
     });
+    $('#txTable').querySelectorAll('[data-split]').forEach(b => b.onclick = () => openSplit(b.dataset.split));
     $('#txTable').querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { c.checked ? selected.add(c.dataset.sel) : selected.delete(c.dataset.sel); renderBulk(); });
     const all = $('#ckAll');
     all.onchange = () => { shown.forEach(t => all.checked ? selected.add(t.id) : selected.delete(t.id)); renderTxns(); renderBulk(); };
@@ -234,6 +238,40 @@
     const ids = [...selected].filter(id => txns.some(t => t.id === id));
     $('#bulk').hidden = !ids.length;
     $('#bulkCount').textContent = ids.length + ' selected';
+  }
+
+  function originalTxn(id) {
+    const parts = txns.filter(t => t.parentId === id);
+    if (parts.length) { const t = Object.assign({}, parts[0]); t.id = id; t.amount = C.round2(parts.reduce((s, p) => s + p.amount, 0)); t.category = parts[0].category; return t; }
+    return txns.find(t => t.id === id);
+  }
+  function openSplit(id) {
+    const t = originalTxn(id); if (!t) return;
+    const parts = (state.splits[id] || [{ category: /^Uncategorized/.test(t.category) ? 'Office supplies' : t.category, amount: t.amount }, { category: 'Cost of goods sold', amount: 0 }]).map(p => Object.assign({}, p));
+    const dlg = $('#splitDialog');
+    const draw = () => {
+      const used = C.round2(parts.slice(0, -1).reduce((s, p) => s + (Number(p.amount) || 0), 0));
+      const last = C.round2(t.amount - used);
+      $('#splitHead').textContent = `${t.date} · ${t.desc} · ${money(t.amount)}`;
+      $('#splitRows').innerHTML = parts.map((p, k) => `<div class="split-row"><select data-k="${k}" data-f="category" aria-label="Category">${catOptions(p.category)}</select>
+        ${k === parts.length - 1 ? `<span class="split-rest" title="The last part is whatever is left">${money(last)}</span>` : `<input type="number" step="0.01" data-k="${k}" data-f="amount" value="${(+p.amount || 0).toFixed(2)}" aria-label="Amount">`}
+        ${parts.length > 2 ? `<button type="button" class="btn small danger" data-rm="${k}" aria-label="Remove part">×</button>` : ''}</div>`).join('');
+      $('#splitNote').textContent = Math.sign(last) !== Math.sign(t.amount) && Math.abs(last) > 0.004 ? 'The parts add up to more than the transaction; the last part would flip sign.' : 'Enter amounts with the same sign as the transaction (negative for money out). The last part takes whatever is left.';
+      dlg.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { parts[+el.dataset.k][el.dataset.f] = el.dataset.f === 'amount' ? Number(el.value) : el.value; if (el.dataset.f === 'amount') { const u = C.round2(parts.slice(0, -1).reduce((s, p) => s + (Number(p.amount) || 0), 0)); dlg.querySelector('.split-rest').textContent = money(C.round2(t.amount - u)); } });
+      dlg.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { parts.splice(+b.dataset.rm, 1); draw(); });
+    };
+    $('#splitAdd').onclick = () => { parts.splice(parts.length - 1, 0, { category: 'Office supplies', amount: 0 }); draw(); };
+    $('#splitRemove').hidden = !state.splits[id];
+    draw();
+    dlg.showModal();
+    $('#splitForm').onsubmit = e => {
+      const v = e.submitter && e.submitter.value;
+      if (v === 'unsplit') { delete state.splits[id]; rebuild(); toast('Split removed.'); return; }
+      if (v !== 'ok') return;
+      state.splits[id] = parts.map(p => ({ category: p.category, amount: C.round2(Number(p.amount) || 0) }));
+      delete state.overrides[id];
+      rebuild(); toast(`Split into ${parts.length} parts.`);
+    };
   }
 
   /* ---------------- Rules ---------------- */
@@ -482,7 +520,7 @@
     $('#fileInput').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
     ['#fSearch', '#fCat', '#fAcct', '#fMonth', '#fUncat'].forEach(s => $(s).addEventListener('input', () => { txLimit = 200; renderTxns(); }));
     $('#btnMore').onclick = () => { txLimit += 500; renderTxns(); };
-    $('#bulkApply').onclick = () => { for (const id of selected) state.overrides[id] = $('#bulkCat').value; const n = selected.size; selected.clear(); rebuild(); toast(`Set ${n} transactions to ${$('#bulkCat').value}.`); };
+    $('#bulkApply').onclick = () => { for (const id of selected) if (!id.includes('#')) state.overrides[id] = $('#bulkCat').value; const n = selected.size; selected.clear(); rebuild(); toast(`Set ${n} transactions to ${$('#bulkCat').value}.`); };
     $('#bulkClear').onclick = () => { for (const id of selected) delete state.overrides[id]; selected.clear(); rebuild(); };
     $('#btnExportTx').onclick = () => {
       const list = filteredTxns();

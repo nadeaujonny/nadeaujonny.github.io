@@ -204,3 +204,11 @@ test('QIF register', () => {
   B.categorize(r.txns, B.defaultRules());
   assert.deepStrictEqual(r.txns.map(t => t.category), ['Software & subscriptions', 'Uncategorized income', 'Transfer']);
 });
+
+test('split transactions keep the original total', () => {
+  const t = [{ id: 'a', date: '2026-01-01', amount: -100, desc: 'COSTCO', category: 'Uncategorized expense' }, { id: 'b', date: '2026-01-02', amount: 50, desc: 'X', category: 'Sales' }];
+  const out = B.applySplits(t, { a: [{ category: 'Office supplies', amount: -30.333 }, { category: 'Cost of goods sold', amount: -999 }] });
+  assert.strictEqual(out.length, 3);
+  assert.deepStrictEqual(out.filter(x => x.parentId === 'a').map(x => [x.category, x.amount]), [['Office supplies', -30.33], ['Cost of goods sold', -69.67]]);
+  assert.ok(Math.abs(out.reduce((s, x) => s + x.amount, 0) - (-50)) < 1e-9);
+});
