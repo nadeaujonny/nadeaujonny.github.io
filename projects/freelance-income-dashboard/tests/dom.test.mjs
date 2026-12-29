@@ -359,6 +359,13 @@ test('time left uninvoiced for over a month is flagged', async () => {
   dlg.close('save'); await sleep(250);
   await tab('dashboard');
   assert.match(view.textContent, /oldest 4[4-6] days ago/);
+  const thru = button(x => x.dataset.invoiceClient != null && !!x.dataset.to);
+  assert.ok(thru, 'offers an invoice through the end of last month');
+  thru.click(); await sleep();
+  assert.ok(dlg.open);
+  const n = dlg.querySelectorAll('[data-it][data-f="qty"]').length;
+  assert.equal(n, 1, 'only last month\'s entry is on the invoice');
+  dlg.close('cancel'); await sleep();
   w.document.querySelector('#undo-btn').click(); await sleep();
 });
 

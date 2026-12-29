@@ -190,7 +190,7 @@ function renderDashboard() {
     <div class="panel"><h3 style="margin-top:0">Hours per week</h3>${weekChart()}
       ${prepaidPanel()}
       ${(() => { const due = C.dueRetainers(state, t); return ub.length || due.length ? `<h3>Ready to invoice</h3>${due.map(d => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(d.client.name)} <span class="muted small">retainer · ${esc(C.monthName(d.month))}</span></span><b>${money(d.amount)}</b><button class="btn sm" data-retainer="${esc(d.client.id)}|${esc(d.month)}">Create invoice</button></div>`).join('')}` : ''; })()}
-      ${ub.length ? `${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span>${x.oldest && C.daysBetween(x.oldest, t) > 30 ? ` <span class="chip warn" title="The oldest entry not invoiced yet is from ${esc(fmtDate(x.oldest))}">oldest ${C.daysBetween(x.oldest, t)} days ago</span>` : ''}</span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
+      ${ub.length ? `${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span>${x.oldest && C.daysBetween(x.oldest, t) > 30 ? ` <span class="chip warn" title="The oldest entry not invoiced yet is from ${esc(fmtDate(x.oldest))}">oldest ${C.daysBetween(x.oldest, t)} days ago</span>` : ''}</span><b>${money(x.value)}</b>${(() => { const me = lastMonthEnd(t); return x.oldest <= me && x.newest > me ? `<button class="btn sm" data-invoice-client="${esc(x.clientId)}" data-to="${me}" title="Leave this month's time for next month's invoice">Through ${esc(C.monthName(me.slice(0, 7)))}</button>` : ''; })()}<button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
     </div>
   </div>`;
 }
@@ -241,12 +241,14 @@ function paceLine() {
     ${target ? `<span class="muted small">Your plan on the Clients tab needs ${money(target, 0)}.</span><span class="chip ${ratio >= 1 ? 'good' : ratio >= 0.9 ? 'warn' : 'bad'}">${pct(ratio)} of plan</span>` : `<span class="muted small">Set a yearly goal under "What should I charge?" on the Clients tab to compare.</span>`}</div>`;
 }
 
+function lastMonthEnd(t) { return C.addDays(t.slice(0, 8) + '01', -1); }
 function unbilledByClient() {
   const m = new Map();
   for (const e of C.unbilled(state)) {
     const x = m.get(e.clientId) || { clientId: e.clientId, hours: 0, value: 0, n: 0, oldest: e.date };
     x.hours += +e.hours || 0; x.value += C.entryValue(e, state.clients); x.n++;
     if (e.date && e.date < x.oldest) x.oldest = e.date;
+    if (e.date && !(e.date <= (x.newest || ''))) x.newest = e.date;
     m.set(e.clientId, x);
   }
   return [...m.values()].sort((a, b) => b.value - a.value);
@@ -553,11 +555,11 @@ function selectorFor(el) {
   return null;
 }
 
-function newInvoice(clientId, ids) {
+function newInvoice(clientId, ids, to) {
   const t = todayIso();
   const prefix = state.settings.invoicePrefix || 'INV-';
   if (clientId) {
-    const { invoice, entryIds } = C.invoiceFromTime(state, clientId, { id: uid('i'), today: t, number: C.nextInvoiceNumber(state.invoices, prefix), group: state.settings.invoiceGroup || 'entry', roundTo: +state.settings.invoiceRound || 0, ids });
+    const { invoice, entryIds } = C.invoiceFromTime(state, clientId, { id: uid('i'), today: t, number: C.nextInvoiceNumber(state.invoices, prefix), group: state.settings.invoiceGroup || 'entry', roundTo: +state.settings.invoiceRound || 0, ids, to });
     invoiceDialog(invoice, true, entryIds);
     return;
   }
@@ -1139,7 +1141,7 @@ view.addEventListener('click', (e) => {
   if (b.dataset.payInv) return payDialog(b.dataset.payInv);
   if (b.dataset.remind) return reminderDialog(b.dataset.remind);
   if (b.dataset.noteInv) return invoiceNoteDialog(b.dataset.noteInv);
-  if (b.dataset.invoiceClient != null) return newInvoice(b.dataset.invoiceClient);
+  if (b.dataset.invoiceClient != null) return newInvoice(b.dataset.invoiceClient, undefined, b.dataset.to || undefined);
   if (b.dataset.editClient) return clientDialog(b.dataset.editClient);
   if (b.dataset.monthlyOff) { const k = (x) => [String(x.category || '').trim().toLowerCase(), String(x.note || '').trim().toLowerCase()].join('|'); const e0 = state.expenses.find(x => x.id === b.dataset.monthlyOff); if (e0) { for (const x of state.expenses) if (k(x) === k(e0)) delete x.monthly; commit(); toast('No longer repeats monthly'); } return; }
   if (b.dataset.statement) return printStatement(b.dataset.statement);
