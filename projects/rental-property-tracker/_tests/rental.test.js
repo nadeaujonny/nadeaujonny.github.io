@@ -274,3 +274,14 @@ test('fuzz: ledgers, late fees, calendar and statements stay sane on random leas
     assert.ok(Number.isFinite(rep.T.owed) && rep.T.owed >= 0);
   }
 });
+
+test('move-out statement nets the deposit against unpaid rent and deductions', () => {
+  const led = { balance: 550, deposit: 1550 };
+  const mo = R.moveOut(led, 'Carpet cleaning, 180\nBlind - $45.50\n\nKeys 1,000.00\nno number here');
+  assert.deepEqual(mo.items.map(x => x.amount), [180, 45.5, 1000, 0]);
+  assert.ok(mo.items[3].bad);
+  assert.equal(mo.deductions, 1225.5);
+  assert.equal(mo.refund, 0); assert.equal(mo.owed, 225.5);
+  const ahead = R.moveOut({ balance: -100, deposit: 1000 }, 'Paint, 300');
+  assert.equal(ahead.refund, 800);
+});

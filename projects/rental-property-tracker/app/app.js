@@ -207,11 +207,50 @@
     const tl = R.tenantLedger(data, l, TODAY);
     const name = l.tenant || 'Tenant';
     const csvRows = [['Date', 'Item', 'Charged', 'Paid', 'Balance']].concat(tl.rows.map(r => [r.date, r.text, r.charge ? r.charge.toFixed(2) : '', r.paid ? r.paid.toFixed(2) : '', r.balance.toFixed(2)]));
-    $('#tenantLedger').innerHTML = `<div class="card tl-card"><div class="file-head"><h3>Tenant ledger: ${esc(name)}, ${esc(u.propName)} · ${esc(u.name)}</h3><span><button class="btn small" type="button" id="tlCsv">Download CSV</button> <button class="btn small" type="button" id="tlClose">Close</button></span></div>
+    $('#tenantLedger').innerHTML = `<div class="card tl-card"><div class="file-head"><h3>Tenant ledger: ${esc(name)}, ${esc(u.propName)} · ${esc(u.name)}</h3><span><button class="btn small" type="button" id="tlMove">Move-out statement</button> <button class="btn small" type="button" id="tlCsv">Download CSV</button> <button class="btn small" type="button" id="tlClose">Close</button></span></div>
       <p class="muted small">Lease ${l.start} to ${l.end || 'open-ended'} at ${money(l.rent)} a month, shown from ${tl.from} through ${tl.through}${tl.from > l.start ? ' (the first month with entries for this unit)' : ''}. Rent is charged on the 1st (or the move-in day), prorated by day for partial months.</p>
       <div class="kpis">${kpi('Charged', m0(tl.charged))}${kpi('Paid', m0(tl.paid))}${kpi(tl.balance > 0 ? 'Owes' : tl.balance < 0 ? 'Paid ahead' : 'Balance', m0(Math.abs(tl.balance)), '', tl.balance > 0.005 ? 'warn' : '')}${kpi('Deposit held', m0(tl.deposit), tl.deposit ? 'from deposit entries' : 'no deposit entries')}</div>
-      <div class="table-wrap"><table class="pl"><thead><tr><th>Date</th><th>Item</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead><tbody>${tl.rows.map(r => `<tr><td class="nowrap">${r.date}</td><td>${esc(r.text)}</td><td class="num">${r.charge ? money(r.charge) : ''}</td><td class="num">${r.paid ? money(r.paid) : ''}</td><td class="num ${r.balance > 0.005 ? 'neg' : ''}">${money(r.balance)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nothing yet.</td></tr>'}</tbody></table></div></div>`;
+      <div class="table-wrap"><table class="pl"><thead><tr><th>Date</th><th>Item</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead><tbody>${tl.rows.map(r => `<tr><td class="nowrap">${r.date}</td><td>${esc(r.text)}</td><td class="num">${r.charge ? money(r.charge) : ''}</td><td class="num">${r.paid ? money(r.paid) : ''}</td><td class="num ${r.balance > 0.005 ? 'neg' : ''}">${money(r.balance)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nothing yet.</td></tr>'}</tbody></table></div>
+      <div id="moveOutBox" class="move-out" hidden>
+        <label class="grow">Deductions, one per line: what it was for and the amount
+          <textarea id="moDed" rows="4" placeholder="Carpet cleaning, 180&#10;Replace broken blind, 45.50"></textarea></label>
+        <div id="moStatement" class="mo-statement"></div>
+        <p><button class="btn small" type="button" id="moPrint">Print statement</button> <button class="btn small" type="button" id="moRecord" hidden></button></p>
+        <p class="muted small">Deposit rules (deadlines, what can be deducted, interest, receipts) vary by state and city. Check yours before sending this.</p>
+      </div></div>`;
     $('#tlClose').onclick = () => { $('#tenantLedger').innerHTML = ''; };
+    $('#tlMove').onclick = () => {
+      const box = $('#moveOutBox'); box.hidden = !box.hidden;
+      if (!box.hidden) $('#moDed').focus();
+    };
+    const drawMove = () => {
+      const fromLease = !tl.deposit && +l.deposit > 0;
+      const mo = R.moveOut(fromLease ? Object.assign({}, tl, { deposit: +l.deposit }) : tl, $('#moDed').value);
+      $('#moStatement').innerHTML = `<h3>Move-out statement</h3>
+        <p>${esc(name)} · ${esc(u.propName)}, ${esc(u.name)}<br>Lease ${l.start} to ${l.end || 'open-ended'} · prepared ${TODAY}</p>
+        <table class="sum-table"><tbody>
+          <tr><td>Security deposit held${fromLease ? ' <span class="muted small">(from the lease; no deposit entry recorded)</span>' : ''}</td><td class="num">${money(mo.deposit)}</td></tr>
+          ${mo.credit ? `<tr><td>Rent paid ahead</td><td class="num">${money(mo.credit)}</td></tr>` : ''}
+          ${mo.unpaid ? `<tr><td>Unpaid rent and fees (tenant ledger)</td><td class="num">(${money(mo.unpaid)})</td></tr>` : ''}
+          ${mo.items.map(x => `<tr><td>${esc(x.text)}${x.bad ? ' <span class="neg small">no amount found</span>' : ''}</td><td class="num">(${money(x.amount)})</td></tr>`).join('')}
+          <tr class="grand"><td>${mo.owed ? 'Tenant owes' : 'Refund to tenant'}</td><td class="num">${money(mo.owed || mo.refund)}</td></tr>
+        </tbody></table>`;
+      $('#moRecord').hidden = !(mo.refund > 0);
+      $('#moRecord').textContent = `Record the ${money(mo.refund)} refund`;
+      $('#moRecord').onclick = () => {
+        if (!confirm(`Add a "Security deposit returned" entry of ${money(mo.refund)} dated ${TODAY}? Only do this once you've sent it.`)) return;
+        const r2 = unitOf(u.id);
+        data.txns.push({ id: C.uid(), date: TODAY, propId: r2.p.id, unitId: u.id, cat: 'deposit_out', amount: mo.refund, memo: 'Deposit returned - ' + name });
+        sortTx(); rebuild(); toast('Deposit refund recorded.');
+      };
+    };
+    $('#moDed').oninput = drawMove;
+    $('#moPrint').onclick = () => {
+      const t = $('#moStatement'); t.classList.add('print-target'); document.body.classList.add('print-one');
+      const done = () => { document.body.classList.remove('print-one'); t.classList.remove('print-target'); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done); setTimeout(() => window.print(), 30); setTimeout(done, 60000);
+    };
+    drawMove();
     $('#tlCsv').onclick = () => C.download(`tenant-ledger-${(name + '-' + u.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, C.toCSV(csvRows), 'text/csv');
     $('#tenantLedger').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

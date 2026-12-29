@@ -37,3 +37,12 @@ dialog input[type=month] { width: 100%; }
 .tag { display: inline-block; font-size: .7rem; padding: 0 6px; border-radius: 8px; background: var(--surface3); color: var(--muted); }
 ul.plain { margin: 0; padding-left: 18px; }
 .link-btn.plain.b { font-weight: 700; color: var(--link); text-decoration: underline; cursor: pointer; }
+
+.move-out { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 10px; }
+.move-out textarea { width: 100%; font: inherit; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.mo-statement { max-width: 560px; margin-top: 10px; }
+@media print {
+  body.print-one * { visibility: hidden; }
+  body.print-one .print-target, body.print-one .print-target * { visibility: visible; }
+  body.print-one .print-target { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
+}

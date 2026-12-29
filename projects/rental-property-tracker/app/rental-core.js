@@ -494,6 +494,25 @@
   }
 
   /**
+   * Move-out statement from a tenant ledger: deposit held, less unpaid rent and itemized deductions.
+   * deductionsText: one item per line, "description, amount" (the last number on the line is the amount).
+   */
+  function moveOut(ledger, deductionsText) {
+    const items = [];
+    for (const line of String(deductionsText || '').split(/\r?\n/)) {
+      const t = line.trim(); if (!t) continue;
+      const m = t.match(/^(.*?)[\s,;:\-–]*\$?\s*(\d[\d,]*(?:\.\d+)?)\s*$/);
+      if (!m) { items.push({ text: t, amount: 0, bad: true }); continue; }
+      items.push({ text: m[1].replace(/[\s,;:\-–]+$/, '').trim() || 'Deduction', amount: C.round2(Number(m[2].replace(/,/g, ''))) });
+    }
+    const unpaid = Math.max(0, C.round2(ledger.balance));
+    const credit = Math.max(0, C.round2(-ledger.balance));
+    const deductions = C.round2(items.reduce((a, x) => a + x.amount, 0));
+    const net = C.round2(ledger.deposit + credit - unpaid - deductions);
+    return { deposit: ledger.deposit, unpaid, credit, items, deductions, refund: Math.max(0, net), owed: Math.max(0, -net) };
+  }
+
+  /**
    * Calendar file (.ics) with an all-day event on each lease end from today on, plus a reminder a set number of days
    * earlier so there's time to offer a renewal. Plain RFC 5545 text that calendar apps import.
    */
@@ -530,6 +549,6 @@
     addMonths, paymentFor, amortize,
     CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
     leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
-    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar, tenantLedger, lateFeeCandidates
+    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar, tenantLedger, lateFeeCandidates, moveOut
   };
 });
