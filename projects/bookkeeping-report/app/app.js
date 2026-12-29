@@ -481,7 +481,14 @@
     if (!report) { $('#cashKpis').innerHTML = emptyMsg(); $('#cashTable').innerHTML = ''; $('#chCash').innerHTML = ''; $('#checks').innerHTML = ''; return; }
     const T = report.totals, L = report.lines, S = report.sections, M = report.months;
     $('#cashKpis').innerHTML = kpi('Opening balance', money(report.opening, { decimals: 0 })) + kpi('Net change in cash', money(T.netCash, { decimals: 0 }), '', T.netCash >= 0 ? 'good' : 'bad') +
-      kpi('Ending balance', money(report.ending, { decimals: 0 })) + kpi('Lowest month-end', money(Math.min(...L.ending), { decimals: 0 }), C.monthLabel(M[L.ending.indexOf(Math.min(...L.ending))], true));
+      kpi('Ending balance', money(report.ending, { decimals: 0 })) + kpi('Lowest month-end', money(Math.min(...L.ending), { decimals: 0 }), C.monthLabel(M[L.ending.indexOf(Math.min(...L.ending))], true)) +
+      (() => {
+        // how many months of the period's average costs the ending balance would cover
+        const avgOut = (T.cogs + T.expense) / M.length;
+        if (!(avgOut > 0) || report.ending <= 0) return '';
+        const mo = report.ending / avgOut;
+        return kpi('Cash on hand', mo >= 24 ? '24+ months' : (mo < 1 ? 'under 1 month' : mo.toFixed(1) + ' months'), `of costs at the period's average of ${money(avgOut, { decimals: 0 })} a month`, mo < 2 ? 'warn' : '');
+      })();
     C.barChart($('#chCash'), {
       labels: M.map(m => C.monthLabel(m)), aria: 'Monthly change in cash and ending balance',
       bars: [{ name: 'Net change in cash', values: L.netCash, cls: 'c-net' }],
