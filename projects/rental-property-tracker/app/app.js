@@ -1,0 +1,549 @@
+/* app.js - screens for the Rental Property Tracker. Data lives in this browser only. */
+(function () {
+  'use strict';
+  const C = window.SBCommon, R = window.RentalCore, S = window.RentalSamples;
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const esc = C.escapeHTML;
+  const money = (v, o) => C.fmtMoney(v, o);
+  const m0 = v => C.fmtMoney(v, { decimals: 0 });
+  const KEY = 'rental-property-tracker:v1';
+  const TODAY = new Date().toISOString().slice(0, 10);
+  const COLORS = ['c-a', 'c-b', 'c-c', 'c-d', 'c-e', 'c-f'];
+
+  let data = fresh();
+  let ui = { year: null, prop: '', tab: 'dash' };
+  let rep = null;
+  let limit = 250;
+
+  function fresh() { return { properties: [], leases: [], txns: [], settings: { allocation: 'rent', remember: true } }; }
+  function save() {
+    if (!data.settings.remember) { $('#saveState').textContent = 'Not saved on this device.'; return; }
+    const ok = C.store(KEY, data);
+    $('#saveState').innerHTML = ok ? 'Saved in this browser only. Use <em>Back up</em> to keep a copy.' : 'Too much data to save in this browser. Use Back up so you don\'t lose it.';
+  }
+  function restore() {
+    const d = C.load(KEY);
+    if (d && Array.isArray(d.properties)) { data = Object.assign(fresh(), d); data.settings = Object.assign(fresh().settings, d.settings || {}); }
+  }
+  const prop = id => data.properties.find(p => p.id === id);
+  const unitOf = id => { for (const p of data.properties) { const u = p.units.find(x => x.id === id); if (u) return { p, u }; } return null; };
+  const unitLabel = id => { const r = unitOf(id); return r ? `${r.p.name} · ${r.u.name}` : ''; };
+
+  /* ---------------- period & report ---------------- */
+  function years() {
+    const ys = new Set(data.txns.map(t => +t.date.slice(0, 4)));
+    for (const l of data.leases) { ys.add(+l.start.slice(0, 4)); }
+    ys.add(+TODAY.slice(0, 4));
+    return [...ys].filter(y => y > 1990 && y < 2200).sort((a, b) => b - a);
+  }
+  function compute() {
+    const ys = years();
+    if (!ui.year || !ys.includes(ui.year)) ui.year = data.txns.length ? Math.max(...data.txns.map(t => +t.date.slice(0, 4))) : ys[0];
+    const months = C.monthsBetween(ui.year + '-01', ui.year + '-12');
+    rep = R.buildReport(data, { months, allocation: data.settings.allocation, propIds: ui.prop ? new Set([ui.prop]) : null });
+  }
+  function rebuild() { compute(); renderAll(); save(); }
+
+  /* ---------------- header ---------------- */
+  function renderHeader() {
+    $('#year').innerHTML = years().map(y => `<option ${y === ui.year ? 'selected' : ''}>${y}</option>`).join('');
+    $('#propFilter').innerHTML = '<option value="">All properties</option>' + data.properties.map(p => `<option value="${p.id}" ${p.id === ui.prop ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+    $('#btnClear').disabled = !data.properties.length;
+  }
+
+  /* ---------------- dashboard ---------------- */
+  function kpi(label, value, sub, cls) { return `<div class="kpi ${cls || ''}"><div class="kpi-l">${label}</div><div class="kpi-v">${value}</div>${sub ? `<div class="kpi-s">${sub}</div>` : ''}</div>`; }
+  function renderDash() {
+    const empty = !data.properties.length;
+    $('#welcome').hidden = !empty;
+    $('#alertsCard').hidden = empty;
+    if (empty) { $('#kpis').innerHTML = ''; $('#chCash').innerHTML = ''; $('#chSplit').innerHTML = ''; $('#propTable').innerHTML = ''; return; }
+    const T = rep.T;
+    const opEx = C.round2(T.expense - T.interest);
+    $('#kpis').innerHTML =
+      kpi('Income', m0(T.income), `${rep.units.length} units`) +
+      kpi('Operating expenses', m0(opEx), T.income ? C.fmtPct(opEx / T.income, 0) + ' of income' : '') +
+      kpi('NOI', m0(T.noi), T.dscr != null ? `covers the mortgage ${T.dscr.toFixed(2)}×` : '') +
+      kpi('Cash flow', m0(T.cashFlow), `after ${m0(T.debtService)} mortgage${T.capital ? ' and ' + m0(T.capital) + ' improvements' : ''}`, T.cashFlow >= 0 ? 'good' : 'bad') +
+      kpi('Occupancy', C.fmtPct(T.occupancy), 'of unit-days leased') +
+      kpi('Rent collected', T.collection == null ? '–' : C.fmtPct(T.collection), T.owed ? `${m0(T.owed)} unpaid` : 'nothing unpaid', T.owed ? 'warn' : '');
+    // alerts
+    const alerts = [];
+    for (const u of rep.units) u.status.forEach((s, i) => {
+      const mk = rep.months[i];
+      if ((s === 'unpaid' || s === 'partial') && mk + '-05' <= TODAY) alerts.push({ cls: 'warn', html: `${esc(u.propName)} · ${esc(u.name)}: ${s === 'partial' ? 'partly paid' : 'no rent recorded'} for ${C.monthLabel(mk, true)} (${m0(u.expected[i] - u.collected[i])} short). <a href="#" data-cell="${u.id}|${mk}">Open</a>` });
+    });
+    const soon = C.addDays(TODAY, 60);
+    for (const l of data.leases) if (l.end && l.end >= TODAY && l.end <= soon && (!ui.prop || (unitOf(l.unitId) || {}).p?.id === ui.prop)) {
+      const next = data.leases.some(x => x.unitId === l.unitId && x.start > l.end);
+      if (!next) alerts.push({ cls: 'info', html: `Lease for ${esc(l.tenant || 'tenant')} (${esc(unitLabel(l.unitId))}) ends ${l.end}.` });
+    }
+    for (const msg of R.leaseProblems(data.leases, data.properties.flatMap(p => p.units))) alerts.push({ cls: 'warn', html: esc(msg) + ' <a href="#" data-go="setup">Fix</a>' });
+    if (rep.T.unassignedRent) alerts.push({ cls: 'info', html: `${m0(rep.T.unassignedRent)} of rent in ${ui.year} isn't linked to a unit, so it can't count toward a unit's rent roll.` });
+    if (!data.leases.length) alerts.push({ cls: 'info', html: 'Add leases on <a href="#" data-go="setup">Properties &amp; leases</a> to see expected rent, occupancy and unpaid rent.' });
+    const shown = alerts.slice(0, 12);
+    $('#alerts').innerHTML = shown.length ? shown.map(a => `<li class="${a.cls}">${a.html}</li>`).join('') + (alerts.length > 12 ? `<li class="muted">and ${alerts.length - 12} more on the rent roll</li>` : '') : '<li class="ok">Nothing needs attention.</li>';
+    wireLinks($('#alerts'));
+    // charts
+    const labels = rep.months.map(m => C.monthLabel(m));
+    C.barChart($('#chCash'), {
+      labels, stacked: true, aria: 'Monthly cash flow by property',
+      bars: rep.props.map((p, i) => ({ name: p.name, values: p.cashFlow, cls: COLORS[i % COLORS.length] })),
+      line: rep.props.length > 1 ? { name: 'Total', values: rep.tot.cashFlow, cls: 'c-net' } : null,
+      tipTitle: i => C.monthLabel(rep.months[i], true)
+    });
+    const cats = {};
+    for (const p of rep.props) for (const id in p.byCat) { const c = R.CAT.get(id); if (c.kind === 'expense' && !c.noncash) cats[c.name] = (cats[c.name] || 0) + p.byCat[id].reduce((s, x) => s + x, 0); }
+    const split = Object.entries(cats).map(([label, value]) => ({ label, value, cls: label === 'Mortgage interest' ? 'c-cogs' : 'c-out' }));
+    if (T.principal) split.push({ label: 'Mortgage principal', value: T.principal, cls: 'c-cogs' });
+    if (T.capital) split.push({ label: 'Improvements', value: T.capital, cls: 'c-unc' });
+    if (T.cashFlow > 0) split.push({ label: 'Left over (cash flow)', value: T.cashFlow, cls: 'c-in' });
+    C.hbarChart($('#chSplit'), split.sort((a, b) => b.value - a.value).slice(0, 12));
+    // property table
+    const rows = rep.props.map(p => {
+      const us = rep.units.filter(u => u.propId === p.id);
+      const occ = us.reduce((s, u) => s + u.T.occDays, 0) / Math.max(1, us.reduce((s, u) => s + u.T.totalDays, 0));
+      return `<tr><td class="sticky">${esc(p.name)}</td><td class="num">${p.unitCount}</td><td class="num">${m0(p.T.income)}</td><td class="num">${m0(p.T.expense - p.T.interest)}</td><td class="num b">${m0(p.T.noi)}</td><td class="num">${m0(p.T.interest + p.T.principal)}</td><td class="num">${m0(p.T.capital)}</td><td class="num b ${p.T.cashFlow < 0 ? 'neg' : ''}">${m0(p.T.cashFlow)}</td><td class="num">${C.fmtPct(occ)}</td></tr>`;
+    });
+    const T2 = rep.T;
+    if (rep.props.length > 1) rows.push(`<tr class="grand"><td class="sticky">All properties</td><td class="num">${rep.units.length}</td><td class="num">${m0(T2.income)}</td><td class="num">${m0(T2.expense - T2.interest)}</td><td class="num">${m0(T2.noi)}</td><td class="num">${m0(T2.debtService)}</td><td class="num">${m0(T2.capital)}</td><td class="num">${m0(T2.cashFlow)}</td><td class="num">${C.fmtPct(T2.occupancy)}</td></tr>`);
+    $('#propTable').innerHTML = `<thead><tr><th class="sticky">Property</th><th class="num">Units</th><th class="num">Income</th><th class="num">Operating exp.</th><th class="num">NOI</th><th class="num">Mortgage</th><th class="num">Improvements</th><th class="num">Cash flow</th><th class="num">Occupancy</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+  }
+
+  /* ---------------- rent roll ---------------- */
+  function currentLease(unitId) {
+    const ls = data.leases.filter(l => l.unitId === unitId).sort((a, b) => a.start < b.start ? 1 : -1);
+    const ref = ui.year === +TODAY.slice(0, 4) ? TODAY : ui.year + '-12-31';
+    return ls.find(l => R.leaseActiveOn(l, ref)) || null;
+  }
+  function renderRoll() {
+    if (!rep || !rep.units.length) { $('#rollTable').innerHTML = '<tbody><tr><td class="muted">No units yet. Add a property and its units on Properties &amp; leases.</td></tr></tbody>'; $('#gridTable').innerHTML = ''; return; }
+    $('#rollTable').innerHTML = `<thead><tr><th>Property</th><th>Unit</th><th>Tenant</th><th class="num">Rent</th><th>Lease ends</th><th class="num">Occupied</th><th class="num">Rent due</th><th class="num">Collected</th><th class="num">Unpaid</th><th class="num">Deposit (lease)</th></tr></thead><tbody>` +
+      rep.units.map(u => {
+        const l = currentLease(u.id);
+        const held = l ? Number(l.deposit) || 0 : 0;
+        return `<tr><td>${esc(u.propName)}</td><td><strong>${esc(u.name)}</strong></td><td>${l ? esc(l.tenant || '–') : '<span class="muted">vacant</span>'}</td><td class="num">${l ? m0(l.rent) : m0(u.rent)}</td><td>${l ? (l.end || 'month to month') : ''}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${m0(u.T.expected)}</td><td class="num">${m0(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg b' : ''}">${u.T.owed ? m0(u.T.owed) : '–'}</td><td class="num">${held ? m0(held) : '–'}</td></tr>`;
+      }).join('') + '</tbody>';
+    const M = rep.months;
+    $('#gridTable').innerHTML = `<thead><tr><th class="sticky">Unit</th>${M.map(m => `<th>${C.monthLabel(m)}</th>`).join('')}</tr></thead><tbody>` +
+      rep.units.map(u => `<tr><td class="sticky"><span class="muted tiny">${esc(u.propName)}</span><br>${esc(u.name)}</td>${M.map((m, i) => {
+        let s = u.status[i];
+        if ((s === 'unpaid') && m + '-01' > TODAY) s = 'future';
+        const t = `${C.monthLabel(m, true)}: due ${money(u.expected[i])}, paid ${money(u.collected[i])}`;
+        return `<td><button type="button" class="st ${s}" data-cell="${u.id}|${m}" title="${esc(t)}" aria-label="${esc(u.name + ' ' + t)}">${s === 'vacant' ? '' : s === 'paid' ? '✓' : s === 'partial' ? '½' : s === 'future' ? '' : '!'}</button></td>`;
+      }).join('')}</tr>`).join('') + '</tbody>';
+    wireLinks($('#gridTable'));
+  }
+  function openCell(unitId, mk) {
+    const r = unitOf(unitId); if (!r) return;
+    const i = rep.months.indexOf(mk);
+    const u = rep.units.find(x => x.id === unitId);
+    const due = u ? u.expected[i] : 0, paid = u ? u.collected[i] : 0;
+    const short = C.round2(Math.max(0, due - paid));
+    if (short > 0.005) {
+      dialog(`${r.p.name} · ${r.u.name}, ${C.monthLabel(mk, true)}`, [
+        { id: 'date', label: 'Date paid', type: 'date', value: mk + '-01' <= TODAY && TODAY.startsWith(mk) ? TODAY : mk + '-01' },
+        { id: 'amount', label: 'Amount', type: 'number', value: short.toFixed(2) }
+      ], `Rent due ${money(due)}, recorded so far ${money(paid)}.`, 'Record rent').then(v => {
+        if (!v) return showLedgerFor(unitId, mk);
+        data.txns.push({ id: C.uid(), date: v.date, propId: r.p.id, unitId, cat: 'rent', amount: Math.abs(+v.amount), memo: 'Rent' + (currentLease(unitId) ? ' - ' + currentLease(unitId).tenant : '') });
+        sortTx(); rebuild(); toast('Rent recorded.');
+      });
+    } else showLedgerFor(unitId, mk);
+  }
+  function showLedgerFor(unitId, mk) {
+    $('#fSearch').value = ''; $('#fCat').value = '';
+    showTab('ledger');
+    $('#fUnit').value = unitId; $('#fMonth').value = mk || ''; renderLedger();
+  }
+
+  /* ---------------- ledger ---------------- */
+  function catOptions(sel, all) {
+    const groups = { income: 'Income', expense: 'Expenses', debt: 'Loan', capital: 'Improvements', deposit: 'Security deposits' };
+    let h = all ? `<option value="">${all}</option>` : '';
+    for (const k of Object.keys(groups)) h += `<optgroup label="${groups[k]}">` + R.CATEGORIES.filter(c => c.kind === k).map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('') + '</optgroup>';
+    return h;
+  }
+  function unitOptions(propId, sel, wholeLabel) {
+    const p = prop(propId); if (!p) return `<option value="">${wholeLabel || 'Whole property'}</option>`;
+    return `<option value="">${wholeLabel || 'Whole property'}</option>` + p.units.map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.name)}</option>`).join('');
+  }
+  function renderAddForm() {
+    const keepProp = $('#aProp').value || ui.prop || (data.properties[0] || {}).id || '';
+    $('#aProp').innerHTML = data.properties.length ? data.properties.map(p => `<option value="${p.id}" ${p.id === keepProp ? 'selected' : ''}>${esc(p.name)}</option>`).join('') : '<option value="">Add a property first</option>';
+    const keepUnit = $('#aUnit').value;
+    $('#aUnit').innerHTML = unitOptions($('#aProp').value, keepUnit);
+    if (!$('#aCat').innerHTML) $('#aCat').innerHTML = catOptions('rent');
+    if (!$('#aDate').value) $('#aDate').value = TODAY;
+  }
+  function filteredTx() {
+    const q = $('#fSearch').value.trim().toLowerCase(), cat = $('#fCat').value, unit = $('#fUnit').value, mon = $('#fMonth').value;
+    return data.txns.filter(t => t.date.startsWith(String(ui.year)) && (!ui.prop || t.propId === ui.prop)
+      && (!q || (t.memo || '').toLowerCase().includes(q) || unitLabel(t.unitId).toLowerCase().includes(q))
+      && (!cat || t.cat === cat) && (!unit || (unit.startsWith('p:') ? t.propId === unit.slice(2) && !t.unitId : t.unitId === unit)) && (!mon || t.date.startsWith(mon)));
+  }
+  function renderLedgerFilters() {
+    const keep = { cat: $('#fCat').value, unit: $('#fUnit').value, mon: $('#fMonth').value };
+    $('#fCat').innerHTML = catOptions(keep.cat, 'All categories');
+    let u = '<option value="">All units</option>';
+    for (const p of data.properties) { if (ui.prop && p.id !== ui.prop) continue; u += `<optgroup label="${esc(p.name)}"><option value="p:${p.id}" ${keep.unit === 'p:' + p.id ? 'selected' : ''}>Whole property</option>` + p.units.map(x => `<option value="${x.id}" ${x.id === keep.unit ? 'selected' : ''}>${esc(x.name)}</option>`).join('') + '</optgroup>'; }
+    $('#fUnit').innerHTML = u;
+    $('#fMonth').innerHTML = '<option value="">All months</option>' + C.monthsBetween(ui.year + '-01', ui.year + '-12').map(m => `<option value="${m}" ${m === keep.mon ? 'selected' : ''}>${C.monthLabel(m, true)}</option>`).join('');
+  }
+  function renderLedger() {
+    const list = filteredTx().slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+    const cin = list.reduce((s, t) => s + Math.max(0, R.cashOf(t)), 0), cout = list.reduce((s, t) => s + Math.min(0, R.cashOf(t)), 0);
+    $('#ledgerSummary').textContent = data.properties.length ? `${list.length} entries in ${ui.year} · ${money(cin)} in · ${money(-cout)} out` : 'Add a property on Properties & leases first.';
+    $('#ledgerTable').innerHTML = `<thead><tr><th>Date</th><th>Property / unit</th><th>Category</th><th class="num">Amount</th><th class="hide-sm">Note</th><th></th></tr></thead><tbody>` +
+      list.slice(0, limit).map(t => {
+        const c = R.CAT.get(t.cat) || { name: t.cat };
+        const cash = R.cashOf(t);
+        const p = prop(t.propId);
+        const u = p && p.units.find(x => x.id === t.unitId);
+        return `<tr><td class="nowrap">${t.date}</td><td>${esc(p ? p.name : '?')}<div class="muted tiny">${u ? esc(u.name) : 'whole property'}</div></td><td>${esc(c.name)}</td>
+          <td class="num ${cash > 0 ? 'pos' : cash < 0 ? 'neg' : 'muted'}">${cash === 0 ? money(t.amount) : money(cash)}</td><td class="hide-sm small">${esc(t.memo || '')}</td>
+          <td class="nowrap"><button class="btn small" type="button" data-edit="${t.id}">Edit</button> <button class="btn small danger" type="button" data-del="${t.id}" aria-label="Delete">×</button></td></tr>`;
+      }).join('') + '</tbody>';
+    $('#btnMore').hidden = list.length <= limit;
+    $('#ledgerTable').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { data.txns = data.txns.filter(t => t.id !== b.dataset.del); rebuild(); toast('Entry deleted.'); });
+    $('#ledgerTable').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editTx(data.txns.find(t => t.id === b.dataset.edit)));
+  }
+  function editTx(t) {
+    dialog('Edit entry', [
+      { id: 'date', label: 'Date', type: 'date', value: t.date },
+      { id: 'propId', label: 'Property', type: 'select', options: data.properties.map(p => [p.id, p.name]), value: t.propId, onchange: 'unit' },
+      { id: 'unitId', label: 'Unit', type: 'select', options: [['', 'Whole property']].concat((prop(t.propId) || { units: [] }).units.map(u => [u.id, u.name])), value: t.unitId || '' },
+      { id: 'cat', label: 'Category', type: 'select', html: catOptions(t.cat), value: t.cat },
+      { id: 'amount', label: 'Amount', type: 'number', value: (+t.amount).toFixed(2) },
+      { id: 'memo', label: 'Note', value: t.memo || '' }
+    ]).then(v => { if (!v) return; Object.assign(t, v, { amount: Math.abs(+v.amount) }); sortTx(); rebuild(); });
+  }
+  function sortTx() { data.txns.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); }
+
+  /* ---------------- import ---------------- */
+  let pending = null;
+  async function importFile(file) {
+    const text = await C.readFileText(file);
+    const rows = C.parseCSV(text);
+    if (rows.length < 2) { toast("That file doesn't have any rows."); return; }
+    // our own export format?
+    const nh = rows[0].map(C.normHeader);
+    if (nh.includes('property') && nh.includes('category') && nh.includes('amount')) {
+      const clone = JSON.parse(JSON.stringify(data));
+      const res = R.parseLedger(rows, clone);
+      if (!res) { toast("Couldn't read that file."); return; }
+      if (!confirm(`Add ${res.txns.length} entries${res.created.props ? `, ${res.created.props} new properties` : ''}${res.created.units ? ` and ${res.created.units} new units` : ''}?`)) return;
+      data.properties = clone.properties; data.txns = data.txns.concat(res.txns); sortTx(); rebuild(); toast(`Added ${res.txns.length} entries.`); return;
+    }
+    if (!data.properties.length) { toast('Add a property first, then import its bank file.'); showTab('setup'); return; }
+    // bank file: find header with date and amount columns
+    let h = rows.findIndex(r => r.some(c => /date/i.test(c)) && r.some(c => /amount|debit|credit|withdraw|deposit/i.test(c)));
+    if (h < 0) h = 0;
+    const head = rows[h].map(C.normHeader);
+    const find = re => head.findIndex(x => re.test(x));
+    const cols = { date: find(/date/), desc: find(/description|payee|memo|name|details/), amt: find(/^amount$|amount/), debit: find(/debit|withdraw|money out|spent/), credit: find(/credit|deposit|money in|received/) };
+    const order = C.guessDateOrder(rows.slice(h + 1).map(r => r[cols.date]));
+    const items = [];
+    for (const r of rows.slice(h + 1)) {
+      const date = C.parseDate(r[cols.date], order); if (!date) continue;
+      let a = cols.amt >= 0 ? C.parseAmount(r[cols.amt]) : (C.parseAmount(r[cols.credit]) || 0) - Math.abs(C.parseAmount(r[cols.debit]) || 0);
+      if (a == null || a === 0) continue;
+      const desc = (cols.desc >= 0 ? r[cols.desc] : '') || '';
+      items.push({ date, amount: a, desc, include: true });
+    }
+    if (!items.length) { toast("Couldn't find dated amounts in that file."); return; }
+    pending = { items, propId: ui.prop || data.properties[0].id, flip: false, name: file.name };
+    guessPending();
+    renderImport();
+    $('#importDlg').showModal();
+  }
+  function guessPending() {
+    for (const it of pending.items) {
+      const a = pending.flip ? -it.amount : it.amount;
+      it.cat = R.guessCategory(it.desc, a);
+      it.unitId = (it.cat === 'rent' || it.cat === 'late_fee') ? R.guessUnit(it.desc, Math.abs(a), it.date, data.leases.filter(l => (unitOf(l.unitId) || {}).p?.id === pending.propId)) : '';
+      // never put an unrelated transfer in as rent automatically: deposits that don't match a lease are left unticked
+      it.include = !(it.cat === 'rent' && !it.unitId) && !/transfer|xfer/i.test(it.desc);
+    }
+  }
+  function renderImport() {
+    const P = pending;
+    $('#impInfo').textContent = `${P.items.length} transactions in ${P.name}. Check the category and unit for each, untick anything that isn't for this property, then add them. Money in that doesn't match a lease is left unticked. A mortgage payment comes in whole as Mortgage interest; edit it afterwards to split off the principal.`;
+    $('#impOpts').innerHTML = `<label>Property <select id="impProp">${data.properties.map(p => `<option value="${p.id}" ${p.id === P.propId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label class="chk"><input type="checkbox" id="impFlip" ${P.flip ? 'checked' : ''}> Positive amounts are money out (credit card file)</label>`;
+    $('#impTable').innerHTML = `<thead><tr><th></th><th>Date</th><th>Description</th><th class="num">Amount</th><th>Category</th><th>Unit</th></tr></thead><tbody>` +
+      P.items.map((it, i) => `<tr><td><input type="checkbox" data-i="${i}" data-k="include" ${it.include ? 'checked' : ''} aria-label="Include"></td><td class="nowrap">${it.date}</td><td class="desc">${esc(it.desc)}</td><td class="num ${(P.flip ? -it.amount : it.amount) < 0 ? 'neg' : 'pos'}">${money(P.flip ? -it.amount : it.amount)}</td>
+        <td><select data-i="${i}" data-k="cat">${catOptions(it.cat)}</select></td><td><select data-i="${i}" data-k="unitId">${unitOptions(P.propId, it.unitId)}</select></td></tr>`).join('') + '</tbody>';
+    $('#impProp').onchange = () => { P.propId = $('#impProp').value; guessPending(); renderImport(); };
+    $('#impFlip').onchange = () => { P.flip = $('#impFlip').checked; guessPending(); renderImport(); };
+    $('#impTable').querySelectorAll('[data-k]').forEach(el => el.onchange = () => { const it = P.items[+el.dataset.i]; it[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; updateImpCount(); });
+    updateImpCount();
+  }
+  function updateImpCount() { const n = pending.items.filter(i => i.include).length; $('#impOk').textContent = `Add ${n} entr${n === 1 ? 'y' : 'ies'}`; $('#impOk').disabled = !n; }
+
+  /* ---------------- setup ---------------- */
+  function renderSetup() {
+    $('#alloc').value = data.settings.allocation;
+    const probs = R.leaseProblems(data.leases, data.properties.flatMap(p => p.units));
+    $('#leaseProblems').innerHTML = probs.map(p => `<li class="warn">${esc(p)}</li>`).join('');
+    $('#propList').innerHTML = data.properties.length ? data.properties.map(p => `
+      <div class="card prop-card">
+        <div class="file-head"><h3>${esc(p.name)}</h3><div><button class="btn small" type="button" data-rename="${p.id}">Rename</button> <button class="btn small danger" type="button" data-delprop="${p.id}">Delete</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Unit</th><th class="num">Market rent</th><th>Leases</th><th></th></tr></thead><tbody>
+        ${p.units.map(u => `<tr><td><strong>${esc(u.name)}</strong></td><td class="num">${m0(u.rent)}</td><td>${data.leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? -1 : 1).map(l => `<div class="lease"><span>${esc(l.tenant || 'Tenant')}</span> <span class="muted small">${l.start} → ${l.end || 'open-ended'} · ${m0(l.rent)}/mo${l.deposit ? ' · deposit ' + m0(l.deposit) : ''}</span> <button class="btn small" type="button" data-editlease="${l.id}">Edit</button> <button class="btn small danger" type="button" data-dellease="${l.id}" aria-label="Delete lease">×</button></div>`).join('') || '<span class="muted small">No lease (vacant)</span>'}
+          <div><button class="btn small" type="button" data-addlease="${u.id}">Add lease</button></div></td>
+          <td class="nowrap"><button class="btn small" type="button" data-editunit="${u.id}">Edit</button> <button class="btn small danger" type="button" data-delunit="${u.id}" aria-label="Delete unit">×</button></td></tr>`).join('')}
+        </tbody></table></div>
+        <p><button class="btn small" type="button" data-addunit="${p.id}">Add unit</button></p>
+      </div>`).join('') : '<p class="empty">No properties yet. Add one, or press <strong>Try sample data</strong>.</p>';
+    const pl = $('#propList');
+    pl.querySelectorAll('[data-rename]').forEach(b => b.onclick = () => { const p = prop(b.dataset.rename); dialog('Rename property', [{ id: 'name', label: 'Name', value: p.name }]).then(v => { if (v && v.name.trim()) { p.name = v.name.trim(); rebuild(); } }); });
+    pl.querySelectorAll('[data-delprop]').forEach(b => b.onclick = () => {
+      const p = prop(b.dataset.delprop); const n = data.txns.filter(t => t.propId === p.id).length;
+      if (!confirm(`Delete ${p.name}, its units, leases and ${n} entries?`)) return;
+      const uids = new Set(p.units.map(u => u.id));
+      data.properties = data.properties.filter(x => x !== p); data.leases = data.leases.filter(l => !uids.has(l.unitId)); data.txns = data.txns.filter(t => t.propId !== p.id);
+      if (ui.prop === p.id) ui.prop = ''; rebuild();
+    });
+    pl.querySelectorAll('[data-addunit]').forEach(b => b.onclick = () => unitDialog(prop(b.dataset.addunit)));
+    pl.querySelectorAll('[data-editunit]').forEach(b => b.onclick = () => { const r = unitOf(b.dataset.editunit); unitDialog(r.p, r.u); });
+    pl.querySelectorAll('[data-delunit]').forEach(b => b.onclick = () => {
+      const r = unitOf(b.dataset.delunit); const n = data.txns.filter(t => t.unitId === r.u.id).length;
+      if (!confirm(`Delete ${r.u.name} and its leases? Its ${n} entries stay, as whole-property entries.`)) return;
+      r.p.units = r.p.units.filter(u => u !== r.u); data.leases = data.leases.filter(l => l.unitId !== r.u.id);
+      data.txns.forEach(t => { if (t.unitId === r.u.id) t.unitId = ''; }); rebuild();
+    });
+    pl.querySelectorAll('[data-addlease]').forEach(b => b.onclick = () => leaseDialog(b.dataset.addlease));
+    pl.querySelectorAll('[data-editlease]').forEach(b => { const l = data.leases.find(x => x.id === b.dataset.editlease); b.onclick = () => leaseDialog(l.unitId, l); });
+    pl.querySelectorAll('[data-dellease]').forEach(b => b.onclick = () => { if (!confirm('Delete this lease? Entries stay.')) return; data.leases = data.leases.filter(l => l.id !== b.dataset.dellease); rebuild(); });
+  }
+  function unitDialog(p, u) {
+    dialog(u ? 'Edit unit' : `Add a unit to ${p.name}`, [
+      { id: 'name', label: 'Unit name', value: u ? u.name : (p.units.length ? 'Unit ' + (p.units.length + 1) : 'Unit 1') },
+      { id: 'rent', label: 'Market rent per month', type: 'number', value: u ? u.rent : '' }
+    ], 'Market rent is used when the unit is vacant and to share property-wide costs.').then(v => {
+      if (!v || !v.name.trim()) return;
+      if (u) { u.name = v.name.trim(); u.rent = +v.rent || 0; } else p.units.push({ id: C.uid(), name: v.name.trim(), rent: +v.rent || 0 });
+      rebuild();
+    });
+  }
+  function leaseDialog(unitId, l) {
+    const r = unitOf(unitId);
+    dialog(l ? 'Edit lease' : `New lease for ${r.p.name} · ${r.u.name}`, [
+      { id: 'tenant', label: 'Tenant (any label you like)', value: l ? l.tenant : '' },
+      { id: 'start', label: 'Start date', type: 'date', value: l ? l.start : TODAY },
+      { id: 'end', label: 'End date (leave blank if month to month)', type: 'date', value: l ? l.end : '' },
+      { id: 'rent', label: 'Rent per month', type: 'number', value: l ? l.rent : r.u.rent || '' },
+      { id: 'deposit', label: 'Security deposit', type: 'number', value: l ? l.deposit : '' },
+      { id: 'dueDay', label: 'Rent due on day', type: 'number', value: l ? l.dueDay || 1 : 1 }
+    ], l ? '' : 'Saving a new lease with a deposit adds a "Security deposit received" entry on the start date. Delete it if you recorded the deposit already.').then(v => {
+      if (!v || !v.start) return;
+      if (v.end && v.end < v.start) { toast('The end date is before the start date.'); return; }
+      const rec = { tenant: v.tenant.trim(), start: v.start, end: v.end || '', rent: +v.rent || 0, deposit: +v.deposit || 0, dueDay: Math.min(28, Math.max(1, +v.dueDay || 1)) };
+      if (l) Object.assign(l, rec);
+      else {
+        data.leases.push(Object.assign({ id: C.uid(), unitId }, rec));
+        if (rec.deposit) data.txns.push({ id: C.uid(), date: rec.start, propId: r.p.id, unitId, cat: 'deposit_in', amount: rec.deposit, memo: 'Deposit' + (rec.tenant ? ' - ' + rec.tenant : '') });
+        if (!r.u.rent) r.u.rent = rec.rent;
+      }
+      sortTx(); rebuild();
+    });
+  }
+
+  /* ---------------- year-end ---------------- */
+  function renderYearEnd() {
+    if (!rep || !rep.props.length) { $('#yearend').innerHTML = '<p class="empty">Add a property and some entries to see the year-end summary.</p>'; return; }
+    const se = R.scheduleE(rep);
+    const P = rep.props;
+    const head = `<tr><th>Line</th>${P.map(p => `<th class="num">${esc(p.name)}</th>`).join('')}${P.length > 1 ? '<th class="num">Total</th>' : ''}</tr>`;
+    const row = (no, name, vals, total, cls) => `<tr class="${cls || ''}"><td><span class="muted">${no}</span> ${esc(name)}</td>${vals.map(v => `<td class="num">${v ? money(v, { parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}${P.length > 1 ? `<td class="num">${money(total, { parens: true })}</td>` : ''}</tr>`;
+    let body = '';
+    se.lines.forEach((L, k) => { body += row(L.no, L.name, L.byProp, L.total, k === 0 ? 'tot' : 'ind'); });
+    body += row('20', 'Total expenses', se.totalExp, se.totalExpAll, 'tot');
+    body += row('21', 'Income or (loss)', se.net, se.netAll, 'grand');
+    const extra = [
+      ['Mortgage principal paid', P.map(p => p.T.principal)],
+      ['Capital improvements (usually depreciated, not deducted)', P.map(p => p.T.capital)],
+      ['Security deposits received minus returned', P.map(p => p.T.deposits)],
+      ['Cash flow after mortgage and improvements', P.map(p => p.T.cashFlow)]
+    ];
+    const units = rep.units.map(u => `<tr><td>${esc(u.propName)} · ${esc(u.name)}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${money(u.T.income)}</td><td class="num">${money(u.T.expense)}</td><td class="num">${money(u.T.cashFlow, { parens: true })}</td><td class="num">${u.T.owed ? money(u.T.owed) : '–'}</td></tr>`).join('');
+    const scope = ui.prop ? esc(prop(ui.prop).name) : 'All properties';
+    $('#yearend').innerHTML = `
+      <div class="sum-head"><div><h2>Rental income and expenses, ${ui.year}</h2><p>${scope}</p></div><p class="muted small">Grouped under IRS Schedule E line names · cash basis · ${rep.units.length} units</p></div>
+      <table class="sum-table"><thead>${head}</thead><tbody>${body}</tbody></table>
+      <h3>Not on those lines, but useful at tax time</h3>
+      <table class="sum-table"><tbody>${extra.map(([n, v]) => `<tr class="ind"><td>${esc(n)}</td>${v.map(x => `<td class="num">${x ? money(x, { parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}${P.length > 1 ? `<td class="num">${money(v.reduce((s, x) => s + x, 0), { parens: true })}</td>` : ''}</tr>`).join('')}</tbody></table>
+      <h3>By unit</h3>
+      <table class="sum-table"><thead><tr><th>Unit</th><th class="num">Occupied</th><th class="num">Income</th><th class="num">Expenses${data.settings.allocation !== 'none' ? ' (incl. share of property costs)' : ''}</th><th class="num">Cash flow</th><th class="num">Unpaid rent</th></tr></thead><tbody>${units}</tbody></table>
+      <p class="muted tiny">Prepared from the owner's own entries in Rental Property Tracker. Depreciation is whatever you entered; nothing here is calculated for tax purposes. Fair rental days, personal use and other parts of the form aren't covered. Not tax advice; check with a tax professional.</p>`;
+  }
+  function yearEndRows() {
+    const se = R.scheduleE(rep); const P = rep.props;
+    const rows = [['Schedule E line', 'Name', ...P.map(p => p.name), 'Total']];
+    se.lines.forEach(L => rows.push([L.no, L.name, ...L.byProp.map(v => v.toFixed(2)), L.total.toFixed(2)]));
+    rows.push(['20', 'Total expenses', ...se.totalExp.map(v => v.toFixed(2)), se.totalExpAll.toFixed(2)]);
+    rows.push(['21', 'Income or (loss)', ...se.net.map(v => v.toFixed(2)), se.netAll.toFixed(2)]);
+    rows.push([]);
+    rows.push(['', 'Mortgage principal paid', ...P.map(p => p.T.principal.toFixed(2)), P.reduce((s, p) => s + p.T.principal, 0).toFixed(2)]);
+    rows.push(['', 'Capital improvements', ...P.map(p => p.T.capital.toFixed(2)), P.reduce((s, p) => s + p.T.capital, 0).toFixed(2)]);
+    rows.push(['', 'Cash flow', ...P.map(p => p.T.cashFlow.toFixed(2)), P.reduce((s, p) => s + p.T.cashFlow, 0).toFixed(2)]);
+    return rows;
+  }
+
+  /* ---------------- generic dialog ---------------- */
+  function dialog(title, fields, note, okLabel) {
+    return new Promise(resolve => {
+      $('#dlgTitle').textContent = title;
+      $('#dlgNote').textContent = note || '';
+      $('#dlgOk').textContent = okLabel || 'Save';
+      $('#dlgBody').innerHTML = fields.map(f => {
+        if (f.type === 'select') return `<label>${esc(f.label)} <select id="df_${f.id}">${f.html || f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === f.value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+        return `<label>${esc(f.label)} <input id="df_${f.id}" type="${f.type || 'text'}" ${f.type === 'number' ? 'step="0.01" inputmode="decimal"' : ''} value="${esc(f.value == null ? '' : f.value)}"></label>`;
+      }).join('');
+      for (const f of fields) if (f.html && f.value) $('#df_' + f.id).value = f.value;
+      const pf = fields.find(f => f.onchange === 'unit');
+      if (pf) $('#df_' + pf.id).onchange = () => { $('#df_unitId').innerHTML = unitOptions($('#df_' + pf.id).value, ''); };
+      const dlg = $('#dlg');
+      const done = e => {
+        $('#dlgForm').removeEventListener('submit', done); dlg.removeEventListener('cancel', cancel);
+        if (!e.submitter || e.submitter.value !== 'ok') return resolve(null);
+        const v = {}; for (const f of fields) v[f.id] = $('#df_' + f.id).value;
+        resolve(v);
+      };
+      const cancel = () => { $('#dlgForm').removeEventListener('submit', done); dlg.removeEventListener('cancel', cancel); resolve(null); };
+      $('#dlgForm').addEventListener('submit', done);
+      dlg.addEventListener('cancel', cancel);
+      dlg.showModal();
+      const first = $('#dlgBody input, #dlgBody select'); if (first) first.focus();
+    });
+  }
+
+  /* ---------------- shell ---------------- */
+  function wireLinks(root) {
+    root.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); showTab(a.dataset.go); });
+    root.querySelectorAll('[data-cell]').forEach(a => a.onclick = e => { e.preventDefault(); const [u, m] = a.dataset.cell.split('|'); openCell(u, m); });
+  }
+  function renderAll() {
+    renderHeader(); renderDash(); renderRoll(); renderAddForm(); renderLedgerFilters(); renderLedger(); renderSetup(); renderYearEnd();
+  }
+  function showTab(name) {
+    ui.tab = name;
+    $$('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+    $$('.panel').forEach(p => p.hidden = p.id !== 'tab-' + name);
+    if (name === 'dash') renderDash();
+    history.replaceState(null, '', '#' + name);
+    window.scrollTo({ top: 0 });
+  }
+  let tt;
+  function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4000); }
+
+  function loadSample() {
+    const s = S.build(2026);
+    data = fresh(); data.properties = s.properties; data.leases = s.leases; data.txns = s.txns;
+    ui.year = 2026; ui.prop = '';
+    rebuild(); showTab('dash');
+    toast('Loaded a made-up year for a duplex and a fourplex.');
+  }
+
+  function wire() {
+    $$('.tabs [role=tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+    wireLinks($('#welcome'));
+    $('#year').onchange = () => { ui.year = +$('#year').value; rebuild(); };
+    $('#propFilter').onchange = () => { ui.prop = $('#propFilter').value; rebuild(); };
+    $('#btnSample').onclick = () => { if (data.properties.length && !confirm('Replace your data with the sample? Back up first if you want to keep it.')) return; loadSample(); };
+    $('#btnClear').onclick = () => { if (!confirm('Delete all properties, leases and entries from this browser? Back up first if you want to keep them.')) return; data = fresh(); try { localStorage.removeItem(KEY); } catch (e) { } ui.prop = ''; rebuild(); showTab('dash'); };
+    $('#btnBackup').onclick = () => C.download(`rental-tracker-backup-${TODAY}.json`, JSON.stringify({ app: 'rental-property-tracker', version: 1, data }, null, 1), 'application/json');
+    $('#restoreFile').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      try {
+        const j = JSON.parse(await C.readFileText(f)); const d = j.data || j;
+        if (!Array.isArray(d.properties) || !Array.isArray(d.txns) || !Array.isArray(d.leases)) throw new Error('bad');
+        const okTx = t => t && C.parseDate(t.date) && R.CAT.has(t.cat) && isFinite(+t.amount);
+        const clean = {
+          properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
+          leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: +l.rent || 0, deposit: +l.deposit || 0, dueDay: +l.dueDay || 1 })),
+          txns: d.txns.filter(okTx).map(t => ({ id: String(t.id || C.uid()), date: C.parseDate(t.date), propId: String(t.propId), unitId: t.unitId ? String(t.unitId) : '', cat: t.cat, amount: Math.abs(+t.amount), memo: String(t.memo || '').slice(0, 200) })),
+          settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent' })
+        };
+        if (data.properties.length && !confirm(`Replace what's here with the backup (${clean.properties.length} properties, ${clean.txns.length} entries)?`)) return;
+        data = clean; ui.prop = ''; ui.year = null; rebuild(); toast('Backup restored.');
+      } catch (x) { toast("That isn't a backup file from this tool."); }
+    };
+    $('#aProp').onchange = () => { $('#aUnit').innerHTML = unitOptions($('#aProp').value, ''); };
+    $('#aCat').onchange = () => {
+      if ($('#aCat').value === 'rent' && $('#aUnit').value && !$('#aAmt').value) { const l = currentLease($('#aUnit').value); if (l) $('#aAmt').value = l.rent; }
+    };
+    $('#aUnit').onchange = $('#aCat').onchange;
+    $('#addForm').onsubmit = e => {
+      e.preventDefault();
+      if (!data.properties.length) { showTab('setup'); toast('Add a property first.'); return; }
+      const amt = Math.abs(parseFloat($('#aAmt').value));
+      if (!(amt > 0)) { toast('Enter an amount.'); return; }
+      data.txns.push({ id: C.uid(), date: $('#aDate').value, propId: $('#aProp').value, unitId: $('#aUnit').value, cat: $('#aCat').value, amount: amt, memo: $('#aMemo').value.trim() });
+      if (+$('#aDate').value.slice(0, 4) !== ui.year) ui.year = +$('#aDate').value.slice(0, 4);
+      sortTx(); $('#aAmt').value = ''; $('#aMemo').value = ''; rebuild(); toast('Added.'); $('#aAmt').focus();
+    };
+    $('#btnSplit').onclick = () => {
+      if (!data.properties.length) return;
+      dialog('Split a mortgage payment', [
+        { id: 'date', label: 'Date', type: 'date', value: TODAY },
+        { id: 'propId', label: 'Property', type: 'select', options: data.properties.map(p => [p.id, p.name]), value: $('#aProp').value },
+        { id: 'total', label: 'Total payment', type: 'number', value: '' },
+        { id: 'interest', label: 'Interest part (from your statement)', type: 'number', value: '' },
+        { id: 'escrow', label: 'Escrow part for taxes and insurance (if any)', type: 'number', value: '' }
+      ], 'The rest is recorded as principal. Escrow is recorded as Other expense; when the lender pays your taxes and insurance from escrow, you can move those amounts to Property taxes and Insurance instead.', 'Add').then(v => {
+        if (!v) return;
+        const total = +v.total, interest = +v.interest, escrow = +v.escrow || 0;
+        if (!(total > 0) || !(interest >= 0) || interest + escrow > total) { toast('Check the amounts: interest and escrow can\'t be more than the payment.'); return; }
+        const base = { date: v.date, propId: v.propId, unitId: '' };
+        data.txns.push(Object.assign({ id: C.uid(), cat: 'mortgage_interest', amount: C.round2(interest), memo: 'Mortgage - interest part' }, base));
+        data.txns.push(Object.assign({ id: C.uid(), cat: 'mortgage_principal', amount: C.round2(total - interest - escrow), memo: 'Mortgage - principal part' }, base));
+        if (escrow) data.txns.push(Object.assign({ id: C.uid(), cat: 'other_expense', amount: C.round2(escrow), memo: 'Mortgage - escrow' }, base));
+        sortTx(); rebuild(); toast('Mortgage payment added in parts.');
+      });
+    };
+    ['#fSearch', '#fCat', '#fUnit', '#fMonth'].forEach(s => $(s).addEventListener('input', () => { limit = 250; renderLedger(); }));
+    $('#btnMore').onclick = () => { limit += 500; renderLedger(); };
+    $('#btnRentMonth').onclick = () => {
+      const mk = TODAY.slice(0, 7) <= ui.year + '-12' && TODAY.startsWith(String(ui.year)) ? TODAY.slice(0, 7) : ui.year + '-01';
+      dialog("Record a month's rent", [{ id: 'month', label: 'Month', type: 'month', value: mk }], 'Adds one rent entry for every leased unit that has no rent recorded that month, at the lease amount (prorated for move-ins and move-outs). Fix any that were paid differently afterwards.', 'Record').then(v => {
+        if (!v || !/^\d{4}-\d{2}$/.test(v.month)) return;
+        const add = R.rentEntriesFor(data, v.month);
+        if (!add.length) { toast('Every leased unit already has rent recorded for that month.'); return; }
+        data.txns = data.txns.concat(add); sortTx(); ui.year = +v.month.slice(0, 4); rebuild();
+        toast(`Recorded rent for ${add.length} unit${add.length > 1 ? 's' : ''}: ${money(add.reduce((s, t) => s + t.amount, 0))}.`);
+      });
+    };
+    $('#importFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); };
+    $('#importForm').addEventListener('submit', e => {
+      if (!e.submitter || e.submitter.value !== 'ok' || !pending) { pending = null; return; }
+      const add = pending.items.filter(i => i.include).map(i => ({ id: C.uid(), date: i.date, propId: pending.propId, unitId: i.unitId || '', cat: i.cat, amount: Math.abs(i.amount), memo: i.desc.slice(0, 200) }));
+      data.txns = data.txns.concat(add); sortTx(); pending = null;
+      if (add.length) ui.year = Math.max(...add.map(t => +t.date.slice(0, 4)));
+      rebuild(); toast(`Added ${add.length} entries.`); showTab('ledger');
+    });
+    $('#btnExport').onclick = () => { const list = filteredTx(); C.download(`rental-entries-${ui.year}.csv`, C.toCSV(R.ledgerRows(data, list)), 'text/csv'); };
+    $('#alloc').onchange = () => { data.settings.allocation = $('#alloc').value; rebuild(); };
+    $('#btnAddProp').onclick = () => dialog('Add a property', [{ id: 'name', label: 'Name or address', value: '' }, { id: 'units', label: 'Number of units', type: 'number', value: '1' }, { id: 'rent', label: 'Typical rent per unit', type: 'number', value: '' }]).then(v => {
+      if (!v || !v.name.trim()) return;
+      const n = Math.max(1, Math.min(200, Math.round(+v.units || 1)));
+      const p = { id: C.uid(), name: v.name.trim(), units: [] };
+      for (let i = 1; i <= n; i++) p.units.push({ id: C.uid(), name: n === 1 ? 'Main' : 'Unit ' + i, rent: +v.rent || 0 });
+      data.properties.push(p); rebuild(); toast('Property added. Add a lease for each rented unit.');
+    });
+    $('#btnPrint').onclick = () => { showTab('yearend'); setTimeout(() => window.print(), 50); };
+    $('#btnExportYE').onclick = () => { if (rep && rep.props.length) C.download(`rental-year-end-${ui.year}.csv`, C.toCSV(yearEndRows()), 'text/csv'); };
+    let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (ui.tab === 'dash') renderDash(); }, 200); });
+  }
+
+  restore();
+  wire();
+  compute();
+  renderAll();
+  save();
+  const start = (location.hash || '').slice(1);
+  if (start === 'sample' && !data.properties.length) loadSample();
+  else showTab(['dash', 'roll', 'ledger', 'setup', 'yearend'].includes(start) ? start : 'dash');
+})();

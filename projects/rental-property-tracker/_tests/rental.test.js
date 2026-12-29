@@ -1,0 +1,115 @@
+// Run: node --test projects/rental-property-tracker/_tests/*.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const C = require('../app/common.js');
+const R = require('../app/rental-core.js');
+const S = require('../app/samples.js');
+const months = y => C.monthsBetween(y + '-01', y + '-12');
+
+test('lease days and proration', () => {
+  const l = { unitId: 'u', start: '2026-08-15', end: '', rent: 3100 };
+  assert.strictEqual(R.leaseDaysInMonth(l, '2026-08'), 17);
+  assert.strictEqual(R.leaseDaysInMonth(l, '2026-07'), 0);
+  assert.strictEqual(R.expectedRent([l], 'u', '2026-08'), 1700);
+  assert.strictEqual(R.expectedRent([l], 'u', '2026-09'), 3100);
+  const e = { unitId: 'u', start: '2025-01-01', end: '2026-02-14', rent: 2800 };
+  assert.strictEqual(R.expectedRent([e], 'u', '2026-02'), 1400);
+});
+
+test('overlapping and broken leases are flagged', () => {
+  const units = [{ id: 'u', name: 'Unit 1' }];
+  const p = R.leaseProblems([
+    { unitId: 'u', tenant: 'A', start: '2026-01-01', end: '2026-06-30', rent: 1000 },
+    { unitId: 'u', tenant: 'B', start: '2026-06-01', end: '', rent: 1000 },
+    { unitId: 'u', tenant: 'C', start: '2026-09-01', end: '2026-08-01', rent: 0 }
+  ], units);
+  assert.ok(p.some(x => /overlap/.test(x)));
+  assert.ok(p.some(x => /ends before/.test(x)));
+  assert.ok(p.some(x => /no rent/.test(x)));
+});
+
+test('sample year: totals, occupancy, collection and arrears', () => {
+  const d = S.build(2026);
+  const rep = R.buildReport(d, { months: months(2026), allocation: 'rent' });
+  const T = rep.T;
+  // income = all income entries
+  const inc = d.txns.filter(t => R.CAT.get(t.cat).kind === 'income').reduce((s, t) => s + t.amount, 0);
+  assert.ok(Math.abs(T.income - inc) < 0.02);
+  // cash flow identity per property = sum of cash effects (deposits excluded from cash flow line)
+  for (const p of rep.props) {
+    const cash = d.txns.filter(t => t.propId === p.id && R.CAT.get(t.cat).kind !== 'deposit').reduce((s, t) => s + R.cashOf(t), 0);
+    assert.ok(Math.abs(p.T.cashFlow - cash) < 0.02, p.name + ' ' + p.T.cashFlow + ' vs ' + cash);
+  }
+  // Unit B vacant Jul 1 - Aug 14: 45 of 365 days
+  const ub = rep.units.find(u => u.id === 'u2');
+  assert.strictEqual(ub.T.totalDays - ub.T.occDays, 45);
+  assert.strictEqual(ub.status[6], 'vacant');
+  assert.strictEqual(ub.status[7], 'paid');
+  // #3: October partial, December unpaid, owes 1650 at year end
+  const u5 = rep.units.find(u => u.id === 'u5');
+  assert.strictEqual(u5.status[9], 'partial');
+  assert.strictEqual(u5.status[11], 'unpaid');
+  assert.strictEqual(u5.T.owed, 1650);
+  // allocation by rent: unit cash flows add back up to the property's
+  for (const p of rep.props) {
+    const s = rep.units.filter(u => u.propId === p.id).reduce((a, u) => a + u.T.cashFlow, 0);
+    assert.ok(Math.abs(s - p.T.cashFlow) < 0.5, p.name + ' units ' + s + ' vs ' + p.T.cashFlow);
+  }
+  // even allocation too
+  const rep2 = R.buildReport(d, { months: months(2026), allocation: 'even' });
+  for (const p of rep2.props) {
+    const s = rep2.units.filter(u => u.propId === p.id).reduce((a, u) => a + u.T.cashFlow, 0);
+    assert.ok(Math.abs(s - p.T.cashFlow) < 0.5);
+  }
+  assert.ok(T.occupancy > 0.9 && T.occupancy < 1);
+  assert.ok(T.collection > 0.97 && T.collection < 1);
+  // deposits held change: +2195 -1850 +1795 -1725
+  assert.ok(Math.abs(T.deposits - 415) < 0.01);
+});
+
+test('Schedule E grouping adds up and NOI excludes interest and depreciation', () => {
+  const d = S.build(2026);
+  const rep = R.buildReport(d, { months: months(2026) });
+  const se = R.scheduleE(rep);
+  rep.props.forEach((p, j) => {
+    assert.ok(Math.abs(se.lines[0].byProp[j] - p.T.income) < 0.02);
+    assert.ok(Math.abs(se.totalExp[j] - (p.T.expense + p.T.noncash)) < 0.02);
+    assert.ok(Math.abs(se.net[j] - p.T.taxable) < 0.02);
+    assert.ok(Math.abs(p.T.noi - (p.T.income - p.T.expense + p.T.interest)) < 0.02);
+  });
+  const dep = se.lines.find(l => l.no === '18');
+  assert.strictEqual(dep.total, 31300);
+});
+
+test('ledger CSV round trip', () => {
+  const d = S.build(2026);
+  const rows = R.ledgerRows(d, d.txns);
+  const text = C.toCSV(rows);
+  const fresh = { properties: [], leases: [], txns: [] };
+  const res = R.parseLedger(C.parseCSV(text), fresh);
+  assert.strictEqual(res.txns.length, d.txns.length);
+  assert.strictEqual(res.created.props, 2);
+  assert.strictEqual(res.created.units, 6);
+  const sum = l => l.reduce((s, t) => s + t.amount, 0);
+  assert.ok(Math.abs(sum(res.txns) - sum(d.txns)) < 0.05);
+  assert.deepStrictEqual([...new Set(res.txns.map(t => t.cat))].sort(), [...new Set(d.txns.map(t => t.cat))].sort());
+});
+
+test('bank import guesses', () => {
+  assert.strictEqual(R.guessCategory('HOME DEPOT #1234', -54), 'repairs');
+  assert.strictEqual(R.guessCategory('STATE FARM INS', -100), 'insurance');
+  assert.strictEqual(R.guessCategory('COUNTY TAX COLLECTOR', -4000), 'taxes');
+  assert.strictEqual(R.guessCategory('ZELLE FROM J SMITH', 1650), 'rent');
+  const d = S.build(2026);
+  assert.strictEqual(R.guessUnit('ZELLE FROM M IBRAHIM', 1750, '2026-05-02', d.leases), 'u6');
+  assert.strictEqual(R.guessUnit('MOBILE DEPOSIT', 1695, '2026-05-01', d.leases), 'u3');
+});
+
+test('record this month\'s rent skips units already paid', () => {
+  const d = S.build(2026);
+  d.txns = d.txns.filter(t => !(t.cat === 'rent' && t.date.startsWith('2026-12')));
+  d.txns.push({ id: 'x', date: '2026-12-01', propId: 'p1', unitId: 'u1', cat: 'rent', amount: 2150 });
+  const add = R.rentEntriesFor(d, '2026-12');
+  assert.strictEqual(add.length, 5);
+  assert.ok(add.every(t => t.unitId !== 'u1'));
+});

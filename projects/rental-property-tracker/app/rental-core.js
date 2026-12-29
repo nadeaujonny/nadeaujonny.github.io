@@ -1,0 +1,357 @@
+/* rental-core.js - rent roll, occupancy, cash flow and year-end logic for the Rental Property Tracker.
+   No DOM access, so it runs in Node tests too. Depends on common.js (SBCommon). */
+(function (root, factory) {
+  const C = (typeof module === 'object' && module.exports) ? require('./common.js') : root.SBCommon;
+  const api = factory(C);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.RentalCore = api;
+})(typeof self !== 'undefined' ? self : this, function (C) {
+  'use strict';
+
+  /* Categories. kind: income | expense | capital | debt | deposit. line: the Schedule E line the total is grouped under. */
+  const CATEGORIES = [
+    { id: 'rent', name: 'Rent', kind: 'income', line: '3', lineName: 'Rents received' },
+    { id: 'late_fee', name: 'Late fees', kind: 'income', line: '3', lineName: 'Rents received' },
+    { id: 'other_income', name: 'Other income (pet, parking, laundry)', kind: 'income', line: '3', lineName: 'Rents received' },
+    { id: 'advertising', name: 'Advertising', kind: 'expense', line: '5', lineName: 'Advertising' },
+    { id: 'auto_travel', name: 'Auto and travel', kind: 'expense', line: '6', lineName: 'Auto and travel' },
+    { id: 'cleaning', name: 'Cleaning and maintenance', kind: 'expense', line: '7', lineName: 'Cleaning and maintenance' },
+    { id: 'commissions', name: 'Commissions', kind: 'expense', line: '8', lineName: 'Commissions' },
+    { id: 'insurance', name: 'Insurance', kind: 'expense', line: '9', lineName: 'Insurance' },
+    { id: 'professional', name: 'Legal and professional fees', kind: 'expense', line: '10', lineName: 'Legal and other professional fees' },
+    { id: 'management', name: 'Management fees', kind: 'expense', line: '11', lineName: 'Management fees' },
+    { id: 'mortgage_interest', name: 'Mortgage interest', kind: 'expense', line: '12', lineName: 'Mortgage interest paid to banks, etc.' },
+    { id: 'other_interest', name: 'Other interest', kind: 'expense', line: '13', lineName: 'Other interest' },
+    { id: 'repairs', name: 'Repairs', kind: 'expense', line: '14', lineName: 'Repairs' },
+    { id: 'supplies', name: 'Supplies', kind: 'expense', line: '15', lineName: 'Supplies' },
+    { id: 'taxes', name: 'Property taxes', kind: 'expense', line: '16', lineName: 'Taxes' },
+    { id: 'utilities', name: 'Utilities', kind: 'expense', line: '17', lineName: 'Utilities' },
+    { id: 'depreciation', name: 'Depreciation (entered by you)', kind: 'expense', line: '18', lineName: 'Depreciation expense or depletion', noncash: true },
+    { id: 'hoa', name: 'HOA dues', kind: 'expense', line: '19', lineName: 'Other' },
+    { id: 'other_expense', name: 'Other expense', kind: 'expense', line: '19', lineName: 'Other' },
+    { id: 'mortgage_principal', name: 'Mortgage principal', kind: 'debt' },
+    { id: 'capital', name: 'Capital improvement', kind: 'capital' },
+    { id: 'deposit_in', name: 'Security deposit received', kind: 'deposit', sign: 1 },
+    { id: 'deposit_out', name: 'Security deposit returned', kind: 'deposit', sign: -1 }
+  ];
+  const CAT = new Map(CATEGORIES.map(c => [c.id, c]));
+  const SCHEDULE_LINES = [
+    ['3', 'Rents received'], ['5', 'Advertising'], ['6', 'Auto and travel'], ['7', 'Cleaning and maintenance'], ['8', 'Commissions'],
+    ['9', 'Insurance'], ['10', 'Legal and other professional fees'], ['11', 'Management fees'], ['12', 'Mortgage interest paid to banks, etc.'],
+    ['13', 'Other interest'], ['14', 'Repairs'], ['15', 'Supplies'], ['16', 'Taxes'], ['17', 'Utilities'], ['18', 'Depreciation expense or depletion'], ['19', 'Other']
+  ];
+  /** cash effect of a ledger entry: + money in, - money out. */
+  function cashOf(t) {
+    const c = CAT.get(t.cat);
+    if (!c) return 0;
+    if (c.noncash) return 0;
+    const a = Math.abs(Number(t.amount) || 0);
+    if (c.kind === 'income') return a;
+    if (c.kind === 'deposit') return c.sign * a;
+    return -a;
+  }
+
+  /* ---------------- Leases and occupancy ---------------- */
+
+  function leaseActiveOn(lease, iso) { return lease.start <= iso && (!lease.end || lease.end >= iso); }
+  /** Days of a month the lease covers. */
+  function leaseDaysInMonth(lease, monthKey) {
+    const first = monthKey + '-01', last = monthKey + '-' + C.pad(C.daysInMonth(monthKey));
+    const s = lease.start > first ? lease.start : first;
+    const e = lease.end && lease.end < last ? lease.end : last;
+    if (s > e) return 0;
+    return C.dayDiff(s, e) + 1;
+  }
+  /** Expected rent for a unit in a month: each lease's rent prorated by days covered. */
+  function expectedRent(leases, unitId, monthKey, prorate) {
+    const dim = C.daysInMonth(monthKey);
+    let v = 0;
+    for (const l of leases) {
+      if (l.unitId !== unitId) continue;
+      const d = leaseDaysInMonth(l, monthKey);
+      if (!d) continue;
+      v += prorate === false ? (d === dim || leaseActiveOn(l, monthKey + '-01') ? Number(l.rent) : 0) : Number(l.rent) * d / dim;
+    }
+    return C.round2(v);
+  }
+  function occupiedDays(leases, unitId, monthKey) {
+    // union of covered days (leases shouldn't overlap, but don't double count if they do)
+    const dim = C.daysInMonth(monthKey);
+    const days = new Uint8Array(dim + 1);
+    for (const l of leases) {
+      if (l.unitId !== unitId) continue;
+      for (let d = 1; d <= dim; d++) if (leaseActiveOn(l, monthKey + '-' + C.pad(d))) days[d] = 1;
+    }
+    let n = 0; for (let d = 1; d <= dim; d++) n += days[d];
+    return n;
+  }
+  /** Find overlapping leases on the same unit. */
+  function leaseProblems(leases, units) {
+    const out = [];
+    const uname = id => (units.find(u => u.id === id) || {}).name || 'a unit';
+    for (let i = 0; i < leases.length; i++) {
+      const a = leases[i];
+      if (a.end && a.end < a.start) out.push(`The lease for ${a.tenant || uname(a.unitId)} ends before it starts.`);
+      if (!(Number(a.rent) > 0)) out.push(`The lease for ${a.tenant || uname(a.unitId)} has no rent amount.`);
+      for (let j = i + 1; j < leases.length; j++) {
+        const b = leases[j];
+        if (a.unitId !== b.unitId) continue;
+        const aEnd = a.end || '9999-12-31', bEnd = b.end || '9999-12-31';
+        if (a.start <= bEnd && b.start <= aEnd) out.push(`Two leases overlap on ${uname(a.unitId)} (${a.tenant || 'unnamed'} and ${b.tenant || 'unnamed'}).`);
+      }
+    }
+    return out;
+  }
+
+  /* ---------------- Allocation ---------------- */
+
+  /** Weights for spreading property-level entries across units. method: 'rent' (by expected rent in the period), 'even', 'none'. */
+  function unitWeights(prop, leases, months, method) {
+    const w = new Map();
+    if (!prop.units.length) return w;
+    if (method === 'rent') {
+      let tot = 0;
+      for (const u of prop.units) {
+        const v = months.reduce((s, m) => s + expectedRent(leases, u.id, m), 0) || Number(u.rent) || 0;
+        w.set(u.id, v); tot += v;
+      }
+      if (tot > 0) { for (const [k, v] of w) w.set(k, v / tot); return w; }
+    }
+    for (const u of prop.units) w.set(u.id, 1 / prop.units.length);
+    return w;
+  }
+
+  /* ---------------- The year (or any months) report ---------------- */
+
+  /**
+   * data: { properties:[{id,name,units:[{id,name,rent}]}], leases:[...], txns:[{id,date,propId,unitId,cat,amount,memo}] }
+   * opts: { months:[keys], allocation:'rent'|'even'|'none', propIds:Set|null }
+   */
+  function buildReport(data, opts) {
+    opts = opts || {};
+    const months = opts.months;
+    const idx = new Map(months.map((m, i) => [m, i]));
+    const props = data.properties.filter(p => !opts.propIds || opts.propIds.has(p.id));
+    const propSet = new Set(props.map(p => p.id));
+    const z = () => months.map(() => 0);
+    const txns = data.txns.filter(t => propSet.has(t.propId) && idx.has(C.monthKey(t.date)));
+    const leases = data.leases;
+
+    const P = {}; // per property
+    const U = {}; // per unit
+    for (const p of props) {
+      P[p.id] = { id: p.id, name: p.name, income: z(), expense: z(), noncash: z(), interest: z(), principal: z(), capital: z(), deposits: z(), byCat: {}, unitCount: p.units.length };
+      for (const u of p.units) U[u.id] = {
+        id: u.id, name: u.name, propId: p.id, propName: p.name, rent: Number(u.rent) || 0,
+        expected: z(), collected: z(), occDays: z(), totalDays: z(),
+        income: z(), direct: z(), allocated: z(), debtAlloc: z(), capitalAlloc: z(), deposits: 0
+      };
+    }
+    // rent roll basics
+    for (const p of props) for (const u of p.units) {
+      const R = U[u.id];
+      months.forEach((m, i) => {
+        R.expected[i] = expectedRent(leases, u.id, m, opts.prorate);
+        R.occDays[i] = occupiedDays(leases, u.id, m);
+        R.totalDays[i] = C.daysInMonth(m);
+      });
+    }
+    const weights = {};
+    for (const p of props) weights[p.id] = unitWeights(p, leases, months, opts.allocation || 'rent');
+
+    for (const t of txns) {
+      const c = CAT.get(t.cat); if (!c) continue;
+      const i = idx.get(C.monthKey(t.date));
+      const a = Math.abs(Number(t.amount) || 0);
+      const p = P[t.propId];
+      p.byCat[t.cat] = p.byCat[t.cat] || z();
+      p.byCat[t.cat][i] += a;
+      const unit = t.unitId && U[t.unitId] && U[t.unitId].propId === t.propId ? U[t.unitId] : null;
+      const spread = (field, v) => {
+        if (unit) unit[field][i] += v;
+        else if ((opts.allocation || 'rent') !== 'none') for (const [uid, w] of weights[t.propId]) U[uid][field][i] += v * w;
+      };
+      if (c.kind === 'income') {
+        p.income[i] += a;
+        spread('income', a);
+        if (unit && (t.cat === 'rent')) unit.collected[i] += a;
+      } else if (c.kind === 'expense') {
+        if (c.noncash) p.noncash[i] += a; else p.expense[i] += a;
+        if (t.cat === 'mortgage_interest') p.interest[i] += a;
+        if (!c.noncash) { if (unit) unit.direct[i] += a; else spread('allocated', a); }
+      } else if (c.kind === 'debt') { p.principal[i] += a; spread('debtAlloc', a); }
+      else if (c.kind === 'capital') { p.capital[i] += a; spread('capitalAlloc', a); }
+      else if (c.kind === 'deposit') { p.deposits[i] += c.sign * a; if (unit) unit.deposits += c.sign * a; }
+    }
+    // rent paid without a unit: count it as collected for the property but not a unit (shown as unassigned)
+    const unassignedRent = z();
+    for (const t of txns) if (t.cat === 'rent' && !(t.unitId && U[t.unitId])) unassignedRent[idx.get(C.monthKey(t.date))] += Math.abs(Number(t.amount) || 0);
+
+    const r2 = a => a.map(C.round2);
+    const sum = a => C.round2(a.reduce((s, x) => s + x, 0));
+    for (const k in P) {
+      const p = P[k];
+      ['income', 'expense', 'noncash', 'interest', 'principal', 'capital', 'deposits'].forEach(f => p[f] = r2(p[f]));
+      for (const c in p.byCat) p.byCat[c] = r2(p.byCat[c]);
+      // NOI leaves out mortgage interest, depreciation, principal and capital items
+      p.noi = months.map((_, i) => C.round2(p.income[i] - (p.expense[i] - p.interest[i])));
+      p.cashFlow = months.map((_, i) => C.round2(p.income[i] - p.expense[i] - p.principal[i] - p.capital[i]));
+      p.taxable = months.map((_, i) => C.round2(p.income[i] - p.expense[i] - p.noncash[i]));
+      p.T = { income: sum(p.income), expense: sum(p.expense), noncash: sum(p.noncash), interest: sum(p.interest), principal: sum(p.principal), capital: sum(p.capital), deposits: sum(p.deposits), noi: sum(p.noi), cashFlow: sum(p.cashFlow), taxable: sum(p.taxable) };
+    }
+    for (const k in U) {
+      const u = U[k];
+      ['expected', 'collected', 'income', 'direct', 'allocated', 'debtAlloc', 'capitalAlloc'].forEach(f => u[f] = r2(u[f]));
+      u.cashFlow = months.map((_, i) => C.round2(u.income[i] - u.direct[i] - u.allocated[i] - u.debtAlloc[i] - u.capitalAlloc[i]));
+      u.status = months.map((_, i) => {
+        if (u.expected[i] < 0.005 && u.occDays[i] === 0) return u.collected[i] > 0 ? 'paid' : 'vacant';
+        if (u.collected[i] >= u.expected[i] - 0.5) return 'paid';
+        if (u.collected[i] > 0) return 'partial';
+        return 'unpaid';
+      });
+      const E = sum(u.expected), Co = sum(u.collected);
+      u.T = {
+        expected: E, collected: Co, owed: C.round2(Math.max(0, E - Co)), income: sum(u.income), expense: C.round2(sum(u.direct) + sum(u.allocated)),
+        cashFlow: sum(u.cashFlow), occDays: u.occDays.reduce((s, x) => s + x, 0), totalDays: u.totalDays.reduce((s, x) => s + x, 0)
+      };
+      u.T.occupancy = u.T.totalDays ? u.T.occDays / u.T.totalDays : 0;
+      u.T.collection = E > 0 ? Co / E : null;
+    }
+    // portfolio totals
+    const plist = Object.values(P), ulist = Object.values(U);
+    const add = f => months.map((_, i) => C.round2(plist.reduce((s, p) => s + p[f][i], 0)));
+    const tot = {
+      income: add('income'), expense: add('expense'), noi: add('noi'), cashFlow: add('cashFlow'), principal: add('principal'), capital: add('capital'), interest: add('interest'),
+      expected: months.map((_, i) => C.round2(ulist.reduce((s, u) => s + u.expected[i], 0))),
+      collected: months.map((_, i) => C.round2(ulist.reduce((s, u) => s + u.collected[i], 0) + unassignedRent[i]))
+    };
+    const occD = ulist.reduce((s, u) => s + u.T.occDays, 0), totD = ulist.reduce((s, u) => s + u.T.totalDays, 0);
+    const T = {
+      income: sum(tot.income), expense: sum(tot.expense), noi: sum(tot.noi), cashFlow: sum(tot.cashFlow), principal: sum(tot.principal), capital: sum(tot.capital),
+      interest: sum(tot.interest), debtService: C.round2(sum(tot.interest) + sum(tot.principal)),
+      expected: sum(tot.expected), collected: sum(tot.collected), owed: C.round2(ulist.reduce((s, u) => s + u.T.owed, 0)),
+      occupancy: totD ? occD / totD : 0, deposits: C.round2(plist.reduce((s, p) => s + p.T.deposits, 0)), taxable: C.round2(plist.reduce((s, p) => s + p.T.taxable, 0)),
+      units: ulist.length, unassignedRent: sum(unassignedRent)
+    };
+    T.collection = T.expected > 0 ? Math.min(1, T.collected / T.expected) : null;
+    T.dscr = T.debtService > 0 ? T.noi / T.debtService : null;
+    return { months, props: plist, units: ulist, tot, T, unassignedRent };
+  }
+
+  /** Year-end lines per property, grouped by Schedule E line number. Amounts are totals of the entries; nothing is computed for you. */
+  function scheduleE(rep) {
+    const lines = SCHEDULE_LINES.map(([no, name]) => ({ no, name, byProp: rep.props.map(() => 0), total: 0 }));
+    rep.props.forEach((p, j) => {
+      for (const cid in p.byCat) {
+        const c = CAT.get(cid); if (!c || !c.line) continue;
+        const v = p.byCat[cid].reduce((s, x) => s + x, 0);
+        const L = lines.find(l => l.no === c.line);
+        L.byProp[j] += v; L.total += v;
+      }
+    });
+    for (const L of lines) { L.byProp = L.byProp.map(C.round2); L.total = C.round2(L.total); }
+    const rents = lines[0];
+    const exp = lines.slice(1);
+    const totalExp = rep.props.map((_, j) => C.round2(exp.reduce((s, L) => s + L.byProp[j], 0)));
+    const net = rep.props.map((_, j) => C.round2(rents.byProp[j] - totalExp[j]));
+    return { lines, totalExp, net, totalExpAll: C.round2(totalExp.reduce((s, x) => s + x, 0)), netAll: C.round2(net.reduce((s, x) => s + x, 0)) };
+  }
+
+  /* ---------------- Import from a bank CSV ---------------- */
+
+  const KEYWORDS = [
+    [/mortgage|home loan|loan pmt|rocket|wells fargo home|chase home|mr\.? cooper|loancare/i, 'mortgage_interest'],
+    [/state farm|allstate|geico|farmers ins|insurance|liberty mutual|progressive|nationwide/i, 'insurance'],
+    [/home depot|lowe'?s|ace hardware|true value|menards/i, 'repairs'],
+    [/plumb|electric(ian)?|hvac|handyman|roof|appliance repair|locksmith|pest|termite/i, 'repairs'],
+    [/landscap|gardening|lawn|cleaning|janitorial|carpet clean|maid/i, 'cleaning'],
+    [/water|sewer|trash|waste|edison|pg&e|electric co|gas co|socalgas|utility|utilities|dwp/i, 'utilities'],
+    [/property tax|tax collector|treasurer|county tax|assessor/i, 'taxes'],
+    [/property manag|mgmt fee|management fee/i, 'management'],
+    [/zillow|apartments\.com|craigslist|avail|turbotenant|rentometer|ad /i, 'advertising'],
+    [/attorney|law office|cpa|accountant|legal/i, 'professional'],
+    [/hoa|homeowners assoc|association dues/i, 'hoa'],
+    [/gas station|chevron|shell|arco|mileage|uber|lyft/i, 'auto_travel']
+  ];
+  function guessCategory(desc, amount) {
+    if (amount > 0) {
+      if (/deposit.*security|security deposit/i.test(desc)) return 'deposit_in';
+      if (/late fee/i.test(desc)) return 'late_fee';
+      return 'rent';
+    }
+    if (/security deposit|deposit refund|deposit return/i.test(desc)) return 'deposit_out';
+    for (const [re, cat] of KEYWORDS) if (re.test(desc)) return cat;
+    return 'other_expense';
+  }
+  /** Match a rent deposit to a unit by tenant name in the description, else by exact rent amount among active leases. */
+  function guessUnit(desc, amount, date, leases) {
+    const active = leases.filter(l => leaseActiveOn(l, date) || leaseActiveOn(l, C.addDays(date, 20)) || leaseActiveOn(l, C.addDays(date, -20)));
+    const d = String(desc || '').toLowerCase();
+    const byName = active.filter(l => l.tenant && l.tenant.split(/\s+/).some(w => w.length > 2 && d.includes(w.toLowerCase())));
+    if (byName.length === 1) return byName[0].unitId;
+    const byAmt = active.filter(l => Math.abs(Number(l.rent) - amount) < 0.01);
+    if (byAmt.length === 1) return byAmt[0].unitId;
+    return '';
+  }
+
+  /** Rows of our own ledger CSV format (also what Export writes). */
+  const LEDGER_HEAD = ['Date', 'Property', 'Unit', 'Category', 'Amount', 'Memo'];
+  function ledgerRows(data, txns) {
+    const pmap = new Map(data.properties.map(p => [p.id, p]));
+    return [LEDGER_HEAD].concat(txns.map(t => {
+      const p = pmap.get(t.propId) || { name: '', units: [] };
+      const u = p.units.find(x => x.id === t.unitId);
+      const c = CAT.get(t.cat);
+      return [t.date, p.name, u ? u.name : '', c ? c.name : t.cat, (Math.abs(Number(t.amount)) || 0).toFixed(2), t.memo || ''];
+    }));
+  }
+  /** Parse our own ledger CSV back. Unknown properties/units are created. Returns {txns, created}. */
+  function parseLedger(rows, data) {
+    const nh = rows[0].map(C.normHeader);
+    const col = n => nh.indexOf(n.toLowerCase());
+    const ci = { date: col('date'), prop: col('property'), unit: col('unit'), cat: col('category'), amt: col('amount'), memo: col('memo') };
+    if (ci.date < 0 || ci.prop < 0 || ci.cat < 0 || ci.amt < 0) return null;
+    const byName = new Map(CATEGORIES.map(c => [c.name.toLowerCase(), c.id]));
+    const created = { props: 0, units: 0 };
+    const out = [];
+    for (const r of rows.slice(1)) {
+      const date = C.parseDate(r[ci.date]); const amt = C.parseAmount(r[ci.amt]);
+      if (!date || amt == null) continue;
+      const pname = (r[ci.prop] || '').trim() || 'Property';
+      let p = data.properties.find(x => x.name.toLowerCase() === pname.toLowerCase());
+      if (!p) { p = { id: C.uid(), name: pname, units: [] }; data.properties.push(p); created.props++; }
+      let unitId = '';
+      const uname = ci.unit >= 0 ? (r[ci.unit] || '').trim() : '';
+      if (uname) {
+        let u = p.units.find(x => x.name.toLowerCase() === uname.toLowerCase());
+        if (!u) { u = { id: C.uid(), name: uname, rent: 0 }; p.units.push(u); created.units++; }
+        unitId = u.id;
+      }
+      const cname = (r[ci.cat] || '').trim().toLowerCase();
+      const cat = byName.get(cname) || (CAT.has(cname) ? cname : guessCategory(cname, amt));
+      out.push({ id: C.uid(), date, propId: p.id, unitId, cat, amount: Math.abs(amt), memo: ci.memo >= 0 ? r[ci.memo] || '' : '' });
+    }
+    return { txns: out, created };
+  }
+
+  /** Make rent entries for every lease active in a month (the user then fixes any that differ). Skips units that already have rent that month. */
+  function rentEntriesFor(data, monthKey) {
+    const out = [];
+    for (const p of data.properties) for (const u of p.units) {
+      const exp = expectedRent(data.leases, u.id, monthKey);
+      if (exp < 0.005) continue;
+      const already = data.txns.some(t => t.unitId === u.id && t.cat === 'rent' && t.date.startsWith(monthKey));
+      if (already) continue;
+      const lease = data.leases.filter(l => l.unitId === u.id && leaseDaysInMonth(l, monthKey) > 0).sort((a, b) => a.start < b.start ? 1 : -1)[0];
+      const day = lease && lease.start > monthKey + '-01' ? lease.start : monthKey + '-' + C.pad(Math.min(Number(lease && lease.dueDay) || 1, C.daysInMonth(monthKey)));
+      out.push({ id: C.uid(), date: day, propId: p.id, unitId: u.id, cat: 'rent', amount: exp, memo: 'Rent' + (lease && lease.tenant ? ' - ' + lease.tenant : '') });
+    }
+    return out;
+  }
+
+  return {
+    CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
+    leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
+    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor
+  };
+});

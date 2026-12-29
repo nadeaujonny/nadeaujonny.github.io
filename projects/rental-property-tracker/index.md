@@ -1,0 +1,86 @@
+---
+layout: default
+title: Rental Property Tracker – Rent Roll, Cash Flow per Unit and Year-End Summary
+description: "A browser tool for small landlords: track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent month by month, and get a year-end summary grouped under Schedule E line names. Data stays on the device."
+stack:
+  - JavaScript
+  - HTML/CSS
+  - SVG charts
+  - Node test runner
+  - Claude Code
+---
+
+<a href="/projects/" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
+
+<h1>Rental Property Tracker – Rent Roll, Cash Flow per Unit and Year-End Summary</h1>
+
+<blockquote>
+  <p>A landlord with a duplex or a few small buildings usually keeps a spreadsheet that answers "did everyone pay?" and very little else. This tool keeps the same entries, rent in and bills out, and turns them into the answers a small landlord actually needs: which units are behind, how full the buildings were, what each unit really earns after the mortgage, and a year-end summary laid out the way the tax form asks for it.</p>
+</blockquote>
+
+<div>
+{% include tech-badges.html %}
+{% include project-callout.html label="Use it" text="<a href='/projects/rental-property-tracker/app/'>Open Rental Property Tracker</a> · or <a href='/projects/rental-property-tracker/app/#sample'>start with a sample duplex and fourplex</a> · works on phone and PC, no sign-up" %}
+{% include project-callout.html label="Private" text="Everything stays in your browser on your device. Nothing is uploaded; a backup file you download is the only copy outside the browser." %}
+</div>
+
+<details open>
+  <summary><strong>What it does</strong></summary>
+  <div>
+  <ul>
+    <li><strong>Properties, units and leases.</strong> Each lease has a tenant label, dates, rent and deposit. Expected rent comes from the leases and is prorated by day when someone moves in or out mid-month.</li>
+    <li><strong>Rent roll at a glance.</strong> A grid of every unit by month shows paid, partly paid, unpaid and vacant months. Tap an unpaid month to record the payment. Unpaid rent and leases ending in the next 60 days show up on the dashboard.</li>
+    <li><strong>Fast entry.</strong> Add rent and bills one at a time, record a whole month of rent for every leased unit in one step, split a mortgage payment into interest, principal and escrow, or import a bank CSV: categories are guessed from the description, and rent deposits are matched to units by tenant name or exact rent amount.</li>
+    <li><strong>Cash flow per unit and per property.</strong> Income, operating expenses, NOI, mortgage payments, improvements and cash flow, month by month. Costs for the whole building (insurance, taxes, the mortgage) are shared across units by rent or evenly, so each unit gets a real bottom line.</li>
+    <li><strong>Occupancy and collection.</strong> Occupancy is counted in leased unit-days, so a 45-day vacancy shows up as exactly that. Collection rate compares rent recorded with rent due.</li>
+    <li><strong>Year-end summary.</strong> Totals per property under the Schedule E line names (rents received, advertising, cleaning and maintenance, insurance, mortgage interest, repairs, taxes, utilities, depreciation and so on), plus what isn't on those lines but matters at tax time: principal paid, capital improvements and deposits. Print it or export it as CSV for a tax preparer.</li>
+    <li><strong>Backups and exports.</strong> Download a backup file and restore it on another device; export entries as CSV and import them back.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>How it works</strong></summary>
+  <div>
+  <ol>
+    <li><strong>Every entry has a category, and every category has a kind:</strong> income, expense, loan principal, capital improvement or security deposit. Amounts are always entered as positive numbers; the kind decides whether money came in or went out, so there are no sign mistakes.</li>
+    <li><strong>Expected rent</strong> for a unit in a month is each lease's rent times the share of the month it covers. A month is "paid" when rent entries for that unit cover what was due, "partly paid" when some came in, and "vacant" when no lease covers it.</li>
+    <li><strong>NOI</strong> is income minus operating expenses, leaving out mortgage interest, depreciation, principal and improvements. <strong>Cash flow</strong> takes off the whole mortgage payment and improvements but ignores depreciation, which costs no cash. Security deposits are kept out of both because they belong to the tenant.</li>
+    <li><strong>Sharing building costs:</strong> entries for the whole property are spread across its units in proportion to each unit's rent due that year (or evenly, or not at all), and the unit totals add back up to the property total.</li>
+  </ol>
+  </div>
+</details>
+
+<details>
+  <summary><strong>How it was tested</strong></summary>
+  <div>
+  <ul>
+    <li><strong>A made-up year</strong> for a duplex and a fourplex, with a tenant who moves out in June and a new one who moves in on August 15, a late payment with a fee, a partial payment caught up the next month, an unpaid December, a new roof, deposits returned and taken, and monthly mortgage, utilities and management fees.</li>
+    <li>The tests check that the vacancy comes out at exactly 45 days, that the October and December statuses and the $1,650 still owed are right, that each property's cash flow equals the sum of its entries, that unit cash flows add back up to the property under both sharing methods, that the Schedule E grouping matches the totals and NOI leaves out interest and depreciation, that day-prorated rent is right for mid-month moves, that overlapping leases are flagged, and that an exported CSV imports back to the same entries.</li>
+    <li>Run them with <code>node --test projects/rental-property-tracker/_tests/</code>.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>Tech</strong></summary>
+  <div>
+  <ul>
+    <li>Plain JavaScript, HTML and CSS with no libraries and no build step. Charts are SVG, drawn by a small charting module shared with the <a href="/projects/bookkeeping-report/">Bookkeeping Report</a> tool.</li>
+    <li>The rent roll, allocation and year-end logic sits in its own module with no page code, so the same code runs in the browser and in Node's built-in test runner.</li>
+    <li>Data is kept in the browser's local storage; backups are plain JSON and are checked field by field when restored.</li>
+    <li>Built with Claude Code. <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/rental-property-tracker">Source on GitHub</a>.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>Limits</strong></summary>
+  <div>
+  <ul>
+    <li>Not tax or legal advice. The year-end summary groups your own entries under the form's line names; it doesn't work out depreciation, fair rental days or personal use, or decide what's deductible.</li>
+    <li>Cash basis only: rent counts when it's received.</li>
+    <li>Data lives in one browser. Use Back up to move it or keep a copy.</li>
+  </ul>
+  </div>
+</details>

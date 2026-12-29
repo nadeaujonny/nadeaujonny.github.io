@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Property Tracker: rent roll, cash flow per unit and year-end summary</title>
+<meta name="description" content="Track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent, and get a year-end summary grouped the way landlords report it. Runs in your browser; data stays on your device.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="rental.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <a class="home" href="/projects/rental-property-tracker/" title="About this tool">&larr; About</a>
+      <h1>Rental Property Tracker</h1>
+      <p class="tag">Rent, expenses and cash flow per unit, occupancy, and a year-end summary for small landlords.</p>
+    </div>
+    <div class="top-actions">
+      <button id="btnSample" class="btn primary" type="button">Try sample data</button>
+      <button id="btnBackup" class="btn" type="button">Back up</button>
+      <label class="btn">Restore<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
+      <button id="btnClear" class="btn" type="button">Clear</button>
+    </div>
+  </div>
+  <p class="privacy"><strong>Private by design:</strong> everything stays in this browser on this device. Nothing is uploaded. <span id="saveState"></span></p>
+  <div class="periodbar">
+    <label>Year <select id="year"></select></label>
+    <label>Property <select id="propFilter"></select></label>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="dash" aria-selected="true">Dashboard</button>
+    <button role="tab" data-tab="roll">Rent roll</button>
+    <button role="tab" data-tab="ledger">Income &amp; expenses</button>
+    <button role="tab" data-tab="setup">Properties &amp; leases</button>
+    <button role="tab" data-tab="yearend">Year-end summary</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="panel" id="tab-dash" role="tabpanel">
+    <div id="welcome" class="welcome" hidden>
+      <h2>Start in a minute</h2>
+      <ol>
+        <li>Add your properties and units on <a href="#setup" data-go="setup">Properties &amp; leases</a>, and a lease for each rented unit.</li>
+        <li>Record rent and bills on <a href="#ledger" data-go="ledger">Income &amp; expenses</a>, one at a time, a whole month of rent at once, or from a bank CSV.</li>
+        <li>Come back here for cash flow, occupancy and unpaid rent; the <a href="#yearend" data-go="yearend">Year-end summary</a> is ready for tax time.</li>
+      </ol>
+      <p>Or press <strong>Try sample data</strong> to look around with a made-up duplex and fourplex.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card" id="alertsCard"><h3>Needs attention</h3><ul id="alerts" class="checks"></ul></div>
+    <div class="grid2">
+      <div class="card"><h3>Monthly cash flow by property</h3><div id="chCash"></div></div>
+      <div class="card"><h3>Where the rent went</h3><div id="chSplit"></div></div>
+    </div>
+    <div class="card"><h3>By property</h3><div class="table-wrap"><table id="propTable" class="pl"></table></div>
+      <p class="muted small">NOI (net operating income) is income minus operating expenses, before mortgage interest, depreciation, principal and improvements. Cash flow is what's left after the mortgage payment and improvements. Security deposits are kept out of both.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-roll" role="tabpanel" hidden>
+    <div class="card"><h3>Units</h3><div class="table-wrap"><table id="rollTable"></table></div></div>
+    <div class="card"><h3>Rent by month <span class="muted small">(tap a month to see or record its rent)</span></h3>
+      <div class="legend-row"><span class="st paid"></span> paid <span class="st partial"></span> partly paid <span class="st unpaid"></span> unpaid <span class="st vacant"></span> vacant <span class="st future"></span> not due yet</div>
+      <div class="table-wrap"><table id="gridTable" class="grid-table"></table></div>
+      <p class="muted small">Expected rent comes from the leases, prorated by day for move-ins and move-outs mid-month. Only entries in the Rent category count as rent paid.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-ledger" role="tabpanel" hidden>
+    <form id="addForm" class="card add-form" autocomplete="off">
+      <h3>Add an entry</h3>
+      <div class="form-row">
+        <label>Date <input type="date" id="aDate" required></label>
+        <label>Property <select id="aProp" required></select></label>
+        <label>Unit <select id="aUnit"></select></label>
+        <label>Category <select id="aCat" required></select></label>
+        <label>Amount <input type="number" id="aAmt" step="0.01" min="0" inputmode="decimal" required placeholder="0.00"></label>
+        <label class="grow">Note <input id="aMemo" placeholder="e.g. Plumber, kitchen sink"></label>
+        <button class="btn primary" type="submit">Add</button>
+      </div>
+      <p class="muted small" id="splitHint">Mortgage payment? Add it twice: the interest part as Mortgage interest and the rest as Mortgage principal. Your lender's statement shows the split. <button type="button" class="link-btn plain" id="btnSplit">Split a payment for me</button></p>
+    </form>
+    <div class="toolbar">
+      <input type="search" id="fSearch" placeholder="Search notes" aria-label="Search">
+      <select id="fCat" aria-label="Category filter"></select>
+      <select id="fUnit" aria-label="Unit filter"></select>
+      <select id="fMonth" aria-label="Month filter"></select>
+      <button class="btn" type="button" id="btnRentMonth">Record a month's rent</button>
+      <label class="btn">Import CSV<input type="file" id="importFile" accept=".csv,.txt,text/csv" hidden></label>
+      <button class="btn" type="button" id="btnExport">Export CSV</button>
+    </div>
+    <p class="muted small">CSV import takes a bank download (date, description and amount columns) or a file in this tool's own export format. Made-up files to try: <a href="samples/sample-rental-bank.csv" download>bank download for 2027</a> (load the sample data first), <a href="samples/sample-rental-ledger.csv" download>a full year in the export format</a>.</p>
+    <p class="muted small" id="ledgerSummary"></p>
+    <div class="table-wrap"><table id="ledgerTable" class="tx"></table></div>
+    <p class="center"><button class="btn" id="btnMore" type="button" hidden>Show more</button></p>
+  </section>
+
+  <section class="panel" id="tab-setup" role="tabpanel" hidden>
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="btnAddProp">Add a property</button>
+      <label>Share property-wide costs across units <select id="alloc"><option value="rent">by rent</option><option value="even">evenly</option><option value="none">don't share</option></select></label>
+    </div>
+    <ul id="leaseProblems" class="checks"></ul>
+    <div id="propList"></div>
+  </section>
+
+  <section class="panel" id="tab-yearend" role="tabpanel" hidden>
+    <div class="toolbar noprint">
+      <button class="btn primary" type="button" id="btnPrint">Print or save as PDF</button>
+      <button class="btn" type="button" id="btnExportYE">Export CSV</button>
+    </div>
+    <div id="yearend" class="summary wide"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Not tax or legal advice. The year-end summary groups your own entries under the line names landlords use on IRS Schedule E so they're easy to hand to a tax preparer; it doesn't work out depreciation or decide what's deductible.</p>
+  <p>Built by <a href="/">Jonathan Nadeau</a> · <a href="/projects/rental-property-tracker/">How it works</a> · <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/rental-property-tracker">Source</a></p>
+</footer>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h3 id="dlgTitle"></h3><div id="dlgBody"></div><p class="muted small" id="dlgNote"></p>
+  <div class="dlg-actions"><button value="cancel" class="btn" type="submit" formnovalidate>Cancel</button><button value="ok" class="btn primary" type="submit" id="dlgOk">Save</button></div></form></dialog>
+
+<dialog id="importDlg" class="wide-dlg"><form method="dialog" id="importForm">
+  <h3>Import from a CSV</h3>
+  <p class="muted small" id="impInfo"></p>
+  <div class="toolbar" id="impOpts"></div>
+  <div class="table-wrap imp-wrap"><table id="impTable" class="tx"></table></div>
+  <div class="dlg-actions"><button value="cancel" class="btn" type="submit" formnovalidate>Cancel</button><button value="ok" class="btn primary" type="submit" id="impOk">Add entries</button></div>
+</form></dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="common.js"></script>
+<script src="rental-core.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -666,6 +666,17 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
     </a>
   </div>
 
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #10200a 0%, #3a5a12 55%, #6a8f1f 100%);" href="/projects/rental-property-tracker/" aria-label="Open Small Business Tools project: Rental Property Tracker, rent roll, cash flow per unit and year-end summary">
+      <div class="project-card-content">
+        <h2>JavaScript · SVG · Node tests</h2>
+        <h3>Rental Property Tracker – Rent Roll &amp; Cash Flow</h3>
+        <p>Rent, expenses and cash flow per unit and property, occupancy and unpaid rent month by month, bank CSV import with rent matched to units, and a year-end summary grouped under Schedule E line names. Runs in the browser; data stays on the device.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
 </div>
 
 <h2 class="projects-section-heading" id="games-media">Games &amp; Media</h2>

@@ -1,0 +1,194 @@
+Date,Property,Unit,Category,Amount,Memo
+2026-01-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-01-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-01-01,Oak Court Fourplex,#3,Rent,1650.00,Rent - Santos
+2026-01-02,Maple Street Duplex,Unit B,Rent,2050.00,Rent - Brandt
+2026-01-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-01-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-01-05,Maple Street Duplex,,Mortgage interest,1451.80,Mortgage - interest part
+2026-01-05,Maple Street Duplex,,Mortgage principal,698.20,Mortgage - principal part
+2026-01-05,Oak Court Fourplex,,Mortgage interest,2404.90,Mortgage - interest part
+2026-01-05,Oak Court Fourplex,,Mortgage principal,1195.10,Mortgage - principal part
+2026-01-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-01-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-01-12,Oak Court Fourplex,,Utilities,407.00,"Water, sewer and trash"
+2026-01-15,Oak Court Fourplex,,Insurance,3280.00,"Landlord policy, annual"
+2026-01-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",127.00,Laundry machines
+2026-02-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-02-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-02-01,Oak Court Fourplex,#3,Rent,1650.00,Rent - Santos
+2026-02-01,Maple Street Duplex,,Insurance,1640.00,"Landlord policy, annual"
+2026-02-02,Maple Street Duplex,Unit B,Rent,2050.00,Rent - Brandt
+2026-02-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-02-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-02-05,Maple Street Duplex,,Mortgage interest,1448.60,Mortgage - interest part
+2026-02-05,Maple Street Duplex,,Mortgage principal,701.40,Mortgage - principal part
+2026-02-05,Oak Court Fourplex,,Mortgage interest,2399.80,Mortgage - interest part
+2026-02-05,Oak Court Fourplex,,Mortgage principal,1200.20,Mortgage - principal part
+2026-02-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-02-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-02-12,Oak Court Fourplex,,Utilities,419.00,"Water, sewer and trash"
+2026-02-27,Oak Court Fourplex,,Legal and professional fees,650.00,"Tax preparer, prior year"
+2026-02-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",134.00,Laundry machines
+2026-03-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-03-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-03-02,Maple Street Duplex,Unit B,Rent,2050.00,Rent - Brandt
+2026-03-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-03-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-03-05,Maple Street Duplex,,Mortgage interest,1445.40,Mortgage - interest part
+2026-03-05,Maple Street Duplex,,Mortgage principal,704.60,Mortgage - principal part
+2026-03-05,Oak Court Fourplex,,Mortgage interest,2394.70,Mortgage - interest part
+2026-03-05,Oak Court Fourplex,,Mortgage principal,1205.30,Mortgage - principal part
+2026-03-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-03-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-03-12,Oak Court Fourplex,#3,Rent,1650.00,Rent - Santos (late)
+2026-03-12,Oak Court Fourplex,#3,Late fees,75.00,Late fee
+2026-03-12,Oak Court Fourplex,,Utilities,431.00,"Water, sewer and trash"
+2026-03-18,Maple Street Duplex,Unit A,Repairs,1380.00,Water heater replaced
+2026-03-20,Oak Court Fourplex,,Supplies,69.00,"Light bulbs, filters, smoke alarm batteries"
+2026-03-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",141.00,Laundry machines
+2026-04-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-04-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-04-01,Oak Court Fourplex,#3,Rent,1650.00,Rent - Santos
+2026-04-02,Maple Street Duplex,Unit B,Rent,2050.00,Rent - Brandt
+2026-04-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-04-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-04-05,Maple Street Duplex,,Mortgage interest,1442.20,Mortgage - interest part
+2026-04-05,Maple Street Duplex,,Mortgage principal,707.80,Mortgage - principal part
+2026-04-05,Oak Court Fourplex,,Mortgage interest,2389.60,Mortgage - interest part
+2026-04-05,Oak Court Fourplex,,Mortgage principal,1210.40,Mortgage - principal part
+2026-04-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-04-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-04-10,Maple Street Duplex,,Property taxes,4120.00,"Property tax, first installment"
+2026-04-10,Oak Court Fourplex,,Property taxes,6450.00,"Property tax, first installment"
+2026-04-12,Oak Court Fourplex,,Utilities,395.00,"Water, sewer and trash"
+2026-04-22,Oak Court Fourplex,#2,Repairs,260.00,Plumber - kitchen drain
+2026-04-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",148.00,Laundry machines
+2026-05-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-05-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-05-01,Oak Court Fourplex,#3,Rent,1650.00,Rent - Santos
+2026-05-02,Maple Street Duplex,Unit B,Rent,2050.00,Rent - Brandt
+2026-05-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-05-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-05-05,Maple Street Duplex,,Mortgage interest,1439.00,Mortgage - interest part
+2026-05-05,Maple Street Duplex,,Mortgage principal,711.00,Mortgage - principal part
+2026-05-05,Oak Court Fourplex,,Mortgage interest,2384.50,Mortgage - interest part
+2026-05-05,Oak Court Fourplex,,Mortgage principal,1215.50,Mortgage - principal part
+2026-05-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-05-09,Maple Street Duplex,,Auto and travel,46.20,Mileage to property for inspections
+2026-05-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-05-12,Oak Court Fourplex,,Utilities,407.00,"Water, sewer and trash"
+2026-05-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",155.00,Laundry machines
+2026-06-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-06-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-06-01,Oak Court Fourplex,#3,Rent,1650.00,Rent - Santos
+2026-06-02,Maple Street Duplex,Unit B,Rent,2050.00,Rent - Brandt
+2026-06-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-06-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-06-05,Maple Street Duplex,,Mortgage interest,1435.80,Mortgage - interest part
+2026-06-05,Maple Street Duplex,,Mortgage principal,714.20,Mortgage - principal part
+2026-06-05,Oak Court Fourplex,,Mortgage interest,2379.40,Mortgage - interest part
+2026-06-05,Oak Court Fourplex,,Mortgage principal,1220.60,Mortgage - principal part
+2026-06-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-06-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-06-12,Oak Court Fourplex,,Utilities,419.00,"Water, sewer and trash"
+2026-06-20,Oak Court Fourplex,,Supplies,78.00,"Light bulbs, filters, smoke alarm batteries"
+2026-06-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",162.00,Laundry machines
+2026-07-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-07-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-07-01,Oak Court Fourplex,#3,Rent,1650.00,Rent - Santos
+2026-07-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-07-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-07-03,Maple Street Duplex,Unit B,Cleaning and maintenance,450.00,Move-out cleaning
+2026-07-05,Maple Street Duplex,,Mortgage interest,1432.60,Mortgage - interest part
+2026-07-05,Maple Street Duplex,,Mortgage principal,717.40,Mortgage - principal part
+2026-07-05,Oak Court Fourplex,,Mortgage interest,2374.30,Mortgage - interest part
+2026-07-05,Oak Court Fourplex,,Mortgage principal,1225.70,Mortgage - principal part
+2026-07-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-07-09,Maple Street Duplex,Unit B,Repairs,920.00,Paint and patch between tenants
+2026-07-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-07-11,Maple Street Duplex,Unit B,Advertising,59.00,Listing ad
+2026-07-12,Oak Court Fourplex,,Utilities,431.00,"Water, sewer and trash"
+2026-07-20,Maple Street Duplex,Unit B,Security deposit returned,1850.00,Deposit returned - Brandt (200 kept for damage)
+2026-07-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",124.00,Laundry machines
+2026-08-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-08-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-08-01,Oak Court Fourplex,#3,Rent,1650.00,Rent - Santos
+2026-08-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-08-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-08-05,Maple Street Duplex,,Mortgage interest,1429.40,Mortgage - interest part
+2026-08-05,Maple Street Duplex,,Mortgage principal,720.60,Mortgage - principal part
+2026-08-05,Oak Court Fourplex,,Mortgage interest,2369.20,Mortgage - interest part
+2026-08-05,Oak Court Fourplex,,Mortgage principal,1230.80,Mortgage - principal part
+2026-08-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-08-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-08-12,Oak Court Fourplex,,Utilities,395.00,"Water, sewer and trash"
+2026-08-15,Maple Street Duplex,Unit B,Rent,1203.71,Prorated rent - Nguyen
+2026-08-15,Maple Street Duplex,Unit B,Security deposit received,2195.00,Deposit - Nguyen
+2026-08-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",131.00,Laundry machines
+2026-09-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-09-01,Maple Street Duplex,Unit B,Rent,2195.00,Rent - Nguyen
+2026-09-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-09-01,Oak Court Fourplex,#3,Rent,1650.00,Rent - Santos
+2026-09-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-09-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-09-05,Maple Street Duplex,,Mortgage interest,1426.20,Mortgage - interest part
+2026-09-05,Maple Street Duplex,,Mortgage principal,723.80,Mortgage - principal part
+2026-09-05,Oak Court Fourplex,,Mortgage interest,2364.10,Mortgage - interest part
+2026-09-05,Oak Court Fourplex,,Mortgage principal,1235.90,Mortgage - principal part
+2026-09-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-09-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-09-12,Oak Court Fourplex,,Utilities,407.00,"Water, sewer and trash"
+2026-09-14,Oak Court Fourplex,,Capital improvement,14800.00,New roof
+2026-09-20,Oak Court Fourplex,,Supplies,87.00,"Light bulbs, filters, smoke alarm batteries"
+2026-09-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",138.00,Laundry machines
+2026-10-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-10-01,Maple Street Duplex,Unit B,Rent,2195.00,Rent - Nguyen
+2026-10-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-10-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-10-03,Oak Court Fourplex,#2,Rent,1725.00,Rent - Pereira
+2026-10-04,Oak Court Fourplex,#3,Rent,1000.00,Partial rent - Santos
+2026-10-05,Maple Street Duplex,,Mortgage interest,1423.00,Mortgage - interest part
+2026-10-05,Maple Street Duplex,,Mortgage principal,727.00,Mortgage - principal part
+2026-10-05,Oak Court Fourplex,,Mortgage interest,2359.00,Mortgage - interest part
+2026-10-05,Oak Court Fourplex,,Mortgage principal,1241.00,Mortgage - principal part
+2026-10-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-10-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-10-12,Oak Court Fourplex,,Utilities,419.00,"Water, sewer and trash"
+2026-10-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",145.00,Laundry machines
+2026-10-28,Oak Court Fourplex,#2,Cleaning and maintenance,380.00,Turnover cleaning
+2026-11-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-11-01,Maple Street Duplex,Unit B,Rent,2195.00,Rent - Nguyen
+2026-11-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-11-01,Oak Court Fourplex,#2,Rent,1795.00,Rent - Kowalski
+2026-11-01,Oak Court Fourplex,#2,Security deposit received,1795.00,Deposit - Kowalski
+2026-11-02,Oak Court Fourplex,#3,Rent,2300.00,Rent plus October balance - Santos
+2026-11-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-11-05,Maple Street Duplex,,Mortgage interest,1419.80,Mortgage - interest part
+2026-11-05,Maple Street Duplex,,Mortgage principal,730.20,Mortgage - principal part
+2026-11-05,Oak Court Fourplex,,Mortgage interest,2353.90,Mortgage - interest part
+2026-11-05,Oak Court Fourplex,,Mortgage principal,1246.10,Mortgage - principal part
+2026-11-06,Oak Court Fourplex,,Management fees,545.60,Management fee 8%
+2026-11-08,Oak Court Fourplex,#4,Repairs,540.00,HVAC service call
+2026-11-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-11-12,Oak Court Fourplex,,Utilities,431.00,"Water, sewer and trash"
+2026-11-20,Oak Court Fourplex,#2,Security deposit returned,1725.00,Deposit returned - Pereira
+2026-11-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",152.00,Laundry machines
+2026-12-01,Maple Street Duplex,Unit A,Rent,2150.00,Rent - Okafor
+2026-12-01,Maple Street Duplex,Unit B,Rent,2195.00,Rent - Nguyen
+2026-12-01,Oak Court Fourplex,#1,Rent,1695.00,Rent - Haddad
+2026-12-01,Oak Court Fourplex,#2,Rent,1795.00,Rent - Kowalski
+2026-12-02,Oak Court Fourplex,#4,Rent,1750.00,Rent - Ibrahim
+2026-12-05,Maple Street Duplex,,Mortgage interest,1416.60,Mortgage - interest part
+2026-12-05,Maple Street Duplex,,Mortgage principal,733.40,Mortgage - principal part
+2026-12-05,Oak Court Fourplex,,Mortgage interest,2348.80,Mortgage - interest part
+2026-12-05,Oak Court Fourplex,,Mortgage principal,1251.20,Mortgage - principal part
+2026-12-06,Oak Court Fourplex,,Management fees,413.60,Management fee 8%
+2026-12-10,Maple Street Duplex,,Cleaning and maintenance,120.00,Gardener
+2026-12-10,Maple Street Duplex,,Property taxes,4120.00,"Property tax, second installment"
+2026-12-10,Oak Court Fourplex,,Property taxes,6450.00,"Property tax, second installment"
+2026-12-12,Oak Court Fourplex,,Utilities,395.00,"Water, sewer and trash"
+2026-12-20,Oak Court Fourplex,,Supplies,96.00,"Light bulbs, filters, smoke alarm batteries"
+2026-12-28,Oak Court Fourplex,,"Other income (pet, parking, laundry)",159.00,Laundry machines
+2026-12-31,Maple Street Duplex,,Depreciation (entered by you),12400.00,Depreciation (from your tax preparer)
+2026-12-31,Oak Court Fourplex,,Depreciation (entered by you),18900.00,Depreciation (from your tax preparer)
