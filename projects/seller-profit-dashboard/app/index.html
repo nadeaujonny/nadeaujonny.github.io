@@ -23,7 +23,7 @@
     <h2>Start with your orders</h2>
     <p>Drop in an order export, or try it first with a made-up shop.</p>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose order files">
-      <strong>Drop order files here</strong><span>or click to choose. Shopify or Squarespace orders export, Etsy Sold Order Items, or any CSV or Excel file with one row per item. You can drop a costs file (or Shopify's product export) in with them.</span>
+      <strong>Drop order files here</strong><span>or click to choose. Shopify or Squarespace orders export, Etsy Sold Order Items (plus Sold Orders and monthly statements), or any CSV or Excel file with one row per item. You can drop a costs file (or Shopify's product export) in with them.</span>
       <input type="file" id="orderFile" accept=".csv,text/csv,.txt,.xlsx" multiple hidden>
     </div>
     <div class="row gap">
@@ -34,7 +34,7 @@
       <summary>Where do I get these files?</summary>
       <ul>
         <li><strong>Shopify:</strong> Admin → Orders → Export. Pick the date range, choose “CSV for Excel, Numbers, or other spreadsheet programs”, and export. Shopify emails a download link for large exports.</li>
-        <li><strong>Etsy:</strong> Shop Manager → Settings → Options → Download Data. Under Orders, choose the year (and month), type “Order Items”, and download. The <em>Sold Order Items</em> file has one row per product. Add the <em>Sold Orders</em> file for the same months as well and the tool picks up refunds and the card fees Etsy actually charged.</li>
+        <li><strong>Etsy:</strong> Shop Manager → Settings → Options → Download Data. Under Orders, choose the year (and month), type “Order Items”, and download. The <em>Sold Order Items</em> file has one row per product. Add the <em>Sold Orders</em> file for the same months as well and the tool picks up refunds and the card fees Etsy actually charged. If you buy postage or run Etsy Ads, add the monthly statement CSV from your Finances pages too: it gives each order's real label cost, and your ad and subscription bills.</li>
         <li><strong>Squarespace:</strong> open your Orders panel and use its CSV download. Pick “Custom” for the fee plan and enter your card rate.</li>
         <li><strong>Anything else:</strong> any CSV with a date, a product or SKU, a quantity and a price. You'll pick the columns.</li>
       </ul>

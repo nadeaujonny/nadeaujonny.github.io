@@ -224,3 +224,27 @@ test('a cost sheet saved from Excel is read, skipping its title line', async () 
   const list = costs.items || costs;
   assert.ok(JSON.stringify(list).includes('4.1'));
 });
+
+test('Etsy statement: real label costs go on their orders, Etsy Ads come off profit', () => {
+  const read = (f) => C.toObjects(C.parseCSV(readFileSync(new URL('../app/sample/' + f, import.meta.url), 'utf8')));
+  const items = read('etsy-sold-order-items-sample.csv'), st = read('etsy-statement-sample.csv');
+  assert.equal(C.detectOrderFormat(st.headers), 'etsy-statement');
+  const s = C.normalizeOrders(st.records, 'etsy-statement').statement;
+  assert.ok(s.labels > 800 && s.matched === s.labels);
+  assert.ok(s.extra.every(e => e.kind === 'ads') && s.extra.length >= 12);
+  const base = C.normalizeOrders(items.records, 'etsy').orders;
+  const orders = C.applyEtsyStatement(base, s);
+  assert.equal(orders.filter(o => o.labelCost != null).length, base.length);
+  const settings = { ...C.FEE_PRESETS['etsy-us'], shipCostPerOrder: 5, packagingPerOrder: 0, monthlyFixed: 0, allocation: 'value', velocityDays: 30, safetyDays: 7, coverDays: 45, defaultLeadDays: 14, costs: [] };
+  const withSt = C.analyze(orders, [], { ...settings, extraCosts: s.extra });
+  const without = C.analyze(base, [], settings);
+  const labels = [...s.labelsByOrder.values()].reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(withSt.totals.shipCost - labels) < 0.01);
+  const ads = s.extra.reduce((a, e) => a + e.amount, 0);
+  assert.ok(Math.abs(withSt.totals.extra - ads) < 0.01);
+  assert.ok(Math.abs(withSt.totals.profitAfterFixed - (withSt.totals.profit - ads)) < 0.01);
+  assert.notEqual(Math.round(withSt.totals.profit), Math.round(without.totals.profit));
+  // only the date range counts
+  const one = C.analyze(orders, [], { ...settings, extraCosts: s.extra, from: new Date('2026-06-01T00:00:00Z'), to: new Date('2026-06-30T00:00:00Z') });
+  assert.equal(one.totals.extraParts.ads, s.extra.filter(e => C.ymd(e.date).startsWith('2026-06')).reduce((a, e) => a + e.amount, 0));
+});

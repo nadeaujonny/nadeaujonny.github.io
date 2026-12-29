@@ -1,5 +1,5 @@
 import { isXlsx, readXlsx } from './xlsx.js';
-import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, scalePrices, isCostFile, maxOf } from './core.js';
+import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, applyEtsyStatement, scalePrices, isCostFile, maxOf } from './core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -66,7 +66,12 @@ function handleOrderText(name, text) {
   addFile(name, format, records);
 }
 function addFile(name, format, records, map) {
-  const { orders, warnings, extras } = normalizeOrders(records, format, map);
+  const { orders, warnings, extras, statement } = normalizeOrders(records, format, map);
+  if (statement) {
+    state.files.push({ name, format, orders: [], warnings, statement });
+    if (!statement.labels && !statement.extra.length) warnings.push(`${name} looks like an Etsy statement but has no shipping labels, Etsy Ads or subscription charges in it.`);
+    syncCosts(); showApp(); return;
+  }
   if (format === 'shopify' || format === 'squarespace') {
     const cur = records.find(r => r['Currency'])?.['Currency'];
     if (cur && /^[A-Z]{3}$/.test(cur)) CUR = cur;
@@ -91,6 +96,7 @@ function allOrders() {
   for (const f of state.files) for (const o of f.orders) seen.set(o.platform + '|' + o.id, o);
   let list = [...seen.values()];
   for (const f of state.files) if (f.extras) list = applyEtsyExtras(list, f.extras);
+  for (const f of state.files) if (f.statement) list = applyEtsyStatement(list, f.statement);
   return list;
 }
 function syncCosts() {
@@ -143,10 +149,11 @@ $('#cancelMap').addEventListener('click', () => { $('#mapping').hidden = true; s
 async function loadSample(kind) {
   state.sample = true; state.files = []; CUR = 'USD';
   const get = (f) => fetch('sample/' + f).then(r => r.text());
-  const [orders, costs, extra] = await Promise.all([
+  const [orders, costs, extra, stmt] = await Promise.all([
     get(kind === 'etsy' ? 'etsy-sold-order-items-sample.csv' : 'shopify-orders-sample.csv'),
     get('product-costs-sample.csv'),
     kind === 'etsy' ? get('etsy-sold-orders-sample.csv') : Promise.resolve(null),
+    kind === 'etsy' ? get('etsy-statement-sample.csv') : Promise.resolve(null),
   ]);
   const c = toObjects(parseCSV(costs));
   state.costs = parseCosts(c.records, c.headers);
@@ -157,6 +164,7 @@ async function loadSample(kind) {
   const o = toObjects(parseCSV(orders));
   state.files.push({ name: kind === 'etsy' ? 'Sample Etsy items (made up)' : 'Sample Shopify store (made up)', format: fmt, ...normalizeOrders(o.records, fmt) });
   if (extra) { const x = toObjects(parseCSV(extra)); state.files.push({ name: 'Sample Etsy orders', format: 'etsy-orders', ...normalizeOrders(x.records, 'etsy-orders') }); }
+  if (stmt) { const x = toObjects(parseCSV(stmt)); state.files.push({ name: 'Sample Etsy statement', format: 'etsy-statement', ...normalizeOrders(x.records, 'etsy-statement') }); }
   showApp();
 }
 $('#sampleShopify').addEventListener('click', () => loadSample('shopify'));
@@ -296,7 +304,7 @@ function render() {
   const b = rangeBounds(orders);
   const s = state.settings;
   const feeByPlatform = Object.fromEntries(platformsInFiles().map(p => [p, feeFor(p)]));
-  const settings = { ...feeFor(platformsInFiles()[0] || 'shopify'), feeByPlatform, shipCostPerOrder: s.shipCostPerOrder, packagingPerOrder: s.packagingPerOrder, monthlyFixed: s.monthlyFixed, allocation: s.allocation, velocityDays: s.velocityDays, safetyDays: s.safetyDays, coverDays: s.coverDays, defaultLeadDays: s.defaultLeadDays, costs: state.costs, from: b.from, to: b.to };
+  const settings = { ...feeFor(platformsInFiles()[0] || 'shopify'), feeByPlatform, shipCostPerOrder: s.shipCostPerOrder, packagingPerOrder: s.packagingPerOrder, monthlyFixed: s.monthlyFixed, allocation: s.allocation, velocityDays: s.velocityDays, safetyDays: s.safetyDays, coverDays: s.coverDays, defaultLeadDays: s.defaultLeadDays, costs: state.costs, from: b.from, to: b.to, extraCosts: state.files.flatMap(f => f.statement ? f.statement.extra : []) };
   const r = analyze(orders, state.costs, settings);
   state.lastResult = r;
   $('#rangeLabel').textContent = r.range ? `${dateLabel(r.range.from)} to ${dateLabel(r.range.to)} · ${int(r.totals.orders)} orders` : 'No orders in this range';
@@ -326,7 +334,7 @@ function renderWhatIf(orders, settings, base) {
 }
 $('#whatIf').addEventListener('input', () => renderSoon());
 function renderFiles() {
-  $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.extras ? int(f.extras.size) + ' orders (refunds and fees)' : int(f.orders.length) + ' orders'}${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
+  $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.statement ? `statement: ${int(f.statement.labels)} labels, ${int(f.statement.extra.filter(e => e.kind !== 'labels').length)} ad and plan charges` : f.extras ? int(f.extras.size) + ' orders (refunds and fees)' : int(f.orders.length) + ' orders'}${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
 }
 $('#fileList').addEventListener('click', e => {
   const i = e.target.dataset.rm; if (i == null) return;
@@ -339,6 +347,14 @@ function renderWarnings(r) {
   const hasEtsyOrders = state.files.some(f => f.extras && f.extras.size);
   for (const f of state.files) w.push(...f.warnings.filter(x => !(hasEtsyOrders && x.startsWith('Etsy\u2019s item file'))));
   if (hasEtsyOrders) { const n = allOrders().filter(o => o.actualProcessing != null).length; w.push({ info: true, text: `Refunds and actual card fees were matched for ${int(n)} Etsy orders from the Sold Orders file.` }); }
+  const st = state.files.filter(f => f.statement).map(f => f.statement);
+  if (st.length) {
+    const etsy = allOrders().filter(o => o.platform === 'etsy');
+    const withLabel = etsy.filter(o => o.labelCost != null).length;
+    const lab = st.reduce((a, x) => a + x.labels, 0);
+    w.push({ info: true, text: `From your Etsy statement: ${int(lab)} shipping labels, ${int(withLabel)} of them matched to orders here and used as that order's real shipping cost${withLabel < etsy.length ? `; the other ${int(etsy.length - withLabel)} Etsy orders still use your estimate` : ''}. Etsy Ads, subscription charges and labels with no order count as shop costs for the dates you're looking at, shown under net profit and in the breakdown.` });
+    if (lab && !withLabel && etsy.length) w.push('None of the statement\u2019s labels matched an order here. Add the Sold Order Items file for the same months.');
+  }
   if (r.missingCost.length) w.push(`${r.missingCost.length} product${r.missingCost.length > 1 ? 's have' : ' has'} no unit cost yet, so ${r.missingCost.length > 1 ? 'their' : 'its'} profit is overstated: ${r.missingCost.slice(0, 4).map(m => m.product).join(', ')}${r.missingCost.length > 4 ? ', …' : ''}. Add costs under “Your fees and costs”.`);
   $('#warnings').innerHTML = w.map(x => typeof x === 'string' ? `<li>${esc(x)}</li>` : `<li class="info">${esc(x.text)}</li>`).join('');
 }
@@ -349,7 +365,8 @@ function renderKpis(r, prev) {
     const ch = (cur - old) / Math.abs(old);
     return `<div class="delta ${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '▲' : '▼'} ${Math.abs(ch * 100).toFixed(0)}% vs the ${state.range.mode} days before</div>`;
   };
-  const fixedNote = t.fixed ? `${m0(t.profitAfterFixed)} after ${m0(t.fixed)} fixed costs` : 'before fixed costs';
+  const shopCosts = (t.fixed || 0) + (t.extra || 0);
+  const fixedNote = shopCosts ? `${m0(t.profitAfterFixed)} after ${m0(shopCosts)} of ${t.extra ? 'ads and other shop costs' : 'fixed costs'}` : 'before fixed costs';
   const k = [
     ['Revenue', m0(t.revenue), 'after discounts and refunds, no tax', '', delta(t.revenue, prev?.revenue)],
     ['Net profit', m0(t.profit), fixedNote, 'hero', delta(t.profit, prev?.profit)],
@@ -369,6 +386,9 @@ function renderDollar(r) {
     ['Shipping labels', t.shipCost, 'var(--c-ship)'],
     ['Packaging', t.packaging, 'var(--c-pack)'],
   ];
+  if (t.extraParts?.ads) parts.push(['Etsy Ads (from statement)', t.extraParts.ads, 'var(--c-refund)']);
+  if (t.extraParts?.subscription) parts.push(['Etsy subscription', t.extraParts.subscription, 'var(--c-pack)']);
+  if (t.extraParts?.labels) parts.push(['Other labels (from statement)', t.extraParts.labels, 'var(--c-ship)']);
   if (t.fixed) parts.push(['Fixed costs', t.fixed, 'var(--c-fixed)']);
   const left = base - parts.reduce((a, p) => a + p[1], 0);
   parts.push([left >= 0 ? 'Profit you keep' : 'Loss', Math.abs(left), left >= 0 ? 'var(--c-profit)' : 'var(--c-refund)']);

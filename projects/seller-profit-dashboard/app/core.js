@@ -139,6 +139,7 @@ export function detectOrderFormat(headers) {
   if (has(headers, 'Order ID', 'Lineitem quantity', 'Lineitem price')) return 'squarespace';
   if (has(headers, 'Sale Date', 'Item Name', 'Quantity', 'Price')) return 'etsy';
   if (has(headers, 'Sale Date', 'Order ID', 'Number of Items')) return 'etsy-orders';
+  if (has(headers, 'Date', 'Type', 'Title', 'Info', 'Net')) return 'etsy-statement';
   return 'generic';
 }
 
@@ -175,6 +176,7 @@ export function normalizeOrders(records, format, columnMap) {
   if (format === 'squarespace') return normShopify(records, 'squarespace');
   if (format === 'etsy') return normEtsy(records);
   if (format === 'etsy-orders') return normEtsyOrders(records);
+  if (format === 'etsy-statement') return { orders: [], warnings: [], statement: parseEtsyStatement(records) };
   return normGeneric(records, columnMap || {});
 }
 
@@ -278,6 +280,49 @@ export function applyEtsyExtras(orders, extras) {
   return orders.map(o => {
     const x = o.platform === 'etsy' ? extras.get(o.id) : null;
     return x ? { ...o, refund: x.refund || o.refund, actualProcessing: x.processing } : o;
+  });
+}
+// Etsy's monthly statement CSV (from the seller's Finances pages):
+// Date, Type, Title, Info, Currency, Amount, Fees & Taxes, Net. It holds what order files don't:
+// what each shipping label really cost, and Etsy Ads and subscription charges.
+// Order fees (transaction, processing, listing, Offsite Ads) are left alone because the
+// dashboard already works those out per order.
+export function parseEtsyStatement(records) {
+  const order = detectDateOrder(records.map(r => r['Date']));
+  const labelsByOrder = new Map(), extra = [];
+  let labels = 0, labelTotal = 0, matched = 0;
+  for (const r of records) {
+    const type = String(r['Type'] || '').trim(), title = String(r['Title'] || ''), info = String(r['Info'] || '');
+    const date = parseDate(r['Date'], order);
+    if (!date) continue;
+    const net = parseMoney(r['Net']), fee = parseMoney(r['Fees & Taxes']), amt = parseMoney(r['Amount']);
+    const cost = net < 0 ? -net : fee < 0 ? -fee : amt < 0 ? -amt : 0; // money taken by Etsy
+    const credit = net > 0 ? net : 0;                                  // e.g. a label refunded
+    const what = (type + ' ' + title).toLowerCase();
+    if (/sale|deposit|payment|refund|tax|vat|gst|transaction|listing/.test(type.toLowerCase()) && !/label|postage|shipping/.test(type.toLowerCase())) continue;
+    if (/offsite/.test(what)) continue;
+    if (/label|postage|shipping/.test(what)) {
+      const signed = cost || -credit;
+      if (!signed) continue;
+      labels++; labelTotal += signed;
+      const m = (info + ' ' + title).match(/order\s*#?\s*(\d{5,})/i);
+      if (m) { labelsByOrder.set(m[1], (labelsByOrder.get(m[1]) || 0) + signed); matched++; }
+      else extra.push({ date, amount: signed, kind: 'labels' });
+    } else if (/marketing|etsy ads|advertis/.test(what)) {
+      if (cost || credit) extra.push({ date, amount: cost || -credit, kind: 'ads' });
+    } else if (/subscription|etsy plus|pattern/.test(what)) {
+      if (cost || credit) extra.push({ date, amount: cost || -credit, kind: 'subscription' });
+    }
+  }
+  return { labelsByOrder, extra, labels, labelTotal, matched };
+}
+// Put each matched label's real cost on its Etsy order.
+export function applyEtsyStatement(orders, st) {
+  if (!st || !st.labelsByOrder.size) return orders;
+  return orders.map(o => {
+    if (o.platform !== 'etsy') return o;
+    const c = st.labelsByOrder.get(String(o.id).replace(/\D/g, ''));
+    return c != null ? { ...o, labelCost: c } : o;
   });
 }
 // What-if: every item price changes by pct percent, units stay the same.
@@ -445,9 +490,11 @@ export function analyze(orders, costs, settings) {
     // label cost: a per-unit ship cost from the costs table wins for that line; the flat
     // per-order cost covers whatever lines have none
     const lineCost = o.lines.map(l => findCost(idx, l));
-    const overrides = o.lines.map((l, k) => (lineCost[k] && lineCost[k].shipCost != null) ? lineCost[k].shipCost * l.qty : null);
+    // an Etsy statement's real label cost for this order beats both estimates
+    const actualLabel = o.labelCost != null;
+    const overrides = o.lines.map((l, k) => (!actualLabel && lineCost[k] && lineCost[k].shipCost != null) ? lineCost[k].shipCost * l.qty : null);
     const anyFlat = overrides.some(v => v == null);
-    const flatShip = anyFlat ? (settings.shipCostPerOrder || 0) : 0;
+    const flatShip = actualLabel ? o.labelCost : anyFlat ? (settings.shipCostPerOrder || 0) : 0;
     const shipCost = overrides.reduce((a, v) => a + (v || 0), 0) + flatShip;
     // how order-level money is split across lines: by item value (default) or by units
     const byUnits = settings.allocation === 'units';
@@ -512,10 +559,21 @@ export function analyze(orders, costs, settings) {
   const span = inRange.length ? spanMonths(inRange) : 0;
   const monthlyFixed = settings.monthlyFixed || 0;
   const fixedTotal = monthlyFixed * span;
-  for (const m of monthList) m.profitAfterFixed = m.profit - monthlyFixed;
+  // shop-level costs from an Etsy statement (ads, subscription, labels not tied to an order)
+  const extraParts = { ads: 0, subscription: 0, labels: 0 };
+  const extraByMonth = new Map();
+  for (const e of settings.extraCosts || []) {
+    const t = e.date.getTime();
+    if (t < from || t > to) continue;
+    extraParts[e.kind] = (extraParts[e.kind] || 0) + e.amount;
+    const mk = monthKey(e.date); extraByMonth.set(mk, (extraByMonth.get(mk) || 0) + e.amount);
+  }
+  const extraTotal = Object.values(extraParts).reduce((a, b) => a + b, 0);
+  for (const m of monthList) m.profitAfterFixed = m.profit - monthlyFixed - (extraByMonth.get(m.month) || 0);
   totals.margin = totals.revenue > 0 ? totals.profit / totals.revenue : null;
   totals.fixed = fixedTotal;
-  totals.profitAfterFixed = totals.profit - fixedTotal;
+  totals.extra = extraTotal; totals.extraParts = extraParts;
+  totals.profitAfterFixed = totals.profit - fixedTotal - extraTotal;
   totals.aov = totals.orders ? (totals.gross - totals.discounts + totals.shippingCharged) / totals.orders : 0;
   return {
     totals, products: productList, months: monthList,

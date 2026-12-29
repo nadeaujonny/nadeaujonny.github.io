@@ -101,6 +101,11 @@ function makeOrders(n, platform) {
   const orders = makeOrders(900, 'etsy');
   let oid = 3100000000, tid = 4200000000;
   const orderRows = [['Sale Date', 'Order ID', 'Buyer User ID', 'Number of Items', 'Payment Method', 'Date Shipped', 'Currency', 'Order Value', 'Coupon Code', 'Coupon Details', 'Discount Amount', 'Shipping Discount', 'Shipping', 'Sales Tax', 'Order Total', 'Status', 'Card Processing Fees', 'Order Net', 'Adjusted Order Total', 'Adjusted Card Processing Fees', 'Adjusted Net Order Amount', 'Order Type', 'Payment Type', 'SKU']];
+  // Etsy monthly statement: real label costs per order and Etsy Ads bills (no rnd() calls, so the other files stay the same)
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const longDate = (d) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  const stRows = [['Date', 'Type', 'Title', 'Info', 'Currency', 'Amount', 'Fees & Taxes', 'Net', 'Tax Details']];
+  const adMonths = new Set();
   for (const o of orders.slice().reverse()) {
     oid += 1 + Math.floor(rnd() * 40);
     const dt = new Date(o.t);
@@ -117,12 +122,22 @@ function makeOrders(n, platform) {
     const adjTotal = refundIt ? Math.round((total - refundAmt) * 100) / 100 : '';
     const adjFee = refundIt ? Math.round((fee - refundAmt * 0.03) * 100) / 100 : '';
     orderRows.push([ds, String(oid), 'buyer' + ((oid % 997) + 1), o.lines.reduce((a, l) => a + l.qty, 0), 'Credit card', ds, 'USD', money(sub), code, code ? '10% off' : '', money(disc), '0.00', money(ship), money(tax), money(total), refundIt ? 'Partially refunded' : 'Completed', money(-fee), money(total - fee), adjTotal === '' ? '' : money(adjTotal), adjFee === '' ? '' : money(-adjFee), adjTotal === '' ? '' : money(adjTotal - adjFee), 'online', 'online_cc', o.lines.map(l => l.p.sku).join(',')]);
+    {
+      const units = o.lines.reduce((a, l) => a + l.qty, 0);
+      const heavy = o.lines.some(l => l.p.ship);
+      const label = heavy ? 16.40 + (oid % 7) * 0.31 : 4.35 + (units - 1) * 1.10 + (oid % 5) * 0.17; // Ground Advantage, by weight
+      stRows.push([longDate(dt), 'Shipping', 'USPS shipping label', `Order #${oid}`, 'USD', '--', '-$' + money(label), '-$' + money(label), '']);
+      if (oid % 9 === 0) stRows.push([longDate(dt), 'Fee', `Transaction fee: ${o.lines[0].p.name}`, `Order #${oid}`, 'USD', '--', '-$' + money(o.lines[0].p.price * 0.065), '-$' + money(o.lines[0].p.price * 0.065), '']);
+      const mk = dt.toISOString().slice(0, 7);
+      if (!adMonths.has(mk)) { adMonths.add(mk); const bill = 38 + (dt.getUTCMonth() * 7) % 30; stRows.push([longDate(dt), 'Marketing', 'Etsy Ads', 'Etsy Ads bill', 'USD', '--', '-$' + money(bill), '-$' + money(bill), '']); }
+    }
     for (const l of o.lines) {
       rows.push([ds, l.p.name, 'buyer' + ((oid % 997) + 1), l.qty, money(l.p.price), code, code ? '10% off' : '', money(disc), '0.00', money(ship), money(tax), money(l.p.price * l.qty), 'USD', String(tid++), String(1500000000 + P.indexOf(l.p) * 1117), ds, ds, '', '', '', '', '', '', 'United States', String(oid), '', 'online', 'listing', 'online_cc', '', '', '', l.p.sku]);
     }
   }
   writeFileSync(new URL('etsy-sold-order-items-sample.csv', out), toCSV(rows));
   writeFileSync(new URL('etsy-sold-orders-sample.csv', out), toCSV(orderRows));
+  writeFileSync(new URL('etsy-statement-sample.csv', out), toCSV([stRows[0], ...stRows.slice(1).reverse()]));
 }
 
 // ---------- costs ----------
