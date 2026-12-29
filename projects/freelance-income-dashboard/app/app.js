@@ -118,7 +118,7 @@ function go(tab) {
 }
 function fromHash() { const t = location.hash.slice(1); if (TABS.includes(t)) ui.tab = t; }
 window.addEventListener('hashchange', () => { fromHash(); render(); });
-view.addEventListener('input', (e) => { if (e.target.dataset.act === 'tsearch') { ui.timeSearch = e.target.value; render(); } });
+view.addEventListener('input', (e) => { if (e.target.dataset.act === 'tsearch') { ui.timeSearch = e.target.value; render(); } if (e.target.dataset.act === 'isearch') { ui.invSearch = e.target.value; render(); } });
 const later = (f) => setTimeout(f, 0);
 
 function render() {
@@ -427,11 +427,11 @@ function timeDialog(id) {
 function renderInvoices() {
   const t = todayIso();
   const r = range();
-  const list = state.invoices.filter(i => (C.inRange(i.issueDate, r) || ['open', 'partial', 'overdue', 'draft'].includes(C.invoiceStatus(i, state.payments, t).status)) && (!ui.clientFilter || i.clientId === ui.clientFilter))
+  const list = state.invoices.filter(i => (C.inRange(i.issueDate, r) || ['open', 'partial', 'overdue', 'draft'].includes(C.invoiceStatus(i, state.payments, t).status)) && (!ui.clientFilter || i.clientId === ui.clientFilter) && (!(ui.invSearch || '').trim() || [i.number, clientName(i.clientId), ...(i.items || []).map(it => it.desc)].some(x => String(x || '').toLowerCase().includes(ui.invSearch.trim().toLowerCase()))))
     .sort((a, b) => b.issueDate.localeCompare(a.issueDate) || String(b.number).localeCompare(String(a.number)));
   const ub = unbilledByClient();
   return `
-  <div class="row"><h2>Invoices</h2><span class="spacer"></span>${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
+  <div class="row"><h2>Invoices</h2><span class="spacer"></span><input type="search" data-act="isearch" data-k="isearch" value="${esc(ui.invSearch || '')}" placeholder="Search invoices" aria-label="Search invoices" style="width:150px">${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
     <button class="btn primary" data-act="new-invoice">+ New invoice</button></div>
   ${retainerPanel(t)}
   ${ub.length ? `<div class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">Time not invoiced yet</h3>${ub.map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${x.n} entr${x.n === 1 ? "y" : "ies"} · ${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}</div>` : ''}

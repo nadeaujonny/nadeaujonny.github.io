@@ -294,6 +294,15 @@ test('time list can be searched by note, project or client', async () => {
   const b2 = view.querySelector('[data-act="tsearch"]'); b2.value = ''; b2.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(30);
 });
 
+test('invoices can be searched by number, client or line', async () => {
+  await tab('invoices');
+  const box = view.querySelector('[data-act="isearch"]');
+  box.value = 'INV-0037'; box.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(30);
+  const rows = [...view.querySelectorAll('table tbody tr')].filter(tr => /INV-\d+/.test(tr.textContent));
+  assert.ok(rows.length >= 1 && rows.every(tr => /INV-0037/.test(tr.textContent)));
+  const b2 = view.querySelector('[data-act="isearch"]'); b2.value = ''; b2.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(30);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
