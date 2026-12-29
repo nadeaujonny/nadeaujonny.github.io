@@ -692,3 +692,14 @@ test('budgeting app exports with an Account column keep each account apart; the 
   assert.deepEqual(t.map(x => x.account), ['export · Biz Checking', 'export · Biz Card']);
   assert.equal(t[0].memo, 'HOME DEPOT #123');
 });
+
+test('budgeting app category names map to the right lines; a bare Interest goes by the sign', () => {
+  const map = h => B.categoryFromHint(h, B.DEFAULT_CATEGORIES);
+  assert.equal(map('Home Improvement'), 'Repairs & maintenance');
+  assert.equal(map('Internet & Cable'), 'Utilities & phone');
+  assert.equal(map('Parking & Tolls'), 'Vehicle & fuel');
+  assert.equal(map('Business Income'), 'Sales');
+  const t = [{ amount: 5, hint: 'Interest', desc: 'a' }, { amount: -5, hint: 'Interest', desc: 'b' }];
+  B.categorize(t, B.defaultRules(), B.DEFAULT_CATEGORIES);
+  assert.deepEqual(t.map(x => x.category), ['Interest income', 'Interest expense']);
+});

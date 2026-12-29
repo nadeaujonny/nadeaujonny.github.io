@@ -282,7 +282,7 @@
     [/sales tax/i, 'Sales tax paid'],
     [/payroll.*tax|employer tax/i, 'Payroll taxes'],
     [/legal|accounting|professional|bookkeep/i, 'Professional fees'],
-    [/^(sales|revenue|income|gross receipts)|sales of product|service revenue|sales income/i, 'Sales'],
+    [/^(sales|revenue|income|gross receipts)|sales of product|service revenue|sales income|business income/i, 'Sales'],
     [/service (income|revenue|sales)|services income|consulting income|fees earned/i, 'Service income'],
     [/refund/i, 'Refunds given'],
     [/cost of (goods|sales)|cogs|^purchases$|inventory|materials|supplies & materials/i, 'Cost of goods sold'],
@@ -297,12 +297,14 @@
     [/payroll tax|employer tax/i, 'Payroll taxes'],
     [/payroll|wages|salar/i, 'Payroll & wages'],
     [/\b(rent|lease)\b(?!.*\b(car|auto|vehicle|equipment)\b)|^rent(al)? expense|office rent/i, 'Rent & lease'],
-    [/repair|maintenance/i, 'Repairs & maintenance'],
+    [/repair|maintenance|home improvement|janitor|cleaning/i, 'Repairs & maintenance'],
     [/software|subscription|dues|saas|computer|internet service/i, 'Software & subscriptions'],
     [/taxes? & licen|licens|permit|taxes/i, 'Taxes & licenses'],
     [/travel|airfare|lodging|hotel|rental car|car rental|taxi/i, 'Travel'],
     [/utilit|phone|telephone|electric|gas & electric|water/i, 'Utilities & phone'],
-    [/vehicle|auto|fuel|gas$|mileage|car /i, 'Vehicle & fuel'],
+    [/vehicle|auto|fuel|gas$|mileage|car |parking|\btolls?\b/i, 'Vehicle & fuel'],
+    [/internet|cable|wi-?fi|mobile|cell ?phone/i, 'Utilities & phone'],
+    [/fees? (&|and) charges|service (fee|charge)s?|^fees?$/i, 'Bank fees'],
     [/interest (income|earned)/i, 'Interest income'],
     [/other income/i, 'Other income'],
     [/interest (expense|paid)/i, 'Interest expense'],
@@ -705,7 +707,9 @@
       t.manual = false; t.rule = null;
       let r = user.find(x => names.has(x.category) && ruleMatches(x, t));
       if (r) { t.category = r.category; t.rule = r.id; stats.rule++; continue; }
-      const h = categoryFromHint(t.hint, categories) || categoryFromHint(t.hint2, categories);
+      // a bare "Interest" hint (budgeting apps) goes by the sign: earned on money in, paid on money out
+      const bare = /^interest( charges?)?$/i.test(String(t.hint || '').trim()) ? (t.amount >= 0 ? 'Interest income' : 'Interest expense') : null;
+      const h = bare || categoryFromHint(t.hint, categories) || categoryFromHint(t.hint2, categories);
       if (h && names.has(h)) {
         // a hint that disagrees with the sign (e.g. "Sales" on money out) is a refund of that category: keep it.
         t.category = h; t.rule = 'hint'; stats.hint++; continue;
