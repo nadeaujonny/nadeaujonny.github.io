@@ -840,6 +840,18 @@ export function orderGuide(state, { days = 7, safetyPct = 10, onHand = state.onH
     g.rows.push({ ing: r.ing, need, have, order, cost });
     g.total += cost;
   }
+  // Items with a par but no sales in recipes still get topped up to par.
+  const listed = new Set([...groups.values()].flatMap(g => g.rows.map(r => r.ing.id)));
+  for (const ing of state.ingredients) {
+    const par = Math.max(0, num(ing.par));
+    if (!(par > 0) || listed.has(ing.id)) continue;
+    const have = Math.max(0, num(onHand[ing.id]));
+    const order = Math.max(0, Math.ceil(par - have - 1e-9));
+    const sup = ing.supplier || 'No supplier';
+    if (!groups.has(sup)) groups.set(sup, { supplier: sup, rows: [], total: 0 });
+    const g = groups.get(sup); const cost = order * num(ing.packPrice);
+    g.rows.push({ ing, need: par, have, order, cost }); g.total += cost;
+  }
   const list = [...groups.values()].sort((a, b) => a.supplier.localeCompare(b.supplier));
   for (const g of list) g.rows.sort((a, b) => a.ing.name.localeCompare(b.ing.name));
   return { groups: list, total: list.reduce((t, g) => t + g.total, 0), packsToOrder: list.reduce((t, g) => t + g.rows.reduce((a, r) => a + r.order, 0), 0) };
@@ -898,7 +910,9 @@ export function eventQuote(state, ev) {
   const target = num(ev.targetPct) > 0 ? num(ev.targetPct) / 100 : (num(state.settings.targetPct) || 30) / 100;
   const pricePerGuest = perGuest > 0 ? menuPrice(perGuest / target, state.settings.priceStyle, num(state.settings.priceStep) || 0.25) : 0;
   // Shopping list: run the usage engine as if each dish sold its event portions.
-  const portionsById = new Map(rows.map(r => [r.recipe.id, (num(r.recipe.yieldQty) > 0 ? num(r.recipe.yieldQty) : 1) * r.portions]));
+  // sold is in portions; the usage engine turns portions into batches by the recipe's yield.
+  const portionsById = new Map();
+  for (const r of rows) portionsById.set(r.recipe.id, (portionsById.get(r.recipe.id) || 0) + r.portions);
   const temp = { ...state, recipes: state.recipes.map(r => r.kind === 'prep' ? r : { ...r, sold: portionsById.get(r.id) || 0 }) };
   const usage = rows.length ? ingredientUsage(temp) : { rows: [], total: 0, problems: [] };
   // What the client pays: food at the price per guest, flat charges (staff, rentals, delivery) and a service charge on the food.

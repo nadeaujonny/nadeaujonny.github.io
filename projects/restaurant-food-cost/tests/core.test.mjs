@@ -547,3 +547,26 @@ test('a menu section can have its own food cost target', async () => {
   assert.ok(after.suggestedPrice > before.suggestedPrice);
   assert.equal(C.targetFor('Mains', st.settings), st.settings.targetPct / 100);
 });
+
+test('catering shopping list is right for a dish that makes several portions', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const dish = st.recipes.find(r => r.kind === 'menu' && (r.lines || []).some(l => l.type !== 'recipe'));
+  const one = { ...dish, id: 'one', yieldQty: 1 };
+  const four = { ...dish, id: 'four', yieldQty: 4, lines: dish.lines.map(l => ({ ...l, qty: l.qty * 4 })) };
+  st.recipes.push(one, four);
+  const q1 = C.eventQuote(st, { id: 'e', guests: 40, items: [{ ref: 'one', perGuest: 1 }] });
+  const q4 = C.eventQuote(st, { id: 'e', guests: 40, items: [{ ref: 'four', perGuest: 1 }] });
+  const cost = (q) => q.shopping.reduce((t, r) => t + (r.cost || 0), 0);
+  assert.ok(cost(q1) > 0);
+  assert.ok(Math.abs(cost(q1) - cost(q4)) < 0.01, `${cost(q1)} vs ${cost(q4)}`);
+});
+
+test('par levels order items that no recipe sells', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  st.ingredients.push({ id: 'gloves', name: 'Gloves', supplier: 'Bakers Supply', packQty: 1, packUnit: 'each', packPrice: 12, par: 3 });
+  const g = C.orderGuide(st, { days: 7, safetyPct: 0, onHand: { gloves: 1 } });
+  const row = g.groups.flatMap(x => x.rows).find(r => r.ing.id === 'gloves');
+  assert.ok(row); assert.equal(row.order, 2);
+});
