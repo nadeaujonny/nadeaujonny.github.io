@@ -437,3 +437,14 @@ test('turnovers skip same-tenant renewals and count only days so far; refunds af
   const st = R.parseRoll(C.parseCSV('Property,Unit,Tenant,Lease start,Lease end,Lease rent\nElm,1,Ann,2026-03-01,2025-02-28,1500\n'), { properties: [], leases: [], txns: [] });
   assert.equal(st.leases, 0); assert.equal(st.badDates, 1);
 });
+
+test('rent paid a few days early counts for the month it is for', () => {
+  const lease = { id: 'l', unitId: 'u', start: '2026-01-01', end: '', rent: 2000 };
+  const tx = (id, date) => ({ id, date, propId: 'p', unitId: 'u', cat: 'rent', amount: 2000 });
+  const d = { properties: [{ id: 'p', name: 'P', units: [{ id: 'u', name: 'A', rent: 2000 }] }], leases: [lease], txns: [tx('1', '2025-12-29'), tx('2', '2026-02-01'), tx('3', '2026-02-27')] };
+  const rep = R.buildReport(d, { months: C.monthsBetween('2026-01', '2026-03'), asOf: '2026-03-10' });
+  const u = rep.units[0];
+  assert.deepEqual(u.status, ['paid', 'paid', 'paid']);
+  assert.equal(u.T.owed, 0);
+  assert.deepEqual(u.collected, [0, 4000, 0]); // cash still shows when it arrived
+});

@@ -117,7 +117,7 @@
       const mk = rep.months[i];
       if ((s === 'unpaid' || s === 'partial') && mk + '-05' <= TODAY) {
         const c = fees.get(u.id + '|' + mk); if (c) fees.delete(u.id + '|' + mk);
-        alerts.push({ cls: 'warn', html: `${esc(u.propName)} · ${esc(u.name)}: ${s === 'partial' ? 'partly paid' : 'no rent recorded'} for ${C.monthLabel(mk, true)} (${m0(u.expected[i] - u.collected[i])} short)${c ? `, past the lease's grace period` : ''}. <a href="#" data-cell="${u.id}|${mk}">Open</a>${c ? ' · ' + feeLink(c) : ''}` });
+        alerts.push({ cls: 'warn', html: `${esc(u.propName)} · ${esc(u.name)}: ${s === 'partial' ? 'partly paid' : 'no rent recorded'} for ${C.monthLabel(mk, true)} (${m0(u.expected[i] - (u.applied || u.collected)[i])} short)${c ? `, past the lease's grace period` : ''}. <a href="#" data-cell="${u.id}|${mk}">Open</a>${c ? ' · ' + feeLink(c) : ''}` });
       }
     });
     // units empty today: each empty month costs a month's rent

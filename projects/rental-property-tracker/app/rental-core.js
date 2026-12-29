@@ -144,7 +144,7 @@
       P[p.id] = { id: p.id, name: p.name, income: z(), expense: z(), noncash: z(), interest: z(), principal: z(), capital: z(), deposits: z(), escrow: z(), escrowPaid: z(), byCat: {}, unitCount: p.units.length };
       for (const u of p.units) U[u.id] = {
         id: u.id, name: u.name, propId: p.id, propName: p.name, rent: Number(u.rent) || 0,
-        expected: z(), collected: z(), occDays: z(), totalDays: z(), vacancyLoss: z(),
+        expected: z(), collected: z(), lateRent: z(), occDays: z(), totalDays: z(), vacancyLoss: z(),
         income: z(), direct: z(), allocated: z(), debtAlloc: z(), capitalAlloc: z(), deposits: 0
       };
     }
@@ -179,7 +179,11 @@
       if (c.kind === 'income') {
         p.income[i] += a;
         spread('income', a);
-        if (unit && (t.cat === 'rent')) unit.collected[i] += a;
+        if (unit && (t.cat === 'rent')) {
+          unit.collected[i] += a;
+          // rent paid in the last week of a month is often next month's, paid early
+          const mk = months[i]; if (+t.date.slice(8, 10) > C.daysInMonth(mk) - 7) unit.lateRent[i] += a;
+        }
       } else if (c.kind === 'expense') {
         if (c.noncash) p.noncash[i] += a; else p.expense[i] += a;
         if (t.fromEscrow && !c.noncash) p.escrowPaid[i] += a;
@@ -211,17 +215,28 @@
       const u = U[k];
       ['expected', 'collected', 'income', 'direct', 'allocated', 'debtAlloc', 'capitalAlloc'].forEach(f => u[f] = r2(u[f]));
       u.cashFlow = months.map((_, i) => C.round2(u.income[i] - u.direct[i] - u.allocated[i] - u.debtAlloc[i] - u.capitalAlloc[i]));
+      // rent counted toward each month: early payments in a month's last week move to the next month when this month
+      // was already covered without them (cash charts still show money in the month it arrived)
+      u.applied = u.collected.slice();
+      // rent paid in the last week before the period starts can be the first month's
+      const firstDay = months[0] + '-01', weekBefore = C.addDays(firstDay, -7);
+      const pre = C.round2(data.txns.filter(t => t.cat === 'rent' && t.unitId === u.id && t.date >= weekBefore && t.date < firstDay).reduce((a, t) => a + Math.abs(Number(t.amount) || 0), 0));
+      if (pre > 0 && u.expected[0] > 0) u.applied[0] = C.round2(u.applied[0] + Math.min(pre, Math.max(0, u.expected[0] - u.applied[0])));
+      for (let i = 0; i < months.length - 1; i++) {
+        const early = u.lateRent[i];
+        if (early > 0 && u.expected[i + 1] > 0 && u.applied[i] - early >= u.expected[i] - 0.5) { u.applied[i] = C.round2(u.applied[i] - early); u.applied[i + 1] = C.round2(u.applied[i + 1] + early); }
+      }
       u.status = months.map((_, i) => {
-        if (u.expected[i] < 0.005 && u.occDays[i] === 0) return u.collected[i] > 0 ? 'paid' : 'vacant';
-        if (u.collected[i] >= u.expected[i] - 0.5) return 'paid';
-        if (u.collected[i] > 0) return 'partial';
+        if (u.expected[i] < 0.005 && u.occDays[i] === 0) return u.applied[i] > 0 ? 'paid' : 'vacant';
+        if (u.applied[i] >= u.expected[i] - 0.5) return 'paid';
+        if (u.applied[i] > 0) return 'partial';
         return 'unpaid';
       });
       // months that haven't started yet (after opts.asOf) don't count toward rent due, occupancy or vacancy
       const past = (arr) => arr.filter((_, i) => !opts.asOf || months[i] + '-01' <= opts.asOf);
       const E = sum(past(u.expected)), Co = sum(past(u.collected));
       u.T = {
-        expected: E, collected: Co, owed: C.round2(Math.max(0, E - sum(past(u.collected)))), income: sum(u.income), expense: C.round2(sum(u.direct) + sum(u.allocated)),
+        expected: E, collected: Co, owed: C.round2(Math.max(0, E - sum(past(u.applied)))), income: sum(u.income), expense: C.round2(sum(u.direct) + sum(u.allocated)),
         cashFlow: sum(u.cashFlow), occDays: past(u.occDays).reduce((s, x) => s + x, 0), totalDays: past(u.totalDays).reduce((s, x) => s + x, 0),
         vacancyLoss: sum(past(u.vacancyLoss))
       };
