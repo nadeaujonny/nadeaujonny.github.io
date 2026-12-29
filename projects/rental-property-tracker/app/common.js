@@ -167,6 +167,8 @@
     const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
   }
+  /** Today's date on the user's own clock (toISOString would give UTC, a day ahead in the evening in the Americas). */
+  function localToday(d) { d = d || new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
   function dayDiff(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
 
   /* ---------------- Money ---------------- */
@@ -667,7 +669,7 @@
 
   return {
     parseCSV, detectDelimiter, toCSV, csvEscape,
-    parseDate, guessDateOrder, monthKey, monthLabel, monthsBetween, shiftMonth, daysInMonth, addDays, dayDiff, MONTH_NAMES, pad,
+    parseDate, guessDateOrder, monthKey, monthLabel, monthsBetween, shiftMonth, daysInMonth, addDays, dayDiff, localToday, MONTH_NAMES, pad,
     parseAmount, round2, fmtMoney, setCurrency, CURRENCIES, fmtPct, fmtShort,
     hashStr, uid, rng, escapeHTML, normHeader,
     barChart, hbarChart, lineChart, niceTicks, toXLSX, rowsToCells, XLSX_TYPE, crc32,

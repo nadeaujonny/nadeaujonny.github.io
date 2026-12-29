@@ -9,7 +9,7 @@
   const m0 = v => C.fmtMoney(v, { decimals: 0 });
   const fmtDate = iso => C.monthLabel(iso.slice(0, 7), true).replace(' ', ` ${+iso.slice(8)}, `); // 2027-05-31 -> May 31, 2027
   const KEY = 'rental-property-tracker:v1';
-  const TODAY = new Date().toISOString().slice(0, 10);
+  const TODAY = C.localToday();
   const COLORS = ['c-a', 'c-b', 'c-c', 'c-d', 'c-e', 'c-f'];
 
   let data = fresh();

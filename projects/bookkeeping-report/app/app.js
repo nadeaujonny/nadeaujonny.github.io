@@ -155,8 +155,7 @@
     let from = state.settings.from, to = state.settings.to;
     if (!from || from < months[0] || from > months[months.length - 1]) from = months.length > 12 ? C.shiftMonth(months[months.length - 1], -11) : months[0];
     if (!to || to > months[months.length - 1] || to < from) to = months[months.length - 1];
-    const now = new Date();
-    const opts = { from, to, accounts: selectedAccounts(), opening: state.settings.opening, today: `${now.getFullYear()}-${C.pad(now.getMonth() + 1)}-${C.pad(now.getDate())}` };
+    const opts = { from, to, accounts: selectedAccounts(), opening: state.settings.opening, today: C.localToday() };
     report = B.buildReport(txns, categories(), opts);
     prior = report ? B.priorReport(txns, categories(), report, opts) : null;
     payees = report ? B.topPayees(txns, categories(), { from: report.from, to: report.to, accounts: opts.accounts }, 10) : [];
@@ -878,7 +877,7 @@
     });
     $('#btnBackup').onclick = () => {
       if (!state.files.length) { toast('Nothing to back up yet.'); return; }
-      const d = new Date().toISOString().slice(0, 10);
+      const d = C.localToday();
       C.download(`bookkeeping-backup-${d}.json`, JSON.stringify({ app: 'bookkeeping-report', version: 1, saved: d, state: JSON.parse(JSON.stringify(state, (k, v) => k.startsWith('_') ? undefined : v)) }), 'application/json');
       toast('Backup saved. It holds your bank files, so keep it somewhere private.');
     };
