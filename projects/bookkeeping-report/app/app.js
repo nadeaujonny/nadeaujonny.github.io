@@ -25,6 +25,7 @@
       splits: {},           // txn id -> [{category, amount}]
       budgets: {},          // category -> monthly amount (positive)
       formats: {},          // header signature -> {cols, flip, dateOrder} the user set, reused for next month's file
+      notes: {},            // txn id -> the owner's own note (for the accountant)
       settings: { opening: '', from: '', to: '', accounts: null, bizName: '', remember: true }
     };
   }
@@ -44,7 +45,7 @@
   }
   function restore() {
     const s = C.load(KEY);
-    if (s && s.files) { state = Object.assign(freshState(), s); state.budgets = state.budgets || {}; state.splits = state.splits || {}; state.formats = state.formats || {}; state.settings = Object.assign(freshState().settings, s.settings || {}); }
+    if (s && s.files) { state = Object.assign(freshState(), s); state.budgets = state.budgets || {}; state.splits = state.splits || {}; state.formats = state.formats || {}; state.notes = state.notes || {}; state.settings = Object.assign(freshState().settings, s.settings || {}); }
   }
 
   /** Check a backup file field by field and keep only what this tool writes, with the types it expects. */
@@ -72,6 +73,7 @@
     const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
     for (const [k, v] of Object.entries(obj(src.overrides))) if (catNames.has(v)) out.overrides[str(k, 80)] = v;
     for (const [k, v] of Object.entries(obj(src.splits))) if (Array.isArray(v) && v.length >= 2 && v.every(p => p && catNames.has(p.category) && isFinite(+p.amount))) out.splits[str(k, 80)] = v.map(p => ({ category: p.category, amount: C.round2(+p.amount) }));
+    for (const [k, v] of Object.entries(obj(src.notes))) if (typeof v === 'string' && v.trim()) out.notes[str(k, 80)] = v.slice(0, 300);
     for (const [k, v] of Object.entries(obj(src.budgets))) if (catNames.has(k) && +v > 0) out.budgets[k] = C.round2(+v);
     for (const [k, v] of Object.entries(obj(src.formats))) { const fv = obj(v); out.formats[str(k, 2000)] = { cols: cleanCols(fv.cols), flip: !!fv.flip, dateOrder: ['MDY', 'DMY', 'YMD'].includes(fv.dateOrder) ? fv.dateOrder : undefined }; }
     const st = obj(src.settings);
@@ -264,7 +266,7 @@
       else if (m[3]) { const lo = Math.min(+m[3], +m[4]), hi = Math.max(+m[3], +m[4]); amt = a => a >= lo - 0.005 && a <= hi + 0.005; }
       else { const v = +m[5]; amt = a => Math.abs(a - v) < 0.005; }
     }
-    return txns.filter(t => (!q || (amt ? amt(Math.abs(t.amount)) : (t.desc + ' ' + t.memo).toLowerCase().includes(q)))
+    return txns.filter(t => (!q || (amt ? amt(Math.abs(t.amount)) : (t.desc + ' ' + t.memo + ' ' + noteOf(t)).toLowerCase().includes(q)))
       && (!cat || t.category === cat) && (!acct || t.account === acct) && (!mon || t.date.startsWith(mon))
       && (!unc || /^Uncategorized/.test(t.category)));
   }
@@ -277,6 +279,7 @@
     $('#fMonth').innerHTML = '<option value="">All months</option>' + months.map(m => `<option value="${m}" ${m === keep.mon ? 'selected' : ''}>${C.monthLabel(m, true)}</option>`).join('');
     $('#bulkCat').innerHTML = catOptions('');
   }
+  const noteOf = t => state.notes[t.parentId || t.id] || '';
   function renderTxns() {
     const list = filteredTxns();
     const shown = list.slice(0, txLimit);
@@ -289,11 +292,11 @@
       shown.map(t => `<tr data-id="${t.id}" class="${/^Uncategorized/.test(t.category) ? 'unc' : ''}">
         <td class="ck"><input type="checkbox" data-sel="${t.id}" ${selected.has(t.id) ? 'checked' : ''} aria-label="Select"></td>
         <td class="nowrap">${t.date}</td>
-        <td class="desc">${esc(t.desc)}${t.memo ? `<div class="muted small">${esc(t.memo)}</div>` : ''}</td>
+        <td class="desc">${esc(t.desc)}${t.memo ? `<div class="muted small">${esc(t.memo)}</div>` : ''}${noteOf(t) ? `<div class="small note">Note: ${esc(noteOf(t))}</div>` : ''}</td>
         <td class="hide-sm small">${esc(t.account)}</td>
         <td class="num ${t.amount < 0 ? 'neg' : 'pos'}">${money(t.amount)}</td>
         <td>${t.parentId ? `${esc(t.category)}<div class="muted tiny">part ${t.splitPart} of ${t.splitOf}</div>` : `<select data-cat="${t.id}" aria-label="Category">${catOptions(t.category)}</select><div class="muted tiny">${ruleName(t)}</div>`}</td>
-        <td class="nowrap">${t.parentId ? `<button class="btn small" data-split="${t.parentId}" type="button">Edit split</button>` : `<button class="btn small" data-mkrule="${t.id}" type="button" title="Make a rule from this transaction">Rule</button> <button class="btn small" data-split="${t.id}" type="button" title="Split across categories">Split</button>`}</td>
+        <td class="nowrap">${t.parentId ? `<button class="btn small" data-split="${t.parentId}" type="button">Edit split</button>` : `<button class="btn small" data-mkrule="${t.id}" type="button" title="Make a rule from this transaction">Rule</button> <button class="btn small" data-split="${t.id}" type="button" title="Split across categories">Split</button>`} <button class="btn small" data-note="${t.parentId || t.id}" type="button" title="Add a note for yourself or your accountant">Note</button></td>
       </tr>`).join('') + '</tbody>';
     $('#btnMore').hidden = list.length <= txLimit;
     renderQuick();
@@ -308,6 +311,13 @@
       openRuleDialog({ op: 'contains', value: B.suggestRuleText(t.desc), sign: t.amount < 0 ? 'out' : 'in', category: /^Uncategorized/.test(t.category) ? '' : t.category });
     });
     $('#txTable').querySelectorAll('[data-split]').forEach(b => b.onclick = () => openSplit(b.dataset.split));
+    $('#txTable').querySelectorAll('[data-note]').forEach(b => b.onclick = () => {
+      const id = b.dataset.note, cur = state.notes[id] || '';
+      const v = prompt('Note for this transaction (blank to remove):', cur);
+      if (v == null) return;
+      if (v.trim()) state.notes[id] = v.trim().slice(0, 300); else delete state.notes[id];
+      save(); renderTxns();
+    });
     $('#txTable').querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { c.checked ? selected.add(c.dataset.sel) : selected.delete(c.dataset.sel); renderBulk(); });
     const all = $('#ckAll');
     all.onchange = () => { shown.forEach(t => all.checked ? selected.add(t.id) : selected.delete(t.id)); renderTxns(); renderBulk(); };
@@ -670,7 +680,7 @@
     $('#bulkClear').onclick = () => { for (const id of selected) delete state.overrides[id]; selected.clear(); rebuild(); };
     $('#btnExportTx').onclick = () => {
       const list = filteredTxns();
-      C.download('transactions-categorized.csv', C.toCSV([['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group', 'Source file']].concat(list.map(t => [t.date, t.desc, t.memo, t.account, t.amount.toFixed(2), t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '', t.source]))), 'text/csv');
+      C.download('transactions-categorized.csv', C.toCSV([['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group', 'Source file', 'Note']].concat(list.map(t => [t.date, t.desc, t.memo, t.account, t.amount.toFixed(2), t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '', t.source, noteOf(t)]))), 'text/csv');
     };
     $('#btnBudgetAvg').onclick = () => {
       if (!report) return; const n = report.months.length; const S = report.sections;
@@ -683,12 +693,12 @@
       const plRows = C.rowsToCells(B.reportToRows(report));
       const bold = new Set(); plRows.forEach((r, i) => { const l = String(r[0] && r[0].v != null ? r[0].v : r[0] || ''); if (/^(Total|Gross profit|Operating income|Net |Ending|Income$|Cost of sales$|Operating expenses$|Cash flow$|Investing$|Financing$|Other income)/.test(l)) bold.add(i); });
       const inRange = txns.filter(t => { const k = C.monthKey(t.date); return k >= report.from && k <= report.to && selectedAccounts().has(t.account); });
-      const tx = [['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group']].concat(inRange.map(t => [t.date, t.desc, t.memo, t.account, { v: t.amount, money: true }, t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '']));
+      const tx = [['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group', 'Note']].concat(inRange.map(t => [t.date, t.desc, t.memo, t.account, { v: t.amount, money: true }, t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '', noteOf(t)]));
       const sc = B.scheduleC(report);
       const scRows = [['Schedule C line', 'Name', 'Amount', 'From categories']].concat(sc.lines.map(l => [l.no, l.name, { v: l.amount, money: true }, l.cats.join(', ')]));
       const bytes = C.toXLSX([
         { name: 'Profit and loss', rows: plRows, boldRows: bold, widths: [34].concat(report.months.map(() => 12), [14]) },
-        { name: 'Transactions', rows: tx, widths: [11, 40, 24, 20, 12, 26, 20] },
+        { name: 'Transactions', rows: tx, widths: [11, 40, 24, 20, 12, 26, 20, 40] },
         { name: 'Schedule C lines', rows: scRows, widths: [8, 40, 14, 60] },
         { name: 'Top payees', rows: [['Payee', 'Usual category', 'Payments', 'Total', 'Share of costs']].concat(payees.map(p => [titleCase(p.name), p.category, p.count, { v: p.total, money: true }, C.round2(p.share * 100) + '%'])), widths: [30, 26, 10, 14, 14] }
       ]);
