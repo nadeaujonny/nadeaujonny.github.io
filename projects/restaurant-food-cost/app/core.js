@@ -273,7 +273,7 @@ export function priceImpact(state, change) {
   const after = menuMetrics(next);
   const rows = before.map((b, k) => {
     const a = after[k];
-    return { id: b.id, name: b.name, price: b.price, oldCost: b.cost, newCost: a.cost, delta: a.cost - b.cost,
+    return { id: b.id, name: b.name, price: b.price, target: b.target, oldCost: b.cost, newCost: a.cost, delta: a.cost - b.cost,
       oldPct: b.foodCostPct, newPct: a.foodCostPct, monthly: (a.cost - b.cost) * b.sold };
   }).filter(r => Math.abs(r.delta) > 1e-9).sort((x, y) => Math.abs(y.delta) - Math.abs(x.delta));
   return { rows, monthlyTotal: rows.reduce((s, r) => s + r.monthly, 0) };

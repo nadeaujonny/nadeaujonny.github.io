@@ -188,7 +188,7 @@ function renderMenu() {
     <button class="btn primary" data-act="new-menu">+ Menu item</button></div>
   <div class="cards">
     <div class="card kpi"><div class="label">Food cost (sales mix)</div><div class="value">${pct(me.foodCostPct)}</div><div class="sub">${me.totalSold ? `${me.totalSold.toLocaleString()} plates this ${esc(state.settings.period)}` : 'Enter units sold to weight by sales'}</div></div>
-    <div class="card kpi"><div class="label">Average plate</div><div class="value">${pct(avgPct)}</div><div class="sub">Target ${pct(target(), 0)}</div></div>
+    <div class="card kpi"><div class="label">Average plate</div><div class="value">${pct(avgPct)}</div><div class="sub">Target ${pct(target(), 0)}${Object.keys(state.settings.sectionTargets || {}).length ? ', some sections differ' : ''}</div></div>
     <div class="card kpi"><div class="label">Gross margin</div><div class="value">${me.totalSold ? money(me.revenue - me.cost, 0) : '–'}</div><div class="sub">${me.totalSold ? `on ${money(me.revenue, 0)} food sales` : 'per ' + esc(state.settings.period)}</div></div>
     <div class="card kpi"><div class="label">Over target</div><div class="value">${over.length}<span class="muted small"> of ${priced.length}</span></div><div class="sub">${over.length ? esc(over.slice(0, 2).map(i => i.name).join(', ')) + (over.length > 2 ? '…' : '') : 'All dishes on target'}</div></div>
   </div>
@@ -728,7 +728,7 @@ function renderPrices() {
     </div>
     ${res.rows.length ? `
       <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Dish</th><th class="num">Plate cost now</th><th class="num">After</th><th class="num">Change</th><th class="num">Food cost after</th>${sold ? `<th class="num">Per ${esc(state.settings.period)}</th>` : ''}</tr></thead>
-      <tbody>${res.rows.map(r => `<tr><td>${esc(r.name)}</td><td class="num">${money(r.oldCost)}</td><td class="num">${money(r.newCost)}</td><td class="num">${r.delta > 0 ? '+' : ''}${money(r.delta)}</td><td class="num">${pctChip(r.newPct)}</td>${sold ? `<td class="num">${r.monthly > 0 ? '+' : ''}${money(r.monthly, 0)}</td>` : ''}</tr>`).join('')}</tbody>
+      <tbody>${res.rows.map(r => `<tr><td>${esc(r.name)}</td><td class="num">${money(r.oldCost)}</td><td class="num">${money(r.newCost)}</td><td class="num">${r.delta > 0 ? '+' : ''}${money(r.delta)}</td><td class="num">${pctChip(r.newPct, r.target)}</td>${sold ? `<td class="num">${r.monthly > 0 ? '+' : ''}${money(r.monthly, 0)}</td>` : ''}</tr>`).join('')}</tbody>
       ${sold ? `<tfoot><tr><td colspan="5">Effect on food cost per ${esc(state.settings.period)} at current sales</td><td class="num">${res.monthlyTotal > 0 ? '+' : ''}${money(res.monthlyTotal, 0)}</td></tr></tfoot>` : ''}</table></div>
       <div class="row" style="margin-top:10px"><button class="btn primary" data-act="apply-impact">Apply this price change</button><span class="muted small">Saves the new prices and keeps the old ones in each ingredient's history.</span></div>`
       : `<p class="muted">No dish changes cost with this change.</p>`}
