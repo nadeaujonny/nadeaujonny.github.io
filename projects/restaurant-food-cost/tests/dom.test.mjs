@@ -111,6 +111,10 @@ test('supplier quotes: switch to a cheaper one, add one with Enter', async () =>
   await tab('ingredients');
   button(b => b.dataset.editIng === 'beef').click(); await sleep();
   assert.ok(dlg.open);
+  dlg.querySelector('#yt-ap').value = '10'; dlg.querySelector('#yt-ep').value = '7.2';
+  dlg.querySelector('#yt-use').click();
+  assert.equal(dlg.querySelector('[name="yieldPct"]').value, '72');
+  dlg.querySelector('[name="yieldPct"]').value = '100';
   const rows = () => dlg.querySelectorAll('#quotes-box tbody tr').length;
   const n = rows();
   dlg.querySelector('#nq-sup').value = 'Test Foods';

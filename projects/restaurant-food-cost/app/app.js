@@ -432,6 +432,12 @@ function ingDialog(id, then) {
         <label class="field" title="Lets recipes measure this by volume (cups, tbsp) when you buy it by weight, or the other way round">Weight of 1 cup (g)<input type="number" name="gramsPerCup" min="0" step="any" value="${n2(i.gramsPerCup || '')}"></label>
         <label class="field" title="Lets recipes use a count (1 egg, half a lime) when you buy by weight, or the other way round">Weight of 1 each (g)<input type="number" name="gramsEach" min="0" step="any" value="${n2(i.gramsEach || '')}"></label>
       </div>
+      <details class="small" style="margin-top:8px"><summary>Work out the yield from a test</summary>
+        <div class="row" style="gap:6px;align-items:flex-end;margin-top:6px" data-enter-scope>
+          <label class="field">Weight as bought<input type="text" id="yt-ap" inputmode="decimal" style="width:100px" placeholder="10"></label>
+          <label class="field">Usable after trim or cooking<input type="text" id="yt-ep" inputmode="decimal" style="width:100px" placeholder="7.2"></label>
+          <button class="btn sm" type="button" id="yt-use" data-enter-default>Set yield</button>
+          <span class="muted" id="yt-out">Weigh it before and after, in the same unit.</span></div></details>
       <datalist id="icats">${[...new Set(state.ingredients.map(x => x.category).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <datalist id="isups">${[...new Set(state.ingredients.map(x => x.supplier).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <fieldset style="border:1px solid var(--line);border-radius:8px;margin:12px 0 0;padding:8px 10px"><legend class="small muted" style="font-weight:600">Contains (major allergens)</legend>
@@ -464,6 +470,14 @@ function ingDialog(id, then) {
         <button class="btn sm" type="button" data-q-add data-enter-default>Add quote</button></div>`;
   };
   drawQuotes();
+  dlg.querySelector('#yt-use').addEventListener('click', () => {
+    const ap = C.parseNumber(dlg.querySelector('#yt-ap').value), ep = C.parseNumber(dlg.querySelector('#yt-ep').value);
+    const out = dlg.querySelector('#yt-out');
+    if (!(ap > 0) || !(ep > 0) || ep > ap) { out.textContent = 'Usable weight must be above zero and no more than the weight as bought.'; return; }
+    const y = Math.round(ep / ap * 1000) / 10;
+    form.querySelector('[name="yieldPct"]').value = String(y);
+    out.textContent = `Yield set to ${y}%. Save to keep it.`;
+  });
   box.addEventListener('click', (ev) => {
     const del = ev.target.closest('[data-q-del]');
     if (del) { quotes = quotes.filter(q => q.id !== del.dataset.qDel); drawQuotes(); return; }

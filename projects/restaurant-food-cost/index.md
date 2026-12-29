@@ -39,7 +39,7 @@ stack:
   <summary><strong>What it does</strong></summary>
   <div>
   <ul>
-    <li><strong>Ingredients at the price you pay:</strong> pack size, pack price and yield (the share left after trimming or cooking loss). Optional weight per cup and weight per each let a recipe use cups or "half a lime" for something bought by the pound.</li>
+    <li><strong>Ingredients at the price you pay:</strong> pack size, pack price and yield (the share left after trimming or cooking loss), with a small yield-test calculator that turns before and after weights into the yield %. Optional weight per cup and weight per each let a recipe use cups or "half a lime" for something bought by the pound.</li>
     <li><strong>Recipes and prep batches:</strong> dishes are built from ingredients and from prep recipes (sauces, doughs, batters), which can use other prep recipes. Circular recipes are caught and reported instead of hanging the page.</li>
     <li><strong>Plate cost, food cost % and margin</strong> for every dish, with a cost breakdown bar, a flag on anything over the target food cost, and the menu price that would bring it back to target, rounded up to the nearest 25 cents, a half dollar, or a .95 or .99 ending.</li>
     <li><strong>Menu engineering:</strong> enter units sold, or import the POS product mix report as a CSV, and each dish is placed as a Star, Plowhorse, Puzzle or Dog using the Kasavana and Smith method, on a chart of popularity against margin, with what to do about each group.</li>
