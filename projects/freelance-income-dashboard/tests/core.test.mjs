@@ -454,3 +454,12 @@ test('cash forecast uses how fast each client pays', () => {
   assert.equal(slow.when, '2026-05-15'); assert.ok(!slow.byHistory);
   assert.equal(f.d30, 300); assert.equal(f.later, 200);
 });
+
+test('a tax payment counts toward one quarter only', () => {
+  const st = { clients: [], time: [], invoices: [], payments: [], expenses: [], settings: { taxMode: 'flat', taxPct: 25 },
+    taxPayments: [{ id: 'a', date: '2026-04-10', amount: 500 }, { id: 'b', date: '2026-06-05', amount: 300 }, { id: 'c', date: '2026-01-10', amount: 200 }] };
+  const q = C.taxByQuarter(st, 2026, '2026-12-01');
+  assert.deepEqual(q.map(x => x.paid), [500, 300, 0, 0]);
+  const prev = C.taxByQuarter(st, 2025, '2026-12-01');
+  assert.equal(prev[3].paid, 200);
+});

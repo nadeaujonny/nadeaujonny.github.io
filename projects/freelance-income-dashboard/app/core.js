@@ -328,10 +328,14 @@ export function taxSetAside(profit, settings) {
 }
 
 export function taxByQuarter(state, year, today) {
-  return usQuarters(year).map(q => {
+  // Each payment counts toward one quarter: the one whose due date is the next on or after it
+  // (so a payment on Apr 10 is for the April 15 deadline, not also for the June one).
+  const qs = usQuarters(year);
+  return qs.map((q, k) => {
     const s = incomeSummary(state, q);
     const t = taxSetAside(s.profit, state.settings);
-    const paid = (state.taxPayments || []).filter(x => inRange(x.date, { from: q.from, to: q.due })).reduce((a, x) => a + num(x.amount), 0);
+    const after = k === 0 ? usQuarters(year - 1)[3].due : qs[k - 1].due;
+    const paid = (state.taxPayments || []).filter(x => x.date > after && x.date <= q.due).reduce((a, x) => a + num(x.amount), 0);
     return { ...q, profit: s.profit, setAside: t.total, paid: r2(paid), past: q.due < today, current: today >= q.from && today <= q.to };
   });
 }

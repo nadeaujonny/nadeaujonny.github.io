@@ -951,7 +951,7 @@ function renderTaxes() {
     <div class="card kpi"><div class="label">Set aside so far</div><div class="value">${money(tax.total, 0)}</div><div class="sub">${tax.se != null ? `${money(tax.se, 0)} self-employment + ${money(tax.income + tax.state, 0)} income` : `${pct(tax.rate)} of profit`}</div></div>
     <div class="card kpi"><div class="label">Saved or paid</div><div class="value">${money(savedYtd, 0)}</div><div class="sub">${tax.total - savedYtd > 0 ? `${money(tax.total - savedYtd, 0)} still to put aside` : 'You are covered'}</div></div>
   </div>
-  <h3>By estimated-payment period (US calendar)</h3>
+  <h3>By estimated-payment period (US calendar)</h3><p class="muted small">A payment you record counts toward the next due date on or after it.</p>
   <div class="table-wrap"><table><thead><tr><th>Income received</th><th class="num">Profit</th><th class="num">Set aside</th><th>Usually due</th><th class="num">Saved or paid</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
     ${qs.map(q => `<tr${q.current ? ' style="font-weight:600"' : ''}><td>${q.label}</td><td class="num">${money(q.profit, 0)}</td><td class="num">${money(q.setAside, 0)}</td><td>${fmtDate(q.due)}${q.due.slice(0, 4) !== String(y) ? ' ' + q.due.slice(0, 4) : ''}</td><td class="num">${q.paid ? money(q.paid, 0) : ''}</td><td>${q.current ? '<span class="chip open">now</span>' : q.past ? '<span class="chip draft">past</span>' : ''}</td></tr>`).join('')}
   </tbody></table></div>
