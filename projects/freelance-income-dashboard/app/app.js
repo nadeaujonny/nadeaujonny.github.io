@@ -67,7 +67,7 @@ const n2 = (v) => v === '' || v == null || !Number.isFinite(+v) ? '' : String(Ma
 const fmtDate = (s) => { if (!s) return ''; const d = C.fromIso(s); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
 const monthLabel = (k) => C.fromIso(k + '-01').toLocaleDateString(undefined, { month: 'short' });
 const clientName = (id) => state.clients.find(c => c.id === id)?.name || (id ? 'Unknown client' : 'No client');
-const clientColor = (id) => { const c = state.clients.find(c => c.id === id); if (c?.color) return c.color; const k = state.clients.findIndex(c => c.id === id); return COLORS[(k < 0 ? 7 : k) % COLORS.length]; };
+const clientColor = (id) => { const c = state.clients.find(c => c.id === id); if (c?.color && /^#[0-9a-f]{3,8}$/i.test(c.color)) return c.color; const k = state.clients.findIndex(c => c.id === id); return COLORS[(k < 0 ? 7 : k) % COLORS.length]; };
 const range = () => { const p = state.settings.period || 'ytd'; const t = todayIso(); return p === 'lastyear' ? C.periodRange('year', t, +t.slice(0, 4) - 1) : C.periodRange(p, t); };
 
 let toastTimer;
@@ -667,7 +667,7 @@ function clientDialog(id) {
       <label class="field" style="grid-column:1/-1">Name<input type="text" name="name" value="${esc(c.name)}" required></label>
       <label class="field">Hourly rate<input type="number" name="rate" step="0.01" min="0" value="${n2(c.rate)}"></label>
       <label class="field">Pays within (days)<input type="number" name="terms" step="1" min="0" value="${n2(c.terms)}"></label>
-      <label class="field">Color<input type="color" name="color" value="${esc(c.color || '#2563eb')}" style="height:36px;padding:2px"></label>
+      <label class="field">Color<input type="color" name="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#2563eb')}" style="height:36px;padding:2px"></label>
       <label class="field" style="grid-column:1/-1">Short note<input type="text" name="note" value="${esc(c.note || '')}" placeholder="e.g. SAT prep, website project"></label>
       <label class="field" style="grid-column:1/-1">Billing details for invoices<textarea name="details" rows="2">${esc(c.details || '')}</textarea></label>
       <label class="check" style="grid-column:1/-1"><input type="checkbox" name="noInvoices" ${c.noInvoices ? 'checked' : ''}> A platform pays me for this client's work (no invoices)</label>

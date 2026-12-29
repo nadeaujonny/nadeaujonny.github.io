@@ -107,4 +107,19 @@ test('undo brings back a deleted payment', async () => {
   assert.equal(count(), n);
 });
 
+test('a hostile backup cannot inject markup', async () => {
+  const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  st.clients[0].name = '<img src=x onerror=alert(1)>';
+  st.clients[0].color = 'red" onmouseover="alert(1)';
+  pickFile('evil.json', JSON.stringify(st));
+  await tab('data');
+  button(b => b.dataset.act === 'restore').click(); await sleep(80);
+  await tab('dashboard');
+  assert.equal(view.querySelector('img'), null);
+  assert.ok(!view.innerHTML.includes('onmouseover'));
+  await tab('clients');
+  assert.equal(view.querySelector('img'), null);
+  assert.ok(!view.innerHTML.includes('onmouseover'));
+});
+
 test.after(() => setTimeout(() => process.exit(0), 50));
