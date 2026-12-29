@@ -513,3 +513,35 @@ export function weekGrid(time, clients, start, clientFilter = '') {
   const dayTotals = days.map((_, k) => rows.reduce((a, r) => a + r.hours[k], 0));
   return { days, rows, dayTotals, total: dayTotals.reduce((a, b) => a + b, 0), billable: rows.reduce((a, r) => a + r.billable, 0), value: rows.reduce((a, r) => a + r.value, 0) };
 }
+
+// ---------- monthly retainers ----------
+// A client can have a fixed monthly fee: retainerAmount, retainerLabel, retainerDay (1-28), retainerStart ('YYYY-MM').
+// Months from the start (at most the last 12) whose invoice day has come and that have no retainer invoice yet.
+export function dueRetainers(state, today) {
+  const out = [];
+  const cur = today.slice(0, 7);
+  const earliest = addMonths(cur, -11);
+  for (const c of state.clients) {
+    if (c.archived || c.noInvoices || !(num(c.retainerAmount) > 0) || !/^\d{4}-\d{2}$/.test(c.retainerStart || '')) continue;
+    const day = Math.min(28, Math.max(1, Math.round(num(c.retainerDay)) || 1));
+    for (let m = c.retainerStart < earliest ? earliest : c.retainerStart; m <= cur; m = addMonths(m, 1)) {
+      if (m === cur && num(today.slice(8)) < day) break;
+      if (state.invoices.some(i => i.clientId === c.id && i.retainerMonth === m)) continue;
+      out.push({ client: c, month: m, date: `${m}-${String(day).padStart(2, '0')}`, amount: r2(num(c.retainerAmount)) });
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.client.name.localeCompare(b.client.name));
+}
+export function addMonths(ym, n) { const [y, m] = ym.split('-').map(Number); const t = y * 12 + (m - 1) + n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}`; }
+export function monthName(ym) { return fromIso(ym + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); }
+
+export function retainerInvoice(state, due, { id, number, today }) {
+  const c = due.client;
+  const issue = due.date > today ? today : due.date;
+  const terms = num(c.terms) || num(state.settings.terms) || 14;
+  return {
+    id, number: number || nextInvoiceNumber(state.invoices), clientId: c.id, issueDate: issue, dueDate: addDays(issue, terms),
+    items: [{ desc: `${c.retainerLabel || 'Monthly retainer'} – ${monthName(due.month)}`, qty: 1, rate: due.amount }],
+    status: 'sent', note: '', retainerMonth: due.month,
+  };
+}

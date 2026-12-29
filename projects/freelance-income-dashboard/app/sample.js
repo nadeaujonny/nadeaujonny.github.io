@@ -14,7 +14,7 @@ export function sampleState(todayIso = iso(new Date())) {
   const clients = [
     { id: 'c_rivera', name: 'Rivera family', note: 'Algebra 2 tutoring', rate: 60, terms: 7, color: '#2563eb' },
     { id: 'c_okafor', name: 'Okafor family', note: 'SAT math prep', rate: 75, terms: 7, color: '#9333ea' },
-    { id: 'c_bakery', name: 'Lakeside Bakery', note: 'Website rebuild and upkeep', rate: 85, terms: 30, color: '#c2410c' },
+    { id: 'c_bakery', name: 'Lakeside Bakery', note: 'Website rebuild and upkeep', rate: 85, terms: 30, color: '#c2410c', retainerAmount: 150, retainerLabel: 'Website hosting and upkeep', retainerDay: 1, retainerStart: todayIso.slice(0, 7) },
     { id: 'c_dental', name: 'Greenway Dental', note: 'Monthly newsletter design', rate: 80, terms: 15, color: '#0891b2' },
     { id: 'c_platform', name: 'Online tutoring platform', note: 'Paid weekly by the platform, 25% fee', rate: 45, noInvoices: true, color: '#15803d' },
   ];

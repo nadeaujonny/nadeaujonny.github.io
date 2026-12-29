@@ -360,6 +360,7 @@ function renderInvoices() {
   return `
   <div class="row"><h2>Invoices</h2><span class="spacer"></span>${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
     <button class="btn primary" data-act="new-invoice">+ New invoice</button></div>
+  ${retainerPanel(t)}
   ${ub.length ? `<div class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">Time not invoiced yet</h3>${ub.map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${x.n} entries · ${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}</div>` : ''}
   <div class="table-wrap"><table>
     <thead><tr><th>Number</th><th>Client</th><th>Issued</th><th>Due</th><th class="num">Amount</th><th class="num">Balance</th><th>Status</th><th></th></tr></thead>
@@ -369,6 +370,19 @@ function renderInvoices() {
       <td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-edit-inv="${esc(i.id)}">Edit</button><button class="btn sm" data-print-inv="${esc(i.id)}">Print</button>${s.balance > 0 && !['draft', 'void'].includes(s.status) ? `<button class="btn sm" data-pay-inv="${esc(i.id)}">Paid…</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">No invoices in this period.</td></tr>'}</tbody>
   </table></div>
   <p class="muted small">Open and overdue invoices always show, whatever the period. Print opens your browser's print dialog, where you can also save as PDF.</p>`;
+}
+
+function retainerPanel(t) {
+  const due = C.dueRetainers(state, t).filter(d => !ui.clientFilter || d.client.id === ui.clientFilter);
+  if (!due.length) return '';
+  return `<div class="panel" style="margin-bottom:14px"><div class="row"><h3 style="margin:0">Retainers to invoice</h3><span class="spacer"></span>${due.length > 1 ? `<button class="btn sm" data-act="retainer-all">Create all ${due.length}</button>` : ''}</div>
+    ${due.map(d => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(d.client.name)} <span class="muted small">${esc(d.client.retainerLabel || 'Monthly retainer')} · ${esc(C.monthName(d.month))}</span></span><b>${money(d.amount)}</b><button class="btn sm" data-retainer="${esc(d.client.id)}|${esc(d.month)}">Create invoice</button></div>`).join('')}</div>`;
+}
+function createRetainers(list) {
+  const t = todayIso();
+  for (const d of list) state.invoices.push(C.retainerInvoice(state, d, { id: uid('i'), today: t }));
+  commit();
+  toast(list.length === 1 ? `Invoice ${state.invoices.at(-1).number} created` : `${list.length} invoices created`);
 }
 
 function invoiceDialog(inv, isNew, entryIds = []) {
@@ -712,6 +726,13 @@ function clientDialog(id) {
       <label class="field">Color<input type="color" name="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#2563eb')}" style="height:36px;padding:2px"></label>
       <label class="field" style="grid-column:1/-1">Short note<input type="text" name="note" value="${esc(c.note || '')}" placeholder="e.g. SAT prep, website project"></label>
       <label class="field" style="grid-column:1/-1">Billing details for invoices<textarea name="details" rows="2">${esc(c.details || '')}</textarea></label>
+      <fieldset style="grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0"><legend class="small muted" style="font-weight:600">Monthly retainer (optional)</legend>
+        <div class="grid-form">
+          <label class="field">Amount per month<input type="number" name="retainerAmount" step="0.01" min="0" value="${n2(c.retainerAmount)}" placeholder="none"></label>
+          <label class="field">What it covers<input type="text" name="retainerLabel" value="${esc(c.retainerLabel || '')}" placeholder="Monthly retainer"></label>
+          <label class="field">Invoice on day<input type="number" name="retainerDay" step="1" min="1" max="28" value="${n2(c.retainerDay || 1)}"></label>
+          <label class="field">Starting<input type="month" name="retainerStart" value="${esc(/^\d{4}-\d{2}$/.test(c.retainerStart || '') ? c.retainerStart : todayIso().slice(0, 7))}"></label>
+        </div><p class="muted small" style="margin:6px 0 0">Each month the Invoices tab offers a one-click invoice for this amount. Nothing is sent anywhere.</p></fieldset>
       <label class="check" style="grid-column:1/-1"><input type="checkbox" name="noInvoices" ${c.noInvoices ? 'checked' : ''}> A platform pays me for this client's work (no invoices)</label>
       ${!isNew ? `<label class="check"><input type="checkbox" name="archived" ${c.archived ? 'checked' : ''}> Archived</label>` : ''}
     </div></div>
@@ -724,7 +745,8 @@ function clientDialog(id) {
     }
     if (dlg.returnValue !== 'save') return;
     const f = new FormData(dlg.querySelector('form'));
-    Object.assign(c, { name: String(f.get('name')).trim() || 'Unnamed client', rate: +f.get('rate') || 0, terms: +f.get('terms') || 0, color: f.get('color'), note: String(f.get('note')).trim(), details: String(f.get('details')).trim(), noInvoices: f.get('noInvoices') === 'on', archived: f.get('archived') === 'on' });
+    Object.assign(c, { name: String(f.get('name')).trim() || 'Unnamed client', rate: +f.get('rate') || 0, terms: +f.get('terms') || 0, color: f.get('color'), note: String(f.get('note')).trim(), details: String(f.get('details')).trim(), noInvoices: f.get('noInvoices') === 'on', archived: f.get('archived') === 'on',
+      retainerAmount: Math.max(0, +f.get('retainerAmount') || 0), retainerLabel: String(f.get('retainerLabel')).trim(), retainerDay: Math.min(28, Math.max(1, Math.round(+f.get('retainerDay') || 1))), retainerStart: /^\d{4}-\d{2}$/.test(String(f.get('retainerStart'))) ? String(f.get('retainerStart')) : todayIso().slice(0, 7) });
     if (isNew) state.clients.push(c);
     commit(); toast(isNew ? 'Client added' : 'Saved');
   };
@@ -940,9 +962,11 @@ view.addEventListener('click', (e) => {
   if (b.dataset.editPay) return editPayDialog(b.dataset.editPay);
   if (b.dataset.delPay) { state.payments = state.payments.filter(p => p.id !== b.dataset.delPay); commit(); toast('Payment deleted'); return; }
   if (b.dataset.delExp) { state.expenses = state.expenses.filter(p => p.id !== b.dataset.delExp); commit(); toast('Expense deleted'); return; }
+  if (b.dataset.retainer) { const [cid, m] = b.dataset.retainer.split('|'); const d = C.dueRetainers(state, todayIso()).find(x => x.client.id === cid && x.month === m); if (d) createRetainers([d]); return; }
   if (b.dataset.delTax) { state.taxPayments = state.taxPayments.filter(p => p.id !== b.dataset.delTax); commit(); return; }
   switch (b.dataset.act) {
     case 'new-client': clientDialog(null); break;
+    case 'retainer-all': createRetainers(C.dueRetainers(state, todayIso()).filter(d => !ui.clientFilter || d.client.id === ui.clientFilter)); break;
     case 'plan-reset': delete state.settings.plan; commit(); break;
     case 'summary-print': {
       const y = ui.summaryYear || C.yearsWithData(state)[0];

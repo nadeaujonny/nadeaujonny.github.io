@@ -272,3 +272,26 @@ test('weekGrid adds hours per client per day for Monday to Sunday', () => {
   assert.equal(g.dayTotals[0], 3.5);
   assert.equal(C.weekGrid(time, clients, '2026-12-28', 'b').total, 1);
 });
+
+test('monthly retainers come due once per month and stop once invoiced', () => {
+  const st = C.normalizeState({ settings: { terms: 14 }, clients: [
+    { id: 'a', name: 'A', retainerAmount: 200, retainerLabel: 'Site care', retainerDay: 15, retainerStart: '2026-10', terms: 10 },
+    { id: 'b', name: 'B', retainerAmount: 0, retainerStart: '2026-01' },
+    { id: 'c', name: 'C', retainerAmount: 50, retainerStart: '2025-01', retainerDay: 1, archived: true },
+  ] });
+  let due = C.dueRetainers(st, '2026-12-10');
+  assert.deepEqual(due.map(d => d.month), ['2026-10', '2026-11']);
+  due = C.dueRetainers(st, '2026-12-15');
+  assert.deepEqual(due.map(d => d.month), ['2026-10', '2026-11', '2026-12']);
+  const inv = C.retainerInvoice(st, due[2], { id: 'i1', today: '2026-12-20' });
+  assert.equal(inv.issueDate, '2026-12-15'); assert.equal(inv.dueDate, '2026-12-25');
+  assert.equal(C.invoiceAmount(inv), 200);
+  assert.equal(inv.items[0].desc, 'Site care – December 2026');
+  st.invoices.push(inv);
+  assert.deepEqual(C.dueRetainers(st, '2026-12-20').map(d => d.month), ['2026-10', '2026-11']);
+  assert.equal(C.addMonths('2026-12', 1), '2027-01');
+  assert.equal(C.addMonths('2027-01', -13), '2025-12');
+  // only the last 12 months are offered
+  st.clients[0].retainerStart = '2020-01';
+  assert.equal(C.dueRetainers(st, '2026-12-20').length, 11);
+});

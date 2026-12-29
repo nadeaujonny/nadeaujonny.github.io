@@ -122,6 +122,30 @@ test('week view shows a timesheet and steps between weeks', async () => {
   assert.equal(view.querySelector('table.week'), null);
 });
 
+test('a monthly retainer is offered once and invoiced in one click', async () => {
+  await tab('invoices');
+  assert.match(view.textContent, /Retainers to invoice/);
+  assert.match(view.textContent, /Website hosting and upkeep/);
+  const before = JSON.parse(w.localStorage.getItem('freelanceledger.v1')).invoices.length;
+  button(b => b.dataset.retainer?.startsWith('c_bakery|')).click(); await sleep(250);
+  const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  assert.equal(st.invoices.length, before + 1);
+  assert.equal(st.invoices.at(-1).items[0].rate, 150);
+  assert.doesNotMatch(view.textContent, /Retainers to invoice/);
+  await tab('clients');
+  button(b => b.dataset.editClient === 'c_rivera').click(); await sleep();
+  assert.ok(dlg.open);
+  dlg.querySelector('[name="retainerAmount"]').value = '240';
+  dlg.querySelector('[name="name"]').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await sleep(250);
+  assert.equal(dlg.open, false, 'Enter saves the client');
+  const c = JSON.parse(w.localStorage.getItem('freelanceledger.v1')).clients.find(x => x.id === 'c_rivera');
+  assert.equal(c.retainerAmount, 240);
+  await tab('invoices');
+  assert.match(view.textContent, /Rivera family/);
+  assert.match(view.textContent, /Retainers to invoice/);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
