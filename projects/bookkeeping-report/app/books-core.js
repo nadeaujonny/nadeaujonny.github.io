@@ -351,6 +351,87 @@
     return { txns: out, dupes };
   }
 
+  /* ---------------- OFX / QFX / QBO and QIF ---------------- */
+
+  function sniffFormat(text) {
+    const head = String(text || '').slice(0, 2000);
+    if (/OFXHEADER|<OFX>/i.test(head)) return 'ofx';
+    if (/^\s*!Type:/im.test(head)) return 'qif';
+    return 'csv';
+  }
+  function ofxTag(block, tag) {
+    const m = block.match(new RegExp('<' + tag + '>([^<\\r\\n]*)', 'i'));
+    return m ? m[1].trim() : '';
+  }
+  function ofxDate(s) {
+    const m = String(s || '').match(/^(\d{4})(\d{2})(\d{2})/);
+    return m ? C.parseDate(`${m[1]}-${m[2]}-${m[3]}`) : null;
+  }
+  function decodeEntities(s) { return String(s).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'"); }
+  /** OFX 1.x (SGML) and 2.x (XML) bank and card statements, as downloaded in .ofx, .qfx (Quicken) or .qbo (QuickBooks Web Connect). */
+  function parseOFX(text, opts) {
+    opts = opts || {};
+    const out = [];
+    const isCard = /<CCSTMTRS>/i.test(text);
+    const acct = ofxTag(text, 'ACCTID');
+    const blocks = text.split(/<STMTTRN>/i).slice(1).map(b => b.split(/<\/STMTTRN>/i)[0]);
+    let i = 0;
+    for (const b of blocks) {
+      const date = ofxDate(ofxTag(b, 'DTPOSTED')) || ofxDate(ofxTag(b, 'DTUSER'));
+      const amount = C.parseAmount(ofxTag(b, 'TRNAMT'));
+      if (!date || amount == null) continue;
+      const name = decodeEntities(ofxTag(b, 'NAME') || ofxTag(b, 'PAYEE'));
+      const memo = decodeEntities(ofxTag(b, 'MEMO'));
+      const fitid = ofxTag(b, 'FITID');
+      const desc = (name || memo || '(no description)').replace(/\s+/g, ' ').trim();
+      const account = opts.account || (isCard ? 'Card' : 'Bank') + (acct ? ' ' + acct.slice(-4) : '');
+      out.push({
+        id: C.hashStr(['ofx', fitid || i, date, amount, account].join('|')),
+        key: [date, amount.toFixed(2), desc.toLowerCase()].join('|'),
+        date, amount: C.round2(amount), desc, memo: memo && memo !== desc ? memo : '', account, source: opts.source || 'OFX file',
+        hint: '', group: '', category: null, rule: null, manual: false, fitid
+      });
+      i++;
+    }
+    return { txns: out, skipped: 0, issues: [], kind: isCard ? 'OFX/QFX credit card statement' : 'OFX/QFX bank statement', acct };
+  }
+  /** QIF (Quicken Interchange Format) bank, cash or card registers. */
+  function parseQIF(text, opts) {
+    opts = opts || {};
+    const out = [];
+    let cur = {}, i = 0;
+    const order = /^D\d{1,2}\/\d{1,2}/m.test(text) ? (C.guessDateOrder((text.match(/^D(.*)$/gm) || []).map(l => l.slice(1))) ) : 'MDY';
+    const flush = () => {
+      if (cur.D && cur.T != null) {
+        const ds = cur.D.replace(/'\s*/, '/').replace(/\s+/g, '');
+        const date = C.parseDate(ds, order);
+        const amount = C.parseAmount(cur.T);
+        if (date && amount != null) {
+          const desc = (cur.P || cur.M || '(no description)').replace(/\s+/g, ' ').trim();
+          const account = opts.account || opts.source || 'QIF file';
+          out.push({
+            id: C.hashStr(['qif', i, date, amount, account].join('|')), key: [date, amount.toFixed(2), desc.toLowerCase()].join('|'),
+            date, amount: C.round2(amount), desc, memo: cur.M && cur.M !== desc ? cur.M : '', account, source: opts.source || 'QIF file',
+            hint: cur.L && !/^\[.*\]$/.test(cur.L) ? cur.L : (cur.L ? 'Transfer' : ''), group: '', category: null, rule: null, manual: false
+          });
+          i++;
+        }
+      }
+      cur = {};
+    };
+    for (const raw of String(text).split(/\r?\n/)) {
+      const line = raw.trimEnd();
+      if (!line) continue;
+      if (line[0] === '^') { flush(); continue; }
+      if (line[0] === '!') continue;
+      const k = line[0], v = line.slice(1).trim();
+      if (k === 'U' && cur.T == null) cur.T = v; else if (k === 'T') cur.T = v;
+      else if ('DPML'.includes(k)) cur[k] = v;
+    }
+    flush();
+    return { txns: out, skipped: 0, issues: [], kind: 'QIF register' };
+  }
+
   /* ---------------- Rules ---------------- */
 
   function ruleMatches(rule, t) {
@@ -529,7 +610,7 @@
 
   return {
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
-    detectMapping, findHeaderRow, normalize, mergeTxns, groupOf,
+    detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
     ruleMatches, categorize, categoryFromHint, suggestRuleText,
     buildReport, reportToRows, runChecks
   };

@@ -20,6 +20,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
 a { color: var(--link); }
@@ -108,6 +109,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .pl tr.key td { font-weight: 800; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
 .pl tr.grand td { font-weight: 800; border-top: 2px solid var(--text); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .pl td.cell { cursor: pointer; }
+.pl td.cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .pl td.cell:hover { text-decoration: underline; }
 .pl td.b { font-weight: 700; }
 
@@ -166,7 +168,7 @@ polyline.line { fill: none !important; }
 .sw.ln { height: 3px; border-radius: 2px; width: 14px; }
 .chart-tip { position: absolute; pointer-events: none; background: var(--surface3); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 7px 10px; font-size: .8rem; box-shadow: 0 6px 20px rgba(0,0,0,.3); white-space: nowrap; z-index: 5; }
 .hbars { display: grid; gap: 7px; }
-.hbar-row { display: grid; grid-template-columns: minmax(90px, 1.1fr) 2fr auto; gap: 8px; align-items: center; font-size: .84rem; }
+.hbar-row { display: grid; grid-template-columns: minmax(90px, 1.1fr) 2fr 8.2em; gap: 8px; align-items: center; font-size: .84rem; }
 .hbar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hbar-track { height: 12px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
 .hbar-fill { height: 100%; border-radius: 6px; }

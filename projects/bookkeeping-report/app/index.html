@@ -36,9 +36,9 @@
   <!-- IMPORT -->
   <section class="panel" id="tab-import" role="tabpanel">
     <div id="drop" class="drop" tabindex="0">
-      <p class="drop-big">Drop CSV files here</p>
-      <p>or <label class="link-btn">choose files<input id="fileInput" type="file" accept=".csv,.txt,.tsv,text/csv" multiple hidden></label></p>
-      <p class="muted small">Works with most bank and card downloads (one amount column, or separate debit and credit columns) and QuickBooks report exports such as <em>Transaction Detail by Account</em>, <em>Transaction List by Date</em> and <em>General Ledger</em>. Add several accounts at once; transfers and card payments between them are paired up and left out of profit.</p>
+      <p class="drop-big">Drop bank files here</p>
+      <p>or <label class="link-btn">choose files<input id="fileInput" type="file" accept=".csv,.txt,.tsv,.ofx,.qfx,.qbo,.qif,text/csv" multiple hidden></label></p>
+      <p class="muted small">Works with most bank and card downloads: CSV (one amount column, or separate debit and credit columns), OFX, QFX and QBO statement files, and QIF and QuickBooks report exports such as <em>Transaction Detail by Account</em>, <em>Transaction List by Date</em> and <em>General Ledger</em>. Add several accounts at once; transfers and card payments between them are paired up and left out of profit.</p>
     </div>
     <p class="muted small">No files handy? Download made-up ones to try the import: <a href="samples/sample-business-checking.csv" download>checking account</a>, <a href="samples/sample-business-card.csv" download>credit card</a>, <a href="samples/sample-quickbooks-transaction-detail.csv" download>QuickBooks export</a>. Or press <strong>Try sample data</strong> above.</p>
     <div id="fileList"></div>

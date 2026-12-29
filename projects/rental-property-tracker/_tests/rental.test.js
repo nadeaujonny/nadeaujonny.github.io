@@ -113,3 +113,34 @@ test('record this month\'s rent skips units already paid', () => {
   assert.strictEqual(add.length, 5);
   assert.ok(add.every(t => t.unitId !== 'u1'));
 });
+
+test('mortgage amortization', () => {
+  // $300,000 at 6% for 30 years: payment 1798.65; first month interest 1500.00, principal 298.65
+  const pay = R.paymentFor(300000, 6, 360);
+  assert.strictEqual(pay, 1798.65);
+  const { rows } = R.amortize({ balance: 300000, rate: 6, payment: pay, first: '2026-01-31', count: 400 });
+  assert.strictEqual(rows[0].interest, 1500);
+  assert.strictEqual(rows[0].principal, 298.65);
+  assert.strictEqual(rows[1].date, '2026-02-28');
+  assert.ok(rows.length >= 359 && rows.length <= 361, String(rows.length));
+  assert.ok(rows[rows.length - 1].balance === 0);
+  const tooSmall = R.amortize({ balance: 300000, rate: 6, payment: 1000, first: '2026-01-01', count: 3 });
+  assert.ok(tooSmall.error);
+  assert.strictEqual(R.addMonths('2026-12-15', 1), '2027-01-15');
+});
+
+test('escrow: deposits are cash out, bills paid from escrow are expenses but not cash', () => {
+  const d = { properties: [{ id: 'p', name: 'P', units: [{ id: 'u', name: 'U', rent: 1000 }] }], leases: [], txns: [
+    { id: 1, date: '2026-01-01', propId: 'p', unitId: 'u', cat: 'rent', amount: 2000 },
+    { id: 2, date: '2026-01-05', propId: 'p', unitId: '', cat: 'escrow', amount: 500 },
+    { id: 3, date: '2026-04-10', propId: 'p', unitId: '', cat: 'taxes', amount: 1200, fromEscrow: true },
+    { id: 4, date: '2026-04-11', propId: 'p', unitId: '', cat: 'repairs', amount: 100 }
+  ] };
+  const rep = R.buildReport(d, { months: C.monthsBetween('2026-01', '2026-12'), allocation: 'even' });
+  const p = rep.props[0];
+  assert.strictEqual(p.T.cashFlow, 2000 - 500 - 100);
+  assert.strictEqual(p.T.expense, 1300);
+  assert.strictEqual(p.T.noi, 700);
+  assert.strictEqual(R.scheduleE(rep).lines.find(l => l.no === '16').total, 1200);
+  assert.ok(Math.abs(rep.units[0].T.cashFlow - p.T.cashFlow) < 0.01);
+});

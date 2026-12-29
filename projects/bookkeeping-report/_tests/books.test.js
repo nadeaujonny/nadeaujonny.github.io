@@ -169,3 +169,38 @@ test('QuickBooks sample export gives the same profit as the bank files', () => {
   assert.ok(Math.abs(r1.totals.financing - r2.totals.financing) < 0.05, r1.totals.financing + ' vs ' + r2.totals.financing);
   assert.ok(Math.abs(r1.totals.netCash - r2.totals.netCash) < 0.05);
 });
+
+test('OFX 1.x SGML bank statement', () => {
+  const ofx = `OFXHEADER:100
+DATA:OFXSGML
+VERSION:102
+
+<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>USD<BANKACCTFROM><BANKID>123<ACCTID>000123456789<ACCTTYPE>CHECKING</BANKACCTFROM>
+<BANKTRANLIST><DTSTART>20260101<DTEND>20260131
+<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260105120000.000[-8:PST]<TRNAMT>-42.10<FITID>A1<NAME>ADOBE *CREATIVE CLOUD<MEMO>Recurring</STMTTRN>
+<STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20260107<TRNAMT>1500.00<FITID>A2<NAME>STRIPE TRANSFER</STMTTRN>
+</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>`;
+  assert.strictEqual(B.sniffFormat(ofx), 'ofx');
+  const r = B.parseOFX(ofx, { source: 'x.qfx' });
+  assert.deepStrictEqual(r.txns.map(t => [t.date, t.amount, t.desc, t.account]), [['2026-01-05', -42.1, 'ADOBE *CREATIVE CLOUD', 'Bank 6789'], ['2026-01-07', 1500, 'STRIPE TRANSFER', 'Bank 6789']]);
+  B.categorize(r.txns, B.defaultRules());
+  assert.deepStrictEqual(r.txns.map(t => t.category), ['Software & subscriptions', 'Sales']);
+});
+
+test('OFX 2.x XML card statement', () => {
+  const ofx = `<?xml version="1.0"?><?OFX OFXHEADER="200" VERSION="211"?><OFX><CREDITCARDMSGSRSV1><CCSTMTTRNRS><CCSTMTRS><CCACCTFROM><ACCTID>4111</ACCTID></CCACCTFROM><BANKTRANLIST>
+<STMTTRN><TRNTYPE>DEBIT</TRNTYPE><DTPOSTED>20260210</DTPOSTED><TRNAMT>-19.99</TRNAMT><FITID>9</FITID><NAME>DROPBOX &amp; CO</NAME></STMTTRN></BANKTRANLIST></CCSTMTRS></CCSTMTTRNRS></CREDITCARDMSGSRSV1></OFX>`;
+  const r = B.parseOFX(ofx, {});
+  assert.strictEqual(r.txns[0].desc, 'DROPBOX & CO');
+  assert.strictEqual(r.txns[0].amount, -19.99);
+  assert.ok(/card/i.test(r.kind));
+});
+
+test('QIF register', () => {
+  const qif = "!Type:Bank\nD01/05'26\nT-42.10\nPADOBE\nLSoftware\n^\nD1/7/2026\nT1,500.00\nPSTRIPE\n^\nD1/9/2026\nT-200.00\nPTO SAVINGS\nL[Savings]\n^\n";
+  assert.strictEqual(B.sniffFormat(qif), 'qif');
+  const r = B.parseQIF(qif, { source: 'q.qif' });
+  assert.deepStrictEqual(r.txns.map(t => [t.date, t.amount, t.desc]), [['2026-01-05', -42.1, 'ADOBE'], ['2026-01-07', 1500, 'STRIPE'], ['2026-01-09', -200, 'TO SAVINGS']]);
+  B.categorize(r.txns, B.defaultRules());
+  assert.deepStrictEqual(r.txns.map(t => t.category), ['Software & subscriptions', 'Uncategorized income', 'Transfer']);
+});

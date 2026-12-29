@@ -48,6 +48,14 @@
   function rebuild() {
     let all = [];
     for (const f of state.files) {
+      const fmt = B.sniffFormat(f.text);
+      if (fmt !== 'csv') {
+        const res = fmt === 'ofx' ? B.parseOFX(f.text, { source: f.name, account: f.account }) : B.parseQIF(f.text, { source: f.name, account: f.account });
+        if (f.flip) for (const t of res.txns) t.amount = -t.amount;
+        f._info = { kind: res.kind, rows: res.txns.length, txns: res.txns.length, skipped: 0, headers: null, cols: null, fmt };
+        const merged = B.mergeTxns(all, res.txns); f._info.dupes = merged.dupes; all = merged.txns;
+        continue;
+      }
       const rows = C.parseCSV(f.text);
       const det = B.detectMapping(rows, f.name);
       const mapping = Object.assign({}, det, f.cols ? { cols: Object.assign({}, det.cols, f.cols) } : {});
@@ -88,8 +96,10 @@
     for (const file of fileList) {
       if (file.size > 25 * 1024 * 1024) { toast(file.name + ' is over 25 MB; split it into smaller date ranges.'); continue; }
       const text = await C.readFileText(file);
-      if (!C.parseCSV(text).length) { toast(file.name + " doesn't look like a CSV."); continue; }
-      const base = file.name.replace(/\.(csv|txt|tsv)$/i, '').replace(/[_\-]+/g, ' ').trim();
+      const fmt = B.sniffFormat(text);
+      if (fmt === 'csv' && !C.parseCSV(text).length) { toast(file.name + " doesn't look like a CSV."); continue; }
+      if (fmt === 'csv' && /\.(xlsx?|pdf)$/i.test(file.name)) { toast(file.name + ' is not a CSV. Save it as CSV first, or download the CSV version from your bank.'); continue; }
+      const base = file.name.replace(/\.(csv|txt|tsv|ofx|qfx|qbo|qif)$/i, '').replace(/[_\-]+/g, ' ').trim();
       state.files.push({ id: C.uid(), name: file.name, account: uniqueAccount(base || 'Account'), text });
       added++;
     }
@@ -130,7 +140,7 @@
           <label>Account name <input data-acct="${f.id}" value="${esc(f.account)}"></label>
           <span>${i.txns || 0} transactions${i.dupes ? `, ${i.dupes} duplicates of another file skipped` : ''}${i.skipped ? `, ${i.skipped} non-transaction rows ignored` : ''}</span>
         </div>
-        <details><summary>Columns, signs and dates</summary>
+        ${i.fmt ? `<details><summary>Signs</summary><div class="file-cols"><label>Amount sign <select data-flip="${f.id}"><option value="0" ${!f.flip ? 'selected' : ''}>as in the file (usual)</option><option value="1" ${f.flip ? 'selected' : ''}>reversed</option></select></label></div></details>` : `<details><summary>Columns, signs and dates</summary>
           <div class="file-cols">
             ${colSel('date', 'Date')}${colSel('desc', 'Description')}${colSel('memo', 'Memo')}
             ${colSel('amount', 'Amount')}${colSel('debit', 'Money out')}${colSel('credit', 'Money in')}${colSel('category', 'Category or account')}
@@ -138,7 +148,7 @@
             <label>Dates <select data-order="${f.id}"><option value="MDY" ${f.dateOrder !== 'DMY' ? 'selected' : ''}>month/day/year</option><option value="DMY" ${f.dateOrder === 'DMY' ? 'selected' : ''}>day/month/year</option></select></label>
           </div>
           <p class="muted small">If you pick an Amount column, Money out and Money in are ignored.</p>
-        </details>
+        </details>`}
       </div>`;
     }).join('');
     box.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
@@ -335,7 +345,14 @@
     if (S.otherIn.length || S.otherOut.length) { sec('Other income and expenses'); S.otherIn.concat(S.otherOut).forEach(r => row(r)); total('Net other income', L.otherNet); }
     total('Net income', L.netIncome, 'grand');
     $('#plTable').innerHTML = head + '<tbody>' + body + '</tbody>';
-    $('#plTable').querySelectorAll('.cell').forEach(td => td.onclick = () => drill(td.dataset.c, td.dataset.m));
+    wireCells($('#plTable'));
+  }
+  function wireCells(table) {
+    table.querySelectorAll('.cell').forEach(td => {
+      td.tabIndex = 0; td.setAttribute('role', 'button');
+      td.onclick = () => drill(td.dataset.c, td.dataset.m);
+      td.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drill(td.dataset.c, td.dataset.m); } };
+    });
   }
   function drill(cat, month) {
     $('#fSearch').value = ''; $('#fUncat').checked = false;
@@ -372,7 +389,7 @@
     line('Net change in cash', L.netCash, 'key');
     body += `<tr class="grand"><td class="sticky">Ending balance</td>${L.ending.map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(report.ending, { decimals: 0, parens: true })}</td></tr>`;
     $('#cashTable').innerHTML = head + '<tbody>' + body + '</tbody>';
-    $('#cashTable').querySelectorAll('.cell').forEach(td => td.onclick = () => drill(td.dataset.c, td.dataset.m));
+    wireCells($('#cashTable'));
     const checks = report.checks.slice();
     if (!state.settings.opening) checks.unshift({ level: 'info', msg: 'Enter the opening balance above so the ending balance can be checked against your bank statement.' });
     checks.push({ level: 'info', msg: 'Ending balance should match your statement for the last month. If it doesn\'t, a file may be missing a date range or a transaction.' });

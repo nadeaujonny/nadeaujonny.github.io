@@ -65,7 +65,7 @@
       kpi('Income', m0(T.income), `${rep.units.length} units`) +
       kpi('Operating expenses', m0(opEx), T.income ? C.fmtPct(opEx / T.income, 0) + ' of income' : '') +
       kpi('NOI', m0(T.noi), T.dscr != null ? `covers the mortgage ${T.dscr.toFixed(2)}×` : '') +
-      kpi('Cash flow', m0(T.cashFlow), `after ${m0(T.debtService)} mortgage${T.capital ? ' and ' + m0(T.capital) + ' improvements' : ''}`, T.cashFlow >= 0 ? 'good' : 'bad') +
+      kpi('Cash flow', m0(T.cashFlow), `after ${m0(T.debtService + T.escrow - T.escrowPaid)} mortgage${T.capital ? ' and ' + m0(T.capital) + ' improvements' : ''}`, T.cashFlow >= 0 ? 'good' : 'bad') +
       kpi('Occupancy', C.fmtPct(T.occupancy), 'of unit-days leased') +
       kpi('Rent collected', T.collection == null ? '–' : C.fmtPct(T.collection), T.owed ? `${m0(T.owed)} unpaid` : 'nothing unpaid', T.owed ? 'warn' : '');
     // alerts
@@ -104,10 +104,10 @@
     const rows = rep.props.map(p => {
       const us = rep.units.filter(u => u.propId === p.id);
       const occ = us.reduce((s, u) => s + u.T.occDays, 0) / Math.max(1, us.reduce((s, u) => s + u.T.totalDays, 0));
-      return `<tr><td class="sticky">${esc(p.name)}</td><td class="num">${p.unitCount}</td><td class="num">${m0(p.T.income)}</td><td class="num">${m0(p.T.expense - p.T.interest)}</td><td class="num b">${m0(p.T.noi)}</td><td class="num">${m0(p.T.interest + p.T.principal)}</td><td class="num">${m0(p.T.capital)}</td><td class="num b ${p.T.cashFlow < 0 ? 'neg' : ''}">${m0(p.T.cashFlow)}</td><td class="num">${C.fmtPct(occ)}</td></tr>`;
+      return `<tr><td class="sticky">${esc(p.name)}</td><td class="num">${p.unitCount}</td><td class="num">${m0(p.T.income)}</td><td class="num">${m0(p.T.expense - p.T.interest)}</td><td class="num b">${m0(p.T.noi)}</td><td class="num">${m0(p.T.interest + p.T.principal + p.T.escrow - p.T.escrowPaid)}</td><td class="num">${m0(p.T.capital)}</td><td class="num b ${p.T.cashFlow < 0 ? 'neg' : ''}">${m0(p.T.cashFlow)}</td><td class="num">${C.fmtPct(occ)}</td></tr>`;
     });
     const T2 = rep.T;
-    if (rep.props.length > 1) rows.push(`<tr class="grand"><td class="sticky">All properties</td><td class="num">${rep.units.length}</td><td class="num">${m0(T2.income)}</td><td class="num">${m0(T2.expense - T2.interest)}</td><td class="num">${m0(T2.noi)}</td><td class="num">${m0(T2.debtService)}</td><td class="num">${m0(T2.capital)}</td><td class="num">${m0(T2.cashFlow)}</td><td class="num">${C.fmtPct(T2.occupancy)}</td></tr>`);
+    if (rep.props.length > 1) rows.push(`<tr class="grand"><td class="sticky">All properties</td><td class="num">${rep.units.length}</td><td class="num">${m0(T2.income)}</td><td class="num">${m0(T2.expense - T2.interest)}</td><td class="num">${m0(T2.noi)}</td><td class="num">${m0(T2.debtService + T2.escrow - T2.escrowPaid)}</td><td class="num">${m0(T2.capital)}</td><td class="num">${m0(T2.cashFlow)}</td><td class="num">${C.fmtPct(T2.occupancy)}</td></tr>`);
     $('#propTable').innerHTML = `<thead><tr><th class="sticky">Property</th><th class="num">Units</th><th class="num">Income</th><th class="num">Operating exp.</th><th class="num">NOI</th><th class="num">Mortgage</th><th class="num">Improvements</th><th class="num">Cash flow</th><th class="num">Occupancy</th></tr></thead><tbody>${rows.join('')}</tbody>`;
   }
 
@@ -160,7 +160,7 @@
 
   /* ---------------- ledger ---------------- */
   function catOptions(sel, all) {
-    const groups = { income: 'Income', expense: 'Expenses', debt: 'Loan', capital: 'Improvements', deposit: 'Security deposits' };
+    const groups = { income: 'Income', expense: 'Expenses', debt: 'Loan', escrow: 'Loan', capital: 'Improvements', deposit: 'Security deposits' };
     let h = all ? `<option value="">${all}</option>` : '';
     for (const k of Object.keys(groups)) h += `<optgroup label="${groups[k]}">` + R.CATEGORIES.filter(c => c.kind === k).map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('') + '</optgroup>';
     return h;
@@ -176,6 +176,7 @@
     $('#aUnit').innerHTML = unitOptions($('#aProp').value, keepUnit);
     if (!$('#aCat').innerHTML) $('#aCat').innerHTML = catOptions('rent');
     if (!$('#aDate').value) $('#aDate').value = TODAY;
+    $('#aEscrowWrap').hidden = R.CAT.get($('#aCat').value).kind !== 'expense';
   }
   function filteredTx() {
     const q = $('#fSearch').value.trim().toLowerCase(), cat = $('#fCat').value, unit = $('#fUnit').value, mon = $('#fMonth').value;
@@ -202,7 +203,7 @@
         const p = prop(t.propId);
         const u = p && p.units.find(x => x.id === t.unitId);
         return `<tr><td class="nowrap">${t.date}</td><td>${esc(p ? p.name : '?')}<div class="muted tiny">${u ? esc(u.name) : 'whole property'}</div></td><td>${esc(c.name)}</td>
-          <td class="num ${cash > 0 ? 'pos' : cash < 0 ? 'neg' : 'muted'}">${cash === 0 ? money(t.amount) : money(cash)}</td><td class="hide-sm small">${esc(t.memo || '')}</td>
+          <td class="num ${cash > 0 ? 'pos' : cash < 0 ? 'neg' : 'muted'}">${cash === 0 ? money(t.amount) : money(cash)}</td><td class="hide-sm small">${esc(t.memo || '')}${t.fromEscrow ? ' <span class="tag">from escrow</span>' : ''}</td>
           <td class="nowrap"><button class="btn small" type="button" data-edit="${t.id}">Edit</button> <button class="btn small danger" type="button" data-del="${t.id}" aria-label="Delete">×</button></td></tr>`;
       }).join('') + '</tbody>';
     $('#btnMore').hidden = list.length <= limit;
@@ -216,8 +217,14 @@
       { id: 'unitId', label: 'Unit', type: 'select', options: [['', 'Whole property']].concat((prop(t.propId) || { units: [] }).units.map(u => [u.id, u.name])), value: t.unitId || '' },
       { id: 'cat', label: 'Category', type: 'select', html: catOptions(t.cat), value: t.cat },
       { id: 'amount', label: 'Amount', type: 'number', value: (+t.amount).toFixed(2) },
-      { id: 'memo', label: 'Note', value: t.memo || '' }
-    ]).then(v => { if (!v) return; Object.assign(t, v, { amount: Math.abs(+v.amount) }); sortTx(); rebuild(); });
+      { id: 'memo', label: 'Note', value: t.memo || '' },
+      { id: 'fromEscrow', label: 'Paid by the lender from escrow (expenses only)', type: 'checkbox', value: !!t.fromEscrow }
+    ]).then(v => {
+      if (!v) return;
+      Object.assign(t, v, { amount: Math.abs(+v.amount) });
+      if (!t.fromEscrow || R.CAT.get(t.cat).kind !== 'expense') delete t.fromEscrow;
+      sortTx(); rebuild();
+    });
   }
   function sortTx() { data.txns.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); }
 
@@ -365,6 +372,8 @@
     const extra = [
       ['Mortgage principal paid', P.map(p => p.T.principal)],
       ['Capital improvements (usually depreciated, not deducted)', P.map(p => p.T.capital)],
+      ['Mortgage escrow deposits', P.map(p => p.T.escrow)],
+      ['Bills the lender paid from escrow (already in the lines above)', P.map(p => p.T.escrowPaid)],
       ['Security deposits received minus returned', P.map(p => p.T.deposits)],
       ['Cash flow after mortgage and improvements', P.map(p => p.T.cashFlow)]
     ];
@@ -399,6 +408,7 @@
       $('#dlgNote').textContent = note || '';
       $('#dlgOk').textContent = okLabel || 'Save';
       $('#dlgBody').innerHTML = fields.map(f => {
+        if (f.type === 'checkbox') return `<label class="chk"><input id="df_${f.id}" type="checkbox" ${f.value ? 'checked' : ''}> ${esc(f.label)}</label>`;
         if (f.type === 'select') return `<label>${esc(f.label)} <select id="df_${f.id}">${f.html || f.options.map(([v, l]) => `<option value="${esc(v)}" ${v === f.value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
         return `<label>${esc(f.label)} <input id="df_${f.id}" type="${f.type || 'text'}" ${f.type === 'number' ? 'step="0.01" inputmode="decimal"' : ''} value="${esc(f.value == null ? '' : f.value)}"></label>`;
       }).join('');
@@ -409,7 +419,7 @@
       const done = e => {
         $('#dlgForm').removeEventListener('submit', done); dlg.removeEventListener('cancel', cancel);
         if (!e.submitter || e.submitter.value !== 'ok') return resolve(null);
-        const v = {}; for (const f of fields) v[f.id] = $('#df_' + f.id).value;
+        const v = {}; for (const f of fields) { const el = $('#df_' + f.id); v[f.id] = f.type === 'checkbox' ? el.checked : el.value; }
         resolve(v);
       };
       const cancel = () => { $('#dlgForm').removeEventListener('submit', done); dlg.removeEventListener('cancel', cancel); resolve(null); };
@@ -464,7 +474,7 @@
         const clean = {
           properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
           leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: +l.rent || 0, deposit: +l.deposit || 0, dueDay: +l.dueDay || 1 })),
-          txns: d.txns.filter(okTx).map(t => ({ id: String(t.id || C.uid()), date: C.parseDate(t.date), propId: String(t.propId), unitId: t.unitId ? String(t.unitId) : '', cat: t.cat, amount: Math.abs(+t.amount), memo: String(t.memo || '').slice(0, 200) })),
+          txns: d.txns.filter(okTx).map(t => ({ id: String(t.id || C.uid()), date: C.parseDate(t.date), propId: String(t.propId), unitId: t.unitId ? String(t.unitId) : '', cat: t.cat, amount: Math.abs(+t.amount), memo: String(t.memo || '').slice(0, 200), ...(t.fromEscrow ? { fromEscrow: true } : {}) })),
           settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent' })
         };
         if (data.properties.length && !confirm(`Replace what's here with the backup (${clean.properties.length} properties, ${clean.txns.length} entries)?`)) return;
@@ -476,14 +486,24 @@
       if ($('#aCat').value === 'rent' && $('#aUnit').value && !$('#aAmt').value) { const l = currentLease($('#aUnit').value); if (l) $('#aAmt').value = l.rent; }
     };
     $('#aUnit').onchange = $('#aCat').onchange;
+    $('#aCat').addEventListener('change', () => { $('#aEscrowWrap').hidden = R.CAT.get($('#aCat').value).kind !== 'expense'; });
     $('#addForm').onsubmit = e => {
       e.preventDefault();
       if (!data.properties.length) { showTab('setup'); toast('Add a property first.'); return; }
       const amt = Math.abs(parseFloat($('#aAmt').value));
       if (!(amt > 0)) { toast('Enter an amount.'); return; }
-      data.txns.push({ id: C.uid(), date: $('#aDate').value, propId: $('#aProp').value, unitId: $('#aUnit').value, cat: $('#aCat').value, amount: amt, memo: $('#aMemo').value.trim() });
-      if (+$('#aDate').value.slice(0, 4) !== ui.year) ui.year = +$('#aDate').value.slice(0, 4);
-      sortTx(); $('#aAmt').value = ''; $('#aMemo').value = ''; rebuild(); toast('Added.'); $('#aAmt').focus();
+      const date = $('#aDate').value;
+      if (!C.parseDate(date)) { toast('Enter a date.'); return; }
+      const cat = $('#aCat').value;
+      const escrow = $('#aEscrow').checked && R.CAT.get(cat).kind === 'expense';
+      const base = { propId: $('#aProp').value, unitId: $('#aUnit').value, cat, amount: amt, memo: $('#aMemo').value.trim() };
+      if (escrow) base.fromEscrow = true;
+      const dates = [date];
+      if ($('#aRepeat').checked) for (let k = 1; R.addMonths(date, k).slice(0, 4) === date.slice(0, 4); k++) dates.push(R.addMonths(date, k));
+      for (const d of dates) data.txns.push(Object.assign({ id: C.uid(), date: d }, base));
+      if (+date.slice(0, 4) !== ui.year) ui.year = +date.slice(0, 4);
+      sortTx(); $('#aAmt').value = ''; $('#aMemo').value = ''; $('#aRepeat').checked = false; $('#aEscrow').checked = false; rebuild();
+      toast(dates.length > 1 ? `Added ${dates.length} monthly entries.` : 'Added.'); $('#aAmt').focus();
     };
     $('#btnSplit').onclick = () => {
       if (!data.properties.length) return;
@@ -493,15 +513,47 @@
         { id: 'total', label: 'Total payment', type: 'number', value: '' },
         { id: 'interest', label: 'Interest part (from your statement)', type: 'number', value: '' },
         { id: 'escrow', label: 'Escrow part for taxes and insurance (if any)', type: 'number', value: '' }
-      ], 'The rest is recorded as principal. Escrow is recorded as Other expense; when the lender pays your taxes and insurance from escrow, you can move those amounts to Property taxes and Insurance instead.', 'Add').then(v => {
+      ], 'The rest is recorded as principal. Escrow goes in as a Mortgage escrow deposit, which counts in cash flow but not as an expense; when the lender pays your taxes or insurance from escrow, record that bill and tick "Paid by the lender from escrow".', 'Add').then(v => {
         if (!v) return;
         const total = +v.total, interest = +v.interest, escrow = +v.escrow || 0;
         if (!(total > 0) || !(interest >= 0) || interest + escrow > total) { toast('Check the amounts: interest and escrow can\'t be more than the payment.'); return; }
         const base = { date: v.date, propId: v.propId, unitId: '' };
         data.txns.push(Object.assign({ id: C.uid(), cat: 'mortgage_interest', amount: C.round2(interest), memo: 'Mortgage - interest part' }, base));
         data.txns.push(Object.assign({ id: C.uid(), cat: 'mortgage_principal', amount: C.round2(total - interest - escrow), memo: 'Mortgage - principal part' }, base));
-        if (escrow) data.txns.push(Object.assign({ id: C.uid(), cat: 'other_expense', amount: C.round2(escrow), memo: 'Mortgage - escrow' }, base));
+        if (escrow) data.txns.push(Object.assign({ id: C.uid(), cat: 'escrow', amount: C.round2(escrow), memo: 'Mortgage - escrow' }, base));
         sortTx(); rebuild(); toast('Mortgage payment added in parts.');
+      });
+    };
+    $('#btnSchedule').onclick = () => {
+      if (!data.properties.length) return;
+      const y = ui.year;
+      dialog('Add a year of mortgage payments', [
+        { id: 'propId', label: 'Property', type: 'select', options: data.properties.map(p => [p.id, p.name]), value: $('#aProp').value },
+        { id: 'balance', label: 'Loan balance just before the first payment', type: 'number', value: '' },
+        { id: 'rate', label: 'Interest rate (% per year)', type: 'number', value: '' },
+        { id: 'payment', label: 'Monthly principal and interest (leave blank to work it out)', type: 'number', value: '' },
+        { id: 'years', label: 'Years left on the loan (only needed if payment is blank)', type: 'number', value: '' },
+        { id: 'first', label: 'First payment date', type: 'date', value: y + '-01-01' },
+        { id: 'count', label: 'Number of payments', type: 'number', value: '12' },
+        { id: 'escrow', label: 'Escrow per month (if any)', type: 'number', value: '' }
+      ], 'Works for fixed-rate loans. Each payment becomes an interest entry and a principal entry. Lenders round a little differently, so check the year-end interest against your Form 1098 and adjust the last entry if needed.', 'Add payments').then(v => {
+        if (!v) return;
+        const bal = +v.balance, rate = +v.rate, count = Math.min(480, Math.round(+v.count || 0));
+        let pay = +v.payment;
+        if (!(bal > 0) || !(rate >= 0) || !(count > 0) || !C.parseDate(v.first)) { toast('Enter the balance, rate, first payment date and number of payments.'); return; }
+        if (!(pay > 0)) { if (!(+v.years > 0)) { toast('Enter the monthly payment or the years left.'); return; } pay = R.paymentFor(bal, rate, Math.round(+v.years * 12)); }
+        const res = R.amortize({ balance: bal, rate, payment: pay, first: v.first, count });
+        if (res.error) { toast(res.error); return; }
+        const esc2 = +v.escrow || 0;
+        for (const r of res.rows) {
+          const base = { date: r.date, propId: v.propId, unitId: '' };
+          data.txns.push(Object.assign({ id: C.uid(), cat: 'mortgage_interest', amount: r.interest, memo: 'Mortgage - interest part' }, base));
+          data.txns.push(Object.assign({ id: C.uid(), cat: 'mortgage_principal', amount: r.principal, memo: `Mortgage - principal part (balance after: ${money(r.balance)})` }, base));
+          if (esc2) data.txns.push(Object.assign({ id: C.uid(), cat: 'escrow', amount: C.round2(esc2), memo: 'Mortgage - escrow' }, base));
+        }
+        sortTx(); ui.year = +v.first.slice(0, 4); rebuild();
+        const ti = res.rows.reduce((s, r) => s + r.interest, 0);
+        toast(`Added ${res.rows.length} payments of ${money(pay)}: ${money(ti)} interest, balance after ${money(res.rows[res.rows.length - 1].balance)}.`);
       });
     };
     ['#fSearch', '#fCat', '#fUnit', '#fMonth'].forEach(s => $(s).addEventListener('input', () => { limit = 250; renderLedger(); }));

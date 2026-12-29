@@ -81,7 +81,11 @@
         <label class="grow">Note <input id="aMemo" placeholder="e.g. Plumber, kitchen sink"></label>
         <button class="btn primary" type="submit">Add</button>
       </div>
-      <p class="muted small" id="splitHint">Mortgage payment? Add it twice: the interest part as Mortgage interest and the rest as Mortgage principal. Your lender's statement shows the split. <button type="button" class="link-btn plain" id="btnSplit">Split a payment for me</button></p>
+      <div class="form-row opts">
+        <label class="chk"><input type="checkbox" id="aRepeat"> Repeat every month through December</label>
+        <label class="chk" id="aEscrowWrap"><input type="checkbox" id="aEscrow"> Paid by the lender from escrow</label>
+      </div>
+      <p class="muted small" id="splitHint">Mortgage payment? It goes in as two entries: the interest part (an expense) and the principal part (paying down the loan). <button type="button" class="link-btn plain" id="btnSplit">Split one payment</button> or <button type="button" class="link-btn plain" id="btnSchedule">add a year of payments from the loan terms</button>.</p>
     </form>
     <div class="toolbar">
       <input type="search" id="fSearch" placeholder="Search notes" aria-label="Search">

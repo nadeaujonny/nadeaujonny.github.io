@@ -31,6 +31,7 @@
     { id: 'other_expense', name: 'Other expense', kind: 'expense', line: '19', lineName: 'Other' },
     { id: 'mortgage_principal', name: 'Mortgage principal', kind: 'debt' },
     { id: 'capital', name: 'Capital improvement', kind: 'capital' },
+    { id: 'escrow', name: 'Mortgage escrow deposit', kind: 'escrow' },
     { id: 'deposit_in', name: 'Security deposit received', kind: 'deposit', sign: 1 },
     { id: 'deposit_out', name: 'Security deposit returned', kind: 'deposit', sign: -1 }
   ];
@@ -44,7 +45,7 @@
   function cashOf(t) {
     const c = CAT.get(t.cat);
     if (!c) return 0;
-    if (c.noncash) return 0;
+    if (c.noncash || t.fromEscrow) return 0;
     const a = Math.abs(Number(t.amount) || 0);
     if (c.kind === 'income') return a;
     if (c.kind === 'deposit') return c.sign * a;
@@ -140,7 +141,7 @@
     const P = {}; // per property
     const U = {}; // per unit
     for (const p of props) {
-      P[p.id] = { id: p.id, name: p.name, income: z(), expense: z(), noncash: z(), interest: z(), principal: z(), capital: z(), deposits: z(), byCat: {}, unitCount: p.units.length };
+      P[p.id] = { id: p.id, name: p.name, income: z(), expense: z(), noncash: z(), interest: z(), principal: z(), capital: z(), deposits: z(), escrow: z(), escrowPaid: z(), byCat: {}, unitCount: p.units.length };
       for (const u of p.units) U[u.id] = {
         id: u.id, name: u.name, propId: p.id, propName: p.name, rent: Number(u.rent) || 0,
         expected: z(), collected: z(), occDays: z(), totalDays: z(),
@@ -177,10 +178,13 @@
         if (unit && (t.cat === 'rent')) unit.collected[i] += a;
       } else if (c.kind === 'expense') {
         if (c.noncash) p.noncash[i] += a; else p.expense[i] += a;
+        if (t.fromEscrow && !c.noncash) p.escrowPaid[i] += a;
         if (t.cat === 'mortgage_interest') p.interest[i] += a;
         if (!c.noncash) { if (unit) unit.direct[i] += a; else spread('allocated', a); }
+        if (t.fromEscrow && !c.noncash) { if (unit) unit.debtAlloc[i] -= a; else spread('debtAlloc', -a); }
       } else if (c.kind === 'debt') { p.principal[i] += a; spread('debtAlloc', a); }
       else if (c.kind === 'capital') { p.capital[i] += a; spread('capitalAlloc', a); }
+      else if (c.kind === 'escrow') { p.escrow[i] += a; spread('debtAlloc', a); }
       else if (c.kind === 'deposit') { p.deposits[i] += c.sign * a; if (unit) unit.deposits += c.sign * a; }
     }
     // rent paid without a unit: count it as collected for the property but not a unit (shown as unassigned)
@@ -191,13 +195,13 @@
     const sum = a => C.round2(a.reduce((s, x) => s + x, 0));
     for (const k in P) {
       const p = P[k];
-      ['income', 'expense', 'noncash', 'interest', 'principal', 'capital', 'deposits'].forEach(f => p[f] = r2(p[f]));
+      ['income', 'expense', 'noncash', 'interest', 'principal', 'capital', 'deposits', 'escrow', 'escrowPaid'].forEach(f => p[f] = r2(p[f]));
       for (const c in p.byCat) p.byCat[c] = r2(p.byCat[c]);
       // NOI leaves out mortgage interest, depreciation, principal and capital items
       p.noi = months.map((_, i) => C.round2(p.income[i] - (p.expense[i] - p.interest[i])));
-      p.cashFlow = months.map((_, i) => C.round2(p.income[i] - p.expense[i] - p.principal[i] - p.capital[i]));
+      p.cashFlow = months.map((_, i) => C.round2(p.income[i] - p.expense[i] - p.principal[i] - p.capital[i] - p.escrow[i] + p.escrowPaid[i]));
       p.taxable = months.map((_, i) => C.round2(p.income[i] - p.expense[i] - p.noncash[i]));
-      p.T = { income: sum(p.income), expense: sum(p.expense), noncash: sum(p.noncash), interest: sum(p.interest), principal: sum(p.principal), capital: sum(p.capital), deposits: sum(p.deposits), noi: sum(p.noi), cashFlow: sum(p.cashFlow), taxable: sum(p.taxable) };
+      p.T = { income: sum(p.income), expense: sum(p.expense), noncash: sum(p.noncash), interest: sum(p.interest), principal: sum(p.principal), capital: sum(p.capital), deposits: sum(p.deposits), noi: sum(p.noi), cashFlow: sum(p.cashFlow), taxable: sum(p.taxable), escrow: sum(p.escrow), escrowPaid: sum(p.escrowPaid) };
     }
     for (const k in U) {
       const u = U[k];
@@ -229,6 +233,7 @@
     const T = {
       income: sum(tot.income), expense: sum(tot.expense), noi: sum(tot.noi), cashFlow: sum(tot.cashFlow), principal: sum(tot.principal), capital: sum(tot.capital),
       interest: sum(tot.interest), debtService: C.round2(sum(tot.interest) + sum(tot.principal)),
+      escrow: C.round2(plist.reduce((s, p) => s + p.T.escrow, 0)), escrowPaid: C.round2(plist.reduce((s, p) => s + p.T.escrowPaid, 0)),
       expected: sum(tot.expected), collected: sum(tot.collected), owed: C.round2(ulist.reduce((s, u) => s + u.T.owed, 0)),
       occupancy: totD ? occD / totD : 0, deposits: C.round2(plist.reduce((s, p) => s + p.T.deposits, 0)), taxable: C.round2(plist.reduce((s, p) => s + p.T.taxable, 0)),
       units: ulist.length, unassignedRent: sum(unassignedRent)
@@ -349,7 +354,41 @@
     return out;
   }
 
+  /* ---------------- Mortgage schedule ---------------- */
+  function addMonths(iso, k) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const t = (m - 1) + k, yy = y + Math.floor(t / 12), mm = ((t % 12) + 12) % 12 + 1;
+    const dim = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+    return `${yy}-${C.pad(mm)}-${C.pad(Math.min(d, dim))}`;
+  }
+  /** Monthly payment for a fixed-rate loan. */
+  function paymentFor(balance, annualRate, months) {
+    const r = annualRate / 1200;
+    if (!(months > 0)) return 0;
+    if (r === 0) return C.round2(balance / months);
+    return C.round2(balance * r / (1 - Math.pow(1 + r, -months)));
+  }
+  /**
+   * Split fixed-rate mortgage payments into interest and principal.
+   * opts: { balance (owed just before the first payment), rate (annual %), payment (principal + interest), first:'YYYY-MM-DD', count }
+   */
+  function amortize(opts) {
+    const r = opts.rate / 1200;
+    let bal = Number(opts.balance);
+    const out = [];
+    for (let k = 0; k < opts.count && bal > 0.005; k++) {
+      const interest = C.round2(bal * r);
+      let principal = C.round2(opts.payment - interest);
+      if (principal <= 0) return { rows: out, error: 'The payment is too small to cover the interest.' };
+      if (principal > bal) principal = C.round2(bal);
+      bal = C.round2(bal - principal);
+      out.push({ date: addMonths(opts.first, k), interest, principal, balance: bal });
+    }
+    return { rows: out };
+  }
+
   return {
+    addMonths, paymentFor, amortize,
     CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
     leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
     buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor
