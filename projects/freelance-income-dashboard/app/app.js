@@ -83,6 +83,7 @@ function money(v, digits = 2) {
 }
 const pct = (v, d = 0) => v == null || !Number.isFinite(v) ? '–' : (v * 100).toFixed(d) + '%';
 const hrs = (v) => Number.isFinite(v) ? (Math.round(v * 100) / 100).toLocaleString() : '–';
+const pl = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const n2 = (v) => v === '' || v == null || !Number.isFinite(+v) ? '' : String(Math.round(+v * 1000) / 1000);
 const fmtDate = (s) => { if (!s) return ''; const d = C.fromIso(s); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
 const monthLabel = (k) => C.fromIso(k + '-01').toLocaleDateString(undefined, { month: 'short' });
@@ -421,7 +422,7 @@ function createRetainers(list) {
   const t = todayIso();
   for (const d of list) state.invoices.push(C.retainerInvoice(state, d, { id: uid('i'), today: t }));
   commit();
-  toast(list.length === 1 ? `Invoice ${state.invoices.at(-1).number} created` : `${list.length} invoices created`);
+  toast(list.length === 1 ? `Invoice ${state.invoices.at(-1).number} created` : `${pl(list.length, 'invoice')} created`);
 }
 
 function invoiceDialog(inv, isNew, entryIds = []) {
@@ -614,7 +615,7 @@ function renderPayments() {
     <label class="field">Method / note<input type="text" name="method" placeholder="Zelle, check…"></label>
     <button class="btn primary" type="submit">Add</button>
   </form>
-  <p class="muted small">${list.length} payments · ${money(gross)} received${fees ? ` · ${money(fees)} fees · ${money(gross - fees)} after fees` : ''}</p>
+  <p class="muted small">${pl(list.length, 'payment')} · ${money(gross)} received${fees ? ` · ${money(fees)} fees · ${money(gross - fees)} after fees` : ''}</p>
   <div class="table-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Invoice</th><th class="num">Amount</th><th class="num">Fee</th><th class="num">After fees</th><th>Method</th><th></th></tr></thead>
   <tbody>${list.slice(0, ui.payLimit).map(p => `<tr><td>${fmtDate(p.date)}</td><td>${esc(clientName(p.clientId))}</td><td>${p.invoiceId ? esc(inv.get(p.invoiceId)?.number || '') : '<span class="muted">–</span>'}</td>
     <td class="num">${money(+p.amount)}</td><td class="num">${+p.fee ? money(+p.fee) : ''}</td><td class="num">${money((+p.amount || 0) - (+p.fee || 0))}</td><td>${p.packageHours ? `<span class="chip paid">${hrs(+p.packageHours)} h package</span> ` : ''}${esc([p.method, p.note].filter(Boolean).join(' · '))}</td>
@@ -981,7 +982,7 @@ async function importCSV(kind) {
     const { records, problems } = parse();
     const d = C.dedupe(existing, records, keyOf);
     const newClients = kind === 'exp' ? [] : [...new Set(d.records.map(r => r.clientName).filter(n => n && !state.clients.some(c => c.name.trim().toLowerCase() === n.trim().toLowerCase())))];
-    return `<p class="small">${d.records.length} new rows to add${d.dupes ? `, ${d.dupes} duplicates skipped` : ''}.${newClients.length ? ` New clients: ${newClients.slice(0, 5).map(esc).join(', ')}${newClients.length > 5 ? '…' : ''}.` : ''}</p>
+    return `<p class="small">${d.records.length} new ${d.records.length === 1 ? 'row' : 'rows'} to add${d.dupes ? `, ${pl(d.dupes, 'duplicate')} skipped` : ''}.${newClients.length ? ` New clients: ${newClients.slice(0, 5).map(esc).join(', ')}${newClients.length > 5 ? '…' : ''}.` : ''}</p>
       ${problems.length ? `<div class="notice small">${problems.slice(0, 5).map(esc).join('<br>')}${problems.length > 5 ? `<br>…and ${problems.length - 5} more` : ''}</div>` : ''}
       <div class="table-wrap"><table class="small"><tbody>${d.records.slice(0, 6).map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.clientName ?? r.category ?? '')}</td><td class="num">${kind === 'time' ? hrs(r.hours) + ' h' : money(r.amount)}</td><td>${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>`;
   };
@@ -1004,7 +1005,7 @@ async function importCSV(kind) {
         state.payments.push({ id: uid('p'), date: r.date, clientId: inv ? inv.clientId : clientId, invoiceId: inv ? inv.id : undefined, amount: r.amount, fee: r.fee, method: 'Imported', note: r.note });
       } else state.expenses.push({ id: uid('e'), ...r });
     }
-    commit(); toast(`Imported ${d.records.length} rows${d.dupes ? `, skipped ${d.dupes} duplicates` : ''}`);
+    commit(); toast(`Imported ${pl(d.records.length, 'row')}${d.dupes ? `, skipped ${pl(d.dupes, 'duplicate')}` : ''}`);
   };
   dlg.showModal();
 }

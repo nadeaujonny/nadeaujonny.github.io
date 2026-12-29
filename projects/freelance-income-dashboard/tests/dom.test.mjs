@@ -79,9 +79,9 @@ test('CSV time import skips duplicates and bad rows', async () => {
   await tab('time');
   pickFile('clockify.csv', 'Project,Client,Description,Billable,Start Date,Duration (decimal)\nSite,New Co,Kickoff,Yes,12/20/2026,2\nSite,New Co,Kickoff,Yes,12/20/2026,2\nSite,X,Bad,Yes,never,1');
   button(b => b.dataset.act === 'import-time').click(); await sleep(60);
-  assert.match(dlg.querySelector('#imp-prev').textContent, /1 new rows to add, 1 duplicates skipped/);
+  assert.match(dlg.querySelector('#imp-prev').textContent, /1 new row to add, 1 duplicate skipped/);
   dlg.close('import'); await sleep();
-  assert.match(toast(), /Imported 1 rows/);
+  assert.match(toast(), /Imported 1 row/);
   assert.deepEqual(errors, []);
 });
 
