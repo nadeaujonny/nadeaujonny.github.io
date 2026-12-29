@@ -638,7 +638,7 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>JavaScript · SVG · Node tests</h2>
         <h3>Bookkeeping Report – Bank or QuickBooks CSV to P&amp;L</h3>
-        <p>Drop in bank, credit card or QuickBooks CSV exports and get a categorized monthly profit and loss, a cash flow view, charts and a printable summary, with editable rules and transfers between accounts paired up. Runs in the browser; files never leave the computer.</p>
+        <p>Drop in bank, credit card, PayPal, Stripe or QuickBooks exports (CSV, Excel or OFX) and get a categorized monthly profit and loss, a cash flow view, charts and a printable summary, with editable rules and transfers between accounts paired up. Runs in the browser; files never leave the computer.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
@@ -671,7 +671,7 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>JavaScript · SVG · Node tests</h2>
         <h3>Rental Property Tracker – Rent Roll &amp; Cash Flow</h3>
-        <p>Rent, expenses and cash flow per unit and property, occupancy and unpaid rent month by month, bank CSV import with rent matched to units, and a year-end summary grouped under Schedule E line names. Runs in the browser; data stays on the device.</p>
+        <p>Rent, expenses and cash flow per unit and property, occupancy and unpaid rent month by month, bank CSV import with rent matched to units, a 12-month estimate from the leases, and a year-end summary grouped under Schedule E line names. Runs in the browser; data stays on the device.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
