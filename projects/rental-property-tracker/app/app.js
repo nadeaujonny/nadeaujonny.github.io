@@ -457,15 +457,19 @@
       it.unitId = (it.cat === 'rent' || it.cat === 'late_fee') ? R.guessUnit(it.desc, Math.abs(a), it.date, data.leases.filter(l => (unitOf(l.unitId) || {}).p?.id === pending.propId)) : '';
       // never put an unrelated transfer in as rent automatically: deposits that don't match a lease are left unticked
       it.include = !(it.cat === 'rent' && !it.unitId) && !/transfer|xfer/i.test(it.desc);
+      // an entry with the same date and amount for this property is probably this one, imported or typed before
+      it.dupe = data.txns.some(t => t.propId === pending.propId && t.date === it.date && Math.abs(Math.abs(t.amount) - Math.abs(a)) < 0.005);
+      if (it.dupe) it.include = false;
     }
   }
   function renderImport() {
     const P = pending;
-    $('#impInfo').textContent = `${P.items.length} transactions in ${P.name}. Check the category and unit for each, untick anything that isn't for this property, then add them. Money in that doesn't match a lease is left unticked. A mortgage payment comes in whole as Mortgage interest; edit it afterwards to split off the principal.`;
+    const nd = P.items.filter(i => i.dupe).length;
+    $('#impInfo').textContent = `${P.items.length} transactions in ${P.name}.${nd ? ` ${nd} look already recorded (same date and amount) and are left unticked.` : ''} Check the category and unit for each, untick anything that isn't for this property, then add them. Money in that doesn't match a lease is left unticked. A mortgage payment comes in whole as Mortgage interest; edit it afterwards to split off the principal.`;
     $('#impOpts').innerHTML = `<label>Property <select id="impProp">${data.properties.map(p => `<option value="${p.id}" ${p.id === P.propId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       <label class="chk"><input type="checkbox" id="impFlip" ${P.flip ? 'checked' : ''}> Positive amounts are money out (credit card file)</label>`;
     $('#impTable').innerHTML = `<thead><tr><th></th><th>Date</th><th>Description</th><th class="num">Amount</th><th>Category</th><th>Unit</th></tr></thead><tbody>` +
-      P.items.map((it, i) => `<tr><td><input type="checkbox" data-i="${i}" data-k="include" ${it.include ? 'checked' : ''} aria-label="Include"></td><td class="nowrap">${it.date}</td><td class="desc">${esc(it.desc)}</td><td class="num ${(P.flip ? -it.amount : it.amount) < 0 ? 'neg' : 'pos'}">${money(P.flip ? -it.amount : it.amount)}</td>
+      P.items.map((it, i) => `<tr><td><input type="checkbox" data-i="${i}" data-k="include" ${it.include ? 'checked' : ''} aria-label="Include"></td><td class="nowrap">${it.date}</td><td class="desc">${esc(it.desc)}${it.dupe ? ' <span class="tag">already recorded?</span>' : ''}</td><td class="num ${(P.flip ? -it.amount : it.amount) < 0 ? 'neg' : 'pos'}">${money(P.flip ? -it.amount : it.amount)}</td>
         <td><select data-i="${i}" data-k="cat">${catOptions(it.cat)}</select></td><td><select data-i="${i}" data-k="unitId">${unitOptions(P.propId, it.unitId)}</select></td></tr>`).join('') + '</tbody>';
     $('#impProp').onchange = () => { P.propId = $('#impProp').value; guessPending(); renderImport(); };
     $('#impFlip').onchange = () => { P.flip = $('#impFlip').checked; guessPending(); renderImport(); };
