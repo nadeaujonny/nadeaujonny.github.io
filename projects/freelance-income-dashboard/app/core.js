@@ -195,6 +195,9 @@ export function invoiceFromTime(state, clientId, opts) {
   const entries = unbilled(state, clientId).filter(e => (!opts.from || e.date >= opts.from) && (!opts.to || e.date <= opts.to) && (!opts.ids || opts.ids.includes(e.id)))
     .sort((a, b) => a.date.localeCompare(b.date));
   const client = state.clients.find(c => c.id === clientId);
+  // Optional billing increment: each entry rounds up to the next N minutes before it is totalled.
+  const step = Math.max(0, num(opts.roundTo));
+  const hrs = (e) => step > 0 ? Math.ceil(num(e.hours) * 60 / step - 1e-9) * step / 60 : num(e.hours);
   let items;
   if (opts.group === 'project') {
     // One line per project and rate, oldest project first.
@@ -202,15 +205,15 @@ export function invoiceFromTime(state, clientId, opts) {
     for (const e of entries) {
       const pj = String(e.project || '').trim(), r = entryRate(e, state.clients), k = pj.toLowerCase() + '\u0000' + r;
       if (!by.has(k)) by.set(k, { pj, rate: r, hours: 0, from: e.date, to: e.date });
-      const g = by.get(k); g.hours += num(e.hours); g.to = e.date;
+      const g = by.get(k); g.hours += hrs(e); g.to = e.date;
     }
     items = [...by.values()].map(g => ({ desc: `${g.pj || 'Other work'}: ${g.from === g.to ? g.from : `${g.from} to ${g.to}`}`, qty: Math.round(g.hours * 100) / 100, rate: g.rate }));
   } else if (opts.group === 'rate') {
     const byRate = new Map();
-    for (const e of entries) { const r = entryRate(e, state.clients); byRate.set(r, (byRate.get(r) || 0) + num(e.hours)); }
+    for (const e of entries) { const r = entryRate(e, state.clients); byRate.set(r, (byRate.get(r) || 0) + hrs(e)); }
     items = [...byRate].map(([rate, hours]) => ({ desc: `Hours ${entries[0]?.date || ''} to ${entries.at(-1)?.date || ''}`, qty: Math.round(hours * 100) / 100, rate }));
   } else {
-    items = entries.map(e => ({ desc: `${e.date}${e.project ? ' – ' + String(e.project).trim() : ''}${e.note ? ' – ' + e.note : ''}`, qty: num(e.hours), rate: entryRate(e, state.clients) }));
+    items = entries.map(e => ({ desc: `${e.date}${e.project ? ' – ' + String(e.project).trim() : ''}${e.note ? ' – ' + e.note : ''}`, qty: Math.round(hrs(e) * 10000) / 10000, rate: entryRate(e, state.clients) }));
   }
   const terms = num(client?.terms) || num(state.settings.terms) || 14;
   const invoice = {

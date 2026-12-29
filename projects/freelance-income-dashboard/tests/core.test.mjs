@@ -424,3 +424,16 @@ test('an invoice can be made from chosen entries only', () => {
   assert.deepEqual(r.entryIds, ['t1', 't3']);
   assert.equal(r.invoice.items.reduce((a, i) => a + i.qty, 0), 4);
 });
+
+test('invoices can round each entry up to a billing step', () => {
+  const st = { clients: [{ id: 'c', name: 'A', rate: 60 }], time: [
+    { id: 't1', clientId: 'c', date: '2026-01-02', hours: 0.9, billable: true },
+    { id: 't2', clientId: 'c', date: '2026-01-03', hours: 1, billable: true }], invoices: [], payments: [], expenses: [], settings: {} };
+  const exact = C.invoiceFromTime(st, 'c', { id: 'i', today: '2026-01-05', number: '1', group: 'rate' });
+  const r15 = C.invoiceFromTime(st, 'c', { id: 'i', today: '2026-01-05', number: '1', group: 'rate', roundTo: 15 });
+  assert.equal(exact.invoice.items[0].qty, 1.9);
+  assert.equal(r15.invoice.items[0].qty, 2);
+  const per = C.invoiceFromTime(st, 'c', { id: 'i', today: '2026-01-05', number: '1', roundTo: 6 });
+  assert.equal(per.invoice.items[0].qty, 0.9);
+  assert.equal(per.invoice.items[1].qty, 1);
+});

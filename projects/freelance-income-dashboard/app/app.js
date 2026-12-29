@@ -555,7 +555,7 @@ function newInvoice(clientId, ids) {
   const t = todayIso();
   const prefix = state.settings.invoicePrefix || 'INV-';
   if (clientId) {
-    const { invoice, entryIds } = C.invoiceFromTime(state, clientId, { id: uid('i'), today: t, number: C.nextInvoiceNumber(state.invoices, prefix), group: state.settings.invoiceGroup || 'entry', ids });
+    const { invoice, entryIds } = C.invoiceFromTime(state, clientId, { id: uid('i'), today: t, number: C.nextInvoiceNumber(state.invoices, prefix), group: state.settings.invoiceGroup || 'entry', roundTo: +state.settings.invoiceRound || 0, ids });
     invoiceDialog(invoice, true, entryIds);
     return;
   }
@@ -992,6 +992,7 @@ function renderData() {
     <label class="field">Default payment terms (days)<input type="number" min="0" step="1" data-set="terms" data-k="s-terms" value="${n2(s.terms)}"></label>
     <label class="field">Invoice number prefix<input type="text" data-set="invoicePrefix" data-k="s-prefix" value="${esc(s.invoicePrefix)}"></label>
     <label class="field">Invoices from time list<select data-set="invoiceGroup" data-k="s-group"><option value="entry" ${!['rate', 'project'].includes(s.invoiceGroup) ? 'selected' : ''}>one line per entry</option><option value="rate" ${s.invoiceGroup === 'rate' ? 'selected' : ''}>one line per rate</option><option value="project" ${s.invoiceGroup === 'project' ? 'selected' : ''}>one line per project</option></select></label>
+    <label class="field">Bill each entry in steps of<select data-set="invoiceRound" data-k="s-iround">${[0, 6, 10, 15, 30, 60].map(v => `<option value="${v}" ${(+s.invoiceRound || 0) === v ? 'selected' : ''}>${v ? v + ' minutes, rounded up' : 'exact time'}</option>`).join('')}</select></label>
     <label class="field">Weekly hours goal<input type="number" min="0" step="1" data-set="weeklyGoal" data-k="s-goal" value="${n2(s.weeklyGoal)}"></label>
     <label class="field" style="grid-column:1/-1">Your name or business (on invoices)<input type="text" data-set="businessName" data-k="s-bn" value="${esc(s.businessName)}"></label>
     <label class="field" style="grid-column:1/-1">Contact and payment details (on invoices)<textarea rows="2" data-set="businessDetails" data-k="s-bd">${esc(s.businessDetails)}</textarea></label>
@@ -1276,7 +1277,7 @@ view.addEventListener('change', (e) => {
   if (t.dataset.plan) { state.settings.plan = { ...(state.settings.plan || {}), [t.dataset.plan]: Math.max(0, +t.value || 0) }; save(); later(render); return; }
   if (t.dataset.set) {
     const k = t.dataset.set;
-    const numeric = ['taxPct', 'incomeTaxPct', 'stateTaxPct', 'terms', 'weeklyGoal', 'timerRound', 'raisePct'];
+    const numeric = ['taxPct', 'incomeTaxPct', 'stateTaxPct', 'terms', 'weeklyGoal', 'timerRound', 'raisePct', 'invoiceRound'];
     state.settings[k] = numeric.includes(k) ? Math.max(0, +t.value || 0) : t.value;
     save(); later(render);
   }
