@@ -40,7 +40,7 @@
     if (!state.settings.remember) { $('#saveState').textContent = 'Not saved on this device.'; return; }
     const ok = C.store(KEY, JSON.parse(JSON.stringify(state, (k, v) => k.startsWith('_') ? undefined : v)));
     $('#saveState').innerHTML = ok ? 'Saved in this browser only. <a href="#" id="forget">Stop saving</a>'
-      : 'Too much data to save in this browser; it will be gone when you close the tab.';
+      : 'Too much data to save in this browser, so nothing is kept when you close the tab. Use Back up to keep a copy.';
     const f = $('#forget');
     if (f) f.onclick = e => { e.preventDefault(); state.settings.remember = false; try { localStorage.removeItem(KEY); } catch (x) { } save(); toast('Stopped saving. Data in this tab stays until you close it.'); };
   }

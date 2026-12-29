@@ -22,7 +22,7 @@
   function save() {
     if (!data.settings.remember) { $('#saveState').textContent = 'Not saved on this device.'; return; }
     const ok = C.store(KEY, data);
-    $('#saveState').innerHTML = ok ? 'Saved in this browser only. Use <em>Back up</em> to keep a copy.' : 'Too much data to save in this browser. Use Back up so you don\'t lose it.';
+    $('#saveState').innerHTML = ok ? 'Saved in this browser only. Use <em>Back up</em> to keep a copy.' : 'Too much data to save in this browser, so nothing is kept when you close the tab. Use Back up so you don\'t lose it.';
   }
   function restore() {
     const d = C.load(KEY);

@@ -725,7 +725,9 @@
   function readFileBuffer(file) {
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(file); });
   }
-  function store(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } }
+  // When the data no longer fits, the older saved copy is removed too: otherwise reopening the page would quietly bring
+  // back an out-of-date version and look like the latest
+  function store(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { try { localStorage.removeItem(key); } catch (x) { } return false; } }
   function load(key) { try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 
   return {
