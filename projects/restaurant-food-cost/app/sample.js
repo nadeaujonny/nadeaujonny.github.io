@@ -93,6 +93,9 @@ export function sampleState() {
       { id: 'm_sundae', kind: 'menu', name: 'Brownie sundae', category: 'Desserts', price: 8.5, yieldQty: 1, sold: 210,
         lines: [L('brownie', 1, 'ea'), L('icecream', 0.75, 'cup'), L('chocsauce', 1.5, 'floz')] },
     ],
+    events: [
+      { id: 'ev_lunch', name: 'Office lunch, 40 people', date: d(-12), guests: 40, targetPct: 28, items: [{ ref: 'm_tacos', perGuest: 1 }, { ref: 'm_caesar', perGuest: 0.5 }, { ref: 'm_fries', perGuest: 0.5 }, { ref: 'm_sundae', perGuest: 0.5 }] },
+    ],
     waste: [
       { id: 'w_s1', date: d(1), type: 'recipe', ref: 'm_burger', qty: 2, unit: 'ea', reason: 'Dropped or burned', note: '' },
       { id: 'w_s2', date: d(2), type: 'ing', ref: 'romaine', qty: 6, unit: 'ea', reason: 'Spoiled', note: 'Brown at the edges' },

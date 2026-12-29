@@ -27,6 +27,7 @@ function load() {
       }
       // ...and the sample waste log, for sample menus saved before it existed.
       if (parsed.waste === undefined && st.recipes.some(r => r.id === 'm_burger' && r.name === 'Classic burger')) st.waste = sampleState().waste;
+      if (parsed.events === undefined && st.recipes.some(r => r.id === 'm_burger' && r.name === 'Classic burger')) st.events = sampleState().events;
       return st;
     }
   } catch (e) { console.warn('Could not read saved data', e); }
@@ -129,7 +130,7 @@ function go(tab, opts = {}) {
 }
 function fromHash() {
   const [t, id] = location.hash.slice(1).split('/');
-  if (['menu', 'recipes', 'ingredients', 'engineering', 'prices', 'actual', 'data'].includes(t)) { ui.tab = t; if (id) ui.recipeId = id; }
+  if (['menu', 'recipes', 'ingredients', 'engineering', 'prices', 'actual', 'catering', 'data'].includes(t)) { ui.tab = t; if (id) ui.recipeId = id; }
 }
 window.addEventListener('hashchange', () => { fromHash(); render(); });
 
@@ -139,7 +140,7 @@ function render() {
   const key = a && a.dataset ? a.dataset.k : null;
   const sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
   document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.tab === ui.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
-  const fn = { menu: renderMenu, recipes: renderRecipes, ingredients: renderIngredients, engineering: renderEngineering, prices: renderPrices, actual: renderActual, data: renderData }[ui.tab];
+  const fn = { menu: renderMenu, recipes: renderRecipes, ingredients: renderIngredients, engineering: renderEngineering, prices: renderPrices, actual: renderActual, catering: renderCatering, data: renderData }[ui.tab];
   view.innerHTML = fn();
   if (key) {
     const el = view.querySelector(`[data-k="${CSS.escape(key)}"]`);
@@ -729,6 +730,54 @@ function wasteSection() {
 function addDaysIso(s, n) { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 
 // ---------- Settings & data ----------
+// ---------- Catering ----------
+function curEvent() { const evs = state.events || []; return evs.find(e => e.id === ui.eventId) || evs[0] || null; }
+function renderCatering() {
+  const ev = curEvent();
+  const dishes = state.recipes.filter(r => r.kind === 'menu').sort((a, b) => a.name.localeCompare(b.name));
+  if (!ev) return `<h2>Catering and events</h2><div class="empty"><p>Cost a party, office lunch or wedding: pick dishes and portions per guest, and get the food cost per guest, a price at your target, and the shopping list.</p><button class="btn primary" data-act="ev-new">New event quote</button></div>`;
+  const q = C.eventQuote(state, ev);
+  const metric = state.settings.units === 'metric';
+  const amt = (r) => { const unit = r.dim === 'mass' ? (metric ? 'kg' : 'lb') : r.dim === 'vol' ? (metric ? 'l' : 'qt') : 'ea'; return `${(r.base / (r.ing.yieldPct ? Math.min(100, +r.ing.yieldPct || 100) / 100 : 1) / C.UNITS[unit].f).toLocaleString(undefined, { maximumFractionDigits: unit === 'ea' ? 0 : 1 })} ${C.UNITS[unit].label}`; };
+  return `
+  <div class="row"><h2>Catering and events</h2><span class="spacer"></span>
+    <select data-act="ev-pick" aria-label="Event">${state.events.map(e => `<option value="${esc(e.id)}" ${e.id === ev.id ? 'selected' : ''}>${esc(e.name || 'Untitled event')}${e.date ? ' · ' + esc(e.date) : ''}</option>`).join('')}</select>
+    <button class="btn" data-act="ev-new">New</button><button class="btn" data-act="ev-copy">Duplicate</button><button class="btn danger" data-act="ev-del">Delete</button></div>
+  <div class="panel"><div class="grid-form">
+    <label class="field" style="grid-column:span 2">Event<input type="text" data-ev="name" data-k="ev-name" value="${esc(ev.name || '')}" placeholder="Office lunch"></label>
+    <label class="field">Date<input type="date" data-ev="date" data-k="ev-date" value="${esc(ev.date || '')}"></label>
+    <label class="field">Guests<input type="number" min="0" step="1" data-ev="guests" data-k="ev-guests" value="${n2(ev.guests)}"></label>
+    <label class="field">Target food cost %<input type="number" min="1" max="99" step="any" data-ev="targetPct" data-k="ev-target" value="${n2(ev.targetPct ?? state.settings.targetPct)}"></label>
+  </div>
+  <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Dish</th><th class="num">Portions per guest</th><th class="num">Portions</th><th class="num">Cost each</th><th class="num">Cost</th><th></th></tr></thead><tbody>
+    ${(ev.items || []).map((it, k) => { const row = q.rows.find(r => r.recipe.id === it.ref && Math.abs(r.perGuest - (+it.perGuest || 0)) < 1e-9);
+      return `<tr><td><select data-evi="ref" data-n="${k}" data-k="evi-ref-${k}" aria-label="Dish">${dishes.map(d => `<option value="${esc(d.id)}" ${d.id === it.ref ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></td>
+        <td class="num"><input type="number" min="0" step="any" data-evi="perGuest" data-n="${k}" data-k="evi-q-${k}" value="${n2(it.perGuest)}" style="width:80px" aria-label="Portions per guest"></td>
+        <td class="num">${row ? row.portions.toLocaleString(undefined, { maximumFractionDigits: 1 }) : ''}</td><td class="num">${row ? money(row.costPer) : ''}</td><td class="num">${row ? money(row.cost, 0) : ''}</td>
+        <td><button class="btn sm" data-ev-rm="${k}" aria-label="Remove dish">✕</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Add the dishes you will serve.</td></tr>'}</tbody></table></div>
+  <div class="row" style="margin-top:8px"><button class="btn" data-act="ev-add">+ Dish</button><span class="muted small">Half a portion per guest (0.5) works for sides and shared plates.</span></div></div>
+  <div class="cards" style="margin-top:14px">
+    <div class="card kpi"><div class="label">Food cost</div><div class="value">${money(q.total, 0)}</div><div class="sub">${q.guests} guests</div></div>
+    <div class="card kpi"><div class="label">Per guest</div><div class="value">${money(q.perGuest)}</div><div class="sub">food only</div></div>
+    <div class="card kpi"><div class="label">Price per guest</div><div class="value">${money(q.pricePerGuest)}</div><div class="sub">at ${pct(q.target)} food cost</div></div>
+    <div class="card kpi"><div class="label">Food sales</div><div class="value">${money(q.revenue, 0)}</div><div class="sub">${money(q.revenue - q.total, 0)} over food cost</div></div>
+  </div>
+  <p class="muted small">The price covers food at your target percentage. Add staff, rentals, delivery and service charges on top.</p>
+  ${q.problems.length ? `<div class="notice small">Some lines can't be costed: ${q.problems.slice(0, 3).map(esc).join('; ')}</div>` : ''}
+  ${q.shopping.length ? `<div class="row" style="margin-top:16px"><h3 style="margin:0">Shopping list</h3><span class="spacer"></span><button class="btn sm" data-act="ev-print">Print prep and shopping list</button></div>
+  <div class="table-wrap" style="margin-top:8px"><table class="small"><thead><tr><th>Ingredient</th><th class="hide-sm">Supplier</th><th class="num">To buy</th><th class="num">Packs</th><th class="num">Cost</th></tr></thead><tbody>
+    ${q.shopping.slice().sort((a, b) => (a.ing.supplier || '').localeCompare(b.ing.supplier || '') || a.ing.name.localeCompare(b.ing.name)).map(r => `<tr><td>${esc(r.ing.name)}</td><td class="hide-sm">${esc(r.ing.supplier || '')}</td><td class="num">${amt(r)}</td><td class="num">${r.packs != null ? `${Math.ceil(r.packs - 1e-9)} <span class="muted">× ${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit].label)}</span>` : '–'}</td><td class="num">${money(r.cost, 0)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="muted small">Amounts include trim and cooking loss. Packs are rounded up; check what you already have on the shelf.</p>` : ''}`;
+}
+function printEvent() {
+  const ev = curEvent(); if (!ev) return;
+  const q = C.eventQuote(state, ev);
+  printHTML(`<h1>${esc(ev.name || 'Event')}</h1><p>${esc(ev.date || '')} · ${q.guests} guests</p>
+    <h2>Prep</h2><table><thead><tr><th>Dish</th><th class="num">Portions</th></tr></thead><tbody>${q.rows.map(r => `<tr><td>${esc(r.recipe.name)}</td><td class="num">${r.portions.toLocaleString(undefined, { maximumFractionDigits: 1 })}</td></tr>`).join('')}</tbody></table>
+    <h2>Shopping list</h2><table><thead><tr><th>Ingredient</th><th>Supplier</th><th class="num">Packs</th></tr></thead><tbody>${q.shopping.map(r => `<tr><td>${esc(r.ing.name)}</td><td>${esc(r.ing.supplier || '')}</td><td class="num">${r.packs != null ? Math.ceil(r.packs - 1e-9) + ' × ' + n2(r.ing.packQty) + ' ' + esc(C.UNITS[r.ing.packUnit].label) : ''}</td></tr>`).join('')}</tbody></table>
+    <p>Food cost ${money(q.total)} (${money(q.perGuest)} per guest).</p>`);
+}
+
 function renderData() {
   const s = state.settings;
   const cur = ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'MXN', 'NZD', 'JPY', 'INR'];
@@ -994,6 +1043,7 @@ view.addEventListener('click', (e) => {
     Object.assign(i, C.switchToQuote(i, t.dataset.switchQ, today()));
     commit(); toast(`${i.name} now from ${i.supplier || 'the new supplier'}. Undo to go back.`); return;
   }
+  if (t.dataset.evRm != null) { const c0 = curEvent(); if (c0) { c0.items.splice(+t.dataset.evRm, 1); commit(); } return; }
   if (t.dataset.delWaste) { state.waste = (state.waste || []).filter(w => w.id !== t.dataset.delWaste); commit(); toast('Entry deleted. Undo brings it back.'); return; }
   if (t.dataset.delCount) { state.counts = (state.counts || []).filter(c => c.id !== t.dataset.delCount); commit(); return; }
   if (t.dataset.delLine != null) { const r = cur(); r.lines.splice(+t.dataset.delLine, 1); commit(); return; }
@@ -1034,6 +1084,11 @@ view.addEventListener('click', (e) => {
       download(`order-guide-${today()}.csv`, C.toCSV(rows), 'text/csv'); break;
     }
     case 'more-waste': ui.wasteLimit = (ui.wasteLimit || 30) + 100; render(); break;
+    case 'ev-new': { const e = { id: uid('ev'), name: 'New event', date: '', guests: 25, targetPct: state.settings.targetPct || 30, items: [] }; state.events = [...(state.events || []), e]; ui.eventId = e.id; commit(); break; }
+    case 'ev-copy': { const c0 = curEvent(); if (!c0) break; const e = { ...JSON.parse(JSON.stringify(c0)), id: uid('ev'), name: (c0.name || 'Event') + ' (copy)' }; state.events.push(e); ui.eventId = e.id; commit(); break; }
+    case 'ev-del': { const c0 = curEvent(); if (!c0) break; state.events = state.events.filter(e => e.id !== c0.id); ui.eventId = null; commit(); toast('Event deleted. Undo brings it back.'); break; }
+    case 'ev-add': { const c0 = curEvent(); if (!c0) break; const used = new Set(c0.items.map(i => i.ref)); const d = state.recipes.find(r => r.kind === 'menu' && !used.has(r.id)) || state.recipes.find(r => r.kind === 'menu'); if (!d) { toast('Add a dish to the menu first'); break; } c0.items.push({ ref: d.id, perGuest: 1 }); commit(); break; }
+    case 'ev-print': printEvent(); break;
     case 'order-clear': state.onHand = {}; commit(); toast('On hand cleared'); break;
     case 'order-print': {
       const o = orderOpts(); const g = C.orderGuide(state, o);
@@ -1096,8 +1151,11 @@ view.addEventListener('input', (e) => {
 
 view.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.matches('[data-waste-ref]')) { const u = t.selectedOptions[0]?.dataset.unit; const sel = t.form?.querySelector('[name="unit"]'); if (u && sel) sel.value = u; return; }
   const numv = () => { const v = C.parseNumber(t.value); return Number.isNaN(v) ? 0 : v; };
+  if (t.dataset.act === 'ev-pick') { ui.eventId = t.value; render(); return; }
+  if (t.dataset.ev) { const c0 = curEvent(); if (!c0) return; c0[t.dataset.ev] = ['guests', 'targetPct'].includes(t.dataset.ev) ? Math.max(0, numv()) : t.value; save(); later(render); return; }
+  if (t.dataset.evi) { const c0 = curEvent(); const it = c0?.items[+t.dataset.n]; if (!it) return; it[t.dataset.evi] = t.dataset.evi === 'perGuest' ? Math.max(0, numv()) : t.value; save(); later(render); return; }
+  if (t.matches('[data-waste-ref]')) { const u = t.selectedOptions[0]?.dataset.unit; const sel = t.form?.querySelector('[name="unit"]'); if (u && sel) sel.value = u; return; }
   if (t.dataset.act === 'menu-cat') { ui.menuCat = t.value; render(); return; }
   if (t.dataset.act === 'ing-cat') { ui.ingCat = t.value; render(); return; }
   if (t.dataset.rf) {

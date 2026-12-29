@@ -410,6 +410,7 @@ export function normalizeState(s) {
     recipes: Array.isArray(s.recipes) ? s.recipes : [],
     counts: Array.isArray(s.counts) ? s.counts : [],
     waste: Array.isArray(s.waste) ? s.waste.filter(w => w && w.id) : [],
+    events: Array.isArray(s.events) ? s.events.filter(e => e && e.id).map(e => ({ ...e, items: Array.isArray(e.items) ? e.items : [] })) : [],
     onHand: s.onHand && typeof s.onHand === 'object' && !Array.isArray(s.onHand) ? s.onHand : {},
   };
   for (const i of st.ingredients) {
@@ -748,4 +749,30 @@ export function wasteSummary(state, from = '', to = '9999-12-31') {
   }
   rows.sort((a, b) => b.w.date.localeCompare(a.w.date));
   return { rows, total: rows.reduce((t, r) => t + (r.cost || 0), 0), byReason: [...byReason].sort((a, b) => b[1] - a[1]), problems };
+}
+
+// ---------- catering and events ----------
+// An event is { id, name, date, guests, targetPct, items: [{ ref (menu recipe id), perGuest }] }.
+// Food cost per guest, a price per guest at the target food cost, and what to buy.
+export function eventQuote(state, ev) {
+  const idx = indexState(state);
+  const guests = Math.max(0, num(ev.guests));
+  const rows = [], errors = [];
+  for (const it of ev.items || []) {
+    const r = idx.rec.get(it.ref);
+    if (!r) continue;
+    const portions = guests * Math.max(0, num(it.perGuest));
+    const c = costRecipe(r, state, idx);
+    if (c.errors.length) errors.push(`${r.name}: ${c.errors[0]}`);
+    rows.push({ recipe: r, perGuest: num(it.perGuest), portions, costPer: c.perPortion, cost: portions * c.perPortion });
+  }
+  const total = rows.reduce((t, r) => t + r.cost, 0);
+  const perGuest = guests > 0 ? total / guests : 0;
+  const target = num(ev.targetPct) > 0 ? num(ev.targetPct) / 100 : (num(state.settings.targetPct) || 30) / 100;
+  const pricePerGuest = perGuest > 0 ? menuPrice(perGuest / target, state.settings.priceStyle, num(state.settings.priceStep) || 0.25) : 0;
+  // Shopping list: run the usage engine as if each dish sold its event portions.
+  const portionsById = new Map(rows.map(r => [r.recipe.id, (num(r.recipe.yieldQty) > 0 ? num(r.recipe.yieldQty) : 1) * r.portions]));
+  const temp = { ...state, recipes: state.recipes.map(r => r.kind === 'prep' ? r : { ...r, sold: portionsById.get(r.id) || 0 }) };
+  const usage = rows.length ? ingredientUsage(temp) : { rows: [], total: 0, problems: [] };
+  return { rows, guests, total, perGuest, target, pricePerGuest, revenue: pricePerGuest * guests, shopping: usage.rows, problems: [...errors, ...usage.problems] };
 }

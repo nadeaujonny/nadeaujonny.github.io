@@ -373,3 +373,23 @@ test('waste log values raw food at purchase price, prep at batch cost, dishes at
   assert.equal(s.rows.length, 4);
   assert.equal(s.problems.length, 1);
 });
+
+test('event quote: cost per guest, price at target, shopping list from portions', () => {
+  const st = C.normalizeState({ settings: { targetPct: 30, priceStep: 0.25 }, ingredients: [
+    { id: 'b', name: 'Beef', packQty: 10, packUnit: 'lb', packPrice: 50 },
+    { id: 'n', name: 'Buns', packQty: 12, packUnit: 'ea', packPrice: 6 },
+  ], recipes: [
+    { id: 's', name: 'Slider', kind: 'menu', price: 4, yieldQty: 1, sold: 999, lines: [{ type: 'ing', ref: 'b', qty: 2, unit: 'oz' }, { type: 'ing', ref: 'n', qty: 1, unit: 'ea' }] },
+    { id: 'x', name: 'Unused', kind: 'menu', price: 4, yieldQty: 1, sold: 50, lines: [{ type: 'ing', ref: 'b', qty: 8, unit: 'oz' }] },
+  ] });
+  // slider: 2 oz beef = $0.625 + bun $0.50 = $1.125
+  const q = C.eventQuote(st, { guests: 40, targetPct: 25, items: [{ ref: 's', perGuest: 2 }] });
+  assert.equal(q.rows[0].portions, 80);
+  assert.ok(Math.abs(q.total - 90) < 1e-9);
+  assert.ok(Math.abs(q.perGuest - 2.25) < 1e-9);
+  assert.equal(q.pricePerGuest, 9);
+  const beef = q.shopping.find(r => r.ing.id === 'b');
+  assert.ok(Math.abs(beef.packs - 1) < 1e-9, '160 oz of beef is one 10 lb case');
+  assert.equal(q.shopping.find(r => r.ing.id === 'n').packs.toFixed(3), (80 / 12).toFixed(3));
+  assert.equal(C.eventQuote(st, { guests: 0, items: [] }).pricePerGuest, 0);
+});

@@ -9,7 +9,7 @@ const { w, view, dlg, errors, tab, button, fire, submit, pickFile, sleep } = app
 const cost = (id) => view.querySelector(`tr[data-open="${id}"]`).children[3].textContent;
 
 test('every screen renders without errors', async () => {
-  for (const t of ['menu', 'recipes', 'ingredients', 'engineering', 'prices', 'actual', 'data']) {
+  for (const t of ['menu', 'recipes', 'ingredients', 'engineering', 'prices', 'actual', 'catering', 'data']) {
     await tab(t);
     assert.ok(view.textContent.length > 100, t);
     assert.equal(app.suspicious(), null, t);
@@ -165,6 +165,27 @@ test('waste log: log an item, see it costed, delete it', async () => {
   assert.match(view.textContent, /Ground beef 80\/20/);
   button(b => b.dataset.delWaste && b.closest('tr').textContent.includes('Ground beef')).click(); await sleep();
   assert.equal(view.querySelectorAll('[data-del-waste]').length, n);
+  assert.equal(app.suspicious(), null);
+});
+
+test('catering quote: guests change the cost, dishes add, shopping list prints', async () => {
+  await tab('catering');
+  assert.match(view.textContent, /Office lunch/);
+  const total = () => view.querySelector('.cards .kpi .value').textContent;
+  const perGuest = () => view.querySelectorAll('.cards .kpi .value')[1].textContent;
+  const t40 = total(), pg = perGuest();
+  await fire(view.querySelector('[data-ev="guests"]'), '80');
+  assert.notEqual(total(), t40);
+  assert.equal(perGuest(), pg, 'per-guest cost does not depend on head count');
+  const n = view.querySelectorAll('[data-ev-rm]').length;
+  button(b => b.dataset.act === 'ev-add').click(); await sleep();
+  assert.equal(view.querySelectorAll('[data-ev-rm]').length, n + 1);
+  assert.notEqual(perGuest(), pg);
+  assert.match(view.textContent, /Shopping list/);
+  button(b => b.dataset.act === 'ev-print').click(); await sleep();
+  assert.match(w.document.querySelector('#print-area').textContent, /Shopping list/);
+  button(b => b.dataset.act === 'ev-new').click(); await sleep();
+  assert.match(view.textContent, /Add the dishes you will serve/);
   assert.equal(app.suspicious(), null);
 });
 
