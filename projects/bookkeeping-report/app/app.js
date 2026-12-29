@@ -793,8 +793,23 @@
       const tx = [['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group', 'Note']].concat(inRange.map(t => [t.date, t.desc, t.memo, t.account, { v: t.amount, money: true }, t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '', noteOf(t)]));
       const sc = B.scheduleC(report);
       const scRows = [['Schedule C line', 'Name', 'Amount', 'From categories']].concat(sc.lines.map(l => [l.no, l.name, { v: l.amount, money: true }, l.cats.join(', ')]));
+      // cash flow by month, the same lines as the Cash flow tab
+      const L = report.lines, S = report.sections, M = report.months;
+      const cfRows = [['Line'].concat(M.map(m => C.monthLabel(m, true)), ['Total'])], cfBold = new Set([0]);
+      const cf = (label, vals, b) => { if (b) cfBold.add(cfRows.length); cfRows.push([label].concat(vals.map(v => ({ v: C.round2(v), money: true })), [{ v: C.round2(vals.reduce((a, x) => a + x, 0)), money: true }])); };
+      const cfSec = label => { cfBold.add(cfRows.length); cfRows.push([label]); };
+      cfRows.push(['Opening balance', { v: C.round2(report.opening), money: true }]);
+      cfSec('Operating');
+      cf('Cash in from income', L.totalIncome.map((v, i) => v + Math.max(0, L.otherNet[i])));
+      cf('Cash out for costs and expenses', M.map((_, i) => -(L.totalCogs[i] + L.totalExpense[i]) + Math.min(0, L.otherNet[i])));
+      cf('Net operating cash (= net income)', L.netIncome, true);
+      if (S.investing.length) { cfSec('Investing'); S.investing.forEach(r => cf(r.name, r.values)); cf('Net investing', L.investingNet, true); }
+      if (S.financing.length) { cfSec('Financing'); S.financing.forEach(r => cf(r.name, r.values)); cf('Net financing', L.financingNet, true); }
+      cf('Net change in cash', L.netCash, true);
+      cfBold.add(cfRows.length); cfRows.push(['Ending balance'].concat(L.ending.map(v => ({ v: C.round2(v), money: true }))));
       const bytes = C.toXLSX([
         { name: 'Profit and loss', rows: plRows, boldRows: bold, widths: [34].concat(plRows[0].slice(1).map(() => 12)) },
+        { name: 'Cash flow', rows: cfRows, boldRows: cfBold, widths: [34].concat(M.map(() => 12), [13]) },
         { name: 'Transactions', rows: tx, widths: [11, 40, 24, 20, 12, 26, 20, 40] },
         { name: 'Schedule C lines', rows: scRows, widths: [8, 40, 14, 60] },
         { name: 'Recurring charges', rows: [['Charge', 'Category', 'Months', 'Usual amount', 'Last seen']].concat(recurring.map(r => [titleCase(r.name), r.category, r.months, { v: r.perMonth, money: true }, r.last])), widths: [30, 26, 10, 14, 12] },
