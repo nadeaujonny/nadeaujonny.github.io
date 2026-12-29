@@ -250,7 +250,7 @@ export const CLASS_ADVICE = {
   Dog: 'Low on both. Rework it, swap it for something new, or drop it.',
 };
 
-// Effect of changing one ingredient's pack price (or a % on a category / all).
+// Effect of changing one ingredient's pack price (or a % on a category, a supplier or everything).
 export function priceImpact(state, change) {
   const before = menuMetrics(state);
   const next = structuredCloneSafe(state);
@@ -258,7 +258,7 @@ export function priceImpact(state, change) {
     if (change.ingredientId && ing.id === change.ingredientId) {
       if (change.newPrice != null) ing.packPrice = num(change.newPrice);
       else if (change.pct != null) ing.packPrice = num(ing.packPrice) * (1 + change.pct / 100);
-    } else if (!change.ingredientId && change.pct != null && (!change.category || ing.category === change.category)) {
+    } else if (!change.ingredientId && change.pct != null && (!change.category || ing.category === change.category) && (!change.supplier || (ing.supplier || '') === change.supplier)) {
       ing.packPrice = num(ing.packPrice) * (1 + change.pct / 100);
     }
   }

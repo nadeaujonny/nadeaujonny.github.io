@@ -344,6 +344,14 @@ test('data tab shows how much the browser is holding', async () => {
   assert.match(view.textContent, /Saved data uses about \d+ KB/);
 });
 
+test('what-if by supplier', async () => {
+  await tab('prices');
+  const sc = view.querySelector('[data-im="scope"]');
+  sc.value = 'supplier'; sc.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+  assert.ok(view.querySelector('[data-im="supplier"]'));
+  const sc2 = view.querySelector('[data-im="scope"]'); sc2.value = 'ingredient'; sc2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

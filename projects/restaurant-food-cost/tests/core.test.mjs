@@ -501,3 +501,13 @@ test('category summary adds up to the whole menu', async () => {
   assert.ok(Math.abs(cs.reduce((a, g) => a + g.sales, 0) - me.revenue) < 1e-6);
   assert.ok(Math.abs(cs.reduce((a, g) => a + g.marginShare, 0) - 1) < 1e-9);
 });
+
+test('a supplier-wide increase only touches that supplier', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const sup = 'Valley Meats';
+  const res = C.priceImpact(st, { supplier: sup, pct: 10 });
+  assert.ok(res.rows.length > 0 && res.monthlyTotal > 0);
+  const all = C.priceImpact(st, { pct: 10 });
+  assert.ok(all.monthlyTotal > res.monthlyTotal);
+});

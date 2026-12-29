@@ -685,12 +685,14 @@ function scatter(me) {
 function renderPrices() {
   const im = ui.impact;
   const cats = [...new Set(state.ingredients.map(i => i.category).filter(Boolean))].sort();
+  const sups = [...new Set(state.ingredients.map(i => i.supplier).filter(Boolean))].sort();
+  if (im.scope === 'supplier' && !sups.includes(im.supplier)) im.supplier = sups[0] || '';
   const ings = [...state.ingredients].sort((a, b) => a.name.localeCompare(b.name));
   if (im.scope === 'ingredient' && !state.ingredients.some(i => i.id === im.id)) im.id = ings[0]?.id || '';
   const ing = state.ingredients.find(i => i.id === im.id);
   let change;
   if (im.scope === 'ingredient') change = im.mode === 'price' ? { ingredientId: im.id, newPrice: +im.value } : { ingredientId: im.id, pct: +im.value };
-  else change = { category: im.scope === 'category' ? im.category : '', pct: +im.value };
+  else change = { category: im.scope === 'category' ? im.category : '', supplier: im.scope === 'supplier' ? im.supplier : '', pct: +im.value };
   const res = ing || im.scope !== 'ingredient' ? C.priceImpact(state, change) : { rows: [], monthlyTotal: 0 };
   const hist = [];
   for (const i of state.ingredients) for (const h of i.history || []) hist.push({ i, h });
@@ -704,9 +706,11 @@ function renderPrices() {
       <select data-im="scope" data-k="im-scope" aria-label="What changes">
         <option value="ingredient" ${im.scope === 'ingredient' ? 'selected' : ''}>One ingredient</option>
         <option value="category" ${im.scope === 'category' ? 'selected' : ''}>A whole category</option>
+        <option value="supplier" ${im.scope === 'supplier' ? 'selected' : ''}>Everything from one supplier</option>
         <option value="all" ${im.scope === 'all' ? 'selected' : ''}>Everything</option></select>
       ${im.scope === 'ingredient' ? `<select data-im="id" data-k="im-id" aria-label="Ingredient">${ings.map(i => `<option value="${esc(i.id)}" ${i.id === im.id ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}</select>
         <select data-im="mode" data-k="im-mode" aria-label="Change by"><option value="pct" ${im.mode === 'pct' ? 'selected' : ''}>changes by %</option><option value="price" ${im.mode === 'price' ? 'selected' : ''}>new pack price</option></select>` : ''}
+      ${im.scope === 'supplier' ? `<select data-im="supplier" data-k="im-sup" aria-label="Supplier">${sups.map(c => `<option ${c === im.supplier ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
       ${im.scope === 'category' ? `<select data-im="category" data-k="im-cat" aria-label="Category">${cats.map(c => `<option ${c === im.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
       <input type="number" step="any" data-im="value" data-k="im-val" value="${esc(im.value)}" style="width:110px" aria-label="Amount"> ${im.scope !== 'ingredient' || im.mode === 'pct' ? '%' : ''}
       ${ing && im.scope === 'ingredient' ? `<span class="muted small">Now ${money(+ing.packPrice)} for ${n2(ing.packQty)} ${esc(C.UNITS[ing.packUnit]?.label)}</span>` : ''}
@@ -748,6 +752,7 @@ function applyImpact() {
     let np = null;
     if (im.scope === 'ingredient' && i.id === im.id) np = im.mode === 'price' ? +im.value : +i.packPrice * (1 + im.value / 100);
     else if (im.scope === 'category' && i.category === im.category) np = +i.packPrice * (1 + im.value / 100);
+    else if (im.scope === 'supplier' && (i.supplier || '') === im.supplier) np = +i.packPrice * (1 + im.value / 100);
     else if (im.scope === 'all') np = +i.packPrice * (1 + im.value / 100);
     if (np != null && Number.isFinite(np) && np >= 0 && Math.abs(np - i.packPrice) > 1e-9) {
       const next = { ...i, packPrice: Math.round(np * 100) / 100 };
