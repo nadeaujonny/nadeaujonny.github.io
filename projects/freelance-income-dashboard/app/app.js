@@ -111,7 +111,10 @@ document.querySelector('nav.tabs [role="tablist"]').addEventListener('keydown', 
   go(tabs[j].dataset.tab);
   tabs[j].focus();
 });
-function go(tab) { ui.tab = tab; history.replaceState(null, '', '#' + tab); render(); view.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
+function go(tab) {
+  ui.tab = tab; history.replaceState(null, '', '#' + tab); render(); view.focus({ preventScroll: true }); window.scrollTo({ top: 0 });
+  document.querySelector('nav.tabs [aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); // keep the open tab visible on phones
+}
 function fromHash() { const t = location.hash.slice(1); if (TABS.includes(t)) ui.tab = t; }
 window.addEventListener('hashchange', () => { fromHash(); render(); });
 const later = (f) => setTimeout(f, 0);

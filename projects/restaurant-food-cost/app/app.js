@@ -127,6 +127,7 @@ function go(tab, opts = {}) {
   render();
   view.focus({ preventScroll: true });
   window.scrollTo({ top: 0 });
+  document.querySelector('nav.tabs [aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); // keep the open tab visible on phones
 }
 function fromHash() {
   const [t, id] = location.hash.slice(1).split('/');
