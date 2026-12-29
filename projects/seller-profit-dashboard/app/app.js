@@ -311,11 +311,11 @@ function render() {
   $('#rangeLabel').textContent = r.range ? `${dateLabel(r.range.from)} to ${dateLabel(r.range.to)} · ${int(r.totals.orders)} orders` : 'No orders in this range';
   renderWarnings(r);
   // the same number of days just before, to compare against (only for the last-30 and last-90 views)
-  let prev = null;
+  let prev = null; state.prevUnits = null;
   if ((state.range.mode === '30' || state.range.mode === '90') && b.from) {
     const days = +state.range.mode;
     const pTo = new Date(b.from.getTime() - DAY), pFrom = new Date(b.from.getTime() - days * DAY);
-    if (orders.some(o => o.date <= pTo)) prev = analyze(orders, state.costs, { ...settings, from: pFrom, to: pTo }).totals;
+    if (orders.some(o => o.date <= pTo)) { const pr = analyze(orders, state.costs, { ...settings, from: pFrom, to: pTo }); prev = pr.totals; state.prevUnits = new Map(pr.products.map(x => [x.key, x.units])); }
   }
   renderKpis(r, prev);
   renderDollar(r);
@@ -471,7 +471,7 @@ function renderProducts(r) {
   $('#productTable tbody').innerHTML = rows.map(p => {
     const cls = p.profit < 0 ? 'neg' : (p.margin != null && p.margin < 0.15 ? 'low' : '');
     return `<tr><td class="name"><button class="expand" data-x="${esc(p.key)}" aria-expanded="${state.expanded.has(p.key)}" aria-label="Show unit economics for ${esc(p.product)}">${state.expanded.has(p.key) ? '▾' : '▸'}</button>${esc(p.product)}${!p.hasCost ? '<span class="flag missing">no cost</span>' : ''}${p.profit < 0 ? '<span class="flag loss">losing money</span>' : ''}<span class="skutag">${esc(p.sku)}</span></td>
-    <td class="num">${int(p.units)}</td><td class="num">${m0(p.revenue)}</td><td class="num">${m0(p.fees)}</td><td class="num">${p.hasCost ? m0(p.cogs) : '–'}</td><td class="num">${m0(p.ship)}</td>
+    <td class="num">${int(p.units)}${unitTrend(p)}</td><td class="num">${m0(p.revenue)}</td><td class="num">${m0(p.fees)}</td><td class="num">${p.hasCost ? m0(p.cogs) : '–'}</td><td class="num">${m0(p.ship)}</td>
     <td class="num ${cls}">${m0(p.profit)}</td><td class="num ${cls}">${pct(p.margin)}</td><td class="num ${cls}">${m2(p.profitPerUnit)}</td><td>${spark(p, monthsInRange)}</td></tr>${state.expanded.has(p.key) ? `<tr class="detail"><td colspan="10">${unitHTML(p)}</td></tr>` : ''}`;
   }).join('') || `<tr><td colspan="10">No products match.</td></tr>`;
   const t = r.totals;
@@ -501,6 +501,15 @@ function renderProductBars(rows) {
   $('#productBars').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Profit by product: ' + list.map(p => `${p.product} ${m0(p.profit)}${p.margin != null ? `, ${pct(p.margin, 0)} margin` : ''}`).join('; '))}">${svg}</svg><div class="legend"><span><i style="background:var(--c-profit)"></i>Margin 15% or more</span><span><i style="background:var(--warn)"></i>Under 15%</span><span><i style="background:var(--bad)"></i>Losing money</span></div>`;
 }
 // What one unit earns: average price in, each cost out, and the price where profit would be zero.
+// units against the same number of days before (last 30 / 90 days views only)
+function unitTrend(p) {
+  if (!state.prevUnits) return '';
+  const before = state.prevUnits.get(p.key) || 0;
+  if (!before) return p.units ? '<span class="trend">new</span>' : '';
+  const ch = (p.units - before) / before;
+  if (Math.abs(ch) < 0.1) return '';
+  return `<span class="trend ${ch > 0 ? 'up' : 'down'}" title="${int(before)} in the ${state.range.mode} days before">${ch > 0 ? '▲' : '▼'} ${Math.abs(ch * 100).toFixed(0)}%</span>`;
+}
 // say so when refunds eat noticeably more of a product's sales than the shop's
 function refundNote(p) {
   const t = state.lastResult?.totals; if (!t || !p.refunds) return '';
