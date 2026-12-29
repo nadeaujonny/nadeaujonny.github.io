@@ -246,7 +246,29 @@ export function locateTable(rows) {
   const header = Array.from({ length: width }, (_, k) => k === dateCol ? 'Date' : k === amtCol ? 'Amount' : k === descCol ? 'Description' : 'Column ' + (k + 1));
   return { headerRow: -1, synthetic: true, rows: [header, ...rows] };
 }
+// OFX / QFX (Quicken, many banks' "Web Connect" download): one <STMTTRN> block per transaction.
+// Version 1 files are SGML and often leave tags unclosed, so read each tag up to the next "<".
+export function isOFX(text) { return /<OFX>|OFXHEADER/i.test(text.slice(0, 2000)); }
+export function readOFX(text, fileName) {
+  const txns = [];
+  const blocks = text.split(/<STMTTRN>/i).slice(1);
+  const tag = (b, t) => { const m = b.match(new RegExp('<' + t + '>([^<\\r\\n]*)', 'i')); return m ? m[1].trim() : ''; };
+  for (const raw of blocks) {
+    const b = raw.split(/<\/STMTTRN>/i)[0];
+    const d = tag(b, 'DTPOSTED') || tag(b, 'DTUSER');
+    const m = d.match(/^(\d{4})(\d{2})(\d{2})/);
+    if (!m) continue;
+    const date = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    const amt = parseFloat(tag(b, 'TRNAMT').replace(',', '.'));
+    if (!isFinite(amt)) continue;
+    const name = tag(b, 'NAME'), memo = tag(b, 'MEMO');
+    const desc = [name, memo].filter(Boolean).join(' ').replace(/&amp;/g, '&');
+    txns.push({ date, desc, merchantRaw: name || desc, amount: Math.round(-amt * 100) / 100, file: fileName });
+  }
+  return { txns, cols: { ofx: true }, headers: [], polarity: 'negative', warnings: txns.length ? [] : [`No transactions found in ${fileName}.`] };
+}
 export function readBankFile(text, fileName, override = {}) {
+  if (isOFX(text)) return readOFX(text, fileName);
   const located = locateTable(parseCSV(text));
   const { headers, records } = toObjects(located.rows);
   const cols = { ...detectBankColumns(headers), ...override.cols };

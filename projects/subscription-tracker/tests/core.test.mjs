@@ -161,3 +161,12 @@ test('American Express style file (charges positive, extra columns)', () => {
   const r = C.readBankFile(text, 'amex');
   assert.equal(r.polarity, 'positive'); assert.equal(r.txns[0].amount, 11.99); assert.equal(r.txns[1].amount, -300);
 });
+
+test('OFX / QFX bank downloads are read, with or without closing tags', () => {
+  const sgml = 'OFXHEADER:100\nDATA:OFXSGML\n<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKTRANLIST>\n<STMTTRN>\n<TRNTYPE>DEBIT\n<DTPOSTED>20260109120000[-8:PST]\n<TRNAMT>-15.49\n<FITID>1\n<NAME>NETFLIX.COM\n<MEMO>866-579-7172 CA\n<STMTTRN>\n<TRNTYPE>CREDIT\n<DTPOSTED>20260115\n<TRNAMT>2000.00\n<NAME>PAYROLL ACME\n<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20260209<TRNAMT>-15.49<NAME>NETFLIX.COM</STMTTRN>\n<STMTTRN><DTPOSTED>20260309<TRNAMT>-15.49<NAME>NETFLIX.COM</NAME></STMTTRN></BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>';
+  const r = C.readBankFile(sgml, 'bank.qfx');
+  assert.equal(r.txns.length, 4);
+  assert.equal(r.txns[0].amount, 15.49); assert.equal(r.txns[0].desc, 'NETFLIX.COM 866-579-7172 CA'); assert.equal(r.txns[1].amount, -2000);
+  assert.equal(C.ymd(r.txns[0].date), '2026-01-09');
+  assert.equal(C.findRecurring(r.txns).series[0].name, 'Netflix');
+});

@@ -23,8 +23,8 @@
     <h2>Start with a bank or card file</h2>
     <p>Download your transactions as a CSV, ideally the last 12 months or more, and drop the file here. You can add a checking account and credit cards together.</p>
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose bank files">
-      <strong>Drop bank or card CSV files here</strong><span>or click to choose. Any bank's export with a date, a description and an amount.</span>
-      <input type="file" id="bankFile" accept=".csv,text/csv,.txt" multiple hidden>
+      <strong>Drop bank or card files here</strong><span>or click to choose. Any bank's CSV export with a date, a description and an amount, or an OFX or QFX (Quicken) download.</span>
+      <input type="file" id="bankFile" accept=".csv,text/csv,.txt,.ofx,.qfx" multiple hidden>
     </div>
     <div class="row gap wrap">
       <button class="btn primary" id="sample">Try it with sample data</button>
@@ -52,7 +52,7 @@
       <div class="row between wrap">
         <div id="fileList" class="file-list"></div>
         <div class="row gap wrap">
-          <label class="btn small">Add a file<input type="file" id="moreFiles" accept=".csv,text/csv,.txt" multiple hidden></label>
+          <label class="btn small">Add a file<input type="file" id="moreFiles" accept=".csv,text/csv,.txt,.ofx,.qfx" multiple hidden></label>
           <button class="btn small" id="print">Print or save PDF</button>
           <button class="btn small ghost" id="reset">Start over</button>
         </div>
