@@ -428,10 +428,43 @@
     return { rows: out };
   }
 
+  /**
+   * Calendar file (.ics) with an all-day event on each lease end from today on, plus a reminder a set number of days
+   * earlier so there's time to offer a renewal. Plain RFC 5545 text that calendar apps import.
+   */
+  function leaseCalendar(data, today, noticeDays) {
+    noticeDays = noticeDays == null ? 60 : noticeDays;
+    const esc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    // fold lines at 75 octets (UTF-8), never inside a character
+    const fold = l => { const out = []; let cur = '', bytes = 0; for (const ch of l) { const c = ch.codePointAt(0), b = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; if (bytes + b > 75) { out.push(cur); cur = ' '; bytes = 1; } cur += ch; bytes += b; } out.push(cur); return out.join('\r\n'); };
+    const ymd = d => d.replace(/-/g, '');
+    const stamp = ymd(today) + 'T000000Z';
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rental Property Tracker//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Lease dates'];
+    const ev = (uid, date, summary, desc) => {
+      lines.push('BEGIN:VEVENT', 'UID:' + uid + '@rental-property-tracker', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(date), 'DTEND;VALUE=DATE:' + ymd(C.addDays(date, 1)), 'SUMMARY:' + esc(summary));
+      if (desc) lines.push('DESCRIPTION:' + esc(desc));
+      lines.push('TRANSP:TRANSPARENT', 'END:VEVENT');
+    };
+    let n = 0;
+    for (const l of data.leases || []) {
+      if (!l.end || l.end < today) continue;
+      const p = (data.properties || []).find(pp => (pp.units || []).some(u => u.id === l.unitId));
+      if (!p) continue;
+      const u = p.units.find(x => x.id === l.unitId);
+      const who = `${p.name} · ${u.name}${l.tenant ? ' (' + l.tenant + ')' : ''}`;
+      ev(l.id + '-end', l.end, 'Lease ends: ' + who, `Lease ${l.start} to ${l.end}, rent ${(+l.rent || 0).toFixed(2)} a month.`);
+      const notice = C.addDays(l.end, -noticeDays);
+      if (noticeDays > 0 && notice >= today) ev(l.id + '-notice', notice, 'Renewal: decide on ' + who, `The lease ends ${l.end}.`);
+      n++;
+    }
+    lines.push('END:VCALENDAR');
+    return { text: lines.map(fold).join('\r\n') + '\r\n', leases: n };
+  }
+
   return {
     addMonths, paymentFor, amortize,
     CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
     leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
-    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll
+    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar
   };
 });

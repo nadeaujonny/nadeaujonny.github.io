@@ -188,3 +188,18 @@ test('OFX and QIF bank files read into plain dated amounts', () => {
   assert.deepEqual(C.readStatement(qif).map(x => [x.date, x.amount]), [['2027-01-03', 1850], ['2027-01-05', -212.4]]);
   assert.equal(C.statementKind('Date,Amount\n1/1/2027,5'), 'csv');
 });
+
+test('lease calendar has an end event and a renewal reminder for each future lease end', () => {
+  const data = { properties: [{ id: 'p', name: 'Elm, Court; "A"', units: [{ id: 'u1', name: 'Unit 1' }, { id: 'u2', name: 'Unit 2' }] }],
+    leases: [{ id: 'l1', unitId: 'u1', tenant: 'Pat Lee', start: '2026-03-01', end: '2027-02-28', rent: 1500 },
+             { id: 'l2', unitId: 'u2', tenant: 'Old', start: '2025-01-01', end: '2026-06-30', rent: 1400 },
+             { id: 'l3', unitId: 'u2', tenant: '', start: '2026-07-01', end: '', rent: 1450 }] };
+  const cal = R.leaseCalendar(data, '2026-12-29', 60);
+  assert.equal(cal.leases, 1);
+  assert.match(cal.text, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(cal.text, /DTSTART;VALUE=DATE:20270228\r\nDTEND;VALUE=DATE:20270301/);
+  assert.match(cal.text, /DTSTART;VALUE=DATE:20261230/); // 60 days before Feb 28
+  assert.match(cal.text, /SUMMARY:Lease ends: Elm\\, Court\\; "A" · Unit 1 \(Pat Lee\)/);
+  for (const line of cal.text.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
+  assert.equal((cal.text.match(/BEGIN:VEVENT/g) || []).length, 2);
+});

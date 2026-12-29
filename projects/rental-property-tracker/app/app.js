@@ -695,6 +695,12 @@
     });
     $('#btnExport').onclick = () => { const list = filteredTx(); C.download(`rental-entries-${ui.year}.csv`, C.toCSV(R.ledgerRows(data, list)), 'text/csv'); };
     $('#btnRollExport').onclick = () => C.download('rent-roll.csv', C.toCSV(R.rollRows(data)), 'text/csv');
+    $('#btnIcs').onclick = () => {
+      const cal = R.leaseCalendar(data, TODAY, 60);
+      if (!cal.leases) { toast('No leases end from today on. Give a lease an end date to add it to the calendar.'); return; }
+      C.download('lease-dates.ics', cal.text, 'text/calendar');
+      toast(`Calendar file with ${cal.leases} lease ${cal.leases === 1 ? 'end' : 'ends'} and a renewal reminder 60 days before each. Open it to add the dates to your calendar app.`);
+    };
     $('#rollFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       const rows = C.parseCSV(await C.readFileText(f));
