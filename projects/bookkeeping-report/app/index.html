@@ -6,7 +6,7 @@
 <title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
 <meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229y">
+<link rel="stylesheet" href="app.css?v=20261229z">
 </head>
 <body>
 <header class="top">
@@ -170,6 +170,14 @@
     </label>
     <label>Text <input id="rValue" required></label>
     <label>Money <select id="rSign"><option value="any">in or out</option><option value="in">coming in</option><option value="out">going out</option></select></label>
+    <details id="rMore"><summary>Only some amounts or one account (optional)</summary>
+      <div class="row2">
+        <label>Amount from <input id="rMin" type="number" min="0" step="0.01" inputmode="decimal" placeholder="any"></label>
+        <label>to <input id="rMax" type="number" min="0" step="0.01" inputmode="decimal" placeholder="any"></label>
+      </div>
+      <label>Account <select id="rAcct"></select></label>
+      <p class="muted tiny">Amounts are sizes, so 1200 to 1200 matches a $1,200 payment in or out. Handy when one payee covers two kinds of cost.</p>
+    </details>
     <label>Set category to <select id="rCat"></select></label>
     <p class="muted small" id="rPreview"></p>
     <div class="dlg-actions">
@@ -196,9 +204,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229y"></script>
-<script src="books-core.js?v=20261229y"></script>
-<script src="samples.js?v=20261229y"></script>
-<script src="app.js?v=20261229y"></script>
+<script src="common.js?v=20261229z"></script>
+<script src="books-core.js?v=20261229z"></script>
+<script src="samples.js?v=20261229z"></script>
+<script src="app.js?v=20261229z"></script>
 </body>
 </html>

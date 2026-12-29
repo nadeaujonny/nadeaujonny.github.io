@@ -68,7 +68,8 @@
     if (Array.isArray(src.customCats)) for (const c of src.customCats) if (c && typeof c.name === 'string' && groups[c.group] && !B.DEFAULT_CATEGORIES.some(x => x.name === c.name)) out.customCats.push({ name: c.name.slice(0, 60), group: c.group });
     const catNames = new Set(B.DEFAULT_CATEGORIES.concat(out.customCats).map(c => c.name));
     if (Array.isArray(src.rules)) for (const r of src.rules) if (r && typeof r.value === 'string' && catNames.has(r.category))
-      out.rules.push({ id: str(r.id, 40) || 'u' + C.uid(), op: ['contains', 'starts', 'equals', 'regex'].includes(r.op) ? r.op : 'contains', value: r.value.slice(0, 200), sign: ['in', 'out'].includes(r.sign) ? r.sign : 'any', category: r.category });
+      out.rules.push({ id: str(r.id, 40) || 'u' + C.uid(), op: ['contains', 'starts', 'equals', 'regex'].includes(r.op) ? r.op : 'contains', value: r.value.slice(0, 200), sign: ['in', 'out'].includes(r.sign) ? r.sign : 'any', category: r.category,
+        ...(Number.isFinite(+r.min) && r.min !== '' && r.min != null ? { min: Math.abs(+r.min) } : {}), ...(Number.isFinite(+r.max) && r.max !== '' && r.max != null ? { max: Math.abs(+r.max) } : {}), ...(typeof r.account === 'string' && r.account ? { account: str(r.account, 60) } : {}) });
     if (Array.isArray(src.disabledBuiltIns)) out.disabledBuiltIns = src.disabledBuiltIns.filter(x => typeof x === 'string').slice(0, 1000);
     const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
     for (const [k, v] of Object.entries(obj(src.overrides))) if (catNames.has(v)) out.overrides[str(k, 80)] = v;
@@ -386,7 +387,7 @@
     const signName = { any: 'in or out', in: 'money in', out: 'money out' };
     $('#rulesTable').innerHTML = state.rules.length ? `<thead><tr><th>#</th><th>When the description</th><th>Money</th><th>Category</th><th class="num">Matches</th><th></th></tr></thead><tbody>` +
       state.rules.map((r, i) => `<tr>
-        <td>${i + 1}</td><td>${opName[r.op] || r.op} <code>${esc(r.value)}</code></td><td>${signName[r.sign] || 'in or out'}</td>
+        <td>${i + 1}</td><td>${opName[r.op] || r.op} <code>${esc(r.value)}</code>${ruleLimitText(r)}</td><td>${signName[r.sign] || 'in or out'}</td>
         <td>${esc(r.category)}</td><td class="num">${counts.get(r.id) || 0}</td>
         <td class="nowrap"><button class="btn small" data-up="${i}" ${i === 0 ? 'disabled' : ''} title="Move up" type="button">↑</button>
           <button class="btn small" data-edit="${i}" type="button">Edit</button>
@@ -411,6 +412,11 @@
       rebuild();
     });
   }
+  function ruleLimitText(r) {
+    const m = v => money(v, { decimals: v % 1 ? 2 : 0 });
+    const amt = r.min != null && r.max != null ? (r.min === r.max ? `, amount ${m(r.min)}` : `, amount ${m(r.min)} to ${m(r.max)}`) : r.min != null ? `, amount ${m(r.min)} or more` : r.max != null ? `, amount up to ${m(r.max)}` : '';
+    return amt || r.account ? `<br><span class="muted tiny">${esc(amt.slice(2))}${amt && r.account ? ' · ' : ''}${r.account ? 'only ' + esc(r.account) : ''}</span>` : '';
+  }
   let editingRule = null;
   function openRuleDialog(rule, index) {
     editingRule = index == null ? null : index;
@@ -419,12 +425,27 @@
     $('#rValue').value = rule && rule.value || '';
     $('#rSign').value = rule && rule.sign || 'any';
     $('#rCat').innerHTML = catOptions(rule && rule.category || 'Office supplies');
+    $('#rMin').value = rule && rule.min != null ? rule.min : '';
+    $('#rMax').value = rule && rule.max != null ? rule.max : '';
+    const accts = [...new Set(txns.map(t => t.account))];
+    $('#rAcct').innerHTML = '<option value="">any account</option>' + accts.concat(rule && rule.account && !accts.includes(rule.account) ? [rule.account] : []).map(a => `<option ${rule && rule.account === a ? 'selected' : ''}>${esc(a)}</option>`).join('');
+    $('#rMore').open = !!(rule && (rule.min != null || rule.max != null || rule.account));
     previewRule();
     $('#ruleDialog').showModal();
     $('#rValue').focus();
   }
+  // the optional amount range and account of the rule dialog, left out when blank
+  function ruleLimits() {
+    const o = {};
+    const mn = $('#rMin').value, mx = $('#rMax').value, ac = $('#rAcct').value;
+    if (mn !== '' && isFinite(+mn)) o.min = Math.abs(+mn);
+    if (mx !== '' && isFinite(+mx)) o.max = Math.abs(+mx);
+    if (o.min != null && o.max != null && o.min > o.max) { const t = o.min; o.min = o.max; o.max = t; }
+    if (ac) o.account = ac;
+    return o;
+  }
   function previewRule() {
-    const r = { op: $('#rOp').value, value: $('#rValue').value, sign: $('#rSign').value };
+    const r = Object.assign({ op: $('#rOp').value, value: $('#rValue').value, sign: $('#rSign').value }, ruleLimits());
     if (!r.value) { $('#rPreview').textContent = ''; return; }
     const m = txns.filter(t => B.ruleMatches(r, t));
     $('#rPreview').textContent = `Matches ${m.length} transaction${m.length === 1 ? '' : 's'}` + (m.length ? ', e.g. ' + m.slice(0, 3).map(t => t.desc).join('; ') : '.');
@@ -759,10 +780,11 @@
     $('#bizName').oninput = () => { state.settings.bizName = $('#bizName').value; save(); const h = $('#summary h2'); if (h) h.textContent = state.settings.bizName || 'Your business'; };
     $('#btnPrint').onclick = () => { showTab('summary'); setTimeout(() => window.print(), 50); };
     $('#btnAddRule').onclick = () => openRuleDialog(null);
-    ['#rOp', '#rValue', '#rSign'].forEach(s => $(s).addEventListener('input', previewRule));
+    ['#rOp', '#rValue', '#rSign', '#rMin', '#rMax', '#rAcct'].forEach(s => $(s).addEventListener('input', previewRule));
     $('#ruleForm').addEventListener('submit', e => {
       if (e.submitter && e.submitter.value === 'cancel') return;
       const r = { id: editingRule != null ? state.rules[editingRule].id : 'u' + C.uid(), op: $('#rOp').value, value: $('#rValue').value.trim(), sign: $('#rSign').value, category: $('#rCat').value };
+      Object.assign(r, ruleLimits());
       if (!r.value) { e.preventDefault(); return; }
       if (r.op === 'regex') { try { new RegExp(r.value); } catch (x) { e.preventDefault(); toast('That pattern is not a valid regular expression.'); return; } }
       if (editingRule != null) state.rules[editingRule] = r; else state.rules.unshift(r);

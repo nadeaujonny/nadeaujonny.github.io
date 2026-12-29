@@ -260,3 +260,8 @@ dialog form > label { display: flex; flex-direction: column; gap: 4px; margin: 1
 tr.tot .spark polyline, tr.key .spark polyline, tr.grand .spark polyline { stroke: var(--text); }
 @media (max-width: 600px) { .spk { display: none; } }
 @media print { .spk { display: none; } }
+
+/* two short fields side by side in a dialog */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#rMore { margin: 6px 0 10px; }
+#rMore summary { cursor: pointer; color: var(--link); font-size: .92em; }
