@@ -188,3 +188,5 @@ tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white
 .charges .fine { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 760px) { .charges { columns: 1; } }
 .upcoming li:has(#moreUp) { display: block; border-bottom: 0; padding-top: 10px; }
+.row input[type=search] { width: 220px; max-width: 100%; }
+#moreLooks { grid-column: 1 / -1; justify-self: start; }

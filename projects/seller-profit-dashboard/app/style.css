@@ -152,3 +152,5 @@ tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white
 .waterfall { list-style: none; margin: 0; padding: 0; max-width: 420px; font-size: .88rem; }
 .waterfall li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
 .waterfall li.total { font-weight: 800; border-bottom: 0; border-top: 2px solid var(--line); margin-top: 2px; padding-top: 6px; }
+.row input[type=search] { width: 220px; max-width: 100%; }
+#moreLooks { grid-column: 1 / -1; justify-self: start; }
