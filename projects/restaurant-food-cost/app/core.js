@@ -518,3 +518,74 @@ export function ingredientUsage(state) {
   for (const r of rows) r.share = total > 0 ? r.cost / total : 0;
   return { rows, total, problems: [...new Set(problems)] };
 }
+
+// ---------- recipe import ----------
+// One row per ingredient line: Recipe, Type (menu/prep), Category, Price, Portions/Yield, Yield unit, Ingredient, Qty, Unit.
+export const RECIPE_FIELDS = {
+  recipe: ['recipe', 'dish', 'menu item', 'item', 'recipe name'],
+  kind: ['type', 'kind', 'recipe type'],
+  category: ['category', 'section', 'menu section'],
+  price: ['price', 'menu price', 'sell price', 'selling price'],
+  yieldQty: ['portions', 'yield', 'servings', 'makes', 'batch size'],
+  yieldUnit: ['yield unit', 'batch unit'],
+  ingredient: ['ingredient', 'component', 'ingredient name'],
+  qty: ['qty', 'quantity', 'amount'],
+  unit: ['unit', 'uom', 'measure'],
+};
+
+// Returns {recipes, newIngredients, problems}. Recipes are matched by name (case-insensitive) to replace existing ones.
+export function recipesFromCSV(rows, map, state, makeId) {
+  const g = (r, k) => map[k] != null ? String(r[map[k]] ?? '').trim() : '';
+  const K = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const ingByName = new Map(state.ingredients.map(i => [K(i.name), i]));
+  const recByName = new Map(state.recipes.map(r => [K(r.name), r]));
+  const out = new Map();
+  const newIngredients = [];
+  const problems = [];
+  rows.forEach((r, k) => {
+    const name = g(r, 'recipe');
+    if (!name) return;
+    const key = K(name);
+    if (!out.has(key)) {
+      const kindRaw = g(r, 'kind').toLowerCase();
+      const kind = /prep|sub|batch|sauce|base/.test(kindRaw) ? 'prep' : 'menu';
+      const existing = recByName.get(key);
+      const yq = parseNumber(g(r, 'yieldQty'));
+      const price = parseNumber(g(r, 'price'));
+      const yu = parseUnit(g(r, 'yieldUnit'));
+      out.set(key, {
+        id: existing ? existing.id : makeId('r'), kind, name, category: g(r, 'category') || existing?.category || '',
+        price: Number.isNaN(price) ? (existing?.price || 0) : price,
+        yieldQty: Number.isNaN(yq) || !(yq > 0) ? (existing?.yieldQty || 1) : yq,
+        yieldUnit: kind === 'prep' ? (yu || existing?.yieldUnit || 'ea') : undefined,
+        sold: existing?.sold || 0, notes: existing?.notes || '', lines: [], replaced: !!existing,
+      });
+    }
+    const rec = out.get(key);
+    const ingName = g(r, 'ingredient');
+    if (!ingName) return;
+    const qty = parseNumber(g(r, 'qty'));
+    const unit = parseUnit(g(r, 'unit'));
+    if (Number.isNaN(qty)) { problems.push(`Row ${k + 2} (${name}): quantity "${g(r, 'qty')}" not understood`); return; }
+    if (!unit) { problems.push(`Row ${k + 2} (${name}): unit "${g(r, 'unit')}" not understood`); return; }
+    const lk = K(ingName);
+    // A line can point at a prep recipe from the same file or one already saved.
+    const prep = out.get(lk) && out.get(lk).kind === 'prep' ? out.get(lk) : (recByName.get(lk)?.kind === 'prep' ? recByName.get(lk) : null);
+    if (prep && prep.id !== rec.id) { rec.lines.push({ type: 'recipe', ref: prep.id, qty, unit }); return; }
+    let ing = ingByName.get(lk);
+    if (!ing) {
+      ing = { id: makeId('i'), name: ingName, category: '', supplier: '', packQty: 1, packUnit: unit, packPrice: 0, yieldPct: 100, history: [], needsPrice: true };
+      ingByName.set(lk, ing); newIngredients.push(ing);
+    }
+    rec.lines.push({ type: 'ing', ref: ing.id, qty, unit });
+  });
+  // Second pass: lines that named a prep recipe defined later in the file.
+  for (const rec of out.values()) for (const l of rec.lines) {
+    if (l.type !== 'ing') continue;
+    const ni = newIngredients.find(i => i.id === l.ref);
+    const prep = ni && out.get(K(ni.name));
+    if (prep && prep.kind === 'prep' && prep.id !== rec.id) { l.type = 'recipe'; l.ref = prep.id; }
+  }
+  const used = new Set([...out.values()].flatMap(r => r.lines.filter(l => l.type === 'ing').map(l => l.ref)));
+  return { recipes: [...out.values()], newIngredients: newIngredients.filter(i => used.has(i.id)), problems };
+}

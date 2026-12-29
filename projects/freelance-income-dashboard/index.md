@@ -42,7 +42,7 @@ stack:
     <li><strong>Platform work:</strong> clients paid through a platform are marked as such, so their hours count toward your real rate without showing up as unbilled.</li>
     <li><strong>Tax set-aside:</strong> a flat share of profit, or a rough US self-employed estimate (self-employment tax plus your chosen income and state rates), split into the four estimated-payment windows with their usual due dates, and a log of money already saved or paid. A printable year summary (income, fees, expenses by category, profit, income by client) gives whoever does your taxes the totals. It is labeled throughout as a savings guide, not tax advice.</li>
     <li><strong>Imports:</strong> time from Toggl Track, Clockify or Harvest exports, payments from PayPal or Stripe activity exports, and expenses from a bank CSV. Columns are matched automatically and can be changed, refunds and payouts are skipped, and rows that are already there are not added twice.</li>
-    <li><strong>Your data stays on your device:</strong> everything is saved in the browser, with backup and restore as a file and CSV exports of every table.</li>
+    <li><strong>Your data stays on your device:</strong> everything is saved in the browser, Undo (or Ctrl+Z) takes back the last 30 changes, with backup and restore as a file and CSV exports of every table.</li>
   </ul>
   </div>
 </details>

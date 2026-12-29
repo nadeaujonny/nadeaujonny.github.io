@@ -163,6 +163,7 @@ function renderMenu() {
     <div class="card kpi"><div class="label">Gross margin</div><div class="value">${me.totalSold ? money(me.revenue - me.cost, 0) : '–'}</div><div class="sub">${me.totalSold ? `on ${money(me.revenue, 0)} food sales` : 'per ' + esc(state.settings.period)}</div></div>
     <div class="card kpi"><div class="label">Over target</div><div class="value">${over.length}<span class="muted small"> of ${priced.length}</span></div><div class="sub">${over.length ? esc(over.slice(0, 2).map(i => i.name).join(', ')) + (over.length > 2 ? '…' : '') : 'All dishes on target'}</div></div>
   </div>
+  ${state.ingredients.some(i => i.needsPrice) ? `<div class="notice">${state.ingredients.filter(i => i.needsPrice).length} imported ingredients still need a pack size and price, so dishes that use them cost too little. <a href="#ingredients">Add prices</a>.</div>` : ''}
   ${errs.length ? `<div class="notice">${errs.length} dish${errs.length > 1 ? 'es have' : ' has'} a costing problem: ${errs.map(i => `<a href="#recipes/${esc(i.id)}">${esc(i.name)}</a>`).join(', ')}. Their cost leaves out the lines that can't be worked out.</div>` : ''}
   <div class="table-wrap"><table>
     <thead><tr>${th('Dish', 'name')}${th('Category', 'category')}${th('Price', 'price', true)}${th('Plate cost', 'cost', true)}${th('Food cost', 'foodCostPct', true)}${th('Margin', 'margin', true)}${th(`Price at ${pct(target(), 0)}`, 'suggestedPrice', true)}${th('Sold', 'sold', true)}</tr></thead>
@@ -197,7 +198,7 @@ function recipeList() {
     <div class="group">Menu items</div>${menus.map(item).join('') || '<div class="muted small" style="padding:4px 12px">None</div>'}
     <div class="group">Prep recipes (sauces, doughs, batches)</div>${preps.map(item).join('') || '<div class="muted small" style="padding:4px 12px">None</div>'}
     </div>
-    <div class="search row"><button class="btn sm" data-act="new-menu">+ Menu item</button><button class="btn sm" data-act="new-prep">+ Prep recipe</button></div>
+    <div class="search row"><button class="btn sm" data-act="new-menu">+ Menu item</button><button class="btn sm" data-act="new-prep">+ Prep recipe</button><button class="btn sm" data-act="import-recipes">Import CSV</button></div>
   </div>`;
 }
 
@@ -329,7 +330,7 @@ function renderIngredients() {
   <div class="table-wrap"><table>
     <thead><tr><th>Ingredient</th><th class="hide-sm">Supplier</th><th class="num">Pack size</th><th>Unit</th><th class="num">Pack price</th><th class="num">Yield %</th><th class="num">Usable cost</th><th class="num hide-sm">Used in</th><th></th></tr></thead>
     <tbody>${list.map(i => `<tr>
-      <td><b>${esc(i.name)}</b><div class="muted small">${esc(i.category || '')}</div></td>
+      <td><b>${esc(i.name)}</b>${i.needsPrice ? ' <span class="chip bad">needs price</span>' : ''}<div class="muted small">${esc(i.category || '')}</div></td>
       <td class="hide-sm">${esc(i.supplier || '')}</td>
       <td class="num"><input class="w-qty" type="number" min="0" step="any" data-k="i-q-${esc(i.id)}" data-ing="${esc(i.id)}" data-if="packQty" value="${n2(i.packQty)}" aria-label="Pack size"></td>
       <td><select data-k="i-u-${esc(i.id)}" data-ing="${esc(i.id)}" data-if="packUnit" aria-label="Pack unit">${C.UNIT_ORDER.map(u => `<option value="${u}" ${u === i.packUnit ? 'selected' : ''}>${C.UNITS[u].label}</option>`).join('')}</select></td>
@@ -408,6 +409,7 @@ function ingDialog(id, then) {
       packQty: num('packQty'), packUnit: String(f.get('packUnit')), packPrice: num('packPrice'), yieldPct: num('yieldPct') || 100,
       gramsPerCup: num('gramsPerCup') || undefined, gramsEach: num('gramsEach') || undefined,
       allergens: C.ALLERGENS.map(a => a[0]).filter(k => f.get('al_' + k) === 'on') };
+    if (next.packPrice > 0) delete next.needsPrice;
     if (!isNew) recordPriceChange(i, next);
     if (isNew) state.ingredients.push(next);
     else Object.assign(i, next);
@@ -622,12 +624,16 @@ function renderData() {
       <button class="btn" data-act="export-ings">Ingredient list (CSV)</button>
       <button class="btn" data-act="export-usage">Usage per ${esc(state.settings.period)} (CSV)</button>
       <button class="btn" data-act="import-prices">Import supplier price list (CSV)</button>
+      <button class="btn" data-act="import-recipes">Import recipes (CSV)</button>
+      <button class="btn" data-act="recipe-template">Recipe CSV template</button>
     </div>
     <div class="row" style="margin-top:12px">
       <button class="btn" data-act="load-sample">Load the sample menu</button>
       <button class="btn danger" data-act="clear">Start with an empty menu</button>
     </div>
   </div>
+  <h3>Recipe import format</h3>
+  <p class="small muted">One row per ingredient line, with columns <code>Recipe</code>, <code>Type</code> (menu or prep), <code>Category</code>, <code>Price</code>, <code>Portions</code> (or batch size), <code>Yield unit</code> (for prep recipes), <code>Ingredient</code>, <code>Qty</code> and <code>Unit</code>. Ingredient names are matched to your list, ignoring capitals and punctuation, and a name that matches a prep recipe links to it. Ingredients that aren't in your list yet are added with a "needs price" flag. A recipe with the same name as an existing one replaces it, keeping its sales count.</p>
   <h3>Price list import format</h3>
   <p class="small muted">Most supplier order guides work as they are. Plate Cost looks for columns like <code>Item</code> or <code>Description</code>, <code>Vendor</code>, <code>Pack</code> or <code>Size</code> (for example <code>50 lb</code> or <code>6 x 1 gal</code>), <code>Unit</code>, <code>Price</code> and <code>Yield</code>, and lets you fix the matching before anything is saved. Items with the same name update the existing price and keep the old one in its history.</p>`;
 }
@@ -703,6 +709,47 @@ async function importPrices() {
     const res = C.mergeIngredients(state.ingredients, items, () => uid('i'), today());
     state.ingredients = res.ingredients; commit();
     toast(`${res.added} added, ${res.updated} updated, ${res.priceChanges} price changes`);
+  };
+  dlg.showModal();
+}
+
+async function importRecipes() {
+  const file = await pickFile('.csv,text/csv,.txt');
+  if (!file) return;
+  const rows = C.parseCSV(await file.text());
+  if (rows.length < 2) { toast('That file has no rows.'); return; }
+  const header = rows[0];
+  let map = C.guessMapping(header, C.RECIPE_FIELDS);
+  const fields = [['recipe', 'Recipe name *'], ['kind', 'Type (menu/prep)'], ['category', 'Category'], ['price', 'Menu price'], ['yieldQty', 'Portions or batch size'], ['yieldUnit', 'Yield unit'], ['ingredient', 'Ingredient *'], ['qty', 'Quantity *'], ['unit', 'Unit *']];
+  const run = () => C.recipesFromCSV(rows.slice(1), map, state, uid);
+  const preview = () => {
+    const res = run();
+    const repl = res.recipes.filter(r => r.replaced).length;
+    return `<p class="small">${res.recipes.length} recipes found: ${res.recipes.length - repl} new, ${repl} will replace recipes with the same name. ${res.newIngredients.length ? `${res.newIngredients.length} ingredients aren't in your list yet and will be added without a price: ${res.newIngredients.slice(0, 6).map(i => esc(i.name)).join(', ')}${res.newIngredients.length > 6 ? '…' : ''}.` : 'Every ingredient matched your list.'}</p>
+      ${res.problems.length ? `<div class="notice small">${res.problems.slice(0, 6).map(esc).join('<br>')}${res.problems.length > 6 ? `<br>…and ${res.problems.length - 6} more` : ''}</div>` : ''}
+      <div class="table-wrap"><table class="small"><thead><tr><th>Recipe</th><th>Type</th><th class="num">Lines</th></tr></thead><tbody>${res.recipes.slice(0, 8).map(r => `<tr><td>${esc(r.name)}</td><td>${r.kind}</td><td class="num">${r.lines.length}</td></tr>`).join('')}</tbody></table></div>`;
+  };
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import recipes</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><p class="muted small">${esc(file.name)} · ${rows.length - 1} rows. Check which column holds what.</p>
+      <div class="grid-form">${fields.map(([k, l]) => `<label class="field">${l}<select data-map="${k}"><option value="">(none)</option>${header.map((h, ix) => `<option value="${ix}" ${map[k] === ix ? 'selected' : ''}>${esc(h || 'Column ' + (ix + 1))}</option>`).join('')}</select></label>`).join('')}</div>
+      <div id="imp-prev" style="margin-top:12px">${preview()}</div></div>
+    <div class="df"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="import">Import</button></div></form>`;
+  dlg.querySelectorAll('[data-map]').forEach(sel => sel.addEventListener('change', () => {
+    map = { ...map }; if (sel.value === '') delete map[sel.dataset.map]; else map[sel.dataset.map] = +sel.value;
+    $('#imp-prev', dlg).innerHTML = preview();
+  }));
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'import') return;
+    const res = run();
+    state.ingredients.push(...res.newIngredients);
+    for (const r of res.recipes) {
+      const { replaced, ...rec } = r;
+      if (rec.kind !== 'prep') delete rec.yieldUnit;
+      const k = state.recipes.findIndex(x => x.id === rec.id);
+      if (k >= 0) state.recipes[k] = rec; else state.recipes.push(rec);
+    }
+    commit();
+    toast(`${res.recipes.length} recipes imported${res.newIngredients.length ? `, ${res.newIngredients.length} ingredients need prices` : ''}`);
   };
   dlg.showModal();
 }
@@ -808,6 +855,10 @@ view.addEventListener('click', (e) => {
     case 'use-suggested': { const m = C.menuItemMetrics(r, state); r.price = Math.round(m.suggestedPrice * 100) / 100; commit(); toast('Price updated'); break; }
     case 'new-ing': ingDialog(null); break;
     case 'import-prices': importPrices(); break;
+    case 'import-recipes': importRecipes(); break;
+    case 'recipe-template': download('plate-cost-recipe-template.csv', C.toCSV([['Recipe', 'Type', 'Category', 'Price', 'Portions', 'Yield unit', 'Ingredient', 'Qty', 'Unit'],
+      ['Grilled cheese', 'menu', 'Mains', '9.50', '1', '', 'Sourdough bread', '2', 'ea'], ['Grilled cheese', 'menu', 'Mains', '9.50', '1', '', 'Cheddar', '2', 'oz'], ['Grilled cheese', 'menu', 'Mains', '9.50', '1', '', 'Garlic butter', '1', 'tbsp'],
+      ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Butter', '1', 'lb'], ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Garlic', '1', 'oz']]), 'text/csv'); break;
     case 'export-report': exportReport(); break;
     case 'export-ings': exportIngs(); break;
     case 'export-usage': {
@@ -881,6 +932,7 @@ view.addEventListener('change', (e) => {
     const f = t.dataset.if;
     const next = { ...i, [f]: f === 'packUnit' ? t.value : numv() };
     if (f === 'yieldPct' && !(next.yieldPct > 0)) next.yieldPct = 100;
+    if (f === 'packPrice' && next.packPrice > 0) delete next.needsPrice;
     recordPriceChange(i, next); Object.assign(i, next);
     save(); later(render); return;
   }

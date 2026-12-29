@@ -255,3 +255,31 @@ test('sample usage matches theoretical cost', () => {
   assert.equal(u.problems.length, 0);
   assert.equal(u.rows[0].ing.id, 'cod');
 });
+
+test('recipe CSV import: matching, new ingredients, prep links, problems', () => {
+  const st = sampleState();
+  const rows = C.parseCSV(`Recipe,Type,Category,Price,Portions,Yield unit,Ingredient,Qty,Unit
+Steak frites,menu,Mains,26,1,,Hanger steak,8,oz
+Steak frites,menu,Mains,26,1,,Fries one portion,1,ea
+Steak frites,menu,Mains,26,1,,Herb butter,1,oz
+Herb butter,prep,Sauces,,2,lb,"Butter, unsalted",2,lb
+Herb butter,prep,Sauces,,2,lb,Parsley,2,oz
+Caesar salad,menu,Salads,13,1,,Romaine hearts,1,each
+Caesar salad,menu,Salads,13,1,,Caesar dressing,3,fl oz
+Bad,menu,,,1,,Salt,lots,g`);
+  const map = C.guessMapping(rows[0], C.RECIPE_FIELDS);
+  let n = 0;
+  const res = C.recipesFromCSV(rows.slice(1), map, st, (p) => p + 'x' + n++);
+  const byName = Object.fromEntries(res.recipes.map(r => [r.name, r]));
+  assert.equal(byName['Steak frites'].lines.length, 3);
+  assert.equal(byName['Steak frites'].lines[2].type, 'recipe');         // herb butter defined later in the file
+  assert.equal(byName['Steak frites'].lines[2].ref, byName['Herb butter'].id);
+  assert.equal(byName['Herb butter'].kind, 'prep');
+  assert.equal(byName['Herb butter'].yieldUnit, 'lb');
+  assert.equal(byName['Caesar salad'].id, 'm_caesar');                  // replaces the existing recipe
+  assert.equal(byName['Caesar salad'].lines[1].type, 'recipe');          // links to existing prep "Caesar dressing"
+  assert.equal(byName['Caesar salad'].lines[1].ref, 'p_caesar');
+  assert.equal(byName['Steak frites'].lines[1].ref, 'p_fries');         // "Fries one portion" matches "Fries, one portion"
+  assert.deepEqual(res.newIngredients.map(i => i.name).sort(), ['Hanger steak', 'Parsley']);
+  assert.equal(res.problems.length, 1);
+});

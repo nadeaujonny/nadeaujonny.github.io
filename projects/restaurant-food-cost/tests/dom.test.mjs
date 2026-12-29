@@ -78,6 +78,17 @@ test('supplier price list import updates prices', async () => {
   assert.match(w.document.querySelector('#toast').textContent, /1 added, 1 updated/);
 });
 
+test('recipe CSV import adds recipes and flags unpriced ingredients', async () => {
+  await tab('recipes');
+  pickFile('recipes.csv', 'Recipe,Type,Price,Portions,Ingredient,Qty,Unit\nSteak frites,menu,26,1,Hanger steak,8,oz\nSteak frites,menu,26,1,"Fries, one portion",1,ea');
+  button(b => b.dataset.act === 'import-recipes').click(); await sleep(60);
+  assert.match(dlg.textContent, /1 recipes found: 1 new/);
+  dlg.close('import'); await sleep();
+  await tab('menu');
+  assert.ok(view.querySelector('tr[data-open]') && /Steak frites/.test(view.textContent));
+  assert.match(view.textContent, /1 imported ingredients still need/);
+});
+
 test('undo brings back a cleared menu', async () => {
   await sleep(200);
   await tab('data');
@@ -85,7 +96,7 @@ test('undo brings back a cleared menu', async () => {
   await tab('menu');
   assert.equal(view.querySelectorAll('tr[data-open]').length, 0);
   w.document.querySelector('#undo-btn').click(); await sleep(200);
-  assert.equal(view.querySelectorAll('tr[data-open]').length, 8);
+  assert.equal(view.querySelectorAll('tr[data-open]').length, 9);
 });
 
 test('saved data survives a reload', async () => {
