@@ -340,6 +340,13 @@ test('client summary exports as CSV', async () => {
   assert.match(app.downloads.at(-1), /^clients-.*\.csv$/);
 });
 
+test('dashboard guesses when unpaid invoices will come in', async () => {
+  await tab('dashboard');
+  const p = view.querySelector('#cash-forecast');
+  assert.ok(p, 'forecast line shows with sample invoices');
+  assert.match(p.textContent, /in the next 30 days/);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

@@ -437,3 +437,20 @@ test('invoices can round each entry up to a billing step', () => {
   assert.equal(per.invoice.items[0].qty, 0.9);
   assert.equal(per.invoice.items[1].qty, 1);
 });
+
+test('cash forecast uses how fast each client pays', () => {
+  const st = { clients: [{ id: 'a', name: 'Fast' }, { id: 'b', name: 'New' }], time: [], expenses: [], settings: {},
+    invoices: [
+      { id: 'p1', clientId: 'a', number: '1', issueDate: '2026-01-01', dueDate: '2026-01-31', items: [{ qty: 1, rate: 100 }] },
+      { id: 'p2', clientId: 'a', number: '2', issueDate: '2026-02-01', dueDate: '2026-03-03', items: [{ qty: 1, rate: 100 }] },
+      { id: 'o1', clientId: 'a', number: '3', issueDate: '2026-03-01', dueDate: '2026-03-31', items: [{ qty: 1, rate: 300 }] },
+      { id: 'o2', clientId: 'b', number: '4', issueDate: '2026-03-01', dueDate: '2026-05-15', items: [{ qty: 1, rate: 200 }] }],
+    payments: [
+      { id: 'y1', clientId: 'a', invoiceId: 'p1', date: '2026-01-11', amount: 100 },
+      { id: 'y2', clientId: 'a', invoiceId: 'p2', date: '2026-02-11', amount: 100 }] };
+  const f = C.cashForecast(st, '2026-03-05');
+  const fast = f.list.find(x => x.inv.id === 'o1'), slow = f.list.find(x => x.inv.id === 'o2');
+  assert.equal(fast.when, '2026-03-11'); assert.ok(fast.byHistory);
+  assert.equal(slow.when, '2026-05-15'); assert.ok(!slow.byHistory);
+  assert.equal(f.d30, 300); assert.equal(f.later, 200);
+});

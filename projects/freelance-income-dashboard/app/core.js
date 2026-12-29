@@ -168,6 +168,31 @@ export function daysToPay(invoices, payments, today) {
   return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null;
 }
 
+// When unpaid invoices are likely to come in: each client's own average days to pay (from at least
+// two paid invoices) after the issue date, or the due date otherwise. Anything already past that date
+// counts as expected now. Returns totals for the next 30, 31-60 and later, plus each invoice's guess.
+export function cashForecast(state, today) {
+  const ag = aging(state.invoices, state.payments, today);
+  const per = new Map();
+  for (const c of state.clients) {
+    const inv = state.invoices.filter(i => i.clientId === c.id);
+    const paid = inv.filter(i => invoiceStatus(i, state.payments, today).status === 'paid').length;
+    if (paid >= 2) per.set(c.id, daysToPay(inv, state.payments, today));
+  }
+  const out = { d30: 0, d60: 0, later: 0, list: [] };
+  for (const x of ag.list) {
+    const avg = per.get(x.inv.clientId);
+    let when = avg != null && x.inv.issueDate ? addDays(x.inv.issueDate, Math.round(avg)) : (x.inv.dueDate || today);
+    if (when < today) when = today;
+    const d = daysBetween(today, when);
+    if (d <= 30) out.d30 += x.balance; else if (d <= 60) out.d60 += x.balance; else out.later += x.balance;
+    out.list.push({ inv: x.inv, balance: x.balance, when, byHistory: avg != null });
+  }
+  for (const k of ['d30', 'd60', 'later']) out[k] = r2(out[k]);
+  out.list.sort((a, b) => a.when.localeCompare(b.when));
+  return out;
+}
+
 export function nextInvoiceNumber(invoices, prefix = 'INV-') {
   let max = 0;
   for (const i of invoices) {
