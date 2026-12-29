@@ -192,7 +192,7 @@ export function unbilled(state, clientId) {
 
 // Build an invoice from unbilled time for one client. Returns {invoice, entryIds}.
 export function invoiceFromTime(state, clientId, opts) {
-  const entries = unbilled(state, clientId).filter(e => (!opts.from || e.date >= opts.from) && (!opts.to || e.date <= opts.to))
+  const entries = unbilled(state, clientId).filter(e => (!opts.from || e.date >= opts.from) && (!opts.to || e.date <= opts.to) && (!opts.ids || opts.ids.includes(e.id)))
     .sort((a, b) => a.date.localeCompare(b.date));
   const client = state.clients.find(c => c.id === clientId);
   let items;

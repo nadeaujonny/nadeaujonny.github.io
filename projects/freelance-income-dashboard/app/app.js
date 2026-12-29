@@ -318,7 +318,7 @@ function renderTime() {
     <button class="btn primary" type="submit">Add</button>
   </form>
   <div class="row" style="margin:4px 0 8px"><div class="seg" role="group" aria-label="Time view"><button class="btn sm ${ui.timeView !== 'week' ? 'primary' : ''}" data-act="time-view" data-v="list" aria-pressed="${ui.timeView !== 'week'}">List</button><button class="btn sm ${ui.timeView === 'week' ? 'primary' : ''}" data-act="time-view" data-v="week" aria-pressed="${ui.timeView === 'week'}">Week</button></div></div>
-  ${ui.timeView === 'week' ? weekView() : `${heatMap()}<p class="muted small">${list.length} entr${list.length === 1 ? 'y' : 'ies'} · ${hrs(total)} hours · ${money(value)} billable value</p>
+  ${ui.timeView === 'week' ? weekView() : `${heatMap()}${pickBar()}<p class="muted small">${list.length} entr${list.length === 1 ? 'y' : 'ies'} · ${hrs(total)} hours · ${money(value)} billable value</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Client</th><th>Note</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Value</th><th>Status</th><th></th></tr></thead>
     <tbody>${list.slice(0, ui.timeLimit).map(e => {
@@ -327,7 +327,7 @@ function renderTime() {
       const pre = state.clients.find(c => c.id === e.clientId)?.prepaid;
       const st = e.billable === false ? '<span class="chip draft">Not billable</span>' : i ? `<span class="chip paid">${esc(i.number)}</span>` : plat ? '<span class="chip draft">Paid by platform</span>' : pre ? '<span class="chip draft">Prepaid</span>' : '<span class="chip open">Not invoiced</span>';
       return `<tr><td>${fmtDate(e.date)}</td><td>${esc(clientName(e.clientId))}</td><td>${e.project ? `<span class="chip">${esc(e.project)}</span> ` : ''}${esc(e.note || '')}</td><td class="num">${hrs(+e.hours)}</td><td class="num">${e.billable === false ? '' : money(C.entryRate(e, state.clients))}</td><td class="num">${e.billable === false ? '' : money(C.entryValue(e, state.clients))}</td><td>${st}</td>
-        <td class="row" style="flex-wrap:nowrap"><button class="btn sm" data-edit-time="${esc(e.id)}">Edit</button></td></tr>`;
+        <td class="row" style="flex-wrap:nowrap">${!i && !plat && !pre && e.billable !== false && e.clientId ? `<input type="checkbox" data-pick="${esc(e.id)}" ${ui.pick?.has(e.id) ? 'checked' : ''} aria-label="Select this entry to invoice">` : ''}<button class="btn sm" data-edit-time="${esc(e.id)}">Edit</button></td></tr>`;
     }).join('') || '<tr><td colspan="8" class="empty">No time in this period.</td></tr>'}</tbody>
   </table></div>
   ${list.length > ui.timeLimit ? `<p><button class="btn" data-act="more-time">Show ${Math.min(100, list.length - ui.timeLimit)} more</button></p>` : ''}`}`;
@@ -341,6 +341,15 @@ function weekTable(g) {
     <tbody>${g.rows.map(r => `<tr><td><span class="dot" style="background:${clientColor(r.clientId)}"></span>${esc(r.clientId ? clientName(r.clientId) : 'No client')}</td>${r.hours.map(h => `<td class="num">${cell(h)}</td>`).join('')}<td class="num"><b>${hrs(r.total)}</b></td><td class="num">${money(r.value)}</td></tr>`).join('') || `<tr><td colspan="10" class="empty">No time this week.</td></tr>`}</tbody>
     ${g.rows.length ? `<tfoot><tr class="tot"><td>Total</td>${g.dayTotals.map(h => `<td class="num">${cell(h)}</td>`).join('')}<td class="num">${hrs(g.total)}</td><td class="num">${money(g.value)}</td></tr></tfoot>` : ''}
   </table></div>`;
+}
+// Time entries ticked in the list, to invoice just those.
+function pickBar() {
+  const picked = state.time.filter(e => ui.pick?.has(e.id) && !e.invoiceId);
+  if (!picked.length) return '';
+  const clients = [...new Set(picked.map(e => e.clientId))];
+  const hours = picked.reduce((a, e) => a + (+e.hours || 0), 0), value = picked.reduce((a, e) => a + C.entryValue(e, state.clients), 0);
+  return `<div class="panel row small" style="margin-bottom:10px;border-color:var(--accent)"><b>${pl(picked.length, 'entry', 'entries')} selected</b><span>${hrs(hours)} h · ${money(value)}</span><span class="spacer"></span>
+    ${clients.length === 1 ? `<button class="btn sm primary" data-act="pick-invoice">Invoice ${esc(clientName(clients[0]))}</button>` : '<span class="muted">Pick entries for one client to invoice them together.</span>'}<button class="btn sm" data-act="pick-clear">Clear</button></div>`;
 }
 function heatMap() {
   const h = C.dayHeat(state.time, todayIso(), 26, ui.clientFilter);
@@ -541,11 +550,11 @@ function selectorFor(el) {
   return null;
 }
 
-function newInvoice(clientId) {
+function newInvoice(clientId, ids) {
   const t = todayIso();
   const prefix = state.settings.invoicePrefix || 'INV-';
   if (clientId) {
-    const { invoice, entryIds } = C.invoiceFromTime(state, clientId, { id: uid('i'), today: t, number: C.nextInvoiceNumber(state.invoices, prefix), group: state.settings.invoiceGroup || 'entry' });
+    const { invoice, entryIds } = C.invoiceFromTime(state, clientId, { id: uid('i'), today: t, number: C.nextInvoiceNumber(state.invoices, prefix), group: state.settings.invoiceGroup || 'entry', ids });
     invoiceDialog(invoice, true, entryIds);
     return;
   }
@@ -1172,6 +1181,8 @@ view.addEventListener('click', (e) => {
     case 'time-view': ui.timeView = b.dataset.v; render(); break;
     case 'week-step': ui.week = C.addDays(ui.week || C.weekStart(todayIso()), +b.dataset.n); render(); break;
     case 'week-today': ui.week = null; render(); break;
+    case 'pick-clear': ui.pick = new Set(); render(); break;
+    case 'pick-invoice': { const ids = state.time.filter(e => ui.pick?.has(e.id) && !e.invoiceId).map(e => e.id); const cid = state.time.find(e => e.id === ids[0])?.clientId; if (!cid) break; ui.pick = new Set(); render(); newInvoice(cid, ids); break; }
     case 'exp-due-all': { const due = C.dueMonthlyExpenses(state.expenses, todayIso()); for (const d of due) state.expenses.push({ id: uid('e'), ...d }); commit(); toast(`Added ${pl(due.length, 'expense')}`); break; }
     case 'week-copy': {
       const to = ui.week || C.weekStart(todayIso());
@@ -1250,6 +1261,7 @@ view.addEventListener('submit', (e) => {
 
 view.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.dataset.pick) { ui.pick = ui.pick || new Set(); if (t.checked) ui.pick.add(t.dataset.pick); else ui.pick.delete(t.dataset.pick); render(); return; }
   if (t.dataset.act === 'client-filter') { ui.clientFilter = t.value; render(); return; }
   if (t.dataset.act === 'summary-year') { ui.summaryYear = t.value; render(); return; }
   if (t.dataset.k === 'p-client') { ui.payClient = t.value; later(render); return; }

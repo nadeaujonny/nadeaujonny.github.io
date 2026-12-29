@@ -416,3 +416,11 @@ test('the offline cache lists only files that exist', async () => {
   const man = JSON.parse(fs.readFileSync(dir + 'manifest.webmanifest', 'utf8'));
   assert.ok(man.name && man.icons.length);
 });
+
+test('an invoice can be made from chosen entries only', () => {
+  const st = { clients: [{ id: 'c1', name: 'Acme', rate: 50, terms: 7 }], invoices: [], payments: [], expenses: [], settings: {}, time: [
+    { id: 't1', date: '2026-03-02', clientId: 'c1', hours: 1 }, { id: 't2', date: '2026-03-03', clientId: 'c1', hours: 2 }, { id: 't3', date: '2026-03-04', clientId: 'c1', hours: 3 } ] };
+  const r = C.invoiceFromTime(st, 'c1', { id: 'i1', today: '2026-03-10', ids: ['t1', 't3'] });
+  assert.deepEqual(r.entryIds, ['t1', 't3']);
+  assert.equal(r.invoice.items.reduce((a, i) => a + i.qty, 0), 4);
+});

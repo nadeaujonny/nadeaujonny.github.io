@@ -303,6 +303,19 @@ test('invoices can be searched by number, client or line', async () => {
   const b2 = view.querySelector('[data-act="isearch"]'); b2.value = ''; b2.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(30);
 });
 
+test('ticking entries invoices just those', async () => {
+  await tab('time');
+  const boxes = [...view.querySelectorAll('[data-pick]')];
+  const first = boxes[0]; const cid = first.closest('tr').children[1].textContent;
+  first.checked = true; first.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+  assert.match(view.textContent, /1 entry selected/);
+  button(b => b.dataset.act === 'pick-invoice').click(); await sleep(30);
+  assert.ok(dlg.open, 'invoice dialog opens');
+  assert.match(dlg.textContent, new RegExp(cid.split(' ')[0]));
+  dlg.close('cancel'); await sleep();
+  assert.ok(!/entry selected/.test(view.textContent));
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
