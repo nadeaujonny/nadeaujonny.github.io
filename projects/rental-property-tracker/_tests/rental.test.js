@@ -448,3 +448,15 @@ test('rent paid a few days early counts for the month it is for', () => {
   assert.equal(u.T.owed, 0);
   assert.deepEqual(u.collected, [0, 4000, 0]); // cash still shows when it arrived
 });
+
+test('rent roll from property software: property heading rows, Lease From/To, vacant rows and totals', () => {
+  const csv = 'Unit,Tenant,Status,Market Rent,Rent,Deposit,Lease From,Lease To\n-> Harbor Apartments,,,,,,,\n1A,Jane Roe,Current,1600,1550,1550,01/06/2026,31/05/2027\n1B,VACANT,Vacant-Unrented,1600,,,,\nTotal Harbor Apartments,,,3200,1550,1550,,\nElm Duplex,,,,,,,\nUpper,Sam Poe,Current,1200,1200,1200,01/03/2026,28/02/2027\n';
+  const d = { properties: [], leases: [], txns: [] };
+  const st = R.parseRoll(C.parseCSV(csv), d);
+  assert.deepEqual(d.properties.map(p => p.name + ':' + p.units.map(u => u.name).join(',')), ['Harbor Apartments:1A,1B', 'Elm Duplex:Upper']);
+  assert.deepEqual(d.leases.map(l => [l.tenant, l.start, l.end, l.rent]), [['Jane Roe', '2026-06-01', '2027-05-31', 1550], ['Sam Poe', '2026-03-01', '2027-02-28', 1200]]);
+  assert.equal(st.leases, 2);
+  const d2 = { properties: [], leases: [], txns: [] };
+  R.parseRoll(C.parseCSV('Unit,Tenant,Rent,Lease Start,Lease End\nOak Court - 2,Ann,900,2026-01-01,2026-12-31\n'), d2);
+  assert.deepEqual(d2.properties.map(p => p.name + ':' + p.units[0].name), ['Oak Court:2']);
+});

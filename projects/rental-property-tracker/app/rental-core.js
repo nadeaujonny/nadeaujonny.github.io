@@ -386,14 +386,28 @@
     const nh = rows[0].map(C.normHeader);
     const find = (...names) => { for (const n of names) { const i = nh.indexOf(n); if (i >= 0) return i; } for (const n of names) { const i = nh.findIndex(h => h.includes(n)); if (i >= 0) return i; } return -1; };
     const ci = { prop: find('property', 'building', 'address'), unit: find('unit', 'apt', 'apartment'), market: find('market rent'), tenant: find('tenant', 'resident', 'name'),
-      start: find('lease start', 'start', 'move in'), end: find('lease end', 'end', 'move out'), rent: find('lease rent', 'rent'), dep: find('deposit'),
+      start: find('lease start', 'lease from', 'start', 'move in'), end: find('lease end', 'lease to', 'lease expiration', 'end', 'expiration', 'move out'), rent: find('lease rent', 'rent'), dep: find('deposit'),
       due: find('due day', 'rent due day'), fee: find('late fee'), grace: find('grace days', 'grace') };
     if (ci.rent === ci.fee) ci.rent = find('lease rent');
-    if (ci.prop < 0 || ci.unit < 0) return null;
-    const order = C.guessDateOrder(rows.slice(1).map(r => r[ci.start]), { firstOfMonth: true });
+    if (ci.unit < 0) return null;
+    // ends that fall late in the month (the 30th, the 31st) settle day/month order better than starts on the 1st
+    const ends = ci.end >= 0 ? rows.slice(1).map(r => r[ci.end]) : [];
+    const decisive = ends.some(v => { const m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.]/.exec(String(v || '').trim()); return m && (+m[1] > 12 || +m[2] > 12); });
+    const order = C.guessDateOrder(decisive ? ends.concat(rows.slice(1).map(r => r[ci.start])) : rows.slice(1).map(r => r[ci.start]), { firstOfMonth: !decisive });
     const stats = { props: 0, units: 0, leases: 0, skipped: 0 };
+    // Property software (AppFolio and the like) often has no property column: each property is a heading row
+    // above its units, or the unit reads "Harbor Apartments - 1A".
+    let heading = '';
     for (const r of rows.slice(1)) {
-      const pname = (r[ci.prop] || '').trim(), uname = (r[ci.unit] || '').trim();
+      const filled = r.filter(v => String(v == null ? '' : v).trim() !== '');
+      let pname = ci.prop >= 0 ? (r[ci.prop] || '').trim() : '', uname = (r[ci.unit] || '').trim();
+      if (ci.prop < 0) {
+        if (filled.length === 1 && (!uname || /^[-–>]/.test(uname) || (ci.tenant < 0 || !String(r[ci.tenant] || '').trim()) && (ci.rent < 0 || !String(r[ci.rent] || '').trim()))) { const h = String(filled[0]).trim().replace(/^[-–>\s]+/, ''); if (!/^total/i.test(h)) heading = h; continue; }
+        const split = /^(.+?)\s+[-–]\s+(.+)$/.exec(uname);
+        if (split && !heading) { pname = split[1].trim(); uname = split[2].trim(); }
+        else pname = heading || 'Imported property';
+      }
+      if (/^total/i.test(uname) || /^total/i.test(pname)) { stats.skipped++; continue; }
       if (!pname || !uname) { stats.skipped++; continue; }
       let p = data.properties.find(x => x.name.toLowerCase() === pname.toLowerCase());
       if (!p) { p = { id: C.uid(), name: pname.slice(0, 120), units: [] }; data.properties.push(p); stats.props++; }
@@ -403,6 +417,7 @@
       if (!u) { u = { id: C.uid(), name: uname.slice(0, 60), rent: Math.abs(market || leaseRent || 0) }; p.units.push(u); stats.units++; }
       const start = ci.start >= 0 ? C.parseDate(r[ci.start], order) : null;
       if (!start) continue;
+      if (ci.tenant >= 0 && /^vacant\b/i.test(String(r[ci.tenant] || '').trim())) continue;
       const end = ci.end >= 0 ? C.parseDate(r[ci.end], order) || '' : '';
       if (data.leases.some(l => l.unitId === u.id && l.start === start)) { stats.skipped++; continue; }
       // an end before the start is a typo or a day/month mix-up: leave the row out rather than make an endless lease

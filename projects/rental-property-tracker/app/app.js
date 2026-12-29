@@ -1012,7 +1012,7 @@
       if (rows.length < 2) { toast("That file doesn't have any rows."); return; }
       const clone = JSON.parse(JSON.stringify({ properties: data.properties, leases: data.leases }));
       const st = R.parseRoll(rows, clone);
-      if (!st) { toast('The file needs at least Property and Unit columns.'); return; }
+      if (!st) { toast('The file needs at least a Unit column.'); return; }
       if (!confirm(`Add ${st.props} properties, ${st.units} units and ${st.leases} leases${st.skipped ? ` (${st.skipped} rows skipped as already there or incomplete${st.badDates ? `, ${st.badDates} with a lease end before its start` : ''})` : ''}?`)) return;
       data.properties = clone.properties; data.leases = clone.leases; rebuild();
       toast(`Imported ${st.units} units and ${st.leases} leases. Deposits aren't recorded as entries; add them on Income & expenses if you want them tracked.`);

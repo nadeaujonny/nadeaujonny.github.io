@@ -6,8 +6,8 @@
 <title>Rental Property Tracker: rent roll, cash flow per unit and year-end summary</title>
 <meta name="description" content="Track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent, and get a year-end summary grouped the way landlords report it. Runs in your browser; data stays on your device.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229bo">
-<link rel="stylesheet" href="rental.css?v=20261229bo">
+<link rel="stylesheet" href="app.css?v=20261229bp">
+<link rel="stylesheet" href="rental.css?v=20261229bp">
 </head>
 <body>
 <header class="top">
@@ -128,7 +128,7 @@
       <label>Share property-wide costs across units <select id="alloc"><option value="rent">by rent</option><option value="even">evenly</option><option value="none">don't share</option></select></label>
       <label title="Only changes how amounts are written; nothing is converted">Show amounts in <select id="currency"></select></label>
     </div>
-    <p class="muted small">Many units? Import a rent roll with columns Property, Unit, Market rent, Tenant, Lease start, Lease end, Lease rent and Deposit, plus Due day, Late fee and Grace days if you have them (<a href="samples/sample-rent-roll.csv" download>example</a>). Properties and units are matched by name, so you can import again later to add new leases.</p>
+    <p class="muted small">Many units? Import a rent roll with columns Property, Unit, Market rent, Tenant, Lease start, Lease end, Lease rent and Deposit, plus Due day, Late fee and Grace days if you have them (<a href="samples/sample-rent-roll.csv" download>example</a>). Properties and units are matched by name, so you can import again later to add new leases. A rent roll exported from property software, with each property as a heading row above its units, works too.</p>
     <ul id="leaseProblems" class="checks"></ul>
     <div id="propList"></div>
   </section>
@@ -173,9 +173,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229bo"></script>
-<script src="rental-core.js?v=20261229bo"></script>
-<script src="samples.js?v=20261229bo"></script>
-<script src="app.js?v=20261229bo"></script>
+<script src="common.js?v=20261229bp"></script>
+<script src="rental-core.js?v=20261229bp"></script>
+<script src="samples.js?v=20261229bp"></script>
+<script src="app.js?v=20261229bp"></script>
 </body>
 </html>
