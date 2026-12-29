@@ -467,3 +467,12 @@ test('rent roll without a property column: a vacant unit listed with only its nu
   R.parseRoll(C.parseCSV(csv), d);
   assert.deepEqual(d.properties.map(p => p.name + ':' + p.units.map(u => u.name).join(',')), ['Harbor Apartments:1A,2B,Unit 3']);
 });
+
+test('bank import guesses: water, internet and pest control bills, paint, and money back that is not rent', () => {
+  assert.equal(R.guessCategory('CITY OF SPRINGFIELD WATER', -80), 'utilities');
+  assert.equal(R.guessCategory('COMCAST', -60), 'utilities');
+  assert.equal(R.guessCategory('ORKIN PEST', -90), 'repairs');
+  assert.equal(R.guessCategory('SHERWIN WILLIAMS', -80), 'repairs');
+  assert.equal(R.guessCategory('ESCROW REFUND', 200), 'other_income');
+  assert.equal(R.guessCategory('ZELLE FROM JANE ROE', 1500), 'rent');
+});

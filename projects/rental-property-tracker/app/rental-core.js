@@ -293,9 +293,9 @@
     [/property tax|tax collector|treasurer|county tax|assessor/i, 'taxes'],
     [/property manag|mgmt fee|management fee/i, 'management'],
     [/\bhoa\b|homeowners assoc|association dues/i, 'hoa'],
-    [/water dist|water dept|water co\b|\bwater\b.*(bill|util|pmt|payment)|sewer|\btrash\b|waste manag|republic services|edison|pg&e|sdg&e|electric co\b|electric bill|gas co\b|socalgas|\butility|utilities|\bdwp\b/i, 'utilities'],
-    [/home depot|lowe'?s|ace hardware|true value|menards/i, 'repairs'],
-    [/plumb|electrician|electrical (contractor|service|repair)|hvac|handyman|roofing|\broof\b|appliance repair|locksmith|pest control|termite/i, 'repairs'],
+    [/water dist|water dept|water co\b|\bwater\b.*(bill|util|pmt|payment)|sewer|\btrash\b|waste manag|republic services|edison|pg&e|sdg&e|electric co\b|electric bill|gas co\b|socalgas|\butility|utilities|\bdwp\b|city of .*\bwater\b|\bwater\s*$|internet|comcast|xfinity|spectrum|\bcox comm|fios/i, 'utilities'],
+    [/home depot|lowe'?s|ace hardware|true value|menards|sherwin|benjamin moore|\bpaint/i, 'repairs'],
+    [/plumb|electrician|electrical (contractor|service|repair)|hvac|handyman|roofing|\broof\b|appliance repair|locksmith|pest control|\bpest\b|termite|orkin|terminix/i, 'repairs'],
     [/landscap|gardening|\blawn|cleaning|janitorial|carpet clean|\bmaids?\b/i, 'cleaning'],
     [/zillow|apartments\.com|craigslist|\bavail\b|avail\.co|turbotenant|rentometer|\bads?\b/i, 'advertising'],
     [/attorney|law office|\bcpa\b|accountant|\blegal\b/i, 'professional'],
@@ -306,6 +306,8 @@
       if (/deposit.*security|security deposit/i.test(desc)) return 'deposit_in';
       if (/late fee/i.test(desc)) return 'late_fee';
       if (/laundry|parking|pet fee|pet rent|storage|application fee/i.test(desc)) return 'other_income';
+      // money back from a bill, a bank or escrow isn't rent
+      if (/refund|rebate|reimburs|\binterest\b|dividend|escrow|cash ?back/i.test(desc)) return 'other_income';
       return 'rent';
     }
     if (/security deposit|deposit refund|deposit return/i.test(desc)) return 'deposit_out';
