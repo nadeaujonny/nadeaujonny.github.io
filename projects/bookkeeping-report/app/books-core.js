@@ -58,7 +58,7 @@
 
   // Default rules: [match text, category, sign]. Match is case-insensitive "contains".
   const DEFAULT_RULE_LIST = [
-    ['stripe transfer', 'Sales', 'in'], ['stripe payout', 'Sales', 'in'], ['square inc', 'Sales', 'in'], ['sq *', 'Sales', 'in'],
+    ['stripe transfer', 'Sales', 'in'], ['stripe payout', 'Sales', 'in'], ['square inc', 'Sales', 'in'],
     ['shopify payout', 'Sales', 'in'], ['etsy deposit', 'Sales', 'in'], ['paypal transfer', 'Sales', 'in'], ['amazon.com services', 'Sales', 'in'],
     ['interest paid', 'Interest income', 'in'], ['interest earned', 'Interest income', 'in'],
     ['stripe fee', 'Merchant & payment fees', 'out'], ['square fee', 'Merchant & payment fees', 'out'], ['paypal fee', 'Merchant & payment fees', 'out'], ['shopify', 'Software & subscriptions', 'out'],
@@ -286,15 +286,15 @@
     [/bank (service )?(charge|fee)s?|bank fees/i, 'Bank fees'],
     [/contract|subcontract|freelanc/i, 'Contractors'],
     [/insurance/i, 'Insurance'],
-    [/meal|entertain|food|dining|restaurant/i, 'Meals'],
+    [/meal|food|dining|restaurant/i, 'Meals'],
     [/office (supplies|expense)|supplies/i, 'Office supplies'],
     [/payroll tax|employer tax/i, 'Payroll taxes'],
     [/payroll|wages|salar/i, 'Payroll & wages'],
-    [/rent|lease/i, 'Rent & lease'],
+    [/\b(rent|lease)\b(?!.*\b(car|auto|vehicle|equipment)\b)|^rent(al)? expense|office rent/i, 'Rent & lease'],
     [/repair|maintenance/i, 'Repairs & maintenance'],
     [/software|subscription|dues|saas|computer|internet service/i, 'Software & subscriptions'],
     [/taxes? & licen|licens|permit|taxes/i, 'Taxes & licenses'],
-    [/travel|airfare|lodging|hotel/i, 'Travel'],
+    [/travel|airfare|lodging|hotel|rental car|car rental|taxi/i, 'Travel'],
     [/utilit|phone|telephone|electric|gas & electric|water/i, 'Utilities & phone'],
     [/vehicle|auto|fuel|gas$|mileage|car /i, 'Vehicle & fuel'],
     [/interest (income|earned)/i, 'Interest income'],
@@ -401,7 +401,9 @@
       if (!date) {
         // QuickBooks group heading or total rows
         const filled = r.filter(c => c !== '');
-        if (mapping.qb && filled.length >= 1 && filled.length <= 2 && !/^total\b/i.test(first) && first) {
+        // "Beginning Balance" rows carry a number, not a heading: the account name above them still holds
+        if (/^(beginning|opening|starting) balance/i.test(first)) continue;
+        if (mapping.qb && filled.length >= 1 && filled.length <= 2 && !/^total\b/i.test(first) && first && !filled.slice(1).some(c => C.parseAmount(c) != null)) {
           group = first.replace(/\s*\(\d+\)$/, '');
           continue;
         }
@@ -839,7 +841,7 @@
       investing: tot(investingNet), financing: tot(financingNet), transfers: tot(transferNet), netCash: tot(netCash)
     };
     const uncategorizedCount = (counts.get('Uncategorized income') || 0) + (counts.get('Uncategorized expense') || 0);
-    const checks = runChecks(list, transfers, opts.today);
+    const checks = runChecks(list, transfers, opts.today, txns);
     return {
       months, from, to, count: list.length,
       sections: { income, cogs, expense, otherIn, otherOut, uncatIn, uncatOut, investing, financing, transfers },
@@ -851,7 +853,7 @@
   }
 
   /** Data checks shown next to the report. */
-  function runChecks(list, transferRows, today) {
+  function runChecks(list, transferRows, today, everything) {
     const out = [];
     // dates after today usually mean a file's day and month were read the wrong way round
     if (today) {
@@ -859,18 +861,21 @@
       if (fut.length) out.push({ level: 'warn', msg: `${fut.length} transaction${fut.length > 1 ? 's are' : ' is'} dated after today. That usually means a file's dates were read as month/day when they're day/month (or the other way round): open Columns on that file and switch Dates.`, ids: fut.map(t => t.id) });
     }
     // transfers that don't net to zero across accounts
-    const tr = list.filter(t => t.category === 'Transfer' || t.category === 'Credit card payment');
+    const isTr = t => t.category === 'Transfer' || t.category === 'Credit card payment';
+    const tr = list.filter(isTr);
+    // the other side can fall just outside the period (out Jan 31, in Feb 2) or in an account that's unticked
+    const pool = (everything || list).filter(isTr);
     const unmatched = [];
     const used = new Set();
     const byAbs = new Map();
-    for (const t of tr) { const k = Math.abs(t.amount).toFixed(2); if (!byAbs.has(k)) byAbs.set(k, []); byAbs.get(k).push(t); }
+    for (const t of pool) { const k = Math.abs(t.amount).toFixed(2); if (!byAbs.has(k)) byAbs.set(k, []); byAbs.get(k).push(t); }
     for (const t of tr) {
       if (used.has(t.id)) continue;
       const m = byAbs.get(Math.abs(t.amount).toFixed(2)).find(u => !used.has(u.id) && u.id !== t.id && u.account !== t.account && Math.abs(u.amount + t.amount) < 0.01 && Math.abs(C.dayDiff(t.date, u.date)) <= 5);
       // a processor payout has no other side when the processor's file lists payments but not payouts (Stripe's does that)
       if (m) { used.add(t.id); used.add(m.id); } else if (t.rule !== 'processor') unmatched.push(t);
     }
-    const accounts = new Set(list.map(t => t.account));
+    const accounts = new Set((everything || list).map(t => t.account));
     if (unmatched.length && accounts.size > 1) out.push({ level: 'warn', msg: `${unmatched.length} transfer${unmatched.length > 1 ? 's have' : ' has'} no matching other side in another imported account. If the other account isn't imported, that's expected.`, ids: unmatched.map(t => t.id) });
     else if (tr.length && accounts.size === 1) out.push({ level: 'info', msg: `${tr.length} transfers or card payments are left out of profit. Import the other account too and the tool will pair them up.` });
     // large one-off items
@@ -960,7 +965,7 @@
     ['21', 'Repairs and maintenance', ['Repairs & maintenance']],
     ['23', 'Taxes and licenses', ['Taxes & licenses', 'Payroll taxes']],
     ['24a', 'Travel', ['Travel']],
-    ['24b', 'Deductible meals', ['Meals']],
+    ['24b', 'Meals (in full; usually only part is deductible)', ['Meals']],
     ['25', 'Utilities', ['Utilities & phone']],
     ['26', 'Wages', ['Payroll & wages']],
     ['27a', 'Other expenses', ['Bank fees', 'Merchant & payment fees', 'Shipping & postage', 'Other expense', 'Uncategorized expense']]

@@ -619,3 +619,15 @@ test('merge: next statement of the same bank, imported under a new name, overlap
   const r = B.mergeTxns(q1, q2);
   assert.equal(r.dupes, 3); assert.equal(r.txns.length, 15);
 });
+
+test('transfers pair across the end of the report period; Square refunds and rental car hints', () => {
+  const t = (id, date, amount, desc, account) => ({ id, key: id, date, amount, desc, account, memo: '', hint: '', category: null, rule: null, manual: false });
+  const list = [t('a', '2026-01-31', -1000, 'ONLINE TRANSFER TO SAVINGS', 'Checking'), t('b', '2026-02-02', 1000, 'ONLINE TRANSFER FROM CHECKING', 'Savings'), t('c', '2026-01-10', 6.5, 'SQ *BLUE BOTTLE COFFEE', 'Card')];
+  B.categorize(list, B.defaultRules(), B.DEFAULT_CATEGORIES);
+  list.slice(0, 2).forEach(x => { x.category = 'Transfer'; });
+  const rep = B.buildReport(list, B.DEFAULT_CATEGORIES, { from: '2026-01', to: '2026-01' });
+  assert.ok(!rep.checks.some(c => /no matching other side/.test(c.msg)), JSON.stringify(rep.checks));
+  assert.notEqual(list[2].category, 'Sales');
+  assert.equal(B.categoryFromHint('Rental Car & Taxi', B.DEFAULT_CATEGORIES), 'Travel');
+  assert.notEqual(B.categoryFromHint('Entertainment', B.DEFAULT_CATEGORIES), 'Meals');
+});
