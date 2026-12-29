@@ -101,6 +101,7 @@ test('mortgage payments in a bank file are left unticked so they can be split', 
   assert.equal(rows[0].querySelector('input[type=checkbox]').checked, false);
   assert.match(rows[0].textContent, /interest and principal/);
   assert.equal(rows[1].querySelector('input[type=checkbox]').checked, true);
+  assert.deepEqual(a.unlabeled(a.d.querySelector('#importDlg')), []);
   assert.deepEqual(a.errors, []);
 });
 
