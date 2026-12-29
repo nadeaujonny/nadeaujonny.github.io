@@ -272,6 +272,7 @@ function render() {
   renderMonths(r);
   renderProducts(r);
   renderReorder(r);
+  renderCodes(r);
   renderWhatIf(orders, settings, r);
 }
 function renderWhatIf(orders, settings, base) {
@@ -451,6 +452,17 @@ $('#exportProducts').addEventListener('click', () => {
     ...r.products.map(p => [p.sku, p.product, p.units, p.revenue.toFixed(2), p.fees.toFixed(2), p.cogs.toFixed(2), p.shipCost.toFixed(2), p.packaging.toFixed(2), p.refunds.toFixed(2), p.profit.toFixed(2), p.margin == null ? '' : p.margin.toFixed(4), p.profitPerUnit == null ? '' : p.profitPerUnit.toFixed(2), p.hasCost ? 'yes' : 'no'])];
   download('profit-by-product.csv', toCSV(rows));
 });
+
+// ---------- discount codes ----------
+function renderCodes(r) {
+  const used = r.codes.filter(c => c.code !== '(no code)');
+  $('#codesCard').hidden = !used.length;
+  const base = r.codes.find(c => c.code === '(no code)');
+  $('#codesTable tbody').innerHTML = r.codes.map(c => {
+    const worse = base && c !== base && c.profitPerOrder < base.profitPerOrder;
+    return `<tr><td>${c.code === '(no code)' ? '<em>No code</em>' : esc(c.code)}</td><td class="num">${int(c.orders)}</td><td class="num">${c.discount ? m0(c.discount) : '–'}</td><td class="num">${m2(c.aov)}</td><td class="num ${c.profitPerOrder < 0 ? 'neg' : worse ? 'low' : ''}">${m2(c.profitPerOrder)}</td><td class="num">${m0(c.profit)}</td></tr>`;
+  }).join('');
+}
 
 // ---------- reorder ----------
 const ST = { out: ['Out of stock', 'st-out'], now: ['Reorder now', 'st-now'], soon: ['Reorder soon', 'st-soon'], ok: ['OK', 'st-ok'], idle: ['No recent sales', 'st-idle'] };

@@ -184,6 +184,7 @@ function normShopify(records) {
       if (r['Refunded Amount']) o.refund = Math.abs(parseMoney(r['Refunded Amount']));
       if (r['Cancelled at']) o.cancelled = true;
       if (r['Payment Method'] || r['Payment Gateway']) o.gateway = r['Payment Method'] || r['Payment Gateway'];
+      if (r['Discount Code']) o.code = r['Discount Code'].trim().toUpperCase();
     }
     const qty = parseInt(r['Lineitem quantity'], 10);
     if (qty > 0) {
@@ -223,6 +224,7 @@ function normEtsy(records) {
     o.tax = Math.max(o.tax, parseMoney(r['Order Sales Tax']));
     o.discount = Math.max(o.discount, Math.abs(parseMoney(r['Discount Amount'])));
     o.shippingDiscount = Math.max(o.shippingDiscount || 0, Math.abs(parseMoney(r['Shipping Discount'])));
+    if (r['Coupon Code']) o.code = r['Coupon Code'].trim().toUpperCase();
   }
   const orders = [];
   for (const o of byId.values()) {
@@ -412,6 +414,7 @@ export function analyze(orders, costs, settings) {
   const months = new Map();
   const totals = { orders: 0, units: 0, gross: 0, discounts: 0, refunds: 0, shippingCharged: 0, tax: 0, fees: 0, feeParts: { transaction: 0, processing: 0, listing: 0, ads: 0 }, cogs: 0, shipCost: 0, packaging: 0, profit: 0, revenue: 0 };
   const missingCost = new Map();
+  const codes = new Map();
 
   for (const o of inRange) {
     const fees = orderFees(o, settings);
@@ -442,6 +445,7 @@ export function analyze(orders, costs, settings) {
     if (!m) { m = { month: mk, orders: 0, revenue: 0, profit: 0, fees: 0, cogs: 0 }; months.set(mk, m); }
     m.orders++;
 
+    let orderProfit = 0, orderRevenue = 0;
     o.lines.forEach((l, li) => {
       const share = wTotal > 0 ? weightOf(l) / wTotal : 1 / o.lines.length;
       const valueShare = o.itemsGross > 0 ? l.gross / o.itemsGross : 1 / o.lines.length;
@@ -467,9 +471,13 @@ export function analyze(orders, costs, settings) {
       p.units += l.qty; p.orders++; p.gross += l.gross; p.discounts += o.discount * valueShare; p.shippingCharged += shipIn;
       p.refunds += refundExTax; p.revenue += revenue; p.fees += feeShare; p.cogs += cogs; p.shipCost += shipShare; p.packaging += packShare; p.profit += profit;
       p.sales.push([o.date.getTime(), l.qty]);
-      totals.cogs += cogs; totals.revenue += revenue; totals.profit += profit;
+      totals.cogs += cogs; totals.revenue += revenue; totals.profit += profit; orderProfit += profit; orderRevenue += revenue;
       m.revenue += revenue; m.profit += profit; m.fees += feeShare; m.cogs += cogs;
     });
+    const ck = o.code || (o.discount > 0 ? '(other discount)' : '');
+    const c = codes.get(ck || '(no code)') || { code: ck || '(no code)', orders: 0, discount: 0, revenue: 0, profit: 0 };
+    c.orders++; c.discount += o.discount; c.revenue += orderRevenue; c.profit += orderProfit;
+    codes.set(c.code, c);
   }
   const productList = [...products.values()].map(p => ({
     ...p,
@@ -490,6 +498,7 @@ export function analyze(orders, costs, settings) {
   return {
     totals, products: productList, months: monthList,
     missingCost: [...missingCost.values()],
+    codes: [...codes.values()].map(c => ({ ...c, aov: c.orders ? c.revenue / c.orders : 0, profitPerOrder: c.orders ? c.profit / c.orders : 0 })).sort((a, b) => (a.code === '(no code)') - (b.code === '(no code)') || b.orders - a.orders),
     reorder: reorderPlan(productList, orders, settings),
     range: inRange.length ? { from: new Date(minOf(inRange, o => o.date.getTime())), to: new Date(maxOf(inRange, o => o.date.getTime())) } : null,
     months_span: span,

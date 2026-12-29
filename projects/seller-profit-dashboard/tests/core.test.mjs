@@ -182,3 +182,11 @@ test('very large files: 150,000 orders analyze without a stack overflow', () => 
   assert.equal(r.totals.orders, 150000);
   assert.equal(r.reorder.rows[0].status, 'now');
 });
+test('discount codes are totalled with their orders and profit', () => {
+  const day = new Date(Date.UTC(2026, 0, 2));
+  const mk = (id, code, disc) => ({ id, platform: 'shopify', date: day, code, itemsGross: 100, discount: disc, shipping: 0, tax: 0, refund: 0, total: 100 - disc, lines: [{ sku: 'A', product: 'A', qty: 1, gross: 100 }] });
+  const r = C.analyze([mk('1', 'SAVE10', 10), mk('2', 'SAVE10', 10), mk('3', undefined, 0)], [{ sku: 'A', unitCost: 40 }], { pct: 0, fixed: 0, basis: 'total' });
+  const save = r.codes.find(c => c.code === 'SAVE10'), none = r.codes.find(c => c.code === '(no code)');
+  assert.equal(save.orders, 2); near(save.discount, 20); near(save.profitPerOrder, 50); near(none.profitPerOrder, 60);
+  assert.equal(r.codes[r.codes.length - 1].code, '(no code)');
+});
