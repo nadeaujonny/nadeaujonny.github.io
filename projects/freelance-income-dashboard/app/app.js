@@ -405,11 +405,12 @@ function renderInvoices() {
   ${ub.length ? `<div class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">Time not invoiced yet</h3>${ub.map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${x.n} entr${x.n === 1 ? "y" : "ies"} · ${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}</div>` : ''}
   <div class="table-wrap"><table>
     <thead><tr><th>Number</th><th>Client</th><th>Issued</th><th>Due</th><th class="num">Amount</th><th class="num">Balance</th><th>Status</th><th></th></tr></thead>
-    <tbody>${list.map(i => { const s = C.invoiceStatus(i, state.payments, t); return `<tr>
+    <tbody>${list.slice(0, ui.invLimit || 25).map(i => { const s = C.invoiceStatus(i, state.payments, t); return `<tr>
       <td><b>${esc(i.number)}</b></td><td>${esc(clientName(i.clientId))}</td><td>${fmtDate(i.issueDate)}</td><td>${fmtDate(i.dueDate)}</td>
       <td class="num">${money(s.amount)}</td><td class="num">${s.balance > 0 ? money(s.balance) : '<span class="muted">–</span>'}</td><td>${statusChip(s)}</td>
       <td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-edit-inv="${esc(i.id)}">Edit</button><button class="btn sm" data-print-inv="${esc(i.id)}">Print</button><button class="btn sm" data-note-inv="${esc(i.id)}" title="A cover note to copy into your email">Note</button>${s.balance > 0 && !['draft', 'void'].includes(s.status) ? `<button class="btn sm" data-pay-inv="${esc(i.id)}">Paid…</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">No invoices in this period.</td></tr>'}</tbody>
   </table></div>
+  ${list.length > (ui.invLimit || 25) ? `<p><button class="btn" data-act="more-inv">Show ${Math.min(100, list.length - (ui.invLimit || 25))} more</button></p>` : ''}
   <p class="muted small">Open and overdue invoices always show, whatever the period. Print opens your browser's print dialog, where you can also save as PDF.</p>`;
 }
 
@@ -1063,6 +1064,7 @@ view.addEventListener('click', (e) => {
     case 'import-pay': importCSV('pay'); break;
     case 'import-exp': importCSV('exp'); break;
     case 'more-time': ui.timeLimit += 100; render(); break;
+    case 'more-inv': ui.invLimit = (ui.invLimit || 25) + 100; render(); break;
     case 'time-view': ui.timeView = b.dataset.v; render(); break;
     case 'week-step': ui.week = C.addDays(ui.week || C.weekStart(todayIso()), +b.dataset.n); render(); break;
     case 'week-today': ui.week = null; render(); break;

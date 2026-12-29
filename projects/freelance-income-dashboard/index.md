@@ -22,8 +22,9 @@ stack:
 {% include project-callout.html label="Try it" text="<a href='/projects/freelance-income-dashboard/app/'>Open Freelance Ledger</a> · runs in your browser with a year of sample data, nothing to install, no sign-up" %}
 </div>
 
-<div style="margin:0 0 1.5em">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0 0 1.5em">
   <img src="/projects/freelance-income-dashboard/assets/dashboard.jpg" alt="Freelance Ledger dashboard with sample data: income after fees, hours, real hourly rate, unpaid invoices, income by month and by client" width="1280" height="900" loading="lazy" style="width:100%;height:auto;border-radius:6px">
+  <img src="/projects/freelance-income-dashboard/assets/invoices.jpg" alt="Invoices tab with sample data: a monthly retainer ready to invoice, unbilled time by client with one-click invoices, and the invoice list with paid, open and overdue statuses" width="1280" height="900" loading="lazy" style="width:100%;height:auto;border-radius:6px">
 </div>
 
 <details open>
