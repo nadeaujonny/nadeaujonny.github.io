@@ -537,3 +537,17 @@ test('a type column fixes the sign for the running-balance check too', () => {
   assert.equal(B.balanceCheck(rows, m).breaks.length, 0);
   assert.deepEqual(B.normalize(rows, m, {}).txns.map(t => t.amount), [100, -40]);
 });
+
+test('xlsx: 1904 date system, empty shared strings and phonetic runs', async () => {
+  const fs = require('fs'), path = require('path');
+  const rows = await C.readXLSX(fs.readFileSync(path.join(__dirname, 'fixtures', 'mac-1904.xlsx')));
+  assert.deepEqual(rows.slice(1).map(r => [r[0], r[1]]), [['2026-01-02', ''], ['2026-01-03', 'Coffee shop']]);
+});
+
+test('amounts with CR/DR stuck to the number, and old Mac line endings', () => {
+  assert.equal(C.parseAmount('125.00DR'), -125);
+  assert.equal(C.parseAmount('125.00 DR'), -125);
+  assert.equal(C.parseAmount('80.00CR'), 80);
+  assert.deepEqual(C.parseCSV('a,b\r1,2\r3,4\r'), [['a', 'b'], ['1', '2'], ['3', '4']]);
+  assert.deepEqual(C.parseCSV('a,b\r\n1,"x\r\ny"\r\n'), [['a', 'b'], ['1', 'x\r\ny']]);
+});

@@ -60,8 +60,8 @@
       }
       if (c === '"' && field.trim() === '') { q = true; field = ''; i++; continue; }
       if (c === d) { row.push(field); field = ''; i++; continue; }
-      if (c === '\r') { i++; continue; }
-      if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+      if (c === '\r' && text[i + 1] === '\n') { i++; continue; }
+      if (c === '\n' || c === '\r') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
       field += c; i++;
     }
     if (field !== '' || row.length) { row.push(field); rows.push(row); }
@@ -182,8 +182,8 @@
     let neg = false;
     if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
     if (/-$/.test(t)) { neg = true; t = t.slice(0, -1); }
-    if (/\b(CR)$/i.test(t)) { t = t.replace(/CR$/i, ''); }
-    if (/\b(DR)$/i.test(t)) { neg = !neg; t = t.replace(/DR$/i, ''); }
+    if (/(^|[\d\s.,)])CR$/i.test(t)) { t = t.replace(/CR$/i, ''); }
+    if (/(^|[\d\s.,)])DR$/i.test(t)) { neg = !neg; t = t.replace(/DR$/i, ''); }
     t = t.replace(/[A-Za-z$€£¥\s\u00a0]/g, '');
     if (t.startsWith('-')) { neg = !neg; t = t.slice(1); }
     if (t.startsWith('+')) t = t.slice(1);
@@ -606,12 +606,14 @@
     const files = await unzip(buf, n => /^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|styles\.xml|worksheets\/[^/]+\.xml)$/.test(n));
     const dec = new TextDecoder(), get = n => files[n] ? dec.decode(files[n]) : '';
     const wb = get('xl/workbook.xml'), rels = get('xl/_rels/workbook.xml.rels');
+    const d1904 = /<workbookPr\b[^>]*\bdate1904="(1|true)"/.test(wb); // older Mac Excel and Numbers count days from 1904
     let sheetPath = '';
     const first = wb.match(/<sheet\b[^>]*\br:id="([^"]+)"/) || wb.match(/<sheet\b[^>]*\bid="([^"]+)"/);
     if (first) { const r = rels.match(new RegExp('<Relationship\\b[^>]*Id="' + first[1] + '"[^>]*Target="([^"]+)"')) || rels.match(new RegExp('<Relationship\\b[^>]*Target="([^"]+)"[^>]*Id="' + first[1] + '"')); if (r) sheetPath = 'xl/' + r[1].replace(/^\/?xl\//, '').replace(/^\.\//, ''); }
     if (!files[sheetPath]) sheetPath = Object.keys(files).filter(n => /^xl\/worksheets\//.test(n)).sort()[0];
     if (!sheetPath) throw new Error('No worksheet found');
-    const shared = [...get('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => xmlText([...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t => t[1]).join('')));
+    // <si/> is an empty string; phonetic guides (<rPh>) aren't part of the text
+    const shared = [...get('xl/sharedStrings.xml').matchAll(/<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g)].map(m => xmlText([...(m[1] || '').replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t => t[1]).join('')));
     const styles = get('xl/styles.xml');
     const custom = {}; for (const m of styles.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)) custom[m[1]] = xmlText(m[2]);
     const xfs = ((styles.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/) || [])[1] || '').match(/<xf\b[^>]*>/g) || [];
@@ -636,7 +638,7 @@
         else if (t === 'b') val = v === '1' ? 'TRUE' : 'FALSE';
         else if (v != null && v !== '') {
           const num = Number(v);
-          if (dateStyle[st] && num > 0 && num < 2958466) { const d = new Date(Math.round((num - 25569) * 86400000)); val = d.toISOString().slice(0, 10); }
+          if (dateStyle[st] && num > 0 && num < 2958466) { const serial = d1904 ? num + 1462 : (num < 60 ? num + 1 : num); const d = new Date(Math.round((serial - 25569) * 86400000)); val = d.toISOString().slice(0, 10); }
           else val = isFinite(num) ? String(Math.round(num * 1e6) / 1e6) : v;
         }
         row[ci] = val;
