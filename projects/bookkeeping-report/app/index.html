@@ -6,7 +6,7 @@
 <title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
 <meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229af">
+<link rel="stylesheet" href="app.css?v=20261229ag">
 </head>
 <body>
 <header class="top">
@@ -49,7 +49,7 @@
       <ul>
         <li><strong>Most banks and cards:</strong> open the account online, find <em>Download</em> or <em>Export</em> on the activity page, pick a date range and choose CSV (sometimes called "spreadsheet" or "Excel").</li>
         <li><strong>QuickBooks Online:</strong> Reports &rarr; <em>Transaction Detail by Account</em> (or <em>General Ledger</em>) &rarr; set the dates &rarr; Export &rarr; Export to CSV. Your QuickBooks accounts become the categories.</li>
-        <li><strong>PayPal, Stripe or Square:</strong> PayPal: Activity &rarr; <em>Statements</em> &rarr; <em>Activity report</em>, as CSV. Stripe: Payments &rarr; Export. Square: Transactions &rarr; Export &rarr; <em>Transactions CSV</em>. If the bank file shows the payouts too, mark them as Transfer so the sales aren't counted twice; the Cash flow checks point them out.</li>
+        <li><strong>PayPal, Stripe or Square:</strong> PayPal: Activity &rarr; <em>Statements</em> &rarr; <em>Activity report</em>, as CSV. Stripe: Payments &rarr; Export. Square: Transactions &rarr; Export &rarr; <em>Transactions CSV</em>. Import the bank file too: the payouts in it are treated as transfers, so the sales aren't counted twice.</li>
         <li><strong>QuickBooks Desktop:</strong> run the same report, then Excel &rarr; Create New Worksheet &rarr; save as CSV.</li>
         <li>If a file isn't read right, open <em>Columns</em> on that file and pick the date, description and amount columns yourself.</li>
       </ul>
@@ -204,9 +204,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229af"></script>
-<script src="books-core.js?v=20261229af"></script>
-<script src="samples.js?v=20261229af"></script>
-<script src="app.js?v=20261229af"></script>
+<script src="common.js?v=20261229ag"></script>
+<script src="books-core.js?v=20261229ag"></script>
+<script src="samples.js?v=20261229ag"></script>
+<script src="app.js?v=20261229ag"></script>
 </body>
 </html>

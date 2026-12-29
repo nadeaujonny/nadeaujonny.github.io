@@ -479,3 +479,13 @@ test('a Datetime column and "+ $25.00" style amounts', () => {
   const r = B.normalize(rows, m, {});
   assert.deepEqual(r.txns.map(t => [t.date, t.amount, t.desc]), [['2026-01-05', 250, 'Lunch catering'], ['2026-01-06', -40.1, 'Supplies']]);
 });
+
+test('with a processor file imported, its bank payouts become transfers unless a rule says otherwise', () => {
+  const t = (id, amount, desc, account, extra) => Object.assign({ id, date: '2026-01-05', amount, desc, account, hint: '' }, extra || {});
+  const list = [t('1', 120, 'Invoice 1001', 'stripe.csv'), t('2', -3.78, 'Stripe fee · Invoice 1001', 'stripe.csv', { hint: 'Processing fee' }), t('3', 116.22, 'STRIPE TRANSFER ST-1', 'Bank'), t('4', 50, 'SHOPIFY PAYOUT', 'Bank')];
+  B.categorize(list, B.defaultRules(), B.DEFAULT_CATEGORIES);
+  assert.equal(list[2].category, 'Transfer'); assert.equal(list[3].category, 'Sales');
+  const own = [{ id: 'u1', op: 'contains', value: 'stripe transfer', sign: 'in', category: 'Sales' }].concat(B.defaultRules());
+  B.categorize(list, own, B.DEFAULT_CATEGORIES);
+  assert.equal(list[2].category, 'Sales');
+});

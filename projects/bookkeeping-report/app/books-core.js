@@ -590,6 +590,17 @@
       t.category = t.amount >= 0 ? 'Uncategorized income' : 'Uncategorized expense';
       t.rule = null; stats.uncategorized++;
     }
+    // When a processor's own file is imported, its sales are counted there, so its payouts into the bank are only
+    // money moving between accounts. Only built-in guesses change; a rule or a hand-picked category stays.
+    const procs = new Set();
+    for (const t of txns) { const m = /^(PayPal|Stripe|Square) fee · /.exec(t.desc); if (m) procs.add(m[1]); }
+    if (procs.size && names.has('Transfer')) {
+      const pAcct = new Set(txns.filter(t => / fee · /.test(t.desc) && t.hint === 'Processing fee').map(t => t.account));
+      for (const t of txns) {
+        if (t.manual || !t.rule || !built.some(x => x.id === t.rule) || t.amount <= 0 || pAcct.has(t.account) || t.category !== 'Sales') continue;
+        for (const p of procs) if (new RegExp('\\b' + p + '\\b', 'i').test(t.desc)) { t.category = 'Transfer'; t.rule = 'processor'; stats.builtIn++; break; }
+      }
+    }
     return stats;
   }
 
