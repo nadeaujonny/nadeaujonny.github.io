@@ -82,6 +82,19 @@ test('bank files with separate Debit Amount and Credit Amount columns read both 
   assert.deepEqual(a.errors, []);
 });
 
+test('one bank account for two properties: a tenant of the other property is matched there', opts, async () => {
+  const a = load(APP, '#sample'); await a.ready;
+  const csv = 'Date,Description,Amount\n11/03/2026,ZELLE FROM KOWALSKI,1795.00\n11/04/2026,HOME DEPOT,-50.00\n';
+  a.d.querySelector('#importDlg').open = false;
+  await a.pickFiles(a.d.querySelector('#importFile'), [{ name: 'shared.csv', data: csv }]);
+  const prop = a.d.querySelector('#impProp').selectedOptions[0].textContent;
+  const row = a.d.querySelector('#impTable tbody tr');
+  const unit = row.querySelector('select[data-k=unitId]').selectedOptions[0].textContent;
+  assert.match(unit, /Oak Court Fourplex · #2/);
+  assert.match(prop, /Maple Street Duplex/);
+  assert.deepEqual(a.errors, []);
+});
+
 test('a bank "Excel" download that is really tab-separated text is read', opts, async () => {
   const a = load(APP, '#sample'); await a.ready;
   const tsv = 'Date\tDescription\tAmount\n12/02/2026\tHOME DEPOT\t-50.00\n';

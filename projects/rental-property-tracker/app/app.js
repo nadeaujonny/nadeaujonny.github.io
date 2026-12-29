@@ -460,6 +460,11 @@
     const p = prop(propId); if (!p) return `<option value="">${wholeLabel || 'Whole property'}</option>`;
     return `<option value="">${wholeLabel || 'Whole property'}</option>` + p.units.map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(u.name)}</option>`).join('');
   }
+  function importUnitOptions(propId, sel) {
+    const others = data.properties.filter(p => p.id !== propId && p.units.length);
+    if (!others.length) return unitOptions(propId, sel);
+    return unitOptions(propId, sel) + others.map(p => `<optgroup label="${esc(p.name)}">` + p.units.map(u => `<option value="${u.id}" ${u.id === sel ? 'selected' : ''}>${esc(p.name)} · ${esc(u.name)}</option>`).join('') + '</optgroup>').join('');
+  }
   function renderAddForm() {
     const keepProp = $('#aProp').value || ui.prop || (data.properties[0] || {}).id || '';
     $('#aProp').innerHTML = data.properties.length ? data.properties.map(p => `<option value="${p.id}" ${p.id === keepProp ? 'selected' : ''}>${esc(p.name)}</option>`).join('') : '<option value="">Add a property first</option>';
@@ -590,8 +595,18 @@
       // choices the person already made in this dialog stay when the property or the sign box changes
       const mine = it.touched || {};
       if (!mine.cat) it.cat = R.guessCategory(it.desc, a);
-      const unitOk = it.unitId && (unitOf(it.unitId) || {}).p?.id === pending.propId;
-      if (!(mine.unitId && unitOk)) it.unitId = (it.cat === 'rent' || it.cat === 'late_fee') ? R.guessUnit(it.desc, Math.abs(a), it.date, data.leases.filter(l => (unitOf(l.unitId) || {}).p?.id === pending.propId)) : '';
+      const unitOk = it.unitId && unitOf(it.unitId);
+      if (!(mine.unitId && unitOk)) {
+        const rentish = it.cat === 'rent' || it.cat === 'late_fee';
+        it.unitId = rentish ? R.guessUnit(it.desc, Math.abs(a), it.date, data.leases.filter(l => (unitOf(l.unitId) || {}).p?.id === pending.propId)) : '';
+        // one bank account for several properties: a tenant of another property is matched there, by name only
+        if (rentish && !it.unitId && data.properties.length > 1) {
+          const elsewhere = data.leases.filter(l => { const o = unitOf(l.unitId); return o && o.p.id !== pending.propId && l.tenant && new RegExp('\\b' + l.tenant.trim().split(/\s+/).pop().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(it.desc); });
+          if (elsewhere.length) it.unitId = R.guessUnit(it.desc, Math.abs(a), it.date, elsewhere) || '';
+        }
+      }
+      const itemProp = it.unitId && unitOf(it.unitId) ? unitOf(it.unitId).p.id : pending.propId;
+      it.otherProp = itemProp !== pending.propId ? unitOf(it.unitId).p.name : '';
       const keep = mine.include ? it.include : null;
       // never put an unrelated transfer in as rent automatically: deposits that don't match a lease are left unticked
       // bank interest, refunds and reversals aren't rental income: leave them for a person to decide
@@ -600,7 +615,7 @@
       // two real payments on one day for the same amount: only as many as are already saved count as repeats
       const key = it.date + '|' + Math.abs(a).toFixed(2);
       seen.set(key, (seen.get(key) || 0) + 1);
-      if (!saved.has(key)) saved.set(key, data.txns.filter(t => t.propId === pending.propId && t.date === it.date && Math.abs(Math.abs(t.amount) - Math.abs(a)) < 0.005).length);
+      if (!saved.has(key)) saved.set(key, data.txns.filter(t => (t.propId === pending.propId || t.propId === itemProp) && t.date === it.date && Math.abs(Math.abs(t.amount) - Math.abs(a)) < 0.005).length);
       it.dupe = seen.get(key) <= saved.get(key);
       if (it.dupe) it.include = false;
       // a lender payment is interest, principal and often escrow together: filing it all as interest overstates the
@@ -613,12 +628,12 @@
   function renderImport() {
     const P = pending;
     const nd = P.items.filter(i => i.dupe).length;
-    $('#impInfo').textContent = `${P.items.length} transactions in ${P.name}.${nd ? ` ${nd} look already recorded (same date and amount) and are left unticked.` : ''} Check the category and unit for each, untick anything that isn't for this property, then add them. Money in that doesn't match a lease is left unticked. Mortgage payments are left unticked: record them with Split a mortgage payment on Income & expenses, so the principal and escrow aren't counted as interest.`;
+    $('#impInfo').textContent = `${P.items.length} transactions in ${P.name}.${nd ? ` ${nd} look already recorded (same date and amount) and are left unticked.` : ''} Check the category and unit for each, untick anything that isn't for this property, then add them. Rent from a tenant of one of your other properties goes to that property, marked with its name. Money in that doesn't match a lease is left unticked. Mortgage payments are left unticked: record them with Split a mortgage payment on Income & expenses, so the principal and escrow aren't counted as interest.`;
     $('#impOpts').innerHTML = `<label>Property <select id="impProp">${data.properties.map(p => `<option value="${p.id}" ${p.id === P.propId ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       <label class="chk"><input type="checkbox" id="impFlip" ${P.flip ? 'checked' : ''}> Positive amounts are money out (credit card file)</label>`;
     $('#impTable').innerHTML = `<thead><tr><th></th><th>Date</th><th>Description</th><th class="num">Amount</th><th>Category</th><th>Unit</th></tr></thead><tbody>` +
-      P.items.map((it, i) => `<tr><td><input type="checkbox" data-i="${i}" data-k="include" ${it.include ? 'checked' : ''} aria-label="Include"></td><td class="nowrap">${it.date}</td><td class="desc">${esc(it.desc)}${it.dupe ? ' <span class="tag">already recorded?</span>' : ''}${it.mortgage && !it.dupe ? ' <span class="tag">split it into interest and principal</span>' : ''}</td><td class="num ${(P.flip ? -it.amount : it.amount) < 0 ? 'neg' : 'pos'}">${money(P.flip ? -it.amount : it.amount)}</td>
-        <td><select data-i="${i}" data-k="cat" aria-label="Category for ${C.escapeHTML(it.desc)}">${catOptions(it.cat)}</select></td><td><select data-i="${i}" data-k="unitId" aria-label="Unit for ${C.escapeHTML(it.desc)}">${unitOptions(P.propId, it.unitId)}</select></td></tr>`).join('') + '</tbody>';
+      P.items.map((it, i) => `<tr><td><input type="checkbox" data-i="${i}" data-k="include" ${it.include ? 'checked' : ''} aria-label="Include"></td><td class="nowrap">${it.date}</td><td class="desc">${esc(it.desc)}${it.dupe ? ' <span class="tag">already recorded?</span>' : ''}${it.mortgage && !it.dupe ? ' <span class="tag">split it into interest and principal</span>' : ''}${it.otherProp ? ` <span class="tag">${esc(it.otherProp)}</span>` : ''}</td><td class="num ${(P.flip ? -it.amount : it.amount) < 0 ? 'neg' : 'pos'}">${money(P.flip ? -it.amount : it.amount)}</td>
+        <td><select data-i="${i}" data-k="cat" aria-label="Category for ${C.escapeHTML(it.desc)}">${catOptions(it.cat)}</select></td><td><select data-i="${i}" data-k="unitId" aria-label="Unit for ${C.escapeHTML(it.desc)}">${importUnitOptions(P.propId, it.unitId)}</select></td></tr>`).join('') + '</tbody>';
     $('#impProp').onchange = () => { P.propId = $('#impProp').value; guessPending(); renderImport(); };
     $('#impFlip').onchange = () => { P.flip = $('#impFlip').checked; guessPending(); renderImport(); };
     $('#impTable').querySelectorAll('[data-k]').forEach(el => el.onchange = () => { const it = P.items[+el.dataset.i]; it[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; (it.touched = it.touched || {})[el.dataset.k] = true; updateImpCount(); });
@@ -984,7 +999,7 @@
     $('#importFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); };
     $('#importForm').addEventListener('submit', e => {
       if (!e.submitter || e.submitter.value !== 'ok' || !pending) { pending = null; return; }
-      const add = pending.items.filter(i => i.include).map(i => ({ id: C.uid(), date: i.date, propId: pending.propId, unitId: i.unitId || '', cat: i.cat, amount: Math.abs(i.amount), memo: i.desc.slice(0, 200) }));
+      const add = pending.items.filter(i => i.include).map(i => ({ id: C.uid(), date: i.date, propId: i.unitId && unitOf(i.unitId) ? unitOf(i.unitId).p.id : pending.propId, unitId: i.unitId || '', cat: i.cat, amount: Math.abs(i.amount), memo: i.desc.slice(0, 200) }));
       data.txns = data.txns.concat(add); sortTx(); pending = null;
       if (add.length) ui.year = Math.max(...add.map(t => +t.date.slice(0, 4)));
       rebuild(); toast(`Added ${add.length} entries.`); showTab('ledger');
