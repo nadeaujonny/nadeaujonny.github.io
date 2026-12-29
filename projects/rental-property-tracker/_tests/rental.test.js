@@ -329,3 +329,17 @@ test('forecast: signed leases vs every lease renewing, and trailing average cost
   assert.equal(f.basisMonths, 2); assert.equal(f.opex, 150); assert.equal(f.debt, 500);
   assert.deepEqual(f.cashSigned, [2350, 350, 1450, 1450]);
 });
+
+test('vacant units: since when, how long, and whether a lease is signed', () => {
+  const data = {
+    properties: [{ id: 'p', name: 'P', units: [{ id: 'a', name: 'A', rent: 1500 }, { id: 'b', name: 'B', rent: 1600 }, { id: 'c', name: 'C' }] }],
+    leases: [
+      { id: 'l1', unitId: 'a', start: '2025-01-01', end: '2026-05-31', rent: 1400 },
+      { id: 'l2', unitId: 'b', start: '2025-01-01', end: '2026-05-31', rent: 1500 },
+      { id: 'l3', unitId: 'b', start: '2026-07-01', end: '', rent: 1600 }
+    ], txns: []
+  };
+  const v = R.vacantUnits(data, '2026-06-10');
+  assert.deepEqual(v.map(x => [x.unit, x.since, x.days, x.next]), [['A', '2026-06-01', 9, null], ['B', '2026-06-01', 9, '2026-07-01']]);
+  assert.equal(R.vacantUnits(data, '2026-07-02').length, 1);
+});

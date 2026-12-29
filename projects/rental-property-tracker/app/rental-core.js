@@ -645,8 +645,25 @@
   }
   function addDaysISO(iso, k) { return C.addDays(iso, k); }
 
+  /** Units with at least one lease on file but none running on `today`: since when, for how long, and the next lease if signed. */
+  function vacantUnits(data, today, propIds) {
+    const out = [];
+    for (const p of data.properties) {
+      if (propIds && !propIds.has(p.id)) continue;
+      for (const u of p.units) {
+        const ls = data.leases.filter(l => l.unitId === u.id);
+        if (!ls.length || ls.some(l => leaseActiveOn(l, today))) continue;
+        const next = ls.filter(l => l.start > today).sort((a, b) => a.start < b.start ? -1 : 1)[0];
+        const last = ls.filter(l => l.end && l.end < today).sort((a, b) => a.end < b.end ? 1 : -1)[0];
+        const since = last ? C.addDays(last.end, 1) : null;
+        out.push({ propId: p.id, propName: p.name, unitId: u.id, unit: u.name, rent: Number(u.rent) || 0, since, days: since ? C.dayDiff(since, today) : null, next: next ? next.start : null });
+      }
+    }
+    return out;
+  }
+
   return {
-    addMonths, paymentFor, amortize, forecast,
+    addMonths, paymentFor, amortize, forecast, vacantUnits,
     CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
     leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
     buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar, tenantLedger, lateFeeCandidates, moveOut, turnovers

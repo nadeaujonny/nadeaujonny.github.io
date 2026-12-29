@@ -116,6 +116,10 @@
         alerts.push({ cls: 'warn', html: `${esc(u.propName)} · ${esc(u.name)}: ${s === 'partial' ? 'partly paid' : 'no rent recorded'} for ${C.monthLabel(mk, true)} (${m0(u.expected[i] - u.collected[i])} short)${c ? `, past the lease's grace period` : ''}. <a href="#" data-cell="${u.id}|${mk}">Open</a>${c ? ' · ' + feeLink(c) : ''}` });
       }
     });
+    // units empty today: each empty month costs a month's rent
+    for (const v of R.vacantUnits(data, TODAY, ui.prop ? new Set([ui.prop]) : null)) {
+      alerts.push({ cls: v.next ? 'info' : 'warn', html: `${esc(v.propName)} · ${esc(v.unit)} is empty${v.since ? ` since ${v.since} (${v.days} day${v.days === 1 ? '' : 's'})` : ''}${v.next ? `; the next lease starts ${v.next}.` : `, with no lease signed yet${v.rent ? ` (about ${m0(v.rent)} of rent a month)` : ''}.`}` });
+    }
     const soon = C.addDays(TODAY, 60);
     for (const l of data.leases) if (l.end && l.end >= TODAY && l.end <= soon && (!ui.prop || (unitOf(l.unitId) || {}).p?.id === ui.prop)) {
       const next = data.leases.some(x => x.unitId === l.unitId && x.start > l.end);
