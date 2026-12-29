@@ -227,6 +227,7 @@
         <td class="nowrap">${t.parentId ? `<button class="btn small" data-split="${t.parentId}" type="button">Edit split</button>` : `<button class="btn small" data-mkrule="${t.id}" type="button" title="Make a rule from this transaction">Rule</button> <button class="btn small" data-split="${t.id}" type="button" title="Split across categories">Split</button>`}</td>
       </tr>`).join('') + '</tbody>';
     $('#btnMore').hidden = list.length <= txLimit;
+    renderQuick();
     $('#txTable').querySelectorAll('[data-cat]').forEach(sel => sel.onchange = () => {
       state.overrides[sel.dataset.cat] = sel.value; rebuild();
       const t = txns.find(x => x.id === sel.dataset.cat);
@@ -242,6 +243,21 @@
     const all = $('#ckAll');
     all.onchange = () => { shown.forEach(t => all.checked ? selected.add(t.id) : selected.delete(t.id)); renderTxns(); renderBulk(); };
     renderBulk();
+  }
+  function renderQuick() {
+    const groups = B.uncategorizedGroups(txns, 6);
+    $('#quick').hidden = !groups.length;
+    $('#quickList').innerHTML = groups.map((g, i) => `<div class="quick-row">
+      <div><strong>${esc(g.text)}</strong> <span class="muted small">${g.count} transaction${g.count > 1 ? 's' : ''} · ${money(g.total)} · e.g. ${esc(g.example)}</span></div>
+      <div class="nowrap"><select data-qcat="${i}" aria-label="Category for ${esc(g.text)}"><option value="">Choose a category</option>${catOptions('')}</select>
+      <button class="btn small primary" type="button" data-qgo="${i}">Make rule</button></div></div>`).join('');
+    $('#quickList').querySelectorAll('[data-qgo]').forEach(b => b.onclick = () => {
+      const g = groups[+b.dataset.qgo]; const cat = $(`[data-qcat="${b.dataset.qgo}"]`).value;
+      if (!cat) { toast('Choose a category first.'); return; }
+      const r = { id: 'u' + C.uid(), op: 'contains', value: g.text, sign: g.sign, category: cat };
+      state.rules.unshift(r); rebuild();
+      toast(`Rule made: "${g.text}" → ${cat}. It sorted ${txns.filter(t => t.rule === r.id).length} transactions.`);
+    });
   }
   function renderBulk() {
     const ids = [...selected].filter(id => txns.some(t => t.id === id));

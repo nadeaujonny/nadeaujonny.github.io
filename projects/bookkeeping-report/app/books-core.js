@@ -485,7 +485,10 @@
       .replace(/[#*]\s*\d+/g, ' ').replace(/\d{2,}[\d\-\/]*/g, ' ').replace(/[^a-z&.' ]+/g, ' ')
       .replace(/\s+/g, ' ').trim();
     const words = s.split(' ').filter(w => w.length > 1);
-    return words.slice(0, 2).join(' ') || String(desc || '').slice(0, 12).toLowerCase();
+    // person-to-person and processor prefixes say little on their own: keep one more word (usually the name)
+    const generic = /^(zelle|venmo|paypal|cashapp|cash|sq|tst|square|mobile|check|deposit|ach|wire|transfer)$/;
+    const n = words.length > 2 && (generic.test(words[0]) || /^(from|to)$/.test(words[1])) ? 3 : 2;
+    return words.slice(0, n).join(' ') || String(desc || '').slice(0, 12).toLowerCase();
   }
 
   /**
@@ -507,6 +510,20 @@
       });
     }
     return out;
+  }
+
+  /** Group uncategorized transactions by merchant-like text so a whole group can be sorted with one rule. */
+  function uncategorizedGroups(txns, limit) {
+    const g = new Map();
+    for (const t of txns) {
+      if (!/^Uncategorized/.test(t.category) || t.parentId) continue;
+      const key = suggestRuleText(t.desc);
+      if (!key) continue;
+      const k = key + '|' + (t.amount < 0 ? 'out' : 'in');
+      if (!g.has(k)) g.set(k, { text: key, sign: t.amount < 0 ? 'out' : 'in', count: 0, total: 0, example: t.desc });
+      const e = g.get(k); e.count++; e.total = C.round2(e.total + t.amount);
+    }
+    return [...g.values()].sort((a, b) => b.count - a.count || Math.abs(b.total) - Math.abs(a.total)).slice(0, limit || 6);
   }
 
   /* ---------------- Reports ---------------- */
@@ -649,7 +666,7 @@
   return {
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
     detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
-    ruleMatches, categorize, categoryFromHint, suggestRuleText, applySplits,
+    ruleMatches, categorize, categoryFromHint, suggestRuleText, applySplits, uncategorizedGroups,
     buildReport, priorReport, reportToRows, runChecks
   };
 });

@@ -123,7 +123,7 @@
       rep.units.map(u => {
         const l = currentLease(u.id);
         const held = l ? Number(l.deposit) || 0 : 0;
-        return `<tr><td>${esc(u.propName)}</td><td><strong>${esc(u.name)}</strong></td><td>${l ? esc(l.tenant || '–') : '<span class="muted">vacant</span>'}</td><td class="num">${l ? m0(l.rent) : m0(u.rent)}</td><td>${l ? (l.end || 'month to month') : ''}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${m0(u.T.expected)}</td><td class="num">${m0(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg b' : ''}">${u.T.owed ? m0(u.T.owed) : '–'}</td><td class="num">${held ? m0(held) : '–'}</td></tr>`;
+        return `<tr><td>${esc(u.propName)}</td><td><strong>${esc(u.name)}</strong></td><td>${l ? esc(l.tenant || '–') : '<span class="muted">vacant</span>'}</td><td class="num">${l ? m0(l.rent) : m0(u.rent)}</td><td>${l ? (l.end || 'month to month') : ''}${l && l.end && l.end <= C.addDays(TODAY, 90) && !data.leases.some(x => x.unitId === u.id && x.start > l.end) ? ` <button class="btn small" type="button" data-renew="${l.id}">Renew</button>` : ''}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${m0(u.T.expected)}</td><td class="num">${m0(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg b' : ''}">${u.T.owed ? m0(u.T.owed) : '–'}</td><td class="num">${held ? m0(held) : '–'}</td></tr>`;
       }).join('') + '</tbody>';
     const M = rep.months;
     $('#gridTable').innerHTML = `<thead><tr><th class="sticky">Unit</th>${M.map(m => `<th>${C.monthLabel(m)}</th>`).join('')}</tr></thead><tbody>` +
@@ -134,6 +134,23 @@
         return `<td><button type="button" class="st ${s}" data-cell="${u.id}|${m}" title="${esc(t)}" aria-label="${esc(u.name + ' ' + t)}">${s === 'vacant' ? '' : s === 'paid' ? '✓' : s === 'partial' ? '½' : s === 'future' ? '' : '!'}</button></td>`;
       }).join('')}</tr>`).join('') + '</tbody>';
     wireLinks($('#gridTable'));
+    $('#rollTable').querySelectorAll('[data-renew]').forEach(b => b.onclick = () => renewLease(data.leases.find(l => l.id === b.dataset.renew)));
+  }
+  function renewLease(l) {
+    const start = C.addDays(l.end, 1);
+    const end = C.addDays(R.addMonths(start, 12), -1);
+    dialog(`Renew the lease for ${l.tenant || 'this tenant'}`, [
+      { id: 'start', label: 'New start date', type: 'date', value: start },
+      { id: 'end', label: 'New end date (blank for month to month)', type: 'date', value: end },
+      { id: 'pct', label: 'Rent increase (%)', type: 'number', value: '3' },
+      { id: 'rent', label: 'Or the new rent (overrides the %)', type: 'number', value: '' }
+    ], `Current rent ${money(l.rent)}. The deposit carries over; no new deposit entry is made. Check local rent-increase limits and notice rules before you send the tenant anything.`, 'Renew').then(v => {
+      if (!v || !v.start) return;
+      const rent = +v.rent > 0 ? C.round2(+v.rent) : Math.round(l.rent * (1 + (+v.pct || 0) / 100));
+      if (v.end && v.end < v.start) { toast('The end date is before the start date.'); return; }
+      data.leases.push({ id: C.uid(), unitId: l.unitId, tenant: l.tenant, start: v.start, end: v.end || '', rent, deposit: l.deposit, dueDay: l.dueDay || 1 });
+      rebuild(); toast(`Renewed at ${money(rent)} a month from ${v.start}.`);
+    });
   }
   function openCell(unitId, mk) {
     const r = unitOf(unitId); if (!r) return;
@@ -358,6 +375,51 @@
     });
   }
 
+  /* ---------------- owner statement ---------------- */
+  let st = { prop: '', from: '', to: '' };
+  function renderStatement() {
+    if (!data.properties.length) { $('#statement').innerHTML = '<p class="empty">Add a property first.</p>'; $('#stProp').innerHTML = ''; return; }
+    if (!prop(st.prop)) st.prop = ui.prop || data.properties[0].id;
+    const months = C.monthsBetween(ui.year + '-01', ui.year + '-12');
+    const cur = TODAY.slice(0, 7);
+    if (!months.includes(st.from)) st.from = months.includes(cur) ? cur : months[0];
+    if (!months.includes(st.to) || st.to < st.from) st.to = st.from;
+    $('#stProp').innerHTML = data.properties.map(p => `<option value="${p.id}" ${p.id === st.prop ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+    const mo = sel => months.map(m => `<option value="${m}" ${m === sel ? 'selected' : ''}>${C.monthLabel(m, true)}</option>`).join('');
+    $('#stFrom').innerHTML = mo(st.from); $('#stTo').innerHTML = mo(st.to);
+    const P = prop(st.prop);
+    const range = C.monthsBetween(st.from, st.to);
+    const r = R.buildReport(data, { months: range, allocation: 'none', propIds: new Set([P.id]) });
+    const pr = r.props[0];
+    const list = data.txns.filter(t => t.propId === P.id && t.date >= st.from + '-01' && t.date <= st.to + '-31').slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    const uname = id => (P.units.find(u => u.id === id) || {}).name || '';
+    const group = kinds => list.filter(t => kinds.includes(R.CAT.get(t.cat).kind));
+    const rows = arr => arr.map(t => `<tr><td class="nowrap">${t.date}</td><td>${esc(uname(t.unitId) || 'Property')}</td><td>${esc(R.CAT.get(t.cat).name)}</td><td>${esc(t.memo || '')}${t.fromEscrow ? ' <span class="tag">from escrow</span>' : ''}</td><td class="num">${money(t.amount)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">None</td></tr>';
+    const sum = arr => C.round2(arr.reduce((s, t) => s + Math.abs(+t.amount), 0));
+    const inc = group(['income']), exp = group(['expense']).filter(t => !R.CAT.get(t.cat).noncash), loan = group(['debt', 'escrow']), cap = group(['capital']), dep = group(['deposit']);
+    const period = C.monthLabel(st.from, true) + (st.from !== st.to ? ' to ' + C.monthLabel(st.to, true) : '');
+    const T = pr.T;
+    const rentRows = r.units.map(u => `<tr><td>${esc(u.name)}</td><td>${esc((currentLease(u.id) || {}).tenant || '–')}</td><td class="num">${money(u.T.expected)}</td><td class="num">${money(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg' : ''}">${u.T.owed ? money(u.T.owed) : '–'}</td></tr>`).join('');
+    $('#statement').innerHTML = `
+      <div class="sum-head"><div><h2>${esc(P.name)}</h2><p>Property statement · ${esc(period)}</p></div><p class="muted small">Prepared ${TODAY} · cash basis</p></div>
+      <div class="kpis">${kpi('Income', money(T.income))}${kpi('Operating expenses', money(T.expense - T.interest))}${kpi('Net operating income', money(T.noi))}${kpi('Cash after mortgage and improvements', money(T.cashFlow), '', T.cashFlow >= 0 ? 'good' : 'bad')}</div>
+      <h3>Rent</h3>
+      <table class="sum-table"><thead><tr><th>Unit</th><th>Tenant</th><th class="num">Due</th><th class="num">Paid</th><th class="num">Unpaid</th></tr></thead><tbody>${rentRows}</tbody></table>
+      <h3>Income</h3><table class="sum-table st-table"><tbody>${rows(inc)}<tr class="tot"><td colspan="4">Total income</td><td class="num">${money(sum(inc))}</td></tr></tbody></table>
+      <h3>Expenses</h3><table class="sum-table st-table"><tbody>${rows(exp)}<tr class="tot"><td colspan="4">Total expenses (including mortgage interest)</td><td class="num">${money(sum(exp))}</td></tr></tbody></table>
+      ${loan.length ? `<h3>Mortgage principal and escrow</h3><table class="sum-table st-table"><tbody>${rows(loan)}<tr class="tot"><td colspan="4">Total</td><td class="num">${money(sum(loan))}</td></tr></tbody></table>` : ''}
+      ${cap.length ? `<h3>Improvements</h3><table class="sum-table st-table"><tbody>${rows(cap)}<tr class="tot"><td colspan="4">Total</td><td class="num">${money(sum(cap))}</td></tr></tbody></table>` : ''}
+      ${dep.length ? `<h3>Security deposits (held for tenants, not income)</h3><table class="sum-table st-table"><tbody>${rows(dep)}</tbody></table>` : ''}
+      <table class="sum-table"><tbody>
+        <tr><td>Income</td><td class="num">${money(T.income)}</td></tr>
+        <tr><td>Expenses paid in cash</td><td class="num">(${money(T.expense - T.escrowPaid)})</td></tr>
+        <tr><td>Mortgage principal and escrow</td><td class="num">(${money(T.principal + T.escrow)})</td></tr>
+        <tr><td>Improvements</td><td class="num">(${money(T.capital)})</td></tr>
+        <tr class="grand"><td>Cash left for the owner</td><td class="num">${money(T.cashFlow, { parens: true })}</td></tr>
+      </tbody></table>
+      <p class="muted tiny">From the owner's own records in Rental Property Tracker. Not an audited statement and not tax advice.</p>`;
+  }
+
   /* ---------------- year-end ---------------- */
   function renderYearEnd() {
     if (!rep || !rep.props.length) { $('#yearend').innerHTML = '<p class="empty">Add a property and some entries to see the year-end summary.</p>'; return; }
@@ -436,7 +498,7 @@
     root.querySelectorAll('[data-cell]').forEach(a => a.onclick = e => { e.preventDefault(); const [u, m] = a.dataset.cell.split('|'); openCell(u, m); });
   }
   function renderAll() {
-    renderHeader(); renderDash(); renderRoll(); renderAddForm(); renderLedgerFilters(); renderLedger(); renderSetup(); renderYearEnd();
+    renderHeader(); renderDash(); renderRoll(); renderAddForm(); renderLedgerFilters(); renderLedger(); renderSetup(); renderStatement(); renderYearEnd();
   }
   function showTab(name) {
     ui.tab = name;
@@ -586,6 +648,10 @@
       data.properties.push(p); rebuild(); toast('Property added. Add a lease for each rented unit.');
     });
     $('#btnPrint').onclick = () => { showTab('yearend'); setTimeout(() => window.print(), 50); };
+    $('#btnPrintSt').onclick = () => { showTab('statement'); setTimeout(() => window.print(), 50); };
+    $('#stProp').onchange = () => { st.prop = $('#stProp').value; renderStatement(); };
+    $('#stFrom').onchange = () => { st.from = $('#stFrom').value; if (st.to < st.from) st.to = st.from; renderStatement(); };
+    $('#stTo').onchange = () => { st.to = $('#stTo').value; if (st.from > st.to) st.from = st.to; renderStatement(); };
     $('#btnExportYE').onclick = () => { if (rep && rep.props.length) C.download(`rental-year-end-${ui.year}.csv`, C.toCSV(yearEndRows()), 'text/csv'); };
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (ui.tab === 'dash') renderDash(); }, 200); });
   }
@@ -597,5 +663,5 @@
   save();
   const start = (location.hash || '').slice(1);
   if (start === 'sample' && !data.properties.length) loadSample();
-  else showTab(['dash', 'roll', 'ledger', 'setup', 'yearend'].includes(start) ? start : 'dash');
+  else showTab(['dash', 'roll', 'ledger', 'setup', 'statement', 'yearend'].includes(start) ? start : 'dash');
 })();

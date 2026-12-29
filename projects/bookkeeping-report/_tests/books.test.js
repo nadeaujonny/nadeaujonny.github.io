@@ -225,3 +225,14 @@ test('prior period comparison', () => {
   assert.strictEqual(C.shiftMonth('2026-01', -1), '2025-12');
   assert.strictEqual(C.shiftMonth('2026-01', -13), '2024-12');
 });
+
+test('uncategorized groups', () => {
+  const t = [
+    { id: 1, desc: 'COSTCO WHSE #0112', amount: -10, category: 'Uncategorized expense' },
+    { id: 2, desc: 'COSTCO WHSE #0098', amount: -20, category: 'Uncategorized expense' },
+    { id: 3, desc: 'ZELLE FROM PAT', amount: 50, category: 'Uncategorized income' },
+    { id: 4, desc: 'ADOBE', amount: -5, category: 'Software & subscriptions' }
+  ];
+  const g = B.uncategorizedGroups(t);
+  assert.deepStrictEqual(g.map(x => [x.text, x.count, x.total, x.sign]), [['costco whse', 2, -30, 'out'], ['zelle from pat', 1, 50, 'in']]);
+});

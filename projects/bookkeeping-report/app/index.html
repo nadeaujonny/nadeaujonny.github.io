@@ -63,6 +63,11 @@
       <label class="chk"><input type="checkbox" id="fUncat"> Uncategorized only</label>
       <button class="btn" id="btnExportTx" type="button">Export CSV</button>
     </div>
+    <div class="card quick" id="quick" hidden>
+      <h3>Sort these faster</h3>
+      <p class="muted small">Uncategorized transactions that look alike. Pick a category and the tool makes a rule for the whole group, now and in next month's files.</p>
+      <div id="quickList"></div>
+    </div>
     <div class="bulk" id="bulk" hidden>
       <span id="bulkCount"></span>
       <select id="bulkCat" aria-label="Category for selected"></select>

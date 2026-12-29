@@ -31,6 +31,7 @@
 .imp-wrap { max-height: 55vh; overflow: auto; }
 .imp-wrap select { max-width: 190px; }
 dialog input[type=month] { width: 100%; }
-@media print { .periodbar { display: none !important; } #tab-yearend { display: block !important; } .panel:not(#tab-yearend) { display: none !important; } }
+.st-table td:nth-child(4) { width: 40%; }
+@media print { .periodbar { display: none !important; } .summary.wide { overflow: visible; } }
 .form-row.opts { margin-top: 8px; gap: 16px; }
 .tag { display: inline-block; font-size: .7rem; padding: 0 6px; border-radius: 8px; background: var(--surface3); color: var(--muted); }

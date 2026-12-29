@@ -34,6 +34,7 @@
     <button role="tab" data-tab="roll">Rent roll</button>
     <button role="tab" data-tab="ledger">Income &amp; expenses</button>
     <button role="tab" data-tab="setup">Properties &amp; leases</button>
+    <button role="tab" data-tab="statement">Statement</button>
     <button role="tab" data-tab="yearend">Year-end summary</button>
   </nav>
 </header>
@@ -109,6 +110,17 @@
     </div>
     <ul id="leaseProblems" class="checks"></ul>
     <div id="propList"></div>
+  </section>
+
+  <section class="panel" id="tab-statement" role="tabpanel" hidden>
+    <div class="toolbar noprint">
+      <label>Property <select id="stProp"></select></label>
+      <label>From <select id="stFrom"></select></label>
+      <label>To <select id="stTo"></select></label>
+      <button class="btn primary" type="button" id="btnPrintSt">Print or save as PDF</button>
+    </div>
+    <p class="muted small noprint">A monthly or quarterly statement for one property: every entry, rent due and paid by unit, and what was left after the mortgage. The kind of report a property manager sends an owner, or that you'd show a lender or partner.</p>
+    <div id="statement" class="summary wide"></div>
   </section>
 
   <section class="panel" id="tab-yearend" role="tabpanel" hidden>

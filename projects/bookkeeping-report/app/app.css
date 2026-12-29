@@ -190,6 +190,12 @@ polyline.line { fill: none !important; }
 .sum-table tr.grand td { font-weight: 800; border-top: 2px solid var(--text); }
 .sum-chart { padding: 8px; }
 
+/* quick rules */
+.quick { border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
+.quick-row { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-top: 1px solid var(--border); }
+.quick-row:first-child { border-top: 0; }
+.quick-row select { max-width: 220px; }
+
 /* dialog & toast */
 .split-row { display: grid; grid-template-columns: 1fr 120px 34px; gap: 6px; align-items: center; margin: 6px 0; }
 .split-rest { text-align: right; font-variant-numeric: tabular-nums; padding-right: 8px; color: var(--muted); }
@@ -216,8 +222,7 @@ dialog form > label { display: flex; flex-direction: column; gap: 4px; margin: 1
 @media print {
   :root { --bg: #fff; --surface: #fff; --surface2: #f3f3f3; --surface3: #eee; --text: #111; --muted: #555; --border: #ccc; --in: #12a26b; --out: #d94848; --net: #b07800; --bal: #2563eb; }
   body { background: #fff; color: #111; font-size: 11pt; }
-  .top, .foot, .noprint, .toast, .panel:not(#tab-summary) { display: none !important; }
-  #tab-summary { display: block !important; }
+  .top, .foot, .noprint, .toast, dialog { display: none !important; }
   main { padding: 0; max-width: none; }
   .summary { border: 0; padding: 0; max-width: none; }
   .kpi, .card { border-color: #ccc; break-inside: avoid; }
