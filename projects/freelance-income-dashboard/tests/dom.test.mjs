@@ -369,6 +369,21 @@ test('time left uninvoiced for over a month is flagged', async () => {
   w.document.querySelector('#undo-btn').click(); await sleep();
 });
 
+test('clients can be imported from a spreadsheet', async () => {
+  await tab('clients');
+  const st0 = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  const existing = st0.clients[0].name;
+  pickFile('students.csv', `Student,Hourly rate,Email\nMaya Park,55,parent@example.com\n${existing},90,\n,,`);
+  button(b => b.dataset.act === 'import-cli').click(); await sleep(60);
+  assert.match(dlg.querySelector('#imp-prev').textContent, /1 new row to add, 1 duplicate skipped/);
+  dlg.close('import'); await sleep(250);
+  const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  const m = st.clients.find(c => c.name === 'Maya Park');
+  assert.equal(m.rate, 55); assert.equal(m.details, 'parent@example.com');
+  assert.match(view.textContent, /Maya Park/);
+  w.document.querySelector('#undo-btn').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

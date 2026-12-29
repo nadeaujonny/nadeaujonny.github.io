@@ -12,7 +12,7 @@ An income dashboard for freelancers and tutors that runs entirely in the browser
 - Payments with platform fees, aging of unpaid invoices and a cash-in forecast
 - Expenses, monthly subscriptions and mileage
 - Tax set-aside (flat share or a rough US estimate) and a year summary
-- Imports from Toggl, Clockify, Harvest, PayPal, Stripe and bank CSVs; CSV exports of every table
+- Imports from Toggl, Clockify, Harvest, PayPal, Stripe, bank CSVs and client lists; CSV exports of every table
 
 ## Layout
 

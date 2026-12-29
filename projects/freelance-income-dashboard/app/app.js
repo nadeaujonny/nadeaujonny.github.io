@@ -828,7 +828,7 @@ function renderClients() {
   const lastWork = new Map();
   for (const e of state.time) if (!lastWork.has(e.clientId) || lastWork.get(e.clientId) < e.date) lastWork.set(e.clientId, e.date);
   return `
-  <div class="row"><h2>Clients</h2><span class="spacer"></span><button class="btn primary" data-act="new-client">+ Client</button></div>
+  <div class="row"><h2>Clients</h2><span class="spacer"></span><button class="btn" data-act="import-cli">Import CSV</button><button class="btn" data-act="paste-cli" title="Paste rows copied from a spreadsheet">Paste</button><button class="btn primary" data-act="new-client">+ Client</button></div>
   <div class="table-wrap"><table><thead><tr><th>Client</th><th class="num">Rate</th><th class="num">Terms</th><th class="num">Earned (all time)</th><th class="num">Hours</th><th class="num">Real rate</th><th class="num">Owed</th><th>Last work</th><th><span class="sr-only">Actions</span></th></tr></thead>
   <tbody>${state.clients.slice().sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || a.name.localeCompare(b.name)).map(c => { const x = stats.get(c.id); return `<tr ${c.archived ? 'style="opacity:.55"' : ''}>
     <td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${clientColor(c.id)};margin-right:6px"></span><b>${esc(c.name)}</b>${c.noInvoices ? ' <span class="chip draft">platform</span>' : ''}${c.prepaid ? ' <span class="chip draft">prepaid</span>' : ''}${+c.retainerAmount > 0 ? ` <span class="chip draft">${money(+c.retainerAmount, 0)} a month</span>` : ''}${c.archived ? ' <span class="chip draft">archived</span>' : ''}<div class="muted small">${esc(c.note || '')}</div></td>
@@ -1071,6 +1071,7 @@ function findOrMakeClient(name) {
   return nc.id;
 }
 
+const CLI_FIELDS = { name: ['name', 'client', 'student', 'customer', 'company'], rate: ['rate', 'hourly rate', 'rate per hour', 'price'], terms: ['terms', 'payment terms', 'days', 'net'], details: ['email', 'address', 'billing', 'contact', 'details'], note: ['note', 'notes', 'comment'] };
 const EXP_FIELDS = { date: ['date', 'transaction date', 'posted date'], amount: ['amount', 'debit', 'total', 'cost'], category: ['category', 'type'], note: ['description', 'note', 'memo', 'merchant', 'payee', 'name'] };
 
 async function importCSV(kind, text) {
@@ -1078,14 +1079,25 @@ async function importCSV(kind, text) {
   const rows = C.parseCSV(text);
   if (rows.length < 2) { toast('That file has no rows.'); return; }
   const header = rows[0];
-  const FIELDS = kind === 'time' ? C.TIME_FIELDS : kind === 'pay' ? C.PAY_FIELDS : EXP_FIELDS;
+  const FIELDS = kind === 'time' ? C.TIME_FIELDS : kind === 'pay' ? C.PAY_FIELDS : kind === 'cli' ? CLI_FIELDS : EXP_FIELDS;
   const labels = kind === 'time' ? [['date', 'Date *'], ['hours', 'Hours or duration *'], ['client', 'Client'], ['project', 'Project'], ['note', 'Description'], ['rate', 'Rate'], ['billable', 'Billable']]
     : kind === 'pay' ? [['date', 'Date *'], ['amount', 'Amount (gross) *'], ['fee', 'Fee'], ['client', 'Client or payer'], ['invoice', 'Invoice number'], ['note', 'Note']]
+    : kind === 'cli' ? [['name', 'Name *'], ['rate', 'Hourly rate'], ['terms', 'Payment terms (days)'], ['details', 'Email or billing details'], ['note', 'Note']]
       : [['date', 'Date *'], ['amount', 'Amount *'], ['category', 'Category'], ['note', 'Note']];
   let map = C.guessMapping(header, FIELDS);
   const parse = () => {
     if (kind === 'time') return C.timeFromCSV(rows.slice(1), map);
     if (kind === 'pay') return C.paymentsFromCSV(rows.slice(1), map);
+    if (kind === 'cli') {
+      const records = [], problems = [];
+      rows.slice(1).forEach((r, k) => {
+        const g = (f) => map[f] != null ? String(r[map[f]] ?? '').trim() : '';
+        const name = g('name'); if (!name) { if (r.some(x => String(x).trim())) problems.push(`Row ${k + 2}: no name`); return; }
+        const rate = C.parseNumber(g('rate')), terms = C.parseNumber(g('terms'));
+        records.push({ name, rate: rate > 0 ? rate : 0, terms: terms > 0 ? Math.round(terms) : 0, details: g('details'), note: g('note') });
+      });
+      return { records, problems };
+    }
     const order = C.guessDateOrder(rows.slice(1).map(r => r[map.date]));
     const records = [], problems = [];
     rows.slice(1).forEach((r, k) => {
@@ -1098,17 +1110,18 @@ async function importCSV(kind, text) {
   };
   const keyOf = { time: (r) => `${r.date}|${r.clientName ?? clientName(r.clientId)}|${(+r.hours).toFixed(3)}|${r.note || ''}`.toLowerCase(),
     pay: (r) => `${r.date}|${(+r.amount).toFixed(2)}|${r.clientName ?? clientName(r.clientId)}`.toLowerCase(),
-    exp: (r) => `${r.date}|${(+r.amount).toFixed(2)}|${r.note || ''}`.toLowerCase() }[kind];
-  const existing = kind === 'time' ? state.time : kind === 'pay' ? state.payments : state.expenses;
+    exp: (r) => `${r.date}|${(+r.amount).toFixed(2)}|${r.note || ''}`.toLowerCase(),
+    cli: (r) => String(r.name || '').trim().toLowerCase() }[kind];
+  const existing = kind === 'time' ? state.time : kind === 'pay' ? state.payments : kind === 'cli' ? state.clients : state.expenses;
   const preview = () => {
     const { records, problems } = parse();
     const d = C.dedupe(existing, records, keyOf);
-    const newClients = kind === 'exp' ? [] : [...new Set(d.records.map(r => r.clientName).filter(n => n && !state.clients.some(c => c.name.trim().toLowerCase() === n.trim().toLowerCase())))];
+    const newClients = kind === 'exp' || kind === 'cli' ? [] : [...new Set(d.records.map(r => r.clientName).filter(n => n && !state.clients.some(c => c.name.trim().toLowerCase() === n.trim().toLowerCase())))];
     return `<p class="small">${d.records.length} new ${d.records.length === 1 ? 'row' : 'rows'} to add${d.dupes ? `, ${pl(d.dupes, 'duplicate')} skipped` : ''}.${newClients.length ? ` New clients: ${newClients.slice(0, 5).map(esc).join(', ')}${newClients.length > 5 ? '…' : ''}.` : ''}</p>
       ${problems.length ? `<div class="notice small">${problems.slice(0, 5).map(esc).join('<br>')}${problems.length > 5 ? `<br>…and ${problems.length - 5} more` : ''}</div>` : ''}
-      <div class="table-wrap"><table class="small"><tbody>${d.records.slice(0, 6).map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.clientName ?? r.category ?? '')}</td><td class="num">${kind === 'time' ? hrs(r.hours) + ' h' : money(r.amount)}</td><td>${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>`;
+      <div class="table-wrap"><table class="small"><tbody>${d.records.slice(0, 6).map(r => kind === 'cli' ? `<tr><td>${esc(r.name)}</td><td class="num">${r.rate ? money(r.rate) + '/h' : ''}</td><td>${r.terms ? esc(r.terms + ' days') : ''}</td><td>${esc(r.details || '')}</td></tr>` : `<tr><td>${esc(r.date)}</td><td>${esc(r.clientName ?? r.category ?? '')}</td><td class="num">${kind === 'time' ? hrs(r.hours) + ' h' : money(r.amount)}</td><td>${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>`;
   };
-  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import ${kind === 'time' ? 'time' : kind === 'pay' ? 'payments' : 'expenses'}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import ${kind === 'time' ? 'time' : kind === 'pay' ? 'payments' : kind === 'cli' ? 'clients' : 'expenses'}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
     <div class="db"><p class="muted small">${esc(src)} · ${rows.length - 1} rows. Check which column holds what.</p>
     <div class="grid-form">${labels.map(([k, l]) => `<label class="field">${l}<select data-map="${k}"><option value="">(none)</option>${header.map((h, ix) => `<option value="${ix}" ${map[k] === ix ? 'selected' : ''}>${esc(h || 'Column ' + (ix + 1))}</option>`).join('')}</select></label>`).join('')}</div>
     <div id="imp-prev" style="margin-top:12px">${preview()}</div></div>
@@ -1125,7 +1138,8 @@ async function importCSV(kind, text) {
         const clientId = findOrMakeClient(r.clientName);
         const inv = r.invoiceNumber ? state.invoices.find(i => i.number === r.invoiceNumber) : null;
         state.payments.push({ id: uid('p'), date: r.date, clientId: inv ? inv.clientId : clientId, invoiceId: inv ? inv.id : undefined, amount: r.amount, fee: r.fee, method: 'Imported', note: r.note });
-      } else state.expenses.push({ id: uid('e'), ...r });
+      } else if (kind === 'cli') state.clients.push({ id: uid('c'), name: r.name, rate: r.rate, terms: r.terms || +state.settings.terms || 14, details: r.details, note: r.note, color: COLORS[state.clients.length % COLORS.length] });
+      else state.expenses.push({ id: uid('e'), ...r });
     }
     commit(); toast(`Imported ${pl(d.records.length, 'row')}${d.dupes ? `, skipped ${pl(d.dupes, 'duplicate')}` : ''}`);
   };
@@ -1188,6 +1202,8 @@ view.addEventListener('click', (e) => {
     case 'paste-exp': pasteDialog('Paste expenses', (t) => importCSV('exp', t)); break;
     case 'import-pay': importCSV('pay'); break;
     case 'import-exp': importCSV('exp'); break;
+    case 'import-cli': importCSV('cli'); break;
+    case 'paste-cli': pasteDialog('Paste clients', (t) => importCSV('cli', t)); break;
     case 'more-time': ui.timeLimit += 100; render(); break;
     case 'more-inv': ui.invLimit = (ui.invLimit || 25) + 100; render(); break;
     case 'time-view': ui.timeView = b.dataset.v; render(); break;
