@@ -68,3 +68,26 @@ test('Excel export is a real workbook with the expected sheets', opts, async () 
   for (const s of ['Profit and loss', 'Cash flow', 'Transactions', 'Recurring charges']) assert.ok(text.includes(s), s);
   assert.deepEqual(a.errors, []);
 });
+
+test('bank upload CSV puts a split transaction back together, even when a filter shows only one part', opts, async () => {
+  const a = load(APP, '#sample'); await a.ready;
+  const d = a.d;
+  await a.tab('txns');
+  const unc = d.querySelector('#fUncat'); unc.checked = true; unc.dispatchEvent(new a.w.Event('input')); await a.sleep();
+  d.querySelector('[data-split]').click();
+  const dlg = d.querySelector('#splitDialog');
+  const total = d.querySelector('#splitHead').textContent.match(/-\$([\d,.]+)/)[1].replace(/,/g, '');
+  const amt = dlg.querySelector('input[data-f=amount]'); amt.value = '-50'; amt.dispatchEvent(new a.w.Event('input'));
+  const ev = new a.w.Event('submit', { cancelable: true }); ev.submitter = dlg.querySelector('button[value=ok]'); d.querySelector('#splitForm').dispatchEvent(ev); await a.sleep();
+  unc.checked = false; unc.dispatchEvent(new a.w.Event('input'));
+  const desc = d.querySelector('#splitHead').textContent.split(' · ')[1];
+  await a.change(d.querySelector('#fSearch'), desc);
+  const acct = [...d.querySelectorAll('#txTable tbody tr')].find(r => r.textContent.includes('part 1 of 2')).textContent.match(/Business \w+/)[0];
+  await a.change(d.querySelector('#fAcct'), acct);
+  await a.change(d.querySelector('#fCat'), 'Office supplies');
+  let csv = ''; const C = a.w.SBCommon, orig = C.download; C.download = (n, data) => { csv = String(data); };
+  d.querySelector('#btnExportBank').click(); C.download = orig;
+  const line = csv.split(/\r?\n/).find(l => l.includes(desc)) || '';
+  assert.ok(line.endsWith('-' + Number(total).toFixed(2)), line + ' should carry the whole ' + total);
+  assert.deepEqual(a.errors.filter(e => !/navigation/.test(e)), []);
+});
