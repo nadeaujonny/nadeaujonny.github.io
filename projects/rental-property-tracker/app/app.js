@@ -544,10 +544,15 @@
     if (cols.amt < 0 && cols.debit < 0 && cols.credit < 0) cols.amt = find(/amount/);
     if (cols.date < 0) { toast("Couldn't find a date column in that file."); return; }
     const order = C.guessDateOrder(rows.slice(h + 1).map(r => r[cols.date]));
+    // decimal comma decided once for the file, so "1.500" in a euro file is 1500
+    let dc = 0, dp = 0;
+    for (const r of rows.slice(h + 1, h + 400)) for (const j of [cols.amt, cols.debit, cols.credit]) { if (j < 0) continue; const v = String(r[j] || '').trim(); if (/\d,\d{1,2}\s*\)?-?$/.test(v)) dc++; else if (/\d\.\d{1,2}\s*\)?-?$/.test(v)) dp++; }
+    const dComma = dc > dp ? true : dp > 0 ? false : undefined;
+    const amt = v => C.parseAmount(v, dComma);
     const items = [];
     for (const r of rows.slice(h + 1)) {
       const date = C.parseDate(r[cols.date], order); if (!date) continue;
-      let a = cols.amt >= 0 ? C.parseAmount(r[cols.amt]) : (C.parseAmount(r[cols.credit]) || 0) - Math.abs(C.parseAmount(r[cols.debit]) || 0);
+      let a = cols.amt >= 0 ? amt(r[cols.amt]) : (amt(r[cols.credit]) || 0) - Math.abs(amt(r[cols.debit]) || 0);
       if (a == null || a === 0) continue;
       const desc = (cols.desc >= 0 ? r[cols.desc] : '') || '';
       items.push({ date, amount: a, desc, include: true });
