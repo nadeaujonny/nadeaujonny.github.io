@@ -536,7 +536,7 @@ export function analyze(orders, costs, settings) {
 
     const mk = monthKey(o.date);
     let m = months.get(mk);
-    if (!m) { m = { month: mk, orders: 0, revenue: 0, profit: 0, fees: 0, cogs: 0 }; months.set(mk, m); }
+    if (!m) { m = { month: mk, orders: 0, units: 0, revenue: 0, refunds: 0, profit: 0, fees: 0, cogs: 0, shipCost: 0, packaging: 0 }; months.set(mk, m); }
     m.orders++;
 
     let orderProfit = 0, orderRevenue = 0;
@@ -566,7 +566,7 @@ export function analyze(orders, costs, settings) {
       p.refunds += refundExTax; p.revenue += revenue; p.fees += feeShare; p.cogs += cogs; p.shipCost += shipShare; p.packaging += packShare; p.profit += profit;
       p.sales.push([o.date.getTime(), l.qty]);
       totals.cogs += cogs; totals.revenue += revenue; totals.profit += profit; orderProfit += profit; orderRevenue += revenue;
-      m.revenue += revenue; m.profit += profit; m.fees += feeShare; m.cogs += cogs;
+      m.revenue += revenue; m.profit += profit; m.fees += feeShare; m.cogs += cogs; m.shipCost += shipShare; m.packaging += packShare; m.refunds += refundExTax; m.units += l.qty;
     });
     const ck = o.code || (o.discount > 0 ? '(other discount)' : '');
     const c = codes.get(ck || '(no code)') || { code: ck || '(no code)', orders: 0, discount: 0, revenue: 0, profit: 0 };
@@ -594,7 +594,7 @@ export function analyze(orders, costs, settings) {
     const mk = monthKey(e.date); extraByMonth.set(mk, (extraByMonth.get(mk) || 0) + e.amount);
   }
   const extraTotal = Object.values(extraParts).reduce((a, b) => a + b, 0);
-  for (const m of monthList) m.profitAfterFixed = m.profit - monthlyFixed - (extraByMonth.get(m.month) || 0);
+  for (const m of monthList) { m.shopCosts = monthlyFixed + (extraByMonth.get(m.month) || 0); m.profitAfterFixed = m.profit - m.shopCosts; }
   totals.margin = totals.revenue > 0 ? totals.profit / totals.revenue : null;
   totals.fixed = fixedTotal;
   totals.extra = extraTotal; totals.extraParts = extraParts;

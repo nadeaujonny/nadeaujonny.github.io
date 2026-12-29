@@ -504,7 +504,8 @@ function renderProductBars(rows) {
 // say so when refunds eat noticeably more of a product's sales than the shop's
 function refundNote(p) {
   const t = state.lastResult?.totals; if (!t || !p.refunds) return '';
-  const rate = p.refunds / (p.revenue + p.refunds), shop = t.refunds / (t.revenue + t.refunds);
+  const all = state.lastResult.products, shopRef = all.reduce((a, x) => a + x.refunds, 0), shopRev = all.reduce((a, x) => a + x.revenue, 0);
+  const rate = p.refunds / (p.revenue + p.refunds), shop = shopRef / (shopRev + shopRef);
   if (rate < 0.03 || rate < shop * 1.5) return '';
   return `<p class="fine"><strong class="neg">Refunds took ${pct(rate, 0)} of this product's sales</strong>, against ${pct(shop, 1)} for the shop as a whole. Worth checking for breakage, or a listing that promises more than the item delivers.</p>`;
 }
@@ -529,6 +530,13 @@ $('#productTable').addEventListener('click', e => {
 $('#productTable').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('th[data-sort]')) { e.preventDefault(); e.target.click(); } });
 $('#print').addEventListener('click', () => window.print());
 $('#productSearch').addEventListener('input', e => { state.search = e.target.value; renderProducts(state.lastResult); });
+$('#exportMonths').addEventListener('click', () => {
+  const r = state.lastResult; if (!r) return;
+  const f = (x) => (x || 0).toFixed(2);
+  const rows = [['month', 'orders', 'units', 'revenue', 'refunds', 'fees', 'product_cost', 'shipping_labels', 'packaging', 'profit', 'fixed_and_shop_costs', 'profit_after_those'],
+    ...r.months.map(m => [m.month, m.orders, m.units, f(m.revenue), f(m.refunds), f(m.fees), f(m.cogs), f(m.shipCost), f(m.packaging), f(m.profit), f(m.shopCosts), f(m.profitAfterFixed)])];
+  download('profit-by-month.csv', toCSV(rows), 'text/csv');
+});
 $('#exportProducts').addEventListener('click', () => {
   const r = state.lastResult; if (!r) return;
   const rows = [['sku', 'product', 'units', 'revenue', 'platform_fees', 'product_cost', 'shipping_labels', 'packaging', 'refunds', 'profit', 'margin', 'profit_per_unit', 'has_cost'],

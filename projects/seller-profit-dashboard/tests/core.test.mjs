@@ -285,3 +285,13 @@ test('repeat buyers are counted from the email or buyer column', () => {
   assert.equal(t.repeatOrders, [...by.values()].filter(n => n > 1).reduce((a, n) => a + n, 0));
   assert.ok(t.repeatOrders / t.orders > 0.1 && t.repeatOrders / t.orders < 0.4);
 });
+
+test('month rows add up to the totals (for the monthly export)', () => {
+  const o = C.toObjects(C.parseCSV(readFileSync(new URL('../app/sample/shopify-orders-sample.csv', import.meta.url), 'utf8')));
+  const orders = C.normalizeOrders(o.records, 'shopify').orders;
+  const r = C.analyze(orders, [], { ...C.FEE_PRESETS['shopify-basic'], shipCostPerOrder: 5, packagingPerOrder: 0.6, monthlyFixed: 20, velocityDays: 30, safetyDays: 7, coverDays: 45, defaultLeadDays: 14 });
+  const sum = (k) => r.months.reduce((a, m) => a + m[k], 0);
+  for (const [k, t] of [['revenue', 'revenue'], ['profit', 'profit'], ['fees', 'fees'], ['shipCost', 'shipCost'], ['packaging', 'packaging'], ['units', 'units'], ['orders', 'orders']]) assert.ok(Math.abs(sum(k) - r.totals[t]) < 0.01, k);
+  assert.ok(Math.abs(sum('refunds') - r.products.reduce((a, p) => a + p.refunds, 0)) < 0.01); // refunds without tax
+  assert.equal(r.months[0].shopCosts, 20);
+});

@@ -50,7 +50,7 @@ stack:
     <li><strong>Flags what needs attention:</strong> products losing money, margins under 15%, products with no cost entered, so the profit isn't quietly overstated, products whose refunds run well above the shop's rate, and files in different currencies that shouldn't be added together.</li>
     <li><strong>Discount codes:</strong> each code's orders, what it gave away, and the profit per order next to orders with no code.</li>
     <li><strong>Costs from Shopify:</strong> Shopify's product export already holds each variant's cost per item and inventory, so it can be loaded as the cost table.</li>
-    <li><strong>Exports:</strong> the product table, the reorder list and the cost table, as CSV.</li>
+    <li><strong>Exports:</strong> the product table, the reorder list, the cost table and a month-by-month summary (revenue, refunds, fees, product cost, labels, packaging, profit) for bookkeeping, as CSV.</li>
   </ul>
   </div>
 </details>
@@ -74,7 +74,7 @@ stack:
   <ul>
     <li><strong>No server:</strong> plain JavaScript modules and no libraries. The CSV parser handles quoted fields, commas and line breaks inside fields, semicolon files and European number formats. Excel .xlsx files are unzipped with the browser's own DecompressionStream and their XML read directly, still with no library. A small service worker keeps the app's own files so it opens offline after the first visit. Files are read with the browser's File API and never uploaded; only the cost table and settings are kept, in the browser's local storage.</li>
     <li><strong>Charts:</strong> hand-built SVG that follows the system's light or dark mode, with tooltips on touch and mouse.</li>
-    <li><strong>Tests:</strong> 31 Node tests check the parser, the Shopify and Etsy readers (including matching Etsy's item, order and statement files and Shopify Payments fees), each fee formula against hand-worked answers, the order-splitting math (product rows must add up to the total), refunds, per-unit shipping and the reorder math, day-first dates (13/03/2026), cost sheets saved from Excel, and one runs 150,000 orders to make sure big shops work.</li>
+    <li><strong>Tests:</strong> 32 Node tests check the parser, the Shopify and Etsy readers (including matching Etsy's item, order and statement files and Shopify Payments fees), each fee formula against hand-worked answers, the order-splitting math (product rows must add up to the total), refunds, per-unit shipping and the reorder math, day-first dates (13/03/2026), cost sheets saved from Excel, and one runs 150,000 orders to make sure big shops work.</li>
     <li><strong>Sample shops:</strong> a generator script makes a year of orders for a made-up candle and ceramics shop in both Shopify and Etsy formats, with a holiday peak, discount codes, refunds, a sold-out product and one product with no cost entered.</li>
   </ul>
   <p>Source: <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/seller-profit-dashboard">projects/seller-profit-dashboard</a> on GitHub.</p>
