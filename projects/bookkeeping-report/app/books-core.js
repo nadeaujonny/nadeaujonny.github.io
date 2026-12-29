@@ -166,7 +166,7 @@
     if (fi >= 0 && (gi >= 0 || findCol(headers, H.amount, used) >= 0)) {
       cols.amount = gi >= 0 ? gi : findCol(headers, H.amount, used);
       used.add(cols.amount); cols.fee = fi; used.add(fi);
-      cols.status = take(H.status); cols.currency = take(H.currency); cols.tax = take(H.tax);
+      cols.status = take(H.status); cols.currency = take(H.currency); { const nh = headers.map(C.normHeader); const ti = nh.findIndex((h, k) => !used.has(k) && H.tax.map(C.normHeader).includes(h)); if (ti >= 0) { cols.tax = ti; used.add(ti); } }
       cols.refunded = take(H.refunded); cols.refundDate = cols.refunded >= 0 ? take(H.refundDate) : -1;
     } else {
       // "Debit Amount"/"Credit Amount" are two sides and "Value Date" is a date: neither is the one signed amount column

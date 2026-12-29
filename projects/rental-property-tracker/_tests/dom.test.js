@@ -82,6 +82,18 @@ test('bank files with separate Debit Amount and Credit Amount columns read both 
   assert.deepEqual(a.errors, []);
 });
 
+test('mortgage payments in a bank file are left unticked so they can be split', opts, async () => {
+  const a = load(APP, '#sample'); await a.ready;
+  const csv = 'Date,Description,Amount\n12/01/2026,ROCKET MORTGAGE PMT,-2400.00\n12/02/2026,HOME DEPOT,-50.00\n';
+  await a.pickFiles(a.d.querySelector('#importFile'), [{ name: 'mort.csv', data: csv }]);
+  const rows = [...a.d.querySelectorAll('#impTable tbody tr')];
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].querySelector('input[type=checkbox]').checked, false);
+  assert.match(rows[0].textContent, /interest and principal/);
+  assert.equal(rows[1].querySelector('input[type=checkbox]').checked, true);
+  assert.deepEqual(a.errors, []);
+});
+
 test('every button and link on every tab can be pressed with no script errors, with and without data', opts, async () => {
   for (const hash of ['#sample', '']) {
     const a = load(APP, hash); await a.ready;
