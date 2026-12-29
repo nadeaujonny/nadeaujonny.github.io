@@ -1,5 +1,5 @@
 import { isXlsx, readXlsx } from './xlsx.js';
-import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, applyEtsyStatement, scalePrices, isCostFile, maxOf } from './core.js';
+import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, applyEtsyStatement, applyShopifyPayouts, scalePrices, isCostFile, maxOf } from './core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -66,7 +66,12 @@ function handleOrderText(name, text) {
   addFile(name, format, records);
 }
 function addFile(name, format, records, map) {
-  const { orders, warnings, extras, statement } = normalizeOrders(records, format, map);
+  const { orders, warnings, extras, statement, payoutFees } = normalizeOrders(records, format, map);
+  if (payoutFees) {
+    state.files.push({ name, format, orders: [], warnings, payoutFees });
+    if (!payoutFees.size) warnings.push(`${name} looks like a Shopify Payments export but has no order charges in it.`);
+    syncCosts(); showApp(); return;
+  }
   if (statement) {
     state.files.push({ name, format, orders: [], warnings, statement });
     if (!statement.labels && !statement.extra.length) warnings.push(`${name} looks like an Etsy statement but has no shipping labels, Etsy Ads or subscription charges in it.`);
@@ -97,6 +102,7 @@ function allOrders() {
   let list = [...seen.values()];
   for (const f of state.files) if (f.extras) list = applyEtsyExtras(list, f.extras);
   for (const f of state.files) if (f.statement) list = applyEtsyStatement(list, f.statement);
+  for (const f of state.files) if (f.payoutFees) list = applyShopifyPayouts(list, f.payoutFees);
   return list;
 }
 function syncCosts() {
@@ -334,7 +340,7 @@ function renderWhatIf(orders, settings, base) {
 }
 $('#whatIf').addEventListener('input', () => renderSoon());
 function renderFiles() {
-  $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.statement ? `${int(f.statement.labels)} labels, ${int(f.statement.extra.filter(e => e.kind !== 'labels').length)} ad and plan charges` : f.extras ? int(f.extras.size) + ' orders (refunds and fees)' : int(f.orders.length) + ' orders'}${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
+  $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.payoutFees ? `card fees for ${int(f.payoutFees.size)} orders` : f.statement ? `${int(f.statement.labels)} labels, ${int(f.statement.extra.filter(e => e.kind !== 'labels').length)} ad and plan charges` : f.extras ? int(f.extras.size) + ' orders (refunds and fees)' : int(f.orders.length) + ' orders'}${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
 }
 $('#fileList').addEventListener('click', e => {
   const i = e.target.dataset.rm; if (i == null) return;
@@ -347,6 +353,11 @@ function renderWarnings(r) {
   const hasEtsyOrders = state.files.some(f => f.extras && f.extras.size);
   for (const f of state.files) w.push(...f.warnings.filter(x => !(hasEtsyOrders && x.startsWith('Etsy\u2019s item file'))));
   if (hasEtsyOrders) { const n = allOrders().filter(o => o.actualProcessing != null).length; w.push({ info: true, text: `Refunds and actual card fees were matched for ${int(n)} Etsy orders from the Sold Orders file.` }); }
+  if (state.files.some(f => f.payoutFees)) {
+    const shop = allOrders().filter(o => o.platform === 'shopify');
+    const n = shop.filter(o => o.actualProcessing != null).length;
+    w.push(n ? { info: true, text: `Shopify Payments' actual card fee was used for ${int(n)} of ${int(shop.length)} Shopify orders; the rest use the plan's rate.` } : 'None of the orders in the Shopify Payments export matched an order here. Add the orders export for the same months.');
+  }
   const st = state.files.filter(f => f.statement).map(f => f.statement);
   if (st.length) {
     const etsy = allOrders().filter(o => o.platform === 'etsy');

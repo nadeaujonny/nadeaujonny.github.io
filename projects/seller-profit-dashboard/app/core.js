@@ -140,6 +140,7 @@ export function detectOrderFormat(headers) {
   if (has(headers, 'Sale Date', 'Item Name', 'Quantity', 'Price')) return 'etsy';
   if (has(headers, 'Sale Date', 'Order ID', 'Number of Items')) return 'etsy-orders';
   if (has(headers, 'Date', 'Type', 'Title', 'Info', 'Net')) return 'etsy-statement';
+  if (has(headers, 'Type', 'Order', 'Amount', 'Fee', 'Net')) return 'shopify-payouts';
   return 'generic';
 }
 
@@ -177,6 +178,7 @@ export function normalizeOrders(records, format, columnMap) {
   if (format === 'etsy') return normEtsy(records);
   if (format === 'etsy-orders') return normEtsyOrders(records);
   if (format === 'etsy-statement') return { orders: [], warnings: [], statement: parseEtsyStatement(records) };
+  if (format === 'shopify-payouts') return { orders: [], warnings: [], payoutFees: parseShopifyPayouts(records) };
   return normGeneric(records, columnMap || {});
 }
 
@@ -315,6 +317,28 @@ export function parseEtsyStatement(records) {
     }
   }
   return { labelsByOrder, extra, labels, labelTotal, matched };
+}
+// Shopify Payments transactions export (Finances > Payouts > export transactions):
+// Type, Order, Amount, Fee, Net... The Fee column is what Shopify really charged on each order.
+export function parseShopifyPayouts(records) {
+  const fees = new Map();
+  for (const r of records) {
+    const order = String(r['Order'] || '').trim();
+    if (!order || !/charge|refund|adjust/i.test(r['Type'] || '')) continue;
+    const fee = Math.abs(parseMoney(r['Fee']));
+    if (!fee && !/charge/i.test(r['Type'])) continue;
+    fees.set(order, (fees.get(order) || 0) + (/refund/i.test(r['Type']) ? -fee : fee));
+  }
+  return fees;
+}
+export function applyShopifyPayouts(orders, fees) {
+  if (!fees || !fees.size) return orders;
+  const byDigits = new Map([...fees].map(([k, v]) => [k.replace(/\D/g, ''), v]));
+  return orders.map(o => {
+    if (o.platform !== 'shopify') return o;
+    const f = fees.get(String(o.id).trim()) ?? byDigits.get(String(o.id).replace(/\D/g, ''));
+    return f != null ? { ...o, actualProcessing: Math.max(0, f) } : o;
+  });
 }
 // Put each matched label's real cost on its Etsy order.
 export function applyEtsyStatement(orders, st) {
@@ -465,7 +489,7 @@ export function orderFees(o, s) {
     const ads = ((s.offsiteAdsShare || 0) / 100) * Math.min(((s.offsiteAdsPct || 15) / 100) * (net + o.shipping), 100);
     return { transaction, processing, listing, ads, total: transaction + processing + listing + ads };
   }
-  const processing = (s.pct / 100) * o.total + s.fixed;
+  const processing = o.actualProcessing != null && s.useActualFees !== false ? o.actualProcessing : (s.pct / 100) * o.total + s.fixed;
   const transaction = ((s.extraPct || 0) / 100) * o.total;
   return { transaction, processing, listing: 0, ads: 0, total: transaction + processing };
 }

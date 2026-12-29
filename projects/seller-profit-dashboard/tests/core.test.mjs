@@ -248,3 +248,30 @@ test('Etsy statement: real label costs go on their orders, Etsy Ads come off pro
   const one = C.analyze(orders, [], { ...settings, extraCosts: s.extra, from: new Date('2026-06-01T00:00:00Z'), to: new Date('2026-06-30T00:00:00Z') });
   assert.equal(one.totals.extraParts.ads, s.extra.filter(e => C.ymd(e.date).startsWith('2026-06')).reduce((a, e) => a + e.amount, 0));
 });
+
+test('Shopify Payments export: the real card fee per order replaces the plan estimate', () => {
+  const o = C.toObjects(C.parseCSV(readFileSync(new URL('../app/sample/shopify-orders-sample.csv', import.meta.url), 'utf8')));
+  const orders = C.normalizeOrders(o.records, 'shopify').orders;
+  const rows = [['Transaction Date', 'Type', 'Order', 'Card Brand', 'Card Source', 'Payout Status', 'Payout Date', 'Available On', 'Amount', 'Fee', 'Net', 'Checkout', 'Payment Method Name', 'Presentment Amount', 'Presentment Currency', 'Currency']];
+  for (const x of orders.slice(0, 40)) rows.push(['2026-12-01 10:00:00 -0800', 'charge', x.id, 'visa', 'online', 'paid', '2026-12-03', '2026-12-03', x.total.toFixed(2), '1.00', (x.total - 1).toFixed(2), '', 'card', x.total.toFixed(2), 'USD', 'USD']);
+  rows.push(['2026-12-02 10:00:00 -0800', 'refund', orders[0].id, '', '', 'paid', '', '', '-5.00', '0.00', '-5.00', '', '', '', 'USD', 'USD']);
+  const t = C.toObjects(C.parseCSV(C.toCSV(rows)));
+  assert.equal(C.detectOrderFormat(t.headers), 'shopify-payouts');
+  const fees = C.normalizeOrders(t.records, 'shopify-payouts').payoutFees;
+  assert.equal(fees.size, 40);
+  const applied = C.applyShopifyPayouts(orders, fees);
+  assert.equal(applied.filter(x => x.actualProcessing === 1).length, 40);
+  const s = C.FEE_PRESETS['shopify-basic'];
+  assert.equal(C.orderFees(applied[0], s).processing, 1);
+  assert.ok(Math.abs(C.orderFees(applied[45], s).processing - (0.029 * applied[45].total + 0.30)) < 1e-9);
+});
+
+test('Excel reader: date formats become dates, money formats stay numbers, first sheet with data wins', async () => {
+  const { readXlsx } = await import('../app/xlsx.js');
+  const x = await readXlsx(new Uint8Array(readFileSync(new URL('./fixtures/made-up-formats.xlsx', import.meta.url))));
+  assert.equal(x.sheet, 'Orders'); assert.equal(x.sheetCount, 2);
+  assert.deepEqual(x.rows[1], ['#100', '2026-03-14', '12.5', 'TRUE', '2']);
+  assert.equal(x.rows[0][5], 'Ok "quoted", comma');
+  const t = C.toObjects(C.parseCSV(C.toCSV(x.rows)));
+  assert.equal(t.records[2]['Price'], '14.5');
+});
