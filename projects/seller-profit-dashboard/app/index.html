@@ -17,7 +17,7 @@
 </header>
 
 <main id="main">
-  <p class="privacy" role="note"><strong>Private by design.</strong> Everything runs in your browser. Your order files are read on your own computer and are never uploaded anywhere. Only your cost table and settings are saved, in this browser, so you don't have to type them again.</p>
+  <p class="privacy" role="note"><strong>Private by design.</strong> Everything runs in your browser. Your order files are read on your own computer and are never uploaded anywhere. Only your cost table and settings are saved, in this browser, so you don't have to type them again. After your first visit it also opens with no internet connection.</p>
 
   <section id="start" class="card start">
     <h2>Start with your orders</h2>
@@ -164,5 +164,6 @@
 </main>
 <footer class="foot"><p>Built by <a href="/">Jonathan Nadeau</a>. Plain JavaScript, no tracking, no server. <a href="../">How it works</a></p></footer>
 <script type="module" src="app.js"></script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
