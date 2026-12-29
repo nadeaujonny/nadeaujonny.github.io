@@ -574,6 +574,17 @@ export function prepList(state, { days = 1, onHand = {} } = {}) {
   return { rows, problems: [...new Set(problems)] };
 }
 
+// A plain-text client quote to paste into an email: prices only, never costs.
+export function quoteText(state, ev, money) {
+  const q = eventQuote(state, ev);
+  const lines = [`Quote: ${ev.name || 'Event'}${ev.date ? `, ${ev.date}` : ''}, ${q.guests} guests`, ''];
+  lines.push(`Food (${q.rows.map(r => r.recipe.name).join(', ') || 'menu to be set'}): ${q.guests} guests x ${money(q.pricePerGuest)} = ${money(q.revenue)}`);
+  for (const x of q.extras) lines.push(`${x.label}: ${money(x.amount)}`);
+  if (q.service) lines.push(`Service charge (${Math.round(q.servicePct * 1000) / 10}% of food): ${money(q.service)}`);
+  lines.push('', `Total: ${money(q.clientTotal)} before any sales tax`);
+  return lines.join('\n');
+}
+
 // ---------- recipe import ----------
 // One row per ingredient line: Recipe, Type (menu/prep), Category, Price, Portions/Yield, Yield unit, Ingredient, Qty, Unit.
 export const RECIPE_FIELDS = {

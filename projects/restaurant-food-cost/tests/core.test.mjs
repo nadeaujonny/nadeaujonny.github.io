@@ -470,3 +470,14 @@ test('the offline cache lists only files that exist', async () => {
   const man = JSON.parse(fs.readFileSync(dir + 'manifest.webmanifest', 'utf8'));
   assert.ok(man.name && man.icons.length);
 });
+
+test('quote text lists prices and the total, never costs', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const txt = C.quoteText(st, { ...st.events[0], servicePct: 18 }, (v) => '$' + v.toFixed(2));
+  assert.match(txt, /40 guests x \$/);
+  assert.match(txt, /Delivery and setup: \$45\.00/);
+  assert.match(txt, /Service charge \(18% of food\)/);
+  assert.match(txt, /Total: \$[\d.]+ before any sales tax/);
+  assert.ok(!/cost/i.test(txt));
+});
