@@ -143,6 +143,7 @@ function renderDashboard() {
     <div class="card kpi"><div class="label">Not invoiced yet</div><div class="value">${money(ubValue, 0)}</div><div class="sub">${hrs(ubHours)} billable hours</div></div>
     <div class="card kpi" title="A rough amount to save for taxes. Not tax advice."><div class="label">Set aside for tax</div><div class="value">${money(tax.total, 0)}</div><div class="sub">${pct(tax.rate)} of ${money(s.profit, 0)} profit</div></div>
   </div>
+  ${paceLine()}
   <div class="two">
     <div class="panel chart"><div class="row"><h3 style="margin:0">Income by month</h3><span class="spacer"></span><span class="legend"><span><i style="background:var(--accent)"></i>Income after fees</span><span><i style="background:var(--muted);height:3px;vertical-align:3px"></i>Hours</span></span></div>${monthChart(m)}</div>
     <div class="panel"><h3 style="margin-top:0">By client</h3>
@@ -163,6 +164,18 @@ function renderDashboard() {
       ${ub.length ? `<h3>Ready to invoice</h3>${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
     </div>
   </div>`;
+}
+
+function paceLine() {
+  const t = todayIso();
+  const p = C.yearPace(state, t);
+  if (p.projected == null) return '';
+  const plan = { ...planDefaults(), ...(state.settings.plan || {}) };
+  const goal = state.settings.plan ? C.requiredRate(plan) : null;
+  const target = goal ? goal.grossNeeded * (1 - (+plan.feePct || 0) / 100) : null; // income after fees the plan needs
+  const ratio = target ? p.projected / target : null;
+  return `<div class="panel row" style="margin-bottom:16px"><span>At this pace you'll receive about <b>${money(p.projected, 0)}</b> after fees in ${t.slice(0, 4)}.</span>
+    ${target ? `<span class="muted small">Your plan on the Clients tab needs ${money(target, 0)}.</span><span class="chip ${ratio >= 1 ? 'good' : ratio >= 0.9 ? 'warn' : 'bad'}">${pct(ratio)} of plan</span>` : `<span class="muted small">Set a yearly goal under "What should I charge?" on the Clients tab to compare.</span>`}</div>`;
 }
 
 function unbilledByClient() {

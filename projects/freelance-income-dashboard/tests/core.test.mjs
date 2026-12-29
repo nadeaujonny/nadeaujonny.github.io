@@ -240,3 +240,10 @@ test('client statement running balance', () => {
   assert.deepEqual(s.rows.map(r => r.balance), [100, 0, 50]);
   close(s.balance, 50); close(s.overdue, 50);
 });
+
+test('year pace projection', () => {
+  const st = C.normalizeState({ payments: [{ id: 'p', date: '2026-01-10', amount: 1000, fee: 0 }] });
+  const p = C.yearPace(st, '2026-03-31'); // day 90 of 365
+  close(p.projected, 1000 / 90 * 365, 0.01);
+  assert.equal(C.yearPace(st, '2026-01-05').projected, null);
+});

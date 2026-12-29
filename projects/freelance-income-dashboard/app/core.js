@@ -479,3 +479,12 @@ export function clientStatement(state, clientId, today) {
   const ag = aging(state.invoices.filter(i => i.clientId === clientId), state.payments, today);
   return { rows, balance: bal, overdue: ag.overdue };
 }
+
+// Straight-line projection of this year's income after fees from the year so far.
+export function yearPace(state, today) {
+  const y = today.slice(0, 4);
+  const s = incomeSummary(state, { from: `${y}-01-01`, to: today });
+  const day = daysBetween(`${y}-01-01`, today) + 1;
+  const len = daysBetween(`${y}-01-01`, `${+y + 1}-01-01`);
+  return { soFar: s.net, projected: day >= 14 ? r2(s.net / day * len) : null, fractionOfYear: day / len };
+}
