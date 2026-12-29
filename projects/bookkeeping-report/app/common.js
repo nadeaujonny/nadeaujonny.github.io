@@ -199,6 +199,8 @@
     // any currency sign ($(12.00), ₹1,234.50) and Swiss 1'234.50 group marks come off first
     t = t.replace(/\p{Sc}/gu, '').replace(/(\d)['\u2019](?=\d{3})/g, '$1').trim();
     if (!t) return null;
+    // Swiss and German whole amounts: "125.-" or "125,-" is 125, not minus 125
+    t = t.replace(/(\d)[.,]-$/, '$1');
     let neg = false;
     if (/^-?\(.*\)$/.test(t)) { neg = true; t = t.replace(/^-/, '').slice(1, -1); }
     if (/-$/.test(t)) { neg = true; t = t.slice(0, -1); }

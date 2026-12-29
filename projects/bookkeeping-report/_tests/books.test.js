@@ -668,3 +668,9 @@ test('bank .xls downloads that are really HTML, tab text or Excel 2003 XML becom
   assert.equal(C.legacyXlsToCSV(enc(xml)), 'Date,Amount\r\n2026-12-01,-5\r\n');
   assert.equal(C.legacyXlsToCSV(new Uint8Array([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1]).buffer), null);
 });
+
+test('Swiss and German whole amounts with a trailing dash are positive', () => {
+  assert.equal(C.parseAmount('125.-'), 125);
+  assert.equal(C.parseAmount('1.250,-', true), 1250);
+  assert.equal(C.parseAmount('125.00-'), -125);
+});
