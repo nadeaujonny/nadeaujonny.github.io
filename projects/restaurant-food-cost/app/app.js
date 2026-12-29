@@ -1034,7 +1034,7 @@ async function importPrices(text) {
     const { items } = C.ingredientsFromCSV(rows.slice(1), map);
     const res = C.mergeIngredients(state.ingredients, items, () => uid('i'), today());
     state.ingredients = res.ingredients; commit();
-    toast(`${res.added} added, ${res.updated} updated, ${pl(res.priceChanges, 'price change')}`);
+    toast(`${res.added} added, ${res.updated} updated, ${pl(res.priceChanges, 'price change')}${res.quoted ? `, ${pl(res.quoted, 'quote')} from other suppliers` : ''}`);
   };
   dlg.showModal();
 }

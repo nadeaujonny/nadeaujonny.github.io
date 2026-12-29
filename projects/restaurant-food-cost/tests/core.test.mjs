@@ -115,11 +115,12 @@ test('menu engineering classifies with Kasavana-Smith rules', () => {
     { name: 'E', price: 10, cost: 7, margin: 3, sold: 0 },
   ];
   const me = C.menuEngineering(items);
-  assert.equal(me.items.length, 4);
+  // Unsold dishes stay on the matrix (as Dogs or Puzzles) and count toward the 70% rule.
+  assert.equal(me.items.length, 5);
   const cls = Object.fromEntries(me.items.map(i => [i.name, i.cls]));
-  assert.deepEqual(cls, { A: 'Star', B: 'Plowhorse', C: 'Puzzle', D: 'Dog' });
+  assert.deepEqual(cls, { A: 'Star', B: 'Plowhorse', C: 'Puzzle', D: 'Dog', E: 'Dog' });
   close(me.avgMargin, 5.5);
-  close(me.popThreshold, 0.7 / 4);
+  close(me.popThreshold, 0.7 / 5);
   close(me.foodCostPct, (2 * 105 + 7 * 105) / (10 * 210));
 });
 
@@ -569,4 +570,27 @@ test('par levels order items that no recipe sells', async () => {
   const g = C.orderGuide(st, { days: 7, safetyPct: 0, onHand: { gloves: 1 } });
   const row = g.groups.flatMap(x => x.rows).find(r => r.ing.id === 'gloves');
   assert.ok(row); assert.equal(row.order, 2);
+});
+
+test('review fixes: supplier price list imports', () => {
+  assert.deepEqual(C.parsePackSize('4/5 lb'), { qty: 20, unit: 'lb' });
+  assert.deepEqual(C.parsePackSize('12/16 oz'), { qty: 192, unit: 'oz' });
+  assert.equal(C.parsePackSize('1/2 gal').qty, 0.5);
+  assert.equal(C.parseNumber('18,90'), 18.9);
+  assert.equal(C.parseNumber('1,250'), 1250);
+  assert.equal(C.parseNumber('1.250,00'), 1250);
+  const map = C.guessMapping(['Description', 'Pack Size', 'Unit Price']);
+  assert.equal(map.packPrice, 2);
+  const { items } = C.ingredientsFromCSV([['Cheese', '6', '5 lb', '45'], ['Flour', '50 lb', '', 'call']], { name: 0, packQty: 1, packUnit: 2, packPrice: 3 });
+  assert.equal(items[0].packQty, 30); assert.equal(items[0].packUnit, 'lb');
+  const flour = { id: 'f', name: 'Flour', supplier: 'Mill Co', packQty: 50, packUnit: 'lb', packPrice: 22, yieldPct: 90 };
+  const res = C.mergeIngredients([flour], [items[1]], () => 'n', '2026-01-01');
+  const f = res.ingredients.find(i => i.id === 'f');
+  assert.equal(f.packPrice, 22, 'an unreadable price keeps the old one');
+  assert.equal(res.priceChanges, 0);
+  const other = C.mergeIngredients([flour], [{ name: 'Flour', supplier: 'Other Mill', packQty: 50, packUnit: 'lb', packPrice: 20, yieldPct: 100, _packOk: true, _priceOk: true, _yieldGiven: false }], () => 'n', '2026-01-01');
+  const f2 = other.ingredients.find(i => i.id === 'f');
+  assert.equal(f2.supplier, 'Mill Co'); assert.equal(f2.packPrice, 22); assert.equal(f2.quotes.length, 1); assert.equal(other.quoted, 1);
+  const y = C.mergeIngredients([flour], [{ name: 'Flour', supplier: 'Mill Co', packQty: 50, packUnit: 'lb', packPrice: 22, yieldPct: 100, _packOk: true, _priceOk: true, _yieldGiven: true }], () => 'n', '2026-01-01');
+  assert.equal(y.ingredients[0].yieldPct, 100, 'a yield of 100 in the file resets the yield');
 });

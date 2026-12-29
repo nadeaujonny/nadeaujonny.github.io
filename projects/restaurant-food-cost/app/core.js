@@ -67,6 +67,8 @@ export function parseNumber(s) {
   let v;
   if (m) v = +m[1] + (+m[2]) / (+m[3]);
   else if ((m = t.match(/^(\d+)\/(\d+)$/))) v = (+m[1]) / (+m[2]);
+  else if (/^\d+,\d{1,2}$/.test(t)) v = parseFloat(t.replace(',', '.')); // decimal comma: 18,90
+  else if (/^\d{1,3}(\.\d{3})+,\d+$/.test(t)) v = parseFloat(t.replace(/\./g, '').replace(',', '.')); // 1.250,00
   else {
     const clean = t.replace(/,/g, '');
     v = /^\d*\.?\d+(e-?\d+)?$/i.test(clean) || /^\d+\.$/.test(clean) ? parseFloat(clean) : NaN;
@@ -84,6 +86,13 @@ export function parsePackSize(s) {
   if (m) {
     const a = parseNumber(m[1]), b = parseNumber(m[2]), u = parseUnit(m[3]);
     if (!Number.isNaN(a) && !Number.isNaN(b) && u) return { qty: a * b, unit: u };
+  }
+  // Distributor shorthand "count/size unit": 4/5 lb is four 5 lb packs, 12/16 oz is twelve 16 oz.
+  // Read as a fraction only when it is one, like 1/2 gal.
+  m = t.match(/^(\d+)\s*\/\s*(\d+(?:\.\d+)?)\s*([a-z#][a-z#. ]*)$/);
+  if (m && +m[1] >= 1 && +m[2] >= 1 && !(+m[1] < +m[2] && +m[1] === 1)) {
+    const u = parseUnit(m[3]);
+    if (u) return { qty: +m[1] * +m[2], unit: u };
   }
   m = t.match(/^([\d.,\/ ½¼¾]+?)\s*([a-z#][a-z#. ]*)$/);
   if (m) {
@@ -233,20 +242,21 @@ export function menuMetrics(state) {
 
 // Kasavana & Smith menu engineering.
 export function menuEngineering(items, popularityFactor = 0.7) {
-  const sold = items.filter(i => i.sold > 0);
+  // Every priced dish on the menu counts, sold or not (Kasavana and Smith use the whole menu for the 70% rule).
+  const sold = items.filter(i => i.sold > 0 || i.price > 0);
   const n = sold.length;
-  const totalSold = sold.reduce((a, i) => a + i.sold, 0);
+  const totalSold = sold.reduce((a, i) => a + (i.sold || 0), 0);
   if (!n || !totalSold) return { items: [], totalSold: 0, avgMargin: 0, popThreshold: 0, revenue: 0, cost: 0, foodCostPct: null };
   const revenue = sold.reduce((a, i) => a + i.price * i.sold, 0);
   const cost = sold.reduce((a, i) => a + i.cost * i.sold, 0);
   const avgMargin = sold.reduce((a, i) => a + i.margin * i.sold, 0) / totalSold;
   const popThreshold = (1 / n) * popularityFactor;
   const out = sold.map(i => {
-    const mix = i.sold / totalSold;
+    const mix = (i.sold || 0) / totalSold;
     const highPop = mix >= popThreshold;
     const highCM = i.margin >= avgMargin;
     const cls = highPop && highCM ? 'Star' : highPop ? 'Plowhorse' : highCM ? 'Puzzle' : 'Dog';
-    return { ...i, mix, highPop, highCM, cls, totalMargin: i.margin * i.sold };
+    return { ...i, mix, highPop, highCM, cls, totalMargin: i.margin * (i.sold || 0) };
   });
   return { items: out, totalSold, avgMargin, popThreshold, revenue, cost, foodCostPct: revenue > 0 ? cost / revenue : null };
 }
@@ -324,7 +334,7 @@ export function toCSV(rows) {
   return rows.map(r => r.map(v => {
     let s = v == null ? '' : String(v);
     // Guard against spreadsheet formula injection.
-    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s)) s = "'" + s;
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
     return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }).join(',')).join('\r\n');
 }
@@ -345,9 +355,14 @@ export function guessMapping(header, fields = ING_FIELDS) {
   const h = header.map(x => String(x).trim().toLowerCase());
   const map = {};
   const used = new Set();
+  // Exact header names first for every field, then partial matches, so "Unit Price" can't take "Unit"'s place.
   for (const [key, names] of Object.entries(fields)) {
-    let idx = h.findIndex((x, i) => !used.has(i) && names.includes(x));
-    if (idx < 0) idx = h.findIndex((x, i) => !used.has(i) && names.some(n => x.includes(n)));
+    const idx = h.findIndex((x, i) => !used.has(i) && names.includes(x));
+    if (idx >= 0) { map[key] = idx; used.add(idx); }
+  }
+  for (const [key, names] of Object.entries(fields)) {
+    if (map[key] != null) continue;
+    const idx = h.findIndex((x, i) => !used.has(i) && names.some(n => x.includes(n)));
     if (idx >= 0) { map[key] = idx; used.add(idx); }
   }
   return map;
@@ -363,6 +378,9 @@ export function ingredientsFromCSV(rows, mapping) {
     if (!name) return;
     let qty = parseNumber(get('packQty'));
     let unit = parseUnit(get('packUnit'));
+    // Pack count in one column and size in the other: Pack 6, Size "5 lb" is 30 lb.
+    const sizeCol = !unit && !Number.isNaN(qty) ? parsePackSize(get('packUnit')) : null;
+    if (sizeCol) { qty = qty * sizeCol.qty; unit = sizeCol.unit; }
     if (!unit || Number.isNaN(qty)) {
       const p = parsePackSize(get('packQty')) || parsePackSize(get('packUnit')) || parsePackSize(`${get('packQty')} ${get('packUnit')}`);
       if (p) { qty = p.qty; unit = p.unit; }
@@ -372,43 +390,59 @@ export function ingredientsFromCSV(rows, mapping) {
     if (!Number.isNaN(y) && y > 0 && y <= 1) y = y * 100;
     if (!unit || Number.isNaN(qty) || !(qty > 0)) problems.push(`Row ${k + 2} (${name}): pack size not understood`);
     if (Number.isNaN(price)) problems.push(`Row ${k + 2} (${name}): price not understood`);
+    const packOk = !!unit && !Number.isNaN(qty) && qty > 0, priceOk = !Number.isNaN(price);
     items.push({
       name, supplier: get('supplier'), category: get('category'), sku: get('sku'),
-      packQty: Number.isNaN(qty) ? 0 : qty, packUnit: unit || 'ea',
-      packPrice: Number.isNaN(price) ? 0 : price,
+      packQty: packOk ? qty : 0, packUnit: unit || 'ea',
+      packPrice: priceOk ? price : 0,
       yieldPct: Number.isNaN(y) || !(y > 0) ? 100 : Math.min(100, y),
+      // Marks for the merge, removed before saving: what this row could not read, and whether it gave a yield.
+      _packOk: packOk, _priceOk: priceOk, _yieldGiven: !Number.isNaN(y) && y > 0,
       ...(() => { const p = parseNumber(get('par')); return p > 0 ? { par: p } : {}; })(),
     });
   });
   return { items, problems };
 }
 
-// Merge imported price list into existing ingredients by name (case-insensitive) + supplier.
+// Merge an imported price list into the ingredients by name (case-insensitive). A row from a different
+// supplier than the one you buy from is kept as a quote on that ingredient.
 export function mergeIngredients(existing, incoming, makeId, today) {
   const key = i => (i.name || '').trim().toLowerCase();
   const byKey = new Map(existing.map(i => [key(i), i]));
-  let added = 0, updated = 0, priceChanges = 0;
+  let added = 0, updated = 0, priceChanges = 0, quoted = 0;
+  const clean = ({ _packOk, _priceOk, _yieldGiven, ...rest }) => rest;
   const out = existing.map(i => ({ ...i }));
   const outByKey = new Map(out.map(i => [key(i), i]));
   for (const inc of incoming) {
     const cur = outByKey.get(key(inc));
+    const packOk = inc._packOk !== false, priceOk = inc._priceOk !== false;
+    if (cur && inc.supplier && cur.supplier && inc.supplier.trim().toLowerCase() !== cur.supplier.trim().toLowerCase()) {
+      // Another supplier's price for an item you already buy: keep it as a quote to compare, don't switch suppliers.
+      if (packOk && priceOk) {
+        const qid = 'q_' + inc.supplier.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        cur.quotes = [...(cur.quotes || []).filter(q => q.id !== qid), { id: qid, supplier: inc.supplier, sku: inc.sku || '', packQty: inc.packQty, packUnit: inc.packUnit, packPrice: inc.packPrice, date: today }];
+        quoted++;
+      }
+      continue;
+    }
     if (cur) {
-      if (Math.abs(num(cur.packPrice) - num(inc.packPrice)) > 1e-9 || cur.packQty !== inc.packQty || cur.packUnit !== inc.packUnit) {
+      // Keep the current pack and price when the row's were blank or not understood.
+      const next = { packQty: packOk ? inc.packQty : cur.packQty, packUnit: packOk ? inc.packUnit : cur.packUnit, packPrice: priceOk ? inc.packPrice : cur.packPrice };
+      if (Math.abs(num(cur.packPrice) - num(next.packPrice)) > 1e-9 || cur.packQty !== next.packQty || cur.packUnit !== next.packUnit) {
         cur.history = [...(cur.history || []), { date: today, packPrice: num(cur.packPrice), packQty: cur.packQty, packUnit: cur.packUnit }];
         priceChanges++;
       }
-      Object.assign(cur, { packQty: inc.packQty, packUnit: inc.packUnit, packPrice: inc.packPrice,
-        supplier: inc.supplier || cur.supplier, category: inc.category || cur.category, sku: inc.sku || cur.sku });
-      if (inc.yieldPct !== 100) cur.yieldPct = inc.yieldPct;
+      Object.assign(cur, { ...next, supplier: inc.supplier || cur.supplier, category: inc.category || cur.category, sku: inc.sku || cur.sku });
+      if (inc._yieldGiven ?? inc.yieldPct !== 100) cur.yieldPct = inc.yieldPct;
       if (inc.par > 0) cur.par = inc.par;
       updated++;
     } else {
-      const n = { id: makeId(), ...inc, history: [] };
+      const n = { id: makeId(), ...clean(inc), history: [], ...(priceOk && inc.packPrice > 0 ? {} : { needsPrice: true }) };
       out.push(n); outByKey.set(key(n), n); added++;
     }
   }
   void byKey;
-  return { ingredients: out, added, updated, priceChanges };
+  return { ingredients: out, added, updated, priceChanges, quoted };
 }
 
 // Validate & migrate an imported/saved state.
@@ -420,7 +454,7 @@ export function normalizeState(s) {
     ingredients: Array.isArray(s.ingredients) ? s.ingredients : [],
     recipes: Array.isArray(s.recipes) ? s.recipes : [],
     counts: Array.isArray(s.counts) ? s.counts : [],
-    waste: Array.isArray(s.waste) ? s.waste.filter(w => w && w.id) : [],
+    waste: Array.isArray(s.waste) ? s.waste.filter(w => w && w.id && /^\d{4}-\d{2}-\d{2}$/.test(String(w.date || ''))) : [],
     events: Array.isArray(s.events) ? s.events.filter(e => e && e.id).map(e => ({ ...e, items: Array.isArray(e.items) ? e.items : [], extras: Array.isArray(e.extras) ? e.extras.filter(x => x && typeof x === 'object') : [] })) : [],
     onHand: s.onHand && typeof s.onHand === 'object' && !Array.isArray(s.onHand) ? s.onHand : {},
     prepOnHand: s.prepOnHand && typeof s.prepOnHand === 'object' && !Array.isArray(s.prepOnHand) ? s.prepOnHand : {},
@@ -513,9 +547,10 @@ export function ingredientUsage(state) {
     for (const l of recipe.lines || []) {
       try {
         if (l.type === 'recipe') {
-          const sub = idx.rec.get(l.ref); if (!sub) continue;
-          const u = UNITS[sub.yieldUnit]; if (!u) continue;
-          const yb = num(sub.yieldQty) * u.f; if (!(yb > 0)) continue;
+          const sub = idx.rec.get(l.ref); if (!sub) { problems.push(`${recipe.name}: a prep recipe it uses is missing`); continue; }
+          const u = UNITS[sub.yieldUnit];
+          const yb = u ? num(sub.yieldQty) * u.f : 0;
+          if (!(yb > 0)) { problems.push(`${recipe.name}: prep "${sub.name}" has no batch yield, so its ingredients are left out`); continue; }
           add(sub, batches * toBase(num(l.qty), l.unit, u.dim, sub) / yb, [...stack, recipe.id]);
         } else {
           const ing = idx.ing.get(l.ref); if (!ing) continue;
@@ -886,7 +921,7 @@ export function wasteSummary(state, from = '', to = '9999-12-31') {
     rows.push({ w, cost });
     if (cost != null) byReason.set(w.reason || 'Other', (byReason.get(w.reason || 'Other') || 0) + cost);
   }
-  rows.sort((a, b) => b.w.date.localeCompare(a.w.date));
+  rows.sort((a, b) => String(b.w.date || '').localeCompare(String(a.w.date || '')));
   return { rows, total: rows.reduce((t, r) => t + (r.cost || 0), 0), byReason: [...byReason].sort((a, b) => b[1] - a[1]), problems };
 }
 
