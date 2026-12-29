@@ -377,3 +377,12 @@ test('unit guess matches tenant names as whole words, then rent among same-name 
   assert.equal(R.guessUnit('ZELLE FROM PARK', 1800, '2026-03-01', leases), 'd');
   assert.equal(R.guessUnit('ZELLE FROM PARK', 999, '2026-03-01', leases), '');
 });
+
+test('category guesses: short words as whole words, power bills are utilities not repairs', () => {
+  const g = d => R.guessCategory(d, -100);
+  assert.equal(g('SO CAL EDISON ELECTRIC BILL'), 'utilities');
+  assert.equal(g('ABC ELECTRICIAN'), 'repairs');
+  assert.equal(g('SHOALWATER LLC'), 'other_expense');
+  assert.equal(g('HOA DUES'), 'hoa');
+  assert.equal(g('FACEBOOK ADS'), 'advertising');
+});

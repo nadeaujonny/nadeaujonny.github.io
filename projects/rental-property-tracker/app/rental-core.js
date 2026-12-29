@@ -268,19 +268,20 @@
 
   /* ---------------- Import from a bank CSV ---------------- */
 
+  // order matters: the first match wins. Short words are matched as whole words (\b) so "hoa" isn't found in "shoal".
   const KEYWORDS = [
-    [/mortgage|home loan|loan pmt|rocket|wells fargo home|chase home|mr\.? cooper|loancare/i, 'mortgage_interest'],
-    [/state farm|allstate|geico|farmers ins|insurance|liberty mutual|progressive|nationwide/i, 'insurance'],
-    [/home depot|lowe'?s|ace hardware|true value|menards/i, 'repairs'],
-    [/plumb|electric(ian)?|hvac|handyman|roof|appliance repair|locksmith|pest|termite/i, 'repairs'],
-    [/landscap|gardening|lawn|cleaning|janitorial|carpet clean|maid/i, 'cleaning'],
-    [/water|sewer|trash|waste|edison|pg&e|electric co|gas co|socalgas|utility|utilities|dwp/i, 'utilities'],
+    [/mortgage|home loan|loan pmt|rocket mortgage|wells fargo home|chase home|mr\.? cooper|loancare/i, 'mortgage_interest'],
+    [/state farm|allstate|geico|farmers ins|insurance|liberty mutual|progressive ins|nationwide/i, 'insurance'],
     [/property tax|tax collector|treasurer|county tax|assessor/i, 'taxes'],
     [/property manag|mgmt fee|management fee/i, 'management'],
-    [/zillow|apartments\.com|craigslist|avail|turbotenant|rentometer|ad /i, 'advertising'],
-    [/attorney|law office|cpa|accountant|legal/i, 'professional'],
-    [/hoa|homeowners assoc|association dues/i, 'hoa'],
-    [/gas station|chevron|shell|arco|mileage|uber|lyft/i, 'auto_travel']
+    [/\bhoa\b|homeowners assoc|association dues/i, 'hoa'],
+    [/water dist|water dept|water co\b|\bwater\b.*(bill|util|pmt|payment)|sewer|\btrash\b|waste manag|republic services|edison|pg&e|sdg&e|electric co\b|electric bill|gas co\b|socalgas|\butility|utilities|\bdwp\b/i, 'utilities'],
+    [/home depot|lowe'?s|ace hardware|true value|menards/i, 'repairs'],
+    [/plumb|electrician|electrical (contractor|service|repair)|hvac|handyman|roofing|\broof\b|appliance repair|locksmith|pest control|termite/i, 'repairs'],
+    [/landscap|gardening|\blawn|cleaning|janitorial|carpet clean|\bmaids?\b/i, 'cleaning'],
+    [/zillow|apartments\.com|craigslist|\bavail\b|avail\.co|turbotenant|rentometer|\bads?\b/i, 'advertising'],
+    [/attorney|law office|\bcpa\b|accountant|\blegal\b/i, 'professional'],
+    [/gas station|chevron|\bshell\b|\barco\b|mileage|\buber\b|\blyft\b/i, 'auto_travel']
   ];
   function guessCategory(desc, amount) {
     if (amount > 0) {
