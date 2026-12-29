@@ -414,6 +414,8 @@ export function normalizeState(s) {
     if (!i.id) throw new Error('Ingredient without id');
     i.history = Array.isArray(i.history) ? i.history : [];
     if (!UNITS[i.packUnit]) i.packUnit = parseUnit(i.packUnit) || 'ea';
+    i.quotes = Array.isArray(i.quotes) ? i.quotes.filter(q => q && q.id) : [];
+    for (const q of i.quotes) if (!UNITS[q.packUnit]) q.packUnit = parseUnit(q.packUnit) || i.packUnit;
   }
   for (const r of st.recipes) {
     if (!r.id) throw new Error('Recipe without id');
@@ -624,4 +626,65 @@ export function salesFromCSV(rows, map, recipes) {
   for (const [k, v] of sums) { const rec = byName.get(k); if (rec) matched.push({ id: rec.id, name: rec.name, sold: Math.round(v.sold) }); else unmatched.push(v); }
   unmatched.sort((a, b) => b.sold - a.sold);
   return { matched, unmatched };
+}
+
+// ---------- supplier quotes ----------
+// A quote is another supplier's price for the same ingredient: { id, supplier, sku, packQty, packUnit, packPrice, date }.
+// Yield and conversions come from the ingredient, so only the buying price differs.
+export function quoteUnitCost(ing, q) {
+  return ingredientUnitCost({ ...ing, name: `${ing.name} (${q.supplier || 'quote'})`, packQty: q.packQty, packUnit: q.packUnit, packPrice: q.packPrice });
+}
+
+// Compares every quote with the current price, per unit of what goes on the plate.
+// Quotes bought by a different kind of unit (weight vs volume vs count) are converted when the ingredient
+// has a weight per cup or per each; otherwise they are marked as not comparable.
+export function compareQuotes(ing) {
+  let cur;
+  try { cur = ingredientUnitCost(ing); } catch { return { current: null, quotes: (ing.quotes || []).map(q => ({ q, unitCost: null, diff: null, note: 'Fix the current price first' })) }; }
+  const quotes = (ing.quotes || []).map(q => {
+    try {
+      const u = quoteUnitCost(ing, q);
+      let unitCost = u.cost;
+      if (u.dim !== cur.dim) {
+        // cost per base unit of the quote's kind -> per base unit of the current kind
+        const one = toBase(1, { mass: 'g', vol: 'ml', count: 'ea' }[cur.dim], u.dim, ing); // how many quote base units in 1 current base unit
+        unitCost = u.cost * one;
+      }
+      return { q, unitCost, diff: unitCost / cur.cost - 1 };
+    } catch (e) {
+      if (e instanceof CostError) return { q, unitCost: null, diff: null, note: e.message.includes('weight') ? 'Different unit; add a weight per cup or each to compare' : e.message };
+      throw e;
+    }
+  }).sort((a, b) => (a.unitCost ?? Infinity) - (b.unitCost ?? Infinity));
+  return { current: cur, quotes };
+}
+
+// Ingredients where another supplier is cheaper, with what switching would save at current sales.
+export function supplierSavings(state) {
+  const usage = ingredientUsage(state);
+  const byIng = new Map(usage.rows.map(r => [r.ing.id, r]));
+  const rows = [];
+  for (const ing of state.ingredients) {
+    if (!ing.quotes?.length) continue;
+    const c = compareQuotes(ing);
+    const best = c.quotes.find(x => x.unitCost != null);
+    if (!best || !(best.diff < -0.0005)) continue;
+    const used = byIng.get(ing.id);
+    rows.push({ ing, quote: best.q, diff: best.diff, currentUnit: c.current.cost, quoteUnit: best.unitCost, perPeriod: used ? used.cost * -best.diff : null });
+  }
+  rows.sort((a, b) => (b.perPeriod ?? -1) - (a.perPeriod ?? -1) || a.diff - b.diff);
+  return { rows, total: rows.reduce((t, r) => t + (r.perPeriod || 0), 0) };
+}
+
+// Make a quote the current price. The old current price becomes a quote, and the change goes in history.
+export function switchToQuote(ing, quoteId, date) {
+  const q = (ing.quotes || []).find(x => x.id === quoteId);
+  if (!q) return ing;
+  const old = { id: 'q_' + (ing.supplier || 'prev').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + date.replace(/-/g, ''), supplier: ing.supplier || '', sku: ing.sku || '', packQty: ing.packQty, packUnit: ing.packUnit, packPrice: ing.packPrice, date };
+  return {
+    ...ing,
+    supplier: q.supplier || '', sku: q.sku || '', packQty: q.packQty, packUnit: q.packUnit, packPrice: q.packPrice,
+    quotes: [...ing.quotes.filter(x => x.id !== quoteId), old],
+    history: [...(ing.history || []), { date, packPrice: +ing.packPrice, packQty: +ing.packQty, packUnit: ing.packUnit, supplier: ing.supplier || '' }],
+  };
 }

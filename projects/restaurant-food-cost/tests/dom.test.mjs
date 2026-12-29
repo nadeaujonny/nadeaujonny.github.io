@@ -98,6 +98,36 @@ test('POS sales import updates units sold', async () => {
   assert.equal(view.querySelector('[data-sold="m_mac"]').value, '500');
 });
 
+test('supplier quotes: switch to a cheaper one, add one with Enter', async () => {
+  await tab('prices');
+  assert.match(view.textContent, /Cheaper elsewhere/);
+  const sw = button(b => b.dataset.switchIng === 'cod');
+  assert.ok(sw, 'cod has a cheaper quote');
+  sw.click(); await sleep(250);
+  let st = JSON.parse(w.localStorage.getItem('platecost.v1'));
+  const cod = st.ingredients.find(i => i.id === 'cod');
+  assert.equal(cod.supplier, 'Pacific Fish Co.');
+  assert.ok(cod.quotes.some(q => q.supplier === 'Coast Seafood'));
+  await tab('ingredients');
+  button(b => b.dataset.editIng === 'beef').click(); await sleep();
+  assert.ok(dlg.open);
+  const rows = () => dlg.querySelectorAll('#quotes-box tbody tr').length;
+  const n = rows();
+  dlg.querySelector('#nq-sup').value = 'Test Foods';
+  dlg.querySelector('#nq-qty').value = '15';
+  dlg.querySelector('#nq-price').value = '66';
+  dlg.querySelector('#nq-price').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await sleep();
+  assert.ok(dlg.open, 'Enter in the quote row does not close the dialog');
+  assert.equal(rows(), n + 1);
+  dlg.querySelector('input[name="name"]').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await sleep(250);
+  assert.equal(dlg.open, false);
+  st = JSON.parse(w.localStorage.getItem('platecost.v1'));
+  assert.ok(st.ingredients.find(i => i.id === 'beef').quotes.some(q => q.supplier === 'Test Foods'));
+  assert.equal(app.suspicious(), null);
+});
+
 test('undo brings back a cleared menu', async () => {
   await sleep(200);
   await tab('data');

@@ -302,3 +302,35 @@ test('POS product mix import sums by item and matches names loosely', () => {
   assert.deepEqual(res.matched.map(m => [m.id, m.sold]), [['m_burger', 820], ['m_tacos', 640]]);
   assert.deepEqual(res.unmatched, [{ name: 'Soda', sold: 900 }]);
 });
+
+test('supplier quotes compare per usable unit and switching keeps the old price', () => {
+  const ing = { id: 'x', name: 'Flour', supplier: 'A', packQty: 50, packUnit: 'lb', packPrice: 30, yieldPct: 100, gramsPerCup: 125, history: [],
+    quotes: [{ id: 'q1', supplier: 'B', packQty: 25, packUnit: 'kg', packPrice: 30 }, { id: 'q2', supplier: 'C', packQty: 10, packUnit: 'lb', packPrice: 7 }, { id: 'q3', supplier: 'D', packQty: 10, packUnit: 'cup', packPrice: 1 }, { id: 'q4', supplier: 'E', packQty: 12, packUnit: 'ea', packPrice: 5 }] };
+  const c = C.compareQuotes(ing);
+  // A: 30 / 22680 g; B: 30 / 25000 g, cheaper by ~9.3%
+  const b = c.quotes.find(x => x.q.id === 'q1');
+  assert.ok(Math.abs(b.diff - (22679.6185 / 25000 - 1)) < 1e-6);
+  assert.ok(c.quotes.find(x => x.q.id === 'q2').diff > 0);
+  // cup quote converts through grams per cup: 1 / 1250 g
+  const cup = c.quotes.find(x => x.q.id === 'q3');
+  assert.ok(Math.abs(cup.unitCost - 1 / 1250) < 1e-9);
+  assert.equal(c.quotes[0].q.id, 'q3');
+  // count quote can't convert without grams each
+  const ea = c.quotes.find(x => x.q.id === 'q4');
+  assert.equal(ea.unitCost, null); assert.ok(ea.note);
+  const sw = C.switchToQuote(ing, 'q1', '2026-12-29');
+  assert.equal(sw.supplier, 'B'); assert.equal(sw.packUnit, 'kg'); assert.equal(sw.packPrice, 30);
+  assert.equal(sw.quotes.length, 4);
+  assert.ok(sw.quotes.some(q => q.supplier === 'A' && q.packQty === 50 && q.packUnit === 'lb'));
+  assert.equal(sw.history.at(-1).supplier, 'A');
+  assert.equal(ing.supplier, 'A', 'original not mutated');
+});
+
+test('supplierSavings uses current sales to price a switch', () => {
+  const st = C.normalizeState(sampleState());
+  const s = C.supplierSavings(st);
+  assert.ok(s.rows.length >= 1);
+  for (const r of s.rows) assert.ok(r.diff < 0);
+  assert.ok(s.total > 0);
+  assert.ok(!s.rows.some(r => r.ing.id === 'mozz'), 'a dearer quote is not a saving');
+});

@@ -19,6 +19,15 @@ export async function loadApp(appDir) {
   w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   w.HTMLDialogElement.prototype.close = function (v) { this.returnValue = v ?? this.returnValue; this.open = false; this.dispatchEvent(new w.Event('close')); };
   globalThis.confirm = w.confirm = () => true;
+  // jsdom has no <form method="dialog">: a submit button there closes the dialog with its value, as browsers do.
+  w.document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('button');
+    const f = b?.closest('form[method="dialog"]');
+    if (!b || !f || (b.getAttribute('type') || 'submit') !== 'submit') return;
+    e.preventDefault();
+    if (!b.hasAttribute('formnovalidate') && !f.checkValidity()) return;
+    b.closest('dialog')?.close(b.value);
+  }, true);
   globalThis.scrollTo = w.scrollTo = () => {};
   w.print = () => {};
   URL.createObjectURL = w.URL.createObjectURL = () => 'blob:x';

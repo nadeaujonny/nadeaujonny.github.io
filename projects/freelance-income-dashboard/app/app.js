@@ -48,6 +48,14 @@ function undo() {
   toast('Undone');
 }
 function updateUndo() { const b = document.getElementById('undo-btn'); if (b) b.disabled = !undoStack.length; }
+// Enter in a dialog field means the dialog's main button (Save, Add...), never the first button in the form.
+dlg.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing || !e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]), select')) return;
+  const primary = e.target.closest('[data-enter-scope]')?.querySelector('[data-enter-default]') || dlg.querySelector('.df .btn.primary');
+  if (!primary) return;
+  e.preventDefault();
+  primary.click();
+});
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.closest('input, textarea, select, dialog')) { e.preventDefault(); undo(); }
 });

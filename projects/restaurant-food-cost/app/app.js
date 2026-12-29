@@ -53,6 +53,14 @@ function undo() {
   toast('Undone');
 }
 function updateUndo() { const b = document.getElementById('undo-btn'); if (b) b.disabled = !undoStack.length; }
+// Enter in a dialog field means the dialog's main button (Save, Add...), never the first button in the form.
+dlg.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing || !e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]), select')) return;
+  const primary = e.target.closest('[data-enter-scope]')?.querySelector('[data-enter-default]') || dlg.querySelector('.df .btn.primary');
+  if (!primary) return;
+  e.preventDefault();
+  primary.click();
+});
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.closest('input, textarea, select, dialog')) { e.preventDefault(); undo(); }
 });
@@ -391,6 +399,7 @@ function ingDialog(id, then) {
       <fieldset style="border:1px solid var(--line);border-radius:8px;margin:12px 0 0;padding:8px 10px"><legend class="small muted" style="font-weight:600">Contains (major allergens)</legend>
         <div class="row" style="gap:4px 14px">${C.ALLERGENS.map(([k, l]) => `<label class="small"><input type="checkbox" name="al_${k}" ${(i.allergens || []).includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div></fieldset>
       <p class="muted small">The two weights are only needed when a recipe measures an ingredient differently from how you buy it. For example, flour bought by the pound and measured in cups is about 125 g per cup.</p>
+      <div id="quotes-box"></div>
       ${users.length ? `<p class="small"><b>Used in:</b> ${users.map(u => esc(u.name)).join(', ')}</p>` : ''}
       ${hist.length ? `<h3>Price history</h3><table><thead><tr><th>Until</th><th class="num">Pack price</th><th>Pack</th></tr></thead><tbody>
         <tr><td>Now</td><td class="num">${money(+i.packPrice)}</td><td>${n2(i.packQty)} ${esc(C.UNITS[i.packUnit]?.label)}</td></tr>
@@ -399,6 +408,34 @@ function ingDialog(id, then) {
     <div class="df">${!isNew ? `<button class="btn danger" value="delete" type="submit" formnovalidate>Delete</button><span class="spacer"></span>` : ''}<button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save</button></div>
   </form>`;
   const form = dlg.querySelector('form');
+  let quotes = (i.quotes || []).map(q => ({ ...q }));
+  const box = dlg.querySelector('#quotes-box');
+  const drawQuotes = () => {
+    const c = C.compareQuotes({ ...i, quotes });
+    box.innerHTML = `<h3>Other suppliers</h3>
+      ${quotes.length ? `<div class="table-wrap"><table class="small"><thead><tr><th>Supplier</th><th>Pack</th><th class="num">Price</th><th class="num">vs now</th><th></th></tr></thead><tbody>
+        ${c.quotes.map(x => `<tr><td>${esc(x.q.supplier || 'Unnamed')}${x.q.date ? `<div class="muted">${esc(x.q.date)}</div>` : ''}</td><td>${n2(x.q.packQty)} ${esc(C.UNITS[x.q.packUnit]?.label || '')}</td><td class="num">${money(+x.q.packPrice)}</td>
+          <td class="num">${x.diff == null ? `<span class="muted" title="${esc(x.note || '')}">can't compare</span>` : `<span class="chip ${x.diff < 0 ? 'good' : 'bad'}">${x.diff < 0 ? '▼' : '▲'} ${pct(Math.abs(x.diff))}</span>`}</td>
+          <td class="row" style="flex-wrap:nowrap;gap:4px">${isNew ? '' : `<button class="btn sm" value="use:${esc(x.q.id)}" formnovalidate title="Make this the price recipes use">Use</button>`}<button class="btn sm" type="button" data-q-del="${esc(x.q.id)}" aria-label="Remove quote from ${esc(x.q.supplier || 'supplier')}">✕</button></td></tr>`).join('')}</tbody></table></div>
+        <p class="muted small">Compared per usable ${C.dimName(c.current?.dim || 'mass') === 'count' ? 'item' : 'unit'} after this ingredient's yield, against the saved price.</p>` : '<p class="muted small">Add a price from another supplier to compare.</p>'}
+      <div class="row" style="gap:6px;align-items:flex-end" data-enter-scope>
+        <label class="field">Supplier<input type="text" id="nq-sup" list="isups" style="width:140px"></label>
+        <label class="field">Pack size<input type="number" id="nq-qty" min="0" step="any" style="width:80px"></label>
+        <label class="field">Unit<select id="nq-unit">${C.UNIT_ORDER.map(u => `<option value="${u}" ${u === i.packUnit ? 'selected' : ''}>${C.UNITS[u].label}</option>`).join('')}</select></label>
+        <label class="field">Price<input type="number" id="nq-price" min="0" step="0.01" style="width:90px"></label>
+        <button class="btn sm" type="button" data-q-add data-enter-default>Add quote</button></div>`;
+  };
+  drawQuotes();
+  box.addEventListener('click', (ev) => {
+    const del = ev.target.closest('[data-q-del]');
+    if (del) { quotes = quotes.filter(q => q.id !== del.dataset.qDel); drawQuotes(); return; }
+    if (ev.target.closest('[data-q-add]')) {
+      const qty = C.parseNumber(box.querySelector('#nq-qty').value), price = C.parseNumber(box.querySelector('#nq-price').value);
+      if (!(qty > 0) || !(price >= 0) || Number.isNaN(price)) { toast('Enter a pack size and a price for the quote'); return; }
+      quotes.push({ id: uid('q'), supplier: box.querySelector('#nq-sup').value.trim(), packQty: qty, packUnit: box.querySelector('#nq-unit').value, packPrice: price, date: today() });
+      drawQuotes();
+    }
+  });
   dlg.onclose = () => {
     const act = dlg.returnValue;
     if (act === 'delete') {
@@ -408,14 +445,21 @@ function ingDialog(id, then) {
       commit(); toast('Ingredient deleted');
       return;
     }
-    if (act !== 'save') return;
+    if (act !== 'save' && !act.startsWith('use:')) return;
     const f = new FormData(form);
     const num = (k) => { const v = C.parseNumber(f.get(k)); return Number.isNaN(v) ? 0 : v; };
     const next = { ...i, name: String(f.get('name')).trim() || 'Unnamed', category: String(f.get('category')).trim(), supplier: String(f.get('supplier')).trim(), sku: String(f.get('sku')).trim(),
       packQty: num('packQty'), packUnit: String(f.get('packUnit')), packPrice: num('packPrice'), yieldPct: num('yieldPct') || 100,
       gramsPerCup: num('gramsPerCup') || undefined, gramsEach: num('gramsEach') || undefined,
       allergens: C.ALLERGENS.map(a => a[0]).filter(k => f.get('al_' + k) === 'on') };
+    next.quotes = quotes;
     if (next.packPrice > 0) delete next.needsPrice;
+    if (act.startsWith('use:')) {
+      if (!isNew) recordPriceChange(i, next);
+      Object.assign(i, C.switchToQuote(next, act.slice(4), today()));
+      commit(); toast(`Now buying from ${i.supplier || 'the new supplier'}`);
+      return;
+    }
     if (!isNew) recordPriceChange(i, next);
     if (isNew) state.ingredients.push(next);
     else Object.assign(i, next);
@@ -556,11 +600,27 @@ function renderPrices() {
       <div class="row" style="margin-top:10px"><button class="btn primary" data-act="apply-impact">Apply this price change</button><span class="muted small">Saves the new prices and keeps the old ones in each ingredient's history.</span></div>`
       : `<p class="muted">No dish changes cost with this change.</p>`}
   </div>
+  ${savingsPanel()}
   <h3>Recent price changes</h3>
   ${hist.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Ingredient</th><th class="num">Old pack price</th><th class="num">Current</th><th class="num">Change since</th><th class="hide-sm">Supplier</th></tr></thead><tbody>
     ${hist.slice(0, 40).map(({ i, h }) => { let ch = null; try { ch = C.ingredientUnitCost(i).cost / C.ingredientUnitCost({ ...i, packPrice: h.packPrice, packQty: h.packQty ?? i.packQty, packUnit: h.packUnit ?? i.packUnit }).cost - 1; } catch {}
       return `<tr><td>${esc(h.date)}</td><td>${esc(i.name)}</td><td class="num">${money(+h.packPrice)}</td><td class="num">${money(+i.packPrice)}</td><td class="num">${ch == null || !Number.isFinite(ch) ? '–' : `<span class="chip ${ch > 0 ? 'bad' : 'good'}">${ch > 0 ? '▲' : '▼'} ${pct(Math.abs(ch))}</span>`}</td><td class="hide-sm">${esc(i.supplier || '')}</td></tr>`; }).join('')}
   </tbody></table></div>` : '<p class="muted">No price changes recorded yet. When you edit a pack price, the old price is kept here.</p>'}`;
+}
+
+function savingsPanel() {
+  const sv = C.supplierSavings(state);
+  const nq = state.ingredients.filter(i => i.quotes?.length).length;
+  if (!nq) return `<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Other suppliers</h3><p class="muted small">Add another supplier's price to any ingredient (Ingredients tab, Edit) and this shows where switching would save money.</p></div>`;
+  return `<div class="panel" style="margin-top:16px"><div class="row"><h3 style="margin:0">Cheaper elsewhere</h3><span class="spacer"></span><span class="muted small">${nq} ingredient${nq > 1 ? 's have' : ' has'} other quotes</span></div>
+    ${sv.rows.length ? `<div class="table-wrap"><table><thead><tr><th>Ingredient</th><th>Now</th><th>Cheaper quote</th><th class="num">Saving</th><th class="num">Per ${esc(state.settings.period)}</th><th></th></tr></thead><tbody>
+      ${sv.rows.map(r => `<tr><td>${esc(r.ing.name)}</td><td>${esc(r.ing.supplier || '')}<div class="muted small">${money(+r.ing.packPrice)} / ${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit]?.label)}</div></td>
+        <td>${esc(r.quote.supplier || '')}<div class="muted small">${money(+r.quote.packPrice)} / ${n2(r.quote.packQty)} ${esc(C.UNITS[r.quote.packUnit]?.label)}${r.quote.date ? ' · ' + esc(r.quote.date) : ''}</div></td>
+        <td class="num"><span class="chip good">▼ ${pct(-r.diff)}</span></td><td class="num">${r.perPeriod != null ? money(r.perPeriod, 0) : '<span class="muted small">no sales yet</span>'}</td>
+        <td><button class="btn sm" data-switch-ing="${esc(r.ing.id)}" data-switch-q="${esc(r.quote.id)}">Switch</button></td></tr>`).join('')}</tbody>
+      ${sv.total > 0 ? `<tfoot><tr><td colspan="4">Saving per ${esc(state.settings.period)} at current sales, if you switch all</td><td class="num">${money(sv.total, 0)}</td><td></td></tr></tfoot>` : ''}</table></div>
+      <p class="muted small">Compared per usable unit after yield. Check that the products really are the same grade before switching; Switch only changes the price recipes use here.</p>`
+    : '<p class="muted small">Every current price is already the cheapest quote you have.</p>'}</div>`;
 }
 
 function applyImpact() {
@@ -868,6 +928,11 @@ view.addEventListener('click', (e) => {
   if (t.matches('tr[data-open]')) { go('recipes', { recipeId: t.dataset.open }); return; }
   if (t.dataset.pick) { ui.recipeId = t.dataset.pick; history.replaceState(null, '', `#recipes/${ui.recipeId}`); render(); return; }
   if (t.dataset.editIng) { ingDialog(t.dataset.editIng); return; }
+  if (t.dataset.switchIng) {
+    const i = state.ingredients.find(x => x.id === t.dataset.switchIng); if (!i) return;
+    Object.assign(i, C.switchToQuote(i, t.dataset.switchQ, today()));
+    commit(); toast(`${i.name} now from ${i.supplier || 'the new supplier'}. Undo to go back.`); return;
+  }
   if (t.dataset.delCount) { state.counts = (state.counts || []).filter(c => c.id !== t.dataset.delCount); commit(); return; }
   if (t.dataset.delLine != null) { const r = cur(); r.lines.splice(+t.dataset.delLine, 1); commit(); return; }
   const act = t.dataset.act;
