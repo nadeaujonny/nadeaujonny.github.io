@@ -14,7 +14,19 @@ let state = load();
 const ui = { tab: 'dashboard', clientFilter: '', timeLimit: 60, payLimit: 60, expLimit: 60 };
 
 function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) return C.normalizeState(JSON.parse(raw)); }
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const st = C.normalizeState(JSON.parse(raw));
+      // Sample data saved before retainers existed: give the sample client its retainer.
+      const sample = new Map(sampleState().clients.map(c => [c.id, c]));
+      for (const c of st.clients) {
+        const s0 = sample.get(c.id);
+        if (s0?.retainerAmount && s0.name === c.name && c.retainerAmount === undefined) Object.assign(c, { retainerAmount: s0.retainerAmount, retainerLabel: s0.retainerLabel, retainerDay: s0.retainerDay, retainerStart: s0.retainerStart });
+      }
+      return st;
+    }
+  }
   catch (e) { console.warn('Could not read saved data', e); }
   return C.normalizeState(sampleState());
 }
