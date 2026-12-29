@@ -354,7 +354,7 @@ function renderIngredients() {
   <div class="row"><h2>Ingredients</h2><span class="muted small">${pl(state.ingredients.length, 'item', 'items')}</span><span class="spacer"></span>
     <input type="search" placeholder="Search name, supplier, SKU" data-k="isearch" data-act="isearch" value="${esc(ui.ingSearch)}" aria-label="Search ingredients">
     <select data-act="ing-cat" aria-label="Filter by category"><option value="">All categories</option>${cats.map(c => `<option ${c === ui.ingCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-    <button class="btn" data-act="import-prices">Import price list (CSV)</button>
+    <button class="btn" data-act="import-prices">Import price list (CSV)</button><button class="btn" data-act="paste-prices" title="Paste rows copied from a spreadsheet">Paste</button>
     <button class="btn primary" data-act="new-ing">+ Ingredient</button></div>
   <p class="muted small">Type the price you pay for a pack or case. Change a price and every dish that uses it updates. Yield is the share you can use after trimming, peeling or cooking loss.</p>
   <div class="table-wrap"><table>
@@ -538,11 +538,11 @@ function renderEngineering() {
   const items = C.menuMetrics(state);
   const me = C.menuEngineering(items);
   const missing = items.filter(i => !(i.sold > 0));
-  if (!me.items.length) return `<div class="row"><h2>Menu engineering</h2><span class="spacer"></span><button class="btn" data-act="import-sales">Import sales (CSV)</button></div><div class="empty">Enter how many of each dish you sold in a ${esc(state.settings.period)} to see which dishes earn the most.<br><br>
+  if (!me.items.length) return `<div class="row"><h2>Menu engineering</h2><span class="spacer"></span><button class="btn" data-act="import-sales">Import sales (CSV)</button><button class="btn" data-act="paste-sales" title="Paste rows copied from a spreadsheet">Paste</button></div><div class="empty">Enter how many of each dish you sold in a ${esc(state.settings.period)} to see which dishes earn the most.<br><br>
     <div class="table-wrap" style="max-width:520px;margin:0 auto;text-align:left">${soldTable(items)}</div></div>`;
   const by = (c) => me.items.filter(i => i.cls === c).sort((a, b) => b.totalMargin - a.totalMargin);
   return `
-  <div class="row"><h2>Menu engineering</h2><span class="spacer"></span><span class="muted small">Units sold per ${esc(state.settings.period)} · ${me.totalSold.toLocaleString()} plates</span><button class="btn" data-act="import-sales">Import sales (CSV)</button></div>
+  <div class="row"><h2>Menu engineering</h2><span class="spacer"></span><span class="muted small">Units sold per ${esc(state.settings.period)} · ${me.totalSold.toLocaleString()} plates</span><button class="btn" data-act="import-sales">Import sales (CSV)</button><button class="btn" data-act="paste-sales" title="Paste rows copied from a spreadsheet">Paste</button></div>
   <div class="cards">
     <div class="card kpi"><div class="label">Food sales</div><div class="value">${money(me.revenue, 0)}</div></div>
     <div class="card kpi"><div class="label">Food cost</div><div class="value">${pct(me.foodCostPct)}</div><div class="sub">${money(me.cost, 0)} theoretical</div></div>
@@ -820,7 +820,7 @@ function renderData() {
       <button class="btn" data-act="export-ings">Ingredient list (CSV)</button>
       <button class="btn" data-act="export-usage">Usage per ${esc(state.settings.period)} (CSV)</button>
       <button class="btn" data-act="import-prices">Import supplier price list (CSV)</button>
-      <button class="btn" data-act="import-recipes">Import recipes (CSV)</button>
+      <button class="btn" data-act="import-recipes">Import recipes (CSV)</button><button class="btn" data-act="paste-recipes">Paste recipes</button>
       <button class="btn" data-act="recipe-template">Recipe CSV template</button>
     </div>
     <div class="row" style="margin-top:12px">
@@ -865,6 +865,16 @@ function pickFile(accept) {
     f.click();
   });
 }
+// Paste rows copied from a spreadsheet instead of choosing a file. Tabs, commas and semicolons all work.
+function pasteDialog(title, then) {
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>${esc(title)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><p class="muted small">Copy the rows from your spreadsheet, header row included, and paste them here.</p><textarea id="paste-text" rows="10" style="width:100%;font-family:ui-monospace,monospace;font-size:12px" aria-label="Pasted rows"></textarea></div>
+    <div class="df"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="go">Continue</button></div></form>`;
+  dlg.onclose = () => { if (dlg.returnValue !== 'go') return; const t = dlg.querySelector('#paste-text').value; if (!t.trim()) { toast('Nothing was pasted'); return; } setTimeout(() => then(t), 0); };
+  dlg.showModal();
+  setTimeout(() => dlg.querySelector('#paste-text')?.focus(), 0);
+}
+
 async function restore() {
   const file = await pickFile('.json,application/json');
   if (!file) return;
@@ -874,10 +884,9 @@ async function restore() {
   } catch (e) { toast('That file is not a Plate Cost backup.'); }
 }
 
-async function importPrices() {
-  const file = await pickFile('.csv,text/csv,.txt');
-  if (!file) return;
-  const rows = C.parseCSV(await file.text());
+async function importPrices(text) {
+  let src = 'Pasted rows'; if (text == null) { const file = await pickFile('.csv,text/csv,.txt'); if (!file) return; src = file.name; text = await file.text(); }
+  const rows = C.parseCSV(text);
   if (rows.length < 2) { toast('That file has no rows.'); return; }
   const header = rows[0];
   let map = C.guessMapping(header);
@@ -891,7 +900,7 @@ async function importPrices() {
       ${items.slice(0, 8).map(i => `<tr><td>${esc(i.name)}</td><td class="num">${n2(i.packQty)} ${esc(C.UNITS[i.packUnit]?.label)}</td><td class="num">${money(i.packPrice)}</td><td class="num">${n2(i.yieldPct)}%</td></tr>`).join('')}</tbody></table></div>`;
   };
   dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import price list</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
-    <div class="db"><p class="muted small">${esc(file.name)} · ${rows.length - 1} rows. Check which column holds what.</p>
+    <div class="db"><p class="muted small">${esc(src)} · ${rows.length - 1} rows. Check which column holds what.</p>
       <div class="grid-form">${fields.map(([k, l]) => `<label class="field">${l}<select data-map="${k}"><option value="">(none)</option>${header.map((h, ix) => `<option value="${ix}" ${map[k] === ix ? 'selected' : ''}>${esc(h || 'Column ' + (ix + 1))}</option>`).join('')}</select></label>`).join('')}</div>
       <div id="imp-prev" style="margin-top:12px">${preview()}</div></div>
     <div class="df"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="import">Import</button></div></form>`;
@@ -909,10 +918,9 @@ async function importPrices() {
   dlg.showModal();
 }
 
-async function importSales() {
-  const file = await pickFile('.csv,text/csv,.txt');
-  if (!file) return;
-  const rows = C.parseCSV(await file.text());
+async function importSales(text) {
+  let src = 'Pasted rows'; if (text == null) { const file = await pickFile('.csv,text/csv,.txt'); if (!file) return; src = file.name; text = await file.text(); }
+  const rows = C.parseCSV(text);
   if (rows.length < 2) { toast('That file has no rows.'); return; }
   const header = rows[0];
   let map = C.guessMapping(header, C.SALES_FIELDS);
@@ -923,7 +931,7 @@ async function importSales() {
       <div class="table-wrap"><table class="small"><thead><tr><th>Dish</th><th class="num">Sold now</th><th class="num">From file</th></tr></thead><tbody>${res.matched.map(m => `<tr><td>${esc(m.name)}</td><td class="num">${(+state.recipes.find(r => r.id === m.id)?.sold || 0).toLocaleString()}</td><td class="num">${m.sold.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`;
   };
   dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import sales</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
-    <div class="db"><p class="muted small">${esc(file.name)}. Use your POS product mix (item sales) report for one ${esc(state.settings.period)}. Rows with the same item are added together.</p>
+    <div class="db"><p class="muted small">${esc(src)}. Use your POS product mix (item sales) report for one ${esc(state.settings.period)}. Rows with the same item are added together.</p>
       <div class="grid-form">${[['item', 'Menu item *'], ['qty', 'Quantity sold *']].map(([k, l]) => `<label class="field">${l}<select data-map="${k}"><option value="">(none)</option>${header.map((h, ix) => `<option value="${ix}" ${map[k] === ix ? 'selected' : ''}>${esc(h || 'Column ' + (ix + 1))}</option>`).join('')}</select></label>`).join('')}</div>
       <div id="imp-prev" style="margin-top:12px">${preview()}</div></div>
     <div class="df"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="import">Update units sold</button></div></form>`;
@@ -940,10 +948,9 @@ async function importSales() {
   dlg.showModal();
 }
 
-async function importRecipes() {
-  const file = await pickFile('.csv,text/csv,.txt');
-  if (!file) return;
-  const rows = C.parseCSV(await file.text());
+async function importRecipes(text) {
+  let src = 'Pasted rows'; if (text == null) { const file = await pickFile('.csv,text/csv,.txt'); if (!file) return; src = file.name; text = await file.text(); }
+  const rows = C.parseCSV(text);
   if (rows.length < 2) { toast('That file has no rows.'); return; }
   const header = rows[0];
   let map = C.guessMapping(header, C.RECIPE_FIELDS);
@@ -957,7 +964,7 @@ async function importRecipes() {
       <div class="table-wrap"><table class="small"><thead><tr><th>Recipe</th><th>Type</th><th class="num">Lines</th></tr></thead><tbody>${res.recipes.slice(0, 8).map(r => `<tr><td>${esc(r.name)}</td><td>${r.kind}</td><td class="num">${r.lines.length}</td></tr>`).join('')}</tbody></table></div>`;
   };
   dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import recipes</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
-    <div class="db"><p class="muted small">${esc(file.name)} · ${rows.length - 1} rows. Check which column holds what.</p>
+    <div class="db"><p class="muted small">${esc(src)} · ${rows.length - 1} rows. Check which column holds what.</p>
       <div class="grid-form">${fields.map(([k, l]) => `<label class="field">${l}<select data-map="${k}"><option value="">(none)</option>${header.map((h, ix) => `<option value="${ix}" ${map[k] === ix ? 'selected' : ''}>${esc(h || 'Column ' + (ix + 1))}</option>`).join('')}</select></label>`).join('')}</div>
       <div id="imp-prev" style="margin-top:12px">${preview()}</div></div>
     <div class="df"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="import">Import</button></div></form>`;
@@ -1089,6 +1096,9 @@ view.addEventListener('click', (e) => {
     case 'use-suggested': { const m = C.menuItemMetrics(r, state); r.price = Math.round(m.suggestedPrice * 100) / 100; commit(); toast('Price updated'); break; }
     case 'new-ing': ingDialog(null); break;
     case 'import-prices': importPrices(); break;
+    case 'paste-prices': pasteDialog('Paste a price list', (t) => importPrices(t)); break;
+    case 'paste-recipes': pasteDialog('Paste recipes', (t) => importRecipes(t)); break;
+    case 'paste-sales': pasteDialog('Paste units sold', (t) => importSales(t)); break;
     case 'import-recipes': importRecipes(); break;
     case 'import-sales': importSales(); break;
     case 'recipe-template': download('plate-cost-recipe-template.csv', C.toCSV([['Recipe', 'Type', 'Category', 'Price', 'Portions', 'Yield unit', 'Ingredient', 'Qty', 'Unit'],

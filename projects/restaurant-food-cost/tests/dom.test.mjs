@@ -78,6 +78,15 @@ test('supplier price list import updates prices', async () => {
   assert.match(w.document.querySelector('#toast').textContent, /1 added, 1 updated/);
 });
 
+test('pasting a price list from a spreadsheet works like a file', async () => {
+  await tab('ingredients');
+  button(b => b.dataset.act === 'paste-prices').click(); await sleep();
+  dlg.querySelector('#paste-text').value = 'Item\tPack\tPrice\nKosher salt\t3 lb\t5.10';
+  dlg.close('go'); await sleep(60);
+  assert.match(dlg.textContent, /1 will update existing prices/);
+  dlg.close('cancel'); await sleep();
+});
+
 test('recipe CSV import adds recipes and flags unpriced ingredients', async () => {
   await tab('recipes');
   pickFile('recipes.csv', 'Recipe,Type,Price,Portions,Ingredient,Qty,Unit\nSteak frites,menu,26,1,Hanger steak,8,oz\nSteak frites,menu,26,1,"Fries, one portion",1,ea');

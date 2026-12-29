@@ -177,6 +177,16 @@ test('invoice cover note opens with the invoice details', async () => {
   dlg.close('cancel');
 });
 
+test('pasting time rows from a spreadsheet', async () => {
+  await tab('time');
+  button(b => b.dataset.act === 'paste-time').click(); await sleep();
+  dlg.querySelector('#paste-text').value = 'Date\tClient\tHours\tDescription\n2026-03-02\tRivera family\t1:15\tPasted session';
+  dlg.close('go'); await sleep(60);
+  assert.match(dlg.textContent, /Pasted rows/);
+  assert.match(dlg.querySelector('#imp-prev').textContent, /1 new row to add/);
+  dlg.close('cancel'); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

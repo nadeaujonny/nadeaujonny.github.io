@@ -289,7 +289,7 @@ function renderTime() {
   const last = state.time.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
   return `
   <div class="row"><h2>Time</h2><span class="spacer"></span>${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
-    <button class="btn" data-act="import-time">Import CSV</button></div>
+    <button class="btn" data-act="import-time">Import CSV</button><button class="btn" data-act="paste-time" title="Paste rows copied from a spreadsheet">Paste</button></div>
   ${timerPanel()}
   <form class="panel quick" data-form="time" autocomplete="off">
     <label class="field">Date<input type="date" name="date" value="${todayIso()}" required data-k="q-date"></label>
@@ -606,7 +606,7 @@ function renderPayments() {
   const inv = new Map(state.invoices.map(i => [i.id, i]));
   return `
   <div class="row"><h2>Payments received</h2><span class="spacer"></span>${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
-    <button class="btn" data-act="import-pay">Import CSV</button></div>
+    <button class="btn" data-act="import-pay">Import CSV</button><button class="btn" data-act="paste-pay" title="Paste rows copied from a spreadsheet">Paste</button></div>
   <form class="panel quick" data-form="pay" autocomplete="off" style="grid-template-columns:140px minmax(150px,1.2fr) minmax(150px,1.2fr) 110px 90px 90px minmax(100px,1fr) auto">
     <label class="field">Date<input type="date" name="date" value="${t}" required></label>
     <label class="field">Client<select name="clientId" data-k="p-client">${clientOptions(ui.payClient || state.clients[0]?.id || '')}</select></label>
@@ -687,7 +687,7 @@ function renderExpenses() {
   const total = list.reduce((a, e) => a + (+e.amount || 0), 0);
   const cats = [...new Set([...EXP_CATS, ...state.expenses.map(e => e.category).filter(Boolean)])];
   return `
-  <div class="row"><h2>Expenses</h2><span class="spacer"></span>${periodSelect()}<button class="btn" data-act="import-exp">Import CSV</button></div>
+  <div class="row"><h2>Expenses</h2><span class="spacer"></span>${periodSelect()}<button class="btn" data-act="import-exp">Import CSV</button><button class="btn" data-act="paste-exp" title="Paste rows copied from a spreadsheet">Paste</button></div>
   <form class="panel quick" data-form="exp" autocomplete="off" style="grid-template-columns:140px minmax(140px,1fr) 110px minmax(160px,2fr) auto">
     <label class="field">Date<input type="date" name="date" value="${todayIso()}" required></label>
     <label class="field">Category<input type="text" name="category" list="expcats" value="Software" required></label>
@@ -935,6 +935,16 @@ function exportCSV(kind) {
 function pickFile(accept) {
   return new Promise((resolve) => { const f = $('#filepick'); f.accept = accept; f.value = ''; f.onchange = () => resolve(f.files[0] || null); f.click(); });
 }
+// Paste rows copied from a spreadsheet instead of choosing a file. Tabs, commas and semicolons all work.
+function pasteDialog(title, then) {
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>${esc(title)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><p class="muted small">Copy the rows from your spreadsheet, header row included, and paste them here.</p><textarea id="paste-text" rows="10" style="width:100%;font-family:ui-monospace,monospace;font-size:12px" aria-label="Pasted rows"></textarea></div>
+    <div class="df"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="go">Continue</button></div></form>`;
+  dlg.onclose = () => { if (dlg.returnValue !== 'go') return; const t = dlg.querySelector('#paste-text').value; if (!t.trim()) { toast('Nothing was pasted'); return; } setTimeout(() => then(t), 0); };
+  dlg.showModal();
+  setTimeout(() => dlg.querySelector('#paste-text')?.focus(), 0);
+}
+
 async function restore() {
   const file = await pickFile('.json,application/json'); if (!file) return;
   try { state = C.normalizeState(JSON.parse(await file.text())); commit(); toast('Backup opened'); }
@@ -953,9 +963,9 @@ function findOrMakeClient(name) {
 
 const EXP_FIELDS = { date: ['date', 'transaction date', 'posted date'], amount: ['amount', 'debit', 'total', 'cost'], category: ['category', 'type'], note: ['description', 'note', 'memo', 'merchant', 'payee', 'name'] };
 
-async function importCSV(kind) {
-  const file = await pickFile('.csv,text/csv,.txt'); if (!file) return;
-  const rows = C.parseCSV(await file.text());
+async function importCSV(kind, text) {
+  let src = 'Pasted rows'; if (text == null) { const file = await pickFile('.csv,text/csv,.txt'); if (!file) return; src = file.name; text = await file.text(); }
+  const rows = C.parseCSV(text);
   if (rows.length < 2) { toast('That file has no rows.'); return; }
   const header = rows[0];
   const FIELDS = kind === 'time' ? C.TIME_FIELDS : kind === 'pay' ? C.PAY_FIELDS : EXP_FIELDS;
@@ -989,7 +999,7 @@ async function importCSV(kind) {
       <div class="table-wrap"><table class="small"><tbody>${d.records.slice(0, 6).map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.clientName ?? r.category ?? '')}</td><td class="num">${kind === 'time' ? hrs(r.hours) + ' h' : money(r.amount)}</td><td>${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>`;
   };
   dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import ${kind === 'time' ? 'time' : kind === 'pay' ? 'payments' : 'expenses'}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
-    <div class="db"><p class="muted small">${esc(file.name)} · ${rows.length - 1} rows. Check which column holds what.</p>
+    <div class="db"><p class="muted small">${esc(src)} · ${rows.length - 1} rows. Check which column holds what.</p>
     <div class="grid-form">${labels.map(([k, l]) => `<label class="field">${l}<select data-map="${k}"><option value="">(none)</option>${header.map((h, ix) => `<option value="${ix}" ${map[k] === ix ? 'selected' : ''}>${esc(h || 'Column ' + (ix + 1))}</option>`).join('')}</select></label>`).join('')}</div>
     <div id="imp-prev" style="margin-top:12px">${preview()}</div></div>
     <div class="df"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="import">Import</button></div></form>`;
@@ -1061,6 +1071,9 @@ view.addEventListener('click', (e) => {
     case 'timer-cancel': if (window.confirm('Discard this timer without saving the time?')) { delete state.timer; commit(); } break;
     case 'new-invoice': newInvoice(null); break;
     case 'import-time': importCSV('time'); break;
+    case 'paste-time': pasteDialog('Paste time entries', (t) => importCSV('time', t)); break;
+    case 'paste-pay': pasteDialog('Paste payments', (t) => importCSV('pay', t)); break;
+    case 'paste-exp': pasteDialog('Paste expenses', (t) => importCSV('exp', t)); break;
     case 'import-pay': importCSV('pay'); break;
     case 'import-exp': importCSV('exp'); break;
     case 'more-time': ui.timeLimit += 100; render(); break;
