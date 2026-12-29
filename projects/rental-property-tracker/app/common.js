@@ -199,10 +199,14 @@
   }
   function round2(v) { return Math.round((v + Number.EPSILON) * 100) / 100; }
   const fmtCache = {};
+  // the currency amounts are shown in; the tools let the owner pick it
+  let defaultCurrency = 'USD';
+  function setCurrency(code) { defaultCurrency = /^[A-Z]{3}$/.test(code || '') ? code : 'USD'; }
+  const CURRENCIES = ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'NZD', 'MXN', 'CHF', 'JPY', 'INR', 'ZAR', 'SGD'];
   function fmtMoney(v, opts) {
     opts = opts || {};
-    const cur = opts.currency || 'USD';
-    const dec = opts.decimals != null ? opts.decimals : 2;
+    const cur = opts.currency || defaultCurrency;
+    const dec = cur === 'JPY' ? 0 : opts.decimals != null ? opts.decimals : 2;
     const key = cur + dec;
     if (!fmtCache[key]) {
       try { fmtCache[key] = new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, minimumFractionDigits: dec, maximumFractionDigits: dec }); }
@@ -664,7 +668,7 @@
   return {
     parseCSV, detectDelimiter, toCSV, csvEscape,
     parseDate, guessDateOrder, monthKey, monthLabel, monthsBetween, shiftMonth, daysInMonth, addDays, dayDiff, MONTH_NAMES, pad,
-    parseAmount, round2, fmtMoney, fmtPct, fmtShort,
+    parseAmount, round2, fmtMoney, setCurrency, CURRENCIES, fmtPct, fmtShort,
     hashStr, uid, rng, escapeHTML, normHeader,
     barChart, hbarChart, lineChart, niceTicks, toXLSX, rowsToCells, XLSX_TYPE, crc32,
     amountQuery, statementKind, readStatement, readXLSX, rowsToPlainCSV, unzip,

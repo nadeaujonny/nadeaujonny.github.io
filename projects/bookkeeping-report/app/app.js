@@ -26,7 +26,7 @@
       budgets: {},          // category -> monthly amount (positive)
       formats: {},          // header signature -> {cols, flip, dateOrder} the user set, reused for next month's file
       notes: {},            // txn id -> the owner's own note (for the accountant)
-      settings: { opening: '', from: '', to: '', accounts: null, bizName: '', remember: true, plCols: 'month', ownNotes: '' }
+      settings: { opening: '', from: '', to: '', accounts: null, bizName: '', remember: true, plCols: 'month', ownNotes: '', currency: 'USD' }
     };
   }
   function categories() { return B.DEFAULT_CATEGORIES.concat(state.customCats); }
@@ -78,7 +78,7 @@
     for (const [k, v] of Object.entries(obj(src.budgets))) if (catNames.has(k) && +v > 0) out.budgets[k] = C.round2(+v);
     for (const [k, v] of Object.entries(obj(src.formats))) { const fv = obj(v); out.formats[str(k, 2000)] = { cols: cleanCols(fv.cols), flip: !!fv.flip, dateOrder: ['MDY', 'DMY', 'YMD'].includes(fv.dateOrder) ? fv.dateOrder : undefined }; }
     const st = obj(src.settings);
-    out.settings = Object.assign(out.settings, { opening: isFinite(+st.opening) && st.opening !== '' ? String(+st.opening) : '', from: /^\d{4}-\d{2}$/.test(st.from) ? st.from : '', to: /^\d{4}-\d{2}$/.test(st.to) ? st.to : '', bizName: str(st.bizName, 80), ownNotes: str(st.ownNotes, 2000), plCols: ['month', 'quarter', 'year'].includes(st.plCols) ? st.plCols : 'month', accounts: Array.isArray(st.accounts) ? st.accounts.filter(a => typeof a === 'string').map(a => a.slice(0, 60)) : null });
+    out.settings = Object.assign(out.settings, { opening: isFinite(+st.opening) && st.opening !== '' ? String(+st.opening) : '', from: /^\d{4}-\d{2}$/.test(st.from) ? st.from : '', to: /^\d{4}-\d{2}$/.test(st.to) ? st.to : '', bizName: str(st.bizName, 80), ownNotes: str(st.ownNotes, 2000), currency: C.CURRENCIES.includes(st.currency) ? st.currency : 'USD', plCols: ['month', 'quarter', 'year'].includes(st.plCols) ? st.plCols : 'month', accounts: Array.isArray(st.accounts) ? st.accounts.filter(a => typeof a === 'string').map(a => a.slice(0, 60)) : null });
     return out;
   }
 
@@ -729,6 +729,8 @@
 
   /* ---------------- Shell ---------------- */
   function renderAll() {
+    C.setCurrency(state.settings.currency);
+    $('#currency').value = state.settings.currency || 'USD';
     renderFiles(); renderTxFilters(); renderTxns(); renderRules(); renderReports();
     $('#btnClear').disabled = !state.files.length;
   }
@@ -749,6 +751,8 @@
   function wire() {
     $$('.tabs [role=tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
     $('#btnUndo').onclick = undo;
+    $('#currency').innerHTML = C.CURRENCIES.map(c => `<option>${c}</option>`).join('');
+    $('#currency').onchange = () => { state.settings.currency = $('#currency').value; rebuild(); };
     document.addEventListener('keydown', e => {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
       if ((e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) || document.querySelector('dialog[open]')) return;

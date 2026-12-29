@@ -769,6 +769,8 @@
     root.querySelectorAll('[data-cell]').forEach(a => a.onclick = e => { e.preventDefault(); const [u, m] = a.dataset.cell.split('|'); openCell(u, m); });
   }
   function renderAll() {
+    C.setCurrency(data.settings.currency);
+    $('#currency').value = data.settings.currency || 'USD';
     renderHeader(); renderDash(); renderRoll(); renderAddForm(); renderLedgerFilters(); renderLedger(); renderSetup(); renderStatement(); renderYearEnd();
   }
   function showTab(name) {
@@ -821,7 +823,7 @@
           properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), value: Math.abs(+p.value) || 0, invested: Math.abs(+p.invested) || 0, loan: Math.abs(+p.loan) || 0, units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
           leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: +l.rent || 0, deposit: +l.deposit || 0, dueDay: +l.dueDay || 1, lateFee: Math.abs(+l.lateFee) || 0, graceDays: l.graceDays == null ? 5 : Math.min(27, Math.max(0, Math.round(+l.graceDays) || 0)) })),
           txns: d.txns.filter(okTx).map(t => ({ id: String(t.id || C.uid()), date: C.parseDate(t.date), propId: String(t.propId), unitId: t.unitId ? String(t.unitId) : '', cat: t.cat, amount: Math.abs(+t.amount), memo: String(t.memo || '').slice(0, 200), ...(t.fromEscrow ? { fromEscrow: true } : {}) })),
-          settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent', ownerName: typeof (d.settings || {}).ownerName === 'string' ? d.settings.ownerName.slice(0, 80) : '' })
+          settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent', ownerName: typeof (d.settings || {}).ownerName === 'string' ? d.settings.ownerName.slice(0, 80) : '', currency: C.CURRENCIES.includes((d.settings || {}).currency) ? d.settings.currency : 'USD' })
         };
         if (data.properties.length && !confirm(`Replace what's here with the backup (${clean.properties.length} properties, ${clean.txns.length} entries)?`)) return;
         data = clean; resetUndo(); ui.prop = ''; ui.year = null; rebuild(); toast('Backup restored.');
@@ -947,6 +949,8 @@
       toast(`Imported ${st.units} units and ${st.leases} leases. Deposits aren't recorded as entries; add them on Income & expenses if you want them tracked.`);
     };
     $('#alloc').onchange = () => { data.settings.allocation = $('#alloc').value; rebuild(); };
+    $('#currency').innerHTML = C.CURRENCIES.map(c => `<option>${c}</option>`).join('');
+    $('#currency').onchange = () => { data.settings.currency = $('#currency').value; rebuild(); };
     $('#btnAddProp').onclick = () => dialog('Add a property', [{ id: 'name', label: 'Name or address', value: '' }, { id: 'units', label: 'Number of units', type: 'number', value: '1' }, { id: 'rent', label: 'Typical rent per unit', type: 'number', value: '' }]).then(v => {
       if (!v || !v.name.trim()) return;
       const n = Math.max(1, Math.min(200, Math.round(+v.units || 1)));

@@ -6,7 +6,7 @@
 <title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
 <meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229ao">
+<link rel="stylesheet" href="app.css?v=20261229ap">
 </head>
 <body>
 <header class="top">
@@ -44,6 +44,7 @@
       <p class="muted small">Works with most bank and card downloads: CSV or Excel .xlsx (one amount column, or separate debit and credit columns), OFX, QFX and QBO statement files, and QIF and QuickBooks report exports such as <em>Transaction Detail by Account</em>, <em>Transaction List by Date</em> and <em>General Ledger</em>, plus PayPal, Stripe and Square payment downloads, with the fee on each payment split out as its own cost. Add several accounts at once; transfers and card payments between them are paired up and left out of profit.</p>
     </div>
     <p class="muted small">No files handy? Download made-up ones to try the import: <a href="samples/sample-business-checking.csv" download>checking account</a>, <a href="samples/sample-business-card.csv" download>credit card</a>, <a href="samples/sample-quickbooks-transaction-detail.csv" download>QuickBooks export</a>, <a href="samples/sample-paypal-activity.csv" download>PayPal activity</a>. Or press <strong>Try sample data</strong> above.</p>
+    <p class="small"><label>Show amounts in <select id="currency"></select></label> <span class="muted">(only changes how amounts are written; nothing is converted)</span></p>
     <div id="fileList"></div>
     <details class="help">
       <summary>How to get a CSV from your bank or QuickBooks</summary>
@@ -205,9 +206,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229ao"></script>
-<script src="books-core.js?v=20261229ao"></script>
-<script src="samples.js?v=20261229ao"></script>
-<script src="app.js?v=20261229ao"></script>
+<script src="common.js?v=20261229ap"></script>
+<script src="books-core.js?v=20261229ap"></script>
+<script src="samples.js?v=20261229ap"></script>
+<script src="app.js?v=20261229ap"></script>
 </body>
 </html>

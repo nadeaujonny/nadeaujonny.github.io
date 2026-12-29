@@ -51,7 +51,7 @@ stack:
     <li><strong>Turnover cost.</strong> For each move-out the rent roll shows how many days the unit sat empty, the rent that cost, and the cleaning, repairs and ads around the change of tenant, so the real price of a turnover is one number.</li>
     <li><strong>Rent receipts.</strong> Any rent, fee or deposit entry for a unit prints as a one-page receipt with the tenant, amount, month, unit, a receipt number and a signature line, for tenants who pay in cash or ask for proof.</li>
     <li><strong>Rent roll import.</strong> Set up many units at once from a rent roll CSV or Excel file (property, unit, tenant, lease dates, rent, deposit), the kind most property managers can export; importing again later only adds new leases.</li>
-    <li><strong>Backups and exports.</strong> Undo (or Ctrl+Z) takes back the last change. Download a backup file and restore it on another device; export entries as CSV and import them back.</li>
+    <li><strong>Backups and exports.</strong> Amounts can be shown in dollars, euros, pounds or another common currency. Undo (or Ctrl+Z) takes back the last change. Download a backup file and restore it on another device; export entries as CSV and import them back.</li>
   </ul>
   </div>
 </details>
