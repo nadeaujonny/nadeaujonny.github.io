@@ -285,7 +285,7 @@ function renderRecipes() {
         const lc = c.lines[k] || {};
         const val = (l.type === 'recipe' ? 'rec:' : 'ing:') + l.ref;
         return `<tr>
-          <td><select data-k="l-ref-${k}" data-line="${k}" data-lf="ref" aria-label="Ingredient">
+          <td><select data-k="l-ref-${k}" data-line="${k}" data-lf="ref" aria-label="Ingredient" style="min-width:150px">
             <option value="">Choose…</option>
             <optgroup label="Ingredients">${ingOpts.map(i => `<option value="ing:${esc(i.id)}" ${val === 'ing:' + i.id ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}</optgroup>
             ${prepOpts.length ? `<optgroup label="Prep recipes">${prepOpts.map(p => `<option value="rec:${esc(p.id)}" ${val === 'rec:' + p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` : ''}

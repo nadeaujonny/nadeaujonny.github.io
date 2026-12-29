@@ -89,6 +89,7 @@ input[type=text], input[type=number], input[type=search], input[type=date], sele
 input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 input[type=number] { text-align: right; }
 td input, td select { width: 100%; }
+td select { min-width: 5.5em; }
 td input.w-qty { width: 80px; }
 label.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
 label.field input, label.field select { color: var(--text); font-weight: 400; }
