@@ -19,8 +19,8 @@
 .st { display: inline-block; width: 34px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: #0b0f14; font-weight: 800; font-size: .85rem; cursor: pointer; padding: 0; }
 .legend-row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .8rem; color: var(--muted); margin-bottom: 8px; }
 .legend-row .st { width: 16px; height: 12px; cursor: default; }
-.st.paid { background: var(--in); border-color: transparent; }
-.st.partial { background: var(--warn); border-color: transparent; }
+.st.paid { background: var(--in); border-color: transparent; color: var(--on-color); }
+.st.partial { background: var(--warn); border-color: transparent; color: var(--on-color); }
 .st.unpaid { background: var(--out); border-color: transparent; color: #fff; }
 .st.vacant { background: repeating-linear-gradient(45deg, var(--surface2), var(--surface2) 4px, var(--surface3) 4px, var(--surface3) 8px); }
 .st.future { background: transparent; border-style: dashed; }
