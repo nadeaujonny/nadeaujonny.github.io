@@ -95,7 +95,7 @@
   const H = {
     date: ['date', 'transaction date', 'trans date', 'posted date', 'posting date', 'post date', 'txn date', 'booking date', 'value date', 'trans. date', 'created (utc)', 'created utc', 'created date', 'created', 'datetime', 'date time', 'transaction datetime'],
     desc: ['description', 'memo description', 'memo/description', 'payee', 'name', 'merchant', 'details', 'transaction description', 'narrative', 'merchant name', 'transaction', 'original description'],
-    memo: ['memo', 'note', 'notes', 'extended details', 'additional info', 'reference'],
+    memo: ['memo', 'original statement', 'note', 'notes', 'extended details', 'additional info', 'reference'],
     amount: ['amount', 'transaction amount', 'amount usd', 'net amount', 'value', 'amt'],
     debit: ['debit', 'debits', 'withdrawal', 'withdrawals', 'money out', 'paid out', 'spent', 'payment', 'charges', 'debit amount', 'outflow'],
     credit: ['credit', 'credits', 'deposit', 'deposits', 'money in', 'paid in', 'received', 'credit amount', 'inflow'],
@@ -179,6 +179,10 @@
     cols.desc = take(H.desc);
     cols.memo = take(H.memo);
     cols.category = take(H.category);
+    // budgeting apps (Monarch, Copilot, Tiller and the like) export every account in one file, with an Account column
+    // beside the Category column
+    cols.account = cols.category >= 0 && C.normHeader(headers[cols.category]) !== 'account' ? findCol(headers, ['account', 'account name'], used) : -1;
+    if (cols.account >= 0) used.add(cols.account);
     cols.type = take(H.type);
     const body = rows.slice(headerRow + 1);
     if (headerRow === -1) {
@@ -389,7 +393,10 @@
     if (opts.decimalComma === undefined) opts.decimalComma = mapping.decimalComma;
     const cols = mapping.cols;
     const source = opts.source || 'Imported file';
-    const account = opts.account || source;
+    const fileAccount = opts.account || source;
+    // one file holding several accounts: each keeps its own name under the file's
+    const acctNames = cols.account >= 0 ? new Set(rows.slice(mapping.headerRow + 1).map(r => String(r[cols.account] || '').trim()).filter(Boolean)) : new Set();
+    const accountOf = r => { if (acctNames.size < 2) return fileAccount; const a = String(r[cols.account] || '').trim(); return a ? `${fileAccount} · ${a.slice(0, 60)}` : fileAccount; };
     const txns = [];
     const issues = [];
     let skipped = 0;
@@ -397,6 +404,7 @@
     const start = mapping.headerRow + 1;
     for (let i = start; i < rows.length; i++) {
       const r = rows[i];
+      const account = accountOf(r);
       const first = (r[0] || '').trim();
       const dateRaw = cols.date >= 0 ? r[cols.date] : '';
       const date = C.parseDate(dateRaw, mapping.dateOrder);
@@ -512,7 +520,7 @@
           if (t.group && !plGroups.has(t.group) && n > 0) { plKeys.set(k(t), n - 1); skipped++; continue; }
           kept.push(t);
         }
-        if (kept.length < txns.length) { issues.push({ row: 0, msg: `Left out ${txns.length - kept.length} rows listed again under a bank or card account` }); txns.length = 0; txns.push(...kept); }
+        if (kept.length < txns.length) { issues.push({ row: 0, msg: `Counted once: ${txns.length - kept.length} rows listed again under a bank or card account` }); txns.length = 0; txns.push(...kept); }
       }
     }
     return { txns, skipped, issues };

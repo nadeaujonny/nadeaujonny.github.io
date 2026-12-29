@@ -684,3 +684,11 @@ test('a refunded processor sale with sales tax: the tax part comes back off Sale
   assert.deepEqual(t.map(x => x.amount), [100, 8, -100, -8, -3.43]);
   assert.equal(t[3].hint, 'Sales tax collected');
 });
+
+test('budgeting app exports with an Account column keep each account apart; the original statement becomes the memo', () => {
+  const csv = 'Date,Merchant,Category,Account,Original Statement,Notes,Amount,Tags\n2026-12-01,Home Depot,Home Improvement,Biz Checking,HOME DEPOT #123,,-50.00,\n2026-12-03,Shell,Gas,Biz Card,SHELL OIL,,-40.00,\n';
+  const rows = C.parseCSV(csv), m = B.detectMapping(rows, 'export.csv');
+  const t = B.normalize(rows, m, { account: 'export' }).txns;
+  assert.deepEqual(t.map(x => x.account), ['export · Biz Checking', 'export · Biz Card']);
+  assert.equal(t[0].memo, 'HOME DEPOT #123');
+});

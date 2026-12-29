@@ -96,7 +96,7 @@
       if (fmt !== 'csv') {
         const res = fmt === 'ofx' ? B.parseOFX(f.text, { source: f.name, account: f.account }) : B.parseQIF(f.text, { source: f.name, account: f.account });
         if (f.flip) for (const t of res.txns) t.amount = -t.amount;
-        f._info = { kind: res.kind, rows: res.txns.length, txns: res.txns.length, skipped: 0, headers: null, cols: null, fmt };
+        f._info = { kind: res.kind, rows: res.txns.length, txns: res.txns.length, skipped: 0, headers: null, cols: null, fmt, accounts: new Set(res.txns.map(t => t.account)).size };
         f._cache = { sig, txns: res.txns };
         const merged = B.mergeTxns(all, res.txns); f._info.dupes = merged.dupes; all = merged.txns;
         continue;
@@ -109,6 +109,7 @@
       if (f.headerRow != null) mapping.headerRow = f.headerRow;
       const res = B.normalize(rows, mapping, { source: f.name, account: f.account, categories: categories() });
       f._info = { kind: det.kind, rows: rows.length, txns: res.txns.length, skipped: res.skipped - res.issues.filter(x => /^Left out/.test(x.msg)).length, dead: res.issues.filter(x => /^Left out/.test(x.msg)).length, fees: res.txns.filter(t => / fee · /.test(t.desc) && t.hint === 'Processing fee').length, headers: mapping.headerRow >= 0 ? rows[mapping.headerRow] : det.headers, cols: mapping.cols, qb: det.qb, balance: det.qb ? null : B.balanceCheck(rows, mapping) };
+      f._info.accounts = new Set(res.txns.map(t => t.account)).size;
       f._cache = { sig: JSON.stringify([f.account, f.cols || null, f.flip, f.dateOrder, f.headerRow, state.customCats.length]), txns: res.txns };
       const merged = B.mergeTxns(all, res.txns);
       f._info.dupes = merged.dupes;
@@ -243,7 +244,7 @@
         </div>
         <div class="file-meta">
           <label>Account name <input data-acct="${f.id}" value="${esc(f.account)}"></label>
-          <span>${i.txns || 0} transactions${i.dupes ? `, ${i.dupes} duplicates of another file skipped` : ''}${i.fees ? ` (${i.fees} of them fees split out of the payments)` : ''}${i.dead ? `, ${i.dead} pending, failed or other-currency payment${i.dead > 1 ? 's' : ''} left out` : ''}${i.skipped ? `, ${i.skipped} non-transaction rows ignored` : ''}</span>
+          <span>${i.txns || 0} transactions${i.accounts > 1 ? ` in ${i.accounts} accounts` : ''}${i.dupes ? `, ${i.dupes} duplicates of another file skipped` : ''}${i.fees ? ` (${i.fees} of them fees split out of the payments)` : ''}${i.dead ? `, ${i.dead} pending, failed or other-currency payment${i.dead > 1 ? 's' : ''} left out` : ''}${i.skipped ? `, ${i.skipped} non-transaction rows ignored` : ''}</span>
         </div>
         ${i.balance ? `<p class="small ${i.balance.breaks.length ? 'warn-text' : 'ok-text'}">${i.balance.breaks.length ? `The file's running balance doesn't follow the amounts in ${i.balance.breaks.length} place${i.balance.breaks.length > 1 ? 's' : ''}, first between ${i.balance.breaks[0].after} and ${i.balance.breaks[0].before} (off by ${money(Math.abs(i.balance.breaks[0].diff))}). A transaction may be missing or listed twice there.` : `Running balance checked: it follows the amounts every day from ${i.balance.first} to ${i.balance.last}, closing at ${money(i.balance.closing)}.`}</p>` : ''}
         ${i.fmt ? `<details><summary>Signs</summary><div class="file-cols"><label>Amount sign <select data-flip="${f.id}"><option value="0" ${!f.flip ? 'selected' : ''}>as in the file (usual)</option><option value="1" ${f.flip ? 'selected' : ''}>reversed</option></select></label></div></details>` : `<details><summary>Columns, signs and dates</summary>
