@@ -27,6 +27,9 @@ function load() {
       }
       // ...and the sample waste log, for sample menus saved before it existed.
       if (parsed.waste === undefined && st.recipes.some(r => r.id === 'm_burger' && r.name === 'Classic burger')) st.waste = sampleState().waste;
+      // ...and the sample inventory counts, once, for sample menus saved before they existed (never over counts of your own).
+      if (!parsed.settings?.sampleCountsSeen && !(parsed.counts || []).length && st.recipes.some(r => r.id === 'm_burger' && r.name === 'Classic burger')) st.counts = sampleState().counts;
+      st.settings.sampleCountsSeen = true;
       if (parsed.events === undefined && st.recipes.some(r => r.id === 'm_burger' && r.name === 'Classic burger')) st.events = sampleState().events;
       return st;
     }
