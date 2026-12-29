@@ -23,6 +23,12 @@ stack:
 {% include project-callout.html label="Use it" text="<a href='/projects/subscription-tracker/app/'>Open the Subscription Cost Tracker</a> · try it with sample data, no sign-up · your bank file stays on your computer" %}
 </div>
 
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0 0 1.5em">
+  <a href="/projects/subscription-tracker/app/?sample"><img src="/projects/subscription-tracker/screenshot-overview.jpg" alt="Totals per year and the Worth a look cards: a double charge, an unused delivery membership and price rises" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px;border:1px solid #e3e7e4"></a>
+  <a href="/projects/subscription-tracker/app/?sample"><img src="/projects/subscription-tracker/screenshot-table.jpg" alt="The subscriptions table with one row opened to show every charge and the price step" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px;border:1px solid #e3e7e4"></a>
+</div>
+<p><small>The sample bank account and its charges are made up.</small></p>
+
 <details open>
   <summary><strong>The problem</strong></summary>
   <div>
