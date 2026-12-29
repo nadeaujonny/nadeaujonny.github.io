@@ -596,6 +596,48 @@ function printStatement(clientId) {
   window.addEventListener('afterprint', done); window.print(); setTimeout(done, 1500);
 }
 
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'client';
+function sessionsDialog(clientId) {
+  const c = state.clients.find(x => x.id === clientId); if (!c) return;
+  const t = todayIso();
+  const lastMonth = C.addMonths(t.slice(0, 7), -1);
+  const from0 = lastMonth + '-01', to0 = C.addDays(t.slice(0, 7) + '-01', -1);
+  const body = () => {
+    const from = dlg.querySelector('[name=from]').value, to = dlg.querySelector('[name=to]').value;
+    const log = C.sessionLog(state, clientId, from, to);
+    dlg.querySelector('#sess-prev').textContent = `${pl(log.count, 'session')}, ${hrs(log.hours)} hours`;
+  };
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Sessions for ${esc(c.name)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><p class="muted small">A dated list of sessions with your notes, to send a parent or client. Amounts are left off.</p>
+      <div class="grid-form"><label class="field">From<input type="date" name="from" value="${from0}"></label><label class="field">To<input type="date" name="to" value="${to0}"></label></div>
+      <label class="row small" style="margin-top:8px"><input type="checkbox" name="notes" checked> Include notes</label>
+      <p id="sess-prev" class="small" style="margin-top:8px"></p></div>
+    <div class="df"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn" value="csv">Download CSV</button><button class="btn primary" value="print">Print</button></div></form>`;
+  dlg.querySelectorAll('input[type=date]').forEach(i => i.addEventListener('change', body));
+  body();
+  dlg.onclose = () => {
+    const v = dlg.returnValue; if (v !== 'print' && v !== 'csv') return;
+    const from = dlg.querySelector('[name=from]').value, to = dlg.querySelector('[name=to]').value, notes = dlg.querySelector('[name=notes]').checked;
+    const log = C.sessionLog(state, clientId, from, to);
+    if (v === 'csv') {
+      const rows = [['Date', 'Hours', ...(notes ? ['Notes'] : [])], ...log.rows.map(r => [r.date, r.hours, ...(notes ? [r.note] : [])])];
+      download(`sessions-${slug(c.name)}-${from || 'start'}-to-${to || 'now'}.csv`, C.toCSV(rows), 'text/csv'); return;
+    }
+    const bal = c.prepaid ? C.packageBalance(state, clientId) : null;
+    $('#print-area').innerHTML = `<div class="inv-doc">
+      <div class="row" style="align-items:flex-start"><div style="flex:1"><h1>Sessions</h1><div>${esc(c.name)}</div><div class="muted">${from ? esc(fmtDate(from)) : 'Start'} to ${to ? esc(fmtDate(to)) : esc(fmtDate(t))}</div></div>
+        <div style="text-align:right"><b>${esc(state.settings.businessName || '')}</b><div style="white-space:pre-line">${esc(state.settings.businessDetails || '')}</div></div></div>
+      <table style="margin-top:20px"><thead><tr><th>Date</th>${notes ? '<th>Notes</th>' : ''}<th class="num">Hours</th></tr></thead><tbody>
+        ${log.rows.map(r => `<tr><td>${esc(fmtDate(r.date))}</td>${notes ? `<td>${esc(r.note)}</td>` : ''}<td class="num">${hrs(r.hours)}</td></tr>`).join('') || `<tr><td colspan="${notes ? 3 : 2}">No sessions in these dates.</td></tr>`}
+      </tbody><tfoot><tr class="tot"><td${notes ? ' colspan="2"' : ''}>${pl(log.count, 'session')}</td><td class="num">${hrs(log.hours)}</td></tr></tfoot></table>
+      ${bal && bal.bought ? `<p style="margin-top:14px">Prepaid hours left: <b>${hrs(bal.left)}</b> of ${hrs(bal.bought)} bought.</p>` : ''}</div>`;
+    document.body.classList.add('printing-invoice');
+    const done = () => { document.body.classList.remove('printing-invoice'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done); window.print(); setTimeout(done, 1500);
+  };
+  dlg.showModal();
+}
+
 // ---------- Payments ----------
 function renderPayments() {
   const r = range();
@@ -732,7 +774,7 @@ function renderClients() {
     <td class="num">${money(+c.rate)}</td><td class="num">${c.noInvoices || c.prepaid ? '–' : (c.terms || state.settings.terms) + ' days'}</td>
     <td class="num">${x ? money(x.net, 0) : '–'}</td><td class="num">${x ? hrs(x.hours) : '–'}</td><td class="num">${x?.rate != null ? money(x.rate) : '–'}</td>
     <td class="num">${owed.get(c.id) ? `<b>${money(owed.get(c.id))}</b>` : ''}</td><td>${lastWork.get(c.id) ? fmtDate(lastWork.get(c.id)) + (!c.archived && C.daysBetween(lastWork.get(c.id), t) > 45 ? `<div class="muted small">${C.daysBetween(lastWork.get(c.id), t)} days ago</div>` : '') : ''}</td>
-    <td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-edit-client="${esc(c.id)}">Edit</button>${c.noInvoices || c.prepaid ? '' : `<button class="btn sm" data-statement="${esc(c.id)}">Statement</button>`}</td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">No clients yet.</td></tr>'}</tbody></table></div>
+    <td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-edit-client="${esc(c.id)}">Edit</button><button class="btn sm" data-sessions="${esc(c.id)}" title="Print or download a log of sessions for this client">Sessions</button>${c.noInvoices || c.prepaid ? '' : `<button class="btn sm" data-statement="${esc(c.id)}">Statement</button>`}</td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">No clients yet.</td></tr>'}</tbody></table></div>
   <p class="muted small">Real rate is money received after fees divided by hours logged for that client. When it is far below the rate you charge, look for unbilled time, long calls or slow payers.</p>
   ${ratePlanner()}`;
 }
@@ -1034,6 +1076,7 @@ view.addEventListener('click', (e) => {
   if (b.dataset.invoiceClient != null) return newInvoice(b.dataset.invoiceClient);
   if (b.dataset.editClient) return clientDialog(b.dataset.editClient);
   if (b.dataset.statement) return printStatement(b.dataset.statement);
+  if (b.dataset.sessions) return sessionsDialog(b.dataset.sessions);
   if (b.dataset.editPay) return editPayDialog(b.dataset.editPay);
   if (b.dataset.delPay) { state.payments = state.payments.filter(p => p.id !== b.dataset.delPay); commit(); toast('Payment deleted'); return; }
   if (b.dataset.delExp) { state.expenses = state.expenses.filter(p => p.id !== b.dataset.delExp); commit(); toast('Expense deleted'); return; }

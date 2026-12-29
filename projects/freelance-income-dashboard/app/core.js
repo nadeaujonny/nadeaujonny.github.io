@@ -585,6 +585,13 @@ export function packageBalance(state, clientId) {
   const paid = buys.reduce((t, p) => t + num(p.amount), 0);
   return { bought: r2(bought), used: r2(used), left: r2(bought - used), since, lastBuy: buys.at(-1) || null, ratePerHour: bought > 0 ? r2(paid / bought) : null };
 }
+// Sessions for one client between two dates (inclusive), oldest first, for a session log to send a parent or client.
+export function sessionLog(state, clientId, from, to) {
+  const rows = state.time.filter(e => e.clientId === clientId && (!from || e.date >= from) && (!to || e.date <= to))
+    .slice().sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)))
+    .map(e => ({ date: e.date, hours: num(e.hours), note: e.note || '', billable: e.billable !== false }));
+  return { rows, count: rows.length, hours: r2(rows.reduce((t, r) => t + r.hours, 0)) };
+}
 export function prepaidSummary(state) {
   return state.clients.filter(c => c.prepaid && !c.archived).map(c => ({ client: c, ...packageBalance(state, c.id) }));
 }

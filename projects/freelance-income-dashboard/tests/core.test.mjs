@@ -346,3 +346,17 @@ test('copyWeekEntries moves entries a week on and skips ones already there', () 
   assert.equal(C.copyWeekEntries(time, '2026-03-02', '2026-03-09', 'c1').length, 0);
   assert.ok(!('invoiceId' in C.copyWeekEntries(time, '2026-03-02', '2026-03-16')[0]));
 });
+
+test('sessionLog lists one client\'s sessions in date order', () => {
+  const st = { time: [
+    { id: 'b', date: '2026-02-10', clientId: 'c1', hours: 1, note: 'Fractions' },
+    { id: 'a', date: '2026-02-03', clientId: 'c1', hours: 1.5, note: 'Decimals', billable: false },
+    { id: 'c', date: '2026-02-04', clientId: 'c2', hours: 2 },
+    { id: 'd', date: '2026-03-01', clientId: 'c1', hours: 1 },
+  ] };
+  const log = C.sessionLog(st, 'c1', '2026-02-01', '2026-02-28');
+  assert.equal(log.count, 2);
+  assert.equal(log.hours, 2.5);
+  assert.deepEqual(log.rows.map(r => r.note), ['Decimals', 'Fractions']);
+  assert.equal(log.rows[0].billable, false);
+});

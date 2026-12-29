@@ -202,6 +202,21 @@ test('copy last week adds the same sessions to this week, once', async () => {
   button(b => b.dataset.act === 'time-view' && b.dataset.v === 'list').click(); await sleep();
 });
 
+test('session log for a client prints and downloads', async () => {
+  await tab('clients');
+  button(b => !!b.dataset.sessions).click(); await sleep();
+  assert.match(dlg.textContent, /Sessions for/);
+  dlg.querySelector('[name=from]').value = '2000-01-01';
+  dlg.querySelector('[name=from]').dispatchEvent(new w.Event('change'));
+  assert.match(dlg.querySelector('#sess-prev').textContent, /\d+ sessions?, [\d.,]+ hours/);
+  dlg.close('csv'); await sleep();
+  assert.match(app.downloads.at(-1), /^sessions-.*\.csv$/);
+  button(b => !!b.dataset.sessions).click(); await sleep();
+  dlg.close('print'); await sleep();
+  assert.match(w.document.querySelector('#print-area').textContent, /Sessions/);
+  assert.ok(!/\$/.test(w.document.querySelector('#print-area table').textContent), 'no amounts on the session log');
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
