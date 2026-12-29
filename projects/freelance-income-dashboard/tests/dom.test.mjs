@@ -334,6 +334,12 @@ test('an entry can be copied to today', async () => {
   w.document.querySelector('#undo-btn').click(); await sleep();
 });
 
+test('client summary exports as CSV', async () => {
+  await tab('data');
+  button(b => b.dataset.act === 'exp-cli').click(); await sleep();
+  assert.match(app.downloads.at(-1), /^clients-.*\.csv$/);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

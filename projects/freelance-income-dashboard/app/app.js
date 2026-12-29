@@ -1006,6 +1006,7 @@ function renderData() {
       <button class="btn" data-act="exp-time">Time (CSV)</button>
       <button class="btn" data-act="exp-pay">Payments (CSV)</button>
       <button class="btn" data-act="exp-inv">Invoices (CSV)</button>
+      <button class="btn" data-act="exp-cli">Clients (CSV)</button>
       <button class="btn" data-act="exp-exp">Expenses (CSV)</button>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn" data-act="load-sample">Load sample data</button><button class="btn danger" data-act="clear">Start empty</button></div>
@@ -1027,8 +1028,13 @@ function exportCSV(kind) {
   if (kind === 'time') rows = [['Date', 'Client', 'Project', 'Hours', 'Rate', 'Value', 'Billable', 'Invoice', 'Note'], ...state.time.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, clientName(e.clientId), e.project || '', e.hours, C.entryRate(e, state.clients), C.entryValue(e, state.clients), e.billable === false ? 'No' : 'Yes', inv.get(e.invoiceId)?.number || '', e.note || ''])];
   if (kind === 'pay') rows = [['Date', 'Client', 'Invoice', 'Amount', 'Fee', 'After fees', 'Method', 'Note'], ...state.payments.slice().sort((a, b) => a.date.localeCompare(b.date)).map(p => [p.date, clientName(p.clientId), inv.get(p.invoiceId)?.number || '', p.amount, p.fee || 0, ((+p.amount || 0) - (+p.fee || 0)).toFixed(2), p.method || '', p.note || ''])];
   if (kind === 'inv') rows = [['Number', 'Client', 'Issued', 'Due', 'Amount', 'Paid', 'Balance', 'Status'], ...state.invoices.map(i => { const s = C.invoiceStatus(i, state.payments, t); return [i.number, clientName(i.clientId), i.issueDate, i.dueDate, s.amount, s.paid, s.balance, s.status]; })];
+  if (kind === 'cli') {
+    const stats = new Map(C.byClient(state, C.periodRange('all', t)).map(x => [x.client.id, x]));
+    const owed = new Map(); for (const x of C.aging(state.invoices, state.payments, t).list) owed.set(x.inv.clientId, (owed.get(x.inv.clientId) || 0) + x.balance);
+    rows = [['Client', 'Rate', 'Terms (days)', 'Hours', 'Received', 'Fees', 'After fees', 'Per hour', 'Owed', 'Archived'], ...state.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => { const x = stats.get(c.id) || { hours: 0, gross: 0, fees: 0, net: 0, rate: null }; return [c.name, c.rate || 0, c.terms || 0, Math.round(x.hours * 100) / 100, Math.round(x.gross * 100) / 100, Math.round(x.fees * 100) / 100, Math.round(x.net * 100) / 100, x.rate == null ? '' : Math.round(x.rate * 100) / 100, Math.round((owed.get(c.id) || 0) * 100) / 100, c.archived ? 'yes' : '']; })];
+  }
   if (kind === 'exp') rows = [['Date', 'Category', 'Amount', 'Note'], ...state.expenses.slice().sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, e.category, e.amount, e.note || ''])];
-  download(`${{ time: 'time', pay: 'payments', inv: 'invoices', exp: 'expenses' }[kind]}-${t}.csv`, C.toCSV(rows), 'text/csv');
+  download(`${{ time: 'time', pay: 'payments', inv: 'invoices', exp: 'expenses', cli: 'clients' }[kind]}-${t}.csv`, C.toCSV(rows), 'text/csv');
 }
 
 function pickFile(accept) {
@@ -1206,6 +1212,7 @@ view.addEventListener('click', (e) => {
     case 'exp-time': exportCSV('time'); break;
     case 'exp-pay': exportCSV('pay'); break;
     case 'exp-inv': exportCSV('inv'); break;
+    case 'exp-cli': exportCSV('cli'); break;
     case 'exp-exp': exportCSV('exp'); break;
     case 'load-sample':
       if ((state.time.length || state.payments.length) && !window.confirm('Replace everything here with the sample data? Download a backup first if you want to keep it.')) return;
