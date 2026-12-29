@@ -126,7 +126,7 @@
 
   /**
    * data: { properties:[{id,name,units:[{id,name,rent}]}], leases:[...], txns:[{id,date,propId,unitId,cat,amount,memo}] }
-   * opts: { months:[keys], allocation:'rent'|'even'|'none', propIds:Set|null }
+   * opts: { months:[keys], allocation:'rent'|'even'|'none', propIds:Set|null, asOf:'YYYY-MM-DD' (months starting later aren't due yet) }
    */
   function buildReport(data, opts) {
     opts = opts || {};
@@ -214,13 +214,15 @@
         if (u.collected[i] > 0) return 'partial';
         return 'unpaid';
       });
-      const E = sum(u.expected), Co = sum(u.collected);
+      // months that haven't started yet (after opts.asOf) don't count toward rent due, occupancy or vacancy
+      const past = (arr) => arr.filter((_, i) => !opts.asOf || months[i] + '-01' <= opts.asOf);
+      const E = sum(past(u.expected)), Co = sum(u.collected);
       u.T = {
-        expected: E, collected: Co, owed: C.round2(Math.max(0, E - Co)), income: sum(u.income), expense: C.round2(sum(u.direct) + sum(u.allocated)),
-        cashFlow: sum(u.cashFlow), occDays: u.occDays.reduce((s, x) => s + x, 0), totalDays: u.totalDays.reduce((s, x) => s + x, 0),
-        vacancyLoss: sum(u.vacancyLoss)
+        expected: E, collected: Co, owed: C.round2(Math.max(0, E - sum(past(u.collected)))), income: sum(u.income), expense: C.round2(sum(u.direct) + sum(u.allocated)),
+        cashFlow: sum(u.cashFlow), occDays: past(u.occDays).reduce((s, x) => s + x, 0), totalDays: past(u.totalDays).reduce((s, x) => s + x, 0),
+        vacancyLoss: sum(past(u.vacancyLoss))
       };
-      u.T.occupancy = u.T.totalDays ? u.T.occDays / u.T.totalDays : 0;
+      u.T.occupancy = u.T.totalDays ? u.T.occDays / u.T.totalDays : null;
       u.T.collection = E > 0 ? Co / E : null;
     }
     // portfolio totals
@@ -236,8 +238,8 @@
       income: sum(tot.income), expense: sum(tot.expense), noi: sum(tot.noi), cashFlow: sum(tot.cashFlow), principal: sum(tot.principal), capital: sum(tot.capital),
       interest: sum(tot.interest), debtService: C.round2(sum(tot.interest) + sum(tot.principal)),
       escrow: C.round2(plist.reduce((s, p) => s + p.T.escrow, 0)), escrowPaid: C.round2(plist.reduce((s, p) => s + p.T.escrowPaid, 0)),
-      expected: sum(tot.expected), collected: sum(tot.collected), owed: C.round2(ulist.reduce((s, u) => s + u.T.owed, 0)),
-      occupancy: totD ? occD / totD : 0, deposits: C.round2(plist.reduce((s, p) => s + p.T.deposits, 0)), taxable: C.round2(plist.reduce((s, p) => s + p.T.taxable, 0)),
+      expected: C.round2(ulist.reduce((s, u) => s + u.T.expected, 0)), collected: sum(tot.collected), owed: C.round2(ulist.reduce((s, u) => s + u.T.owed, 0)),
+      occupancy: totD ? occD / totD : null, deposits: C.round2(plist.reduce((s, p) => s + p.T.deposits, 0)), taxable: C.round2(plist.reduce((s, p) => s + p.T.taxable, 0)),
       units: ulist.length, unassignedRent: sum(unassignedRent), vacancyLoss: C.round2(ulist.reduce((s, u) => s + u.T.vacancyLoss, 0))
     };
     T.collection = T.expected > 0 ? Math.min(1, T.collected / T.expected) : null;

@@ -41,7 +41,25 @@
     const ys = years();
     if (!ui.year || !ys.includes(ui.year)) ui.year = data.txns.length ? Math.max(...data.txns.map(t => +t.date.slice(0, 4))) : ys[0];
     const months = C.monthsBetween(ui.year + '-01', ui.year + '-12');
-    rep = R.buildReport(data, { months, allocation: data.settings.allocation, propIds: ui.prop ? new Set([ui.prop]) : null });
+    rep = R.buildReport(data, { months, allocation: data.settings.allocation, propIds: ui.prop ? new Set([ui.prop]) : null, asOf: TODAY });
+    // compare with the same months of last year: all 12, or January through the latest month with entries this year
+    const py = ui.year - 1, propIds = ui.prop ? new Set([ui.prop]) : null;
+    const pyHas = data.txns.some(t => t.date.startsWith(py + '-') && (!propIds || propIds.has(t.propId)));
+    const lastThis = data.txns.filter(t => t.date.startsWith(ui.year + '-') && (!propIds || propIds.has(t.propId))).map(t => t.date.slice(5, 7)).sort().pop() || '12';
+    prevThrough = lastThis;
+    prev = pyHas ? R.buildReport(data, { months: C.monthsBetween(py + '-01', py + '-' + lastThis), allocation: data.settings.allocation, propIds }) : null;
+    if (prev && lastThis !== '12') { const cur = R.buildReport(data, { months: C.monthsBetween(ui.year + '-01', ui.year + '-' + lastThis), allocation: data.settings.allocation, propIds }); prevCur = cur.T; } else prevCur = null;
+  }
+  let prev = null, prevCur = null, prevThrough = '12';
+  // "up 4% on 2025" for a KPI when last year has entries; a part year is compared with the same months
+  function vsPrev(key) {
+    if (!prev) return '';
+    const cur = (prevCur || rep.T)[key], old = prev.T[key];
+    if (old == null || Math.abs(old) < 1) return '';
+    const ch = (cur - old) / Math.abs(old);
+    const when = prevThrough === '12' ? String(ui.year - 1) : `Jan–${C.MONTH_NAMES[+prevThrough - 1].slice(0, 3)} ${ui.year - 1}`;
+    if (Math.abs(ch) < 0.005) return ` · same as ${when}`;
+    return ` · ${ch > 0 ? 'up' : 'down'} ${C.fmtPct(Math.abs(ch), 0)} on ${when}`;
   }
   function rebuild() { compute(); renderAll(); save(); }
 
@@ -62,9 +80,9 @@
     const T = rep.T;
     const opEx = C.round2(T.expense - T.interest);
     $('#kpis').innerHTML =
-      kpi('Income', m0(T.income), `${rep.units.length} units`) +
+      kpi('Income', m0(T.income), `${rep.units.length} units${vsPrev('income')}`) +
       kpi('Operating expenses', m0(opEx), T.income ? C.fmtPct(opEx / T.income, 0) + ' of income' : '') +
-      kpi('NOI', m0(T.noi), T.dscr != null ? `covers the mortgage ${T.dscr.toFixed(2)}×` : '') +
+      kpi('NOI', m0(T.noi), (T.dscr != null ? `covers the mortgage ${T.dscr.toFixed(2)}×` : '') + vsPrev('noi')) +
       kpi('Cash flow', m0(T.cashFlow), `after ${m0(T.debtService + T.escrow - T.escrowPaid)} mortgage${T.capital ? ' and ' + m0(T.capital) + ' improvements' : ''}`, T.cashFlow >= 0 ? 'good' : 'bad') +
       kpi('Occupancy', C.fmtPct(T.occupancy), T.vacancyLoss >= 1 ? `about ${m0(T.vacancyLoss)} of rent lost to vacancy` : 'of unit-days leased') +
       kpi('Rent collected', T.collection == null ? '–' : C.fmtPct(T.collection), T.owed ? `${m0(T.owed)} unpaid` : 'nothing unpaid', T.owed ? 'warn' : '');
@@ -103,7 +121,7 @@
     // property table
     const rows = rep.props.map(p => {
       const us = rep.units.filter(u => u.propId === p.id);
-      const occ = us.reduce((s, u) => s + u.T.occDays, 0) / Math.max(1, us.reduce((s, u) => s + u.T.totalDays, 0));
+      const td = us.reduce((s, u) => s + u.T.totalDays, 0), occ = td ? us.reduce((s, u) => s + u.T.occDays, 0) / td : null;
       return `<tr><td class="sticky">${esc(p.name)}</td><td class="num">${p.unitCount}</td><td class="num">${m0(p.T.income)}</td><td class="num">${m0(p.T.expense - p.T.interest)}</td><td class="num b">${m0(p.T.noi)}</td><td class="num">${m0(p.T.interest + p.T.principal + p.T.escrow - p.T.escrowPaid)}</td><td class="num">${m0(p.T.capital)}</td><td class="num b ${p.T.cashFlow < 0 ? 'neg' : ''}">${m0(p.T.cashFlow)}</td><td class="num">${C.fmtPct(occ)}</td></tr>`;
     });
     const T2 = rep.T;
@@ -456,7 +474,7 @@
     $('#stFrom').innerHTML = mo(st.from); $('#stTo').innerHTML = mo(st.to);
     const P = prop(st.prop);
     const range = C.monthsBetween(st.from, st.to);
-    const r = R.buildReport(data, { months: range, allocation: 'none', propIds: new Set([P.id]) });
+    const r = R.buildReport(data, { months: range, allocation: 'none', propIds: new Set([P.id]), asOf: TODAY });
     const pr = r.props[0];
     const list = data.txns.filter(t => t.propId === P.id && t.date >= st.from + '-01' && t.date <= st.to + '-31').slice().sort((a, b) => a.date < b.date ? -1 : 1);
     const uname = id => (P.units.find(u => u.id === id) || {}).name || '';
@@ -748,7 +766,7 @@
       if (!rep || !rep.props.length) return;
       const ye = C.rowsToCells(yearEndRows());
       const bold = new Set([0]); ye.forEach((r, i) => { if (r[0] === '20' || r[0] === '21' || r[0] === '3') bold.add(i); });
-      const units = [['Property', 'Unit', 'Occupied %', 'Rent due', 'Rent paid', 'Unpaid', 'Income', 'Expenses', 'Cash flow']].concat(rep.units.map(u => [u.propName, u.name, { v: Math.round(u.T.occupancy * 1000) / 10 }, { v: u.T.expected, money: true }, { v: u.T.collected, money: true }, { v: u.T.owed, money: true }, { v: u.T.income, money: true }, { v: u.T.expense, money: true }, { v: u.T.cashFlow, money: true }]));
+      const units = [['Property', 'Unit', 'Occupied %', 'Rent due', 'Rent paid', 'Unpaid', 'Income', 'Expenses', 'Cash flow']].concat(rep.units.map(u => [u.propName, u.name, (u.T.occupancy == null ? '' : { v: Math.round(u.T.occupancy * 1000) / 10 }), { v: u.T.expected, money: true }, { v: u.T.collected, money: true }, { v: u.T.owed, money: true }, { v: u.T.income, money: true }, { v: u.T.expense, money: true }, { v: u.T.cashFlow, money: true }]));
       const entries = data.txns.filter(t => t.date.startsWith(String(ui.year)) && (!ui.prop || t.propId === ui.prop));
       const led = C.rowsToCells(R.ledgerRows(data, entries));
       const bytes = C.toXLSX([

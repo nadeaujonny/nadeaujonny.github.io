@@ -173,7 +173,7 @@ test('fuzz: imports never throw on random CSV and the report stays finite', () =
     const d = { properties: [], leases: [], txns: [] };
     if (k % 2) R.parseRoll(rows, d); else { const res = R.parseLedger(rows, d); if (res) d.txns = res.txns; }
     const rep = R.buildReport(d, { months: C.monthsBetween('2026-01', '2026-12') });
-    assert.ok(Number.isFinite(rep.T.cashFlow) && Number.isFinite(rep.T.occupancy));
+    assert.ok(Number.isFinite(rep.T.cashFlow) && (rep.T.occupancy === null || Number.isFinite(rep.T.occupancy)));
   }
 });
 
@@ -225,4 +225,18 @@ test('tenant ledger charges prorated rent, takes payments and keeps a running ba
   const late = { properties: data.properties, leases: [{ id: 'm', unitId: 'u', start: '2023-05-01', end: '', rent: 1000 }], txns: [{ id: 'x', date: '2026-11-01', cat: 'rent', amount: 1000, unitId: 'u' }] };
   const t2 = R.tenantLedger(late, late.leases[0], '2026-12-15');
   assert.equal(t2.from, '2026-11-01'); assert.equal(t2.balance, 1000);
+});
+
+test('months after the as-of date are not due yet', () => {
+  const S = require('../app/samples.js');
+  const d = S.build(2026);
+  const months = C.monthsBetween('2026-01', '2026-12');
+  const full = R.buildReport(d, { months, allocation: 'rent' });
+  const mid = R.buildReport(d, { months, allocation: 'rent', asOf: '2026-06-20' });
+  assert.ok(mid.T.expected < full.T.expected * 0.6 && mid.T.expected > full.T.expected * 0.4);
+  assert.ok(mid.T.owed <= full.T.owed);
+  const u5 = mid.units.find(u => u.id === 'u5');
+  assert.equal(u5.T.owed, 0); // October and December shortfalls are after June
+  const none = R.buildReport(d, { months, allocation: 'rent', asOf: '2025-12-31' });
+  assert.equal(none.T.occupancy, null); assert.equal(none.T.expected, 0);
 });
