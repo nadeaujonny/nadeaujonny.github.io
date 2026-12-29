@@ -265,3 +265,21 @@ tr.tot .spark polyline, tr.key .spark polyline, tr.grand .spark polyline { strok
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #rMore { margin: 6px 0 10px; }
 #rMore summary { cursor: pointer; color: var(--link); font-size: .92em; }
+
+/* phones: each transaction becomes a small card (date and amount, description, category, buttons) instead of a wide row */
+@media (max-width: 600px) {
+  #txTable thead { display: none; }
+  #txTable, #txTable tbody { display: block; }
+  #txTable tr { display: grid; grid-template-columns: 28px 1fr auto; grid-template-areas: "ck date amt" "ck desc desc" "ck cat cat" "ck act act"; gap: 2px 8px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+  #txTable td { display: block; padding: 0; border: 0; }
+  #txTable td:nth-child(1) { grid-area: ck; padding-top: 2px; }
+  #txTable td:nth-child(2) { grid-area: date; color: var(--muted); font-size: .86em; }
+  #txTable td:nth-child(3) { grid-area: desc; min-width: 0; }
+  #txTable td:nth-child(4) { display: none; }
+  #txTable td:nth-child(5) { grid-area: amt; font-weight: 600; }
+  #txTable td:nth-child(6) { grid-area: cat; }
+  #txTable td:nth-child(6) select { max-width: 100%; width: 100%; }
+  #txTable td:nth-child(7) { grid-area: act; white-space: normal; }
+  #txTable tr.unc { background: color-mix(in srgb, var(--warn) 8%, transparent); }
+  #txTable tr.unc td { background: none; }
+}
