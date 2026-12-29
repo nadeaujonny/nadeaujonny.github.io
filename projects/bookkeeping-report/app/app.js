@@ -645,6 +645,8 @@
     if (M.length > 1) notes.push(`Best month: ${C.monthLabel(M[best], true)} (${money(L.netIncome[best], { decimals: 0 })}). Weakest: ${C.monthLabel(M[worst], true)} (${money(L.netIncome[worst], { decimals: 0 })}).`);
     if (topExp.length) notes.push('Largest costs: ' + topExp.map(r => `${r.name} ${money(-r.total, { decimals: 0 })}`).join(', ') + '.');
     notes.push(`Cash went from ${money(report.opening, { decimals: 0 })} to ${money(report.ending, { decimals: 0 })} (${T.netCash >= 0 ? 'up' : 'down'} ${money(Math.abs(T.netCash), { decimals: 0 })}), after ${money(-T.financing, { decimals: 0 })} of net owner, loan and tax payments${T.investing ? ` and ${money(-T.investing, { decimals: 0 })} of equipment` : ''}.`);
+    const moved = B.biggestChanges(report, prior, 3, Math.max(100, Math.abs(T.income) * 0.01));
+    if (moved.length) notes.push(`Biggest changes from the ${prior.months.length === 12 ? 'year' : 'period'} before: ` + moved.map(c => `${c.name} ${c.change > 0 ? 'up' : 'down'} ${money(Math.abs(c.change), { decimals: 0 })}${c.before ? ` (${c.change > 0 ? '+' : ''}${Math.round(c.change / c.before * 100)}%)` : ' (new)'}`).join(', ') + '.');
     if (report.uncategorizedCount) notes.push(`${report.uncategorizedCount} transactions are still uncategorized.`);
     $('#summary').innerHTML = `
       <div class="sum-head"><div><h2>${esc(name)}</h2><p>Profit and loss and cash summary · ${esc(period)}</p></div><p class="muted small">Cash basis · ${report.count} transactions from ${[...selectedAccounts()].map(esc).join(', ')}</p></div>

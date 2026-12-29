@@ -457,3 +457,12 @@ test('a processor file whose only money columns are Gross, Fee and Net is still 
   assert.deepEqual(r.txns.map(t => t.amount), [18, -1.12, -16.88]); assert.equal(r.txns[1].desc, 'Processing fee · Customer 1');
   assert.equal(B.balanceCheck(rows, m).breaks.length, 0);
 });
+
+test('biggest changes against the prior period', () => {
+  const sec = (rows) => ({ income: rows.filter(r => r[2]).map(r => ({ name: r[0], total: r[1] })), cogs: [], expense: rows.filter(r => !r[2]).map(r => ({ name: r[0], total: r[1] })), otherIn: [], otherOut: [], uncatIn: [], uncatOut: [] });
+  const rep = { sections: sec([['Sales', 12000, true], ['Advertising', -900], ['Rent', -2400], ['Travel', -500]]) };
+  const prior = { byName: { Sales: 10000, Advertising: -300, Rent: -2400, Meals: -250 }, partial: false };
+  const c = B.biggestChanges(rep, prior, 3, 100);
+  assert.deepEqual(c.map(x => [x.name, x.change]), [['Sales', 2000], ['Advertising', 600], ['Travel', 500]]);
+  assert.equal(B.biggestChanges(rep, Object.assign({}, prior, { partial: true })).length, 0);
+});

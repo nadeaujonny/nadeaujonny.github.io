@@ -817,6 +817,29 @@
     return p;
   }
 
+  /**
+   * The lines that moved most against the prior period, biggest change first: [{ name, now, before, change, isIncome }].
+   * Amounts are positive sizes (costs as money spent). Lines under minAbs of change are left out.
+   */
+  function biggestChanges(rep, prior, n, minAbs) {
+    if (!rep || !prior || prior.partial) return [];
+    const S = rep.sections, out = [];
+    const income = new Set(S.income.concat(S.otherIn || []).map(r => r.name));
+    const names = new Set(Object.keys(prior.byName));
+    for (const key of Object.keys(S)) for (const r of S[key]) names.add(r.name);
+    const nowBy = {};
+    for (const key of Object.keys(S)) for (const r of S[key]) nowBy[r.name] = r.total;
+    for (const name of names) {
+      if (/^Uncategorized/.test(name)) continue;
+      const isIncome = income.has(name) || (nowBy[name] == null && prior.byName[name] > 0);
+      const sz = v => C.round2(isIncome ? (v || 0) : -(v || 0));
+      const now = sz(nowBy[name]), before = sz(prior.byName[name]);
+      const change = C.round2(now - before);
+      if (Math.abs(change) >= (minAbs || 100)) out.push({ name, now, before, change, isIncome });
+    }
+    return out.sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, n || 3);
+  }
+
   /* Schedule C (sole proprietor) line names each built-in category is usually reported under. A grouping aid, not advice. */
   const SCHEDULE_C = [
     ['1', 'Gross receipts or sales', ['Sales', 'Service income']],
@@ -897,7 +920,7 @@
   return {
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
     detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
-    ruleMatches, categorize, categoryFromHint, suggestRuleText, balanceCheck, applySplits, uncategorizedGroups, topPayees, recurringCharges,
+    ruleMatches, categorize, categoryFromHint, suggestRuleText, balanceCheck, biggestChanges, applySplits, uncategorizedGroups, topPayees, recurringCharges,
     buildReport, priorReport, reportToRows, columnGroups, runChecks, scheduleC, SCHEDULE_C
   };
 });
