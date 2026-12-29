@@ -174,11 +174,13 @@ $('#ics').addEventListener('click', () => {
   if (!state.upcomingItems?.length) { toast('Nothing to add.'); return; }
   download('upcoming-charges.ics', toICS(state.upcomingItems), 'text/calendar');
 });
+function chartWidth(sel, fallback) { const w = $(sel)?.clientWidth || 0; return w > 200 ? Math.round(w) : fallback; }
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (state.result) render(); }, 200); });
 function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
 function renderTrend(series) {
   const ms = monthlyTrend(series.filter(s => decisionOf(s) !== 'hide'));
   if (!ms.length) { $('#trend').innerHTML = ''; return; }
-  const W = 600, H = 210, L = 46, R = 8, T = 10, B = 26;
+  const W = chartWidth('#trend', 600), H = 210, L = 46, R = 8, T = 10, B = 26;
   const max = niceMax(Math.max(...ms.map(m => m.subs + m.bills)));
   const y = v => T + (H - T - B) * (1 - v / max);
   const bw = (W - L - R) / ms.length;
@@ -196,7 +198,7 @@ function renderCats(series) {
   for (const s of series) if (s.active && s.kind === 'subscription' && decisionOf(s) !== 'cancel') by.set(s.category, (by.get(s.category) || 0) + s.yearly);
   const list = [...by.entries()].sort((a, b) => b[1] - a[1]);
   if (!list.length) { $('#cats').innerHTML = ''; return; }
-  const W = 600, rowH = 24, L = 170, R = 70, H = list.length * rowH + 4;
+  const W = chartWidth('#cats', 600), rowH = 24, L = Math.min(170, W * 0.42), R = 64, H = list.length * rowH + 4;
   const max = list[0][1];
   $('#cats').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Yearly subscription cost by category">${list.map(([c, v], i) => `<text x="${L - 8}" y="${i * rowH + 17}" text-anchor="end" style="fill:var(--ink2)">${esc(CATEGORIES[c])}</text><rect x="${L}" y="${i * rowH + 5}" width="${Math.max(2, v / max * (W - L - R))}" height="${rowH - 9}" rx="3" fill="var(--accent)" data-tip="${esc(CATEGORIES[c])}: ${m0(v)} a year"/><text x="${L + v / max * (W - L - R) + 6}" y="${i * rowH + 17}">${m0(v)}</text>`).join('')}</svg>`;
 }

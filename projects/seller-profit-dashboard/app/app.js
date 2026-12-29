@@ -338,7 +338,7 @@ function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Ma
 function renderMonths(r) {
   const ms = r.months;
   if (!ms.length) { $('#monthChart').innerHTML = ''; return; }
-  const W = 640, H = 250, L = 52, R = 10, T = 12, B = 28;
+  const W = chartWidth('#monthChart', 640), H = Math.max(220, Math.min(300, W * 0.42)), L = 52, R = 10, T = 12, B = 28;
   const maxV = niceMax(Math.max(...ms.map(m => Math.max(m.revenue, m.profit))));
   const minV = Math.min(0, ...ms.map(m => m.profit - (state.settings.monthlyFixed || 0)));
   const lo = minV < 0 ? -niceMax(-minV) : 0;
@@ -356,6 +356,8 @@ function renderMonths(r) {
   svg += ms.map((m, i) => `<circle cx="${L + i * bw + bw / 2}" cy="${y(m.profit)}" r="3.5" fill="var(--c-profit)" pointer-events="none"/>`).join('');
   $('#monthChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly revenue bars with profit line">${svg}</svg><div class="legend"><span><i style="background:color-mix(in srgb, var(--c-cogs) 35%, transparent)"></i>Revenue</span><span><i style="background:var(--c-profit)"></i>Profit</span></div>`;
 }
+function chartWidth(sel, fallback) { const w = $(sel)?.clientWidth || 0; return w > 200 ? Math.round(w) : fallback; }
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (state.lastResult) render(); }, 200); });
 function fmtShort(v) {
   const a = Math.abs(v), sign = v < 0 ? '-' : '';
   const sym = fmt0().formatToParts(0).find(p => p.type === 'currency')?.value || '$';
@@ -392,10 +394,10 @@ function renderProducts(r) {
 }
 function renderProductBars(rows) {
   const top = rows.slice(0, 12);
-  const neg = rows.filter(p => p.profit < 0 && !top.includes(p));
-  const list = [...top, ...neg].slice(0, 15);
+  const weak = rows.filter(p => (p.profit < 0 || (p.margin != null && p.margin < 0.15)) && !top.includes(p));
+  const list = [...top, ...weak].slice(0, 16);
   if (!list.length) { $('#productBars').innerHTML = ''; return; }
-  const W = 640, rowH = 24, L = 190, R = 70;
+  const W = chartWidth('#productBars', 640), rowH = 24, L = Math.min(200, W * 0.38), R = 52;
   const H = list.length * rowH + 6;
   const max = Math.max(...list.map(p => Math.abs(p.profit)), 1);
   const minP = Math.min(0, ...list.map(p => p.profit));
@@ -405,7 +407,8 @@ function renderProductBars(rows) {
   const svg = list.map((p, i) => {
     const y = i * rowH + 3, w = Math.abs(p.profit) * sc;
     const x = p.profit >= 0 ? zero : zero - w;
-    const name = p.product.length > 28 ? p.product.slice(0, 27) + '…' : p.product;
+    const maxChars = Math.floor(L / 6.6);
+    const name = p.product.length > maxChars ? p.product.slice(0, maxChars - 1) + '…' : p.product;
     const color = p.profit < 0 ? 'var(--bad)' : (p.margin != null && p.margin < 0.15 ? 'var(--warn)' : 'var(--c-profit)');
     return `<text x="${L - 8}" y="${y + 15}" text-anchor="end" style="fill:var(--ink2)">${esc(name)}</text><rect x="${x}" y="${y + 3}" width="${Math.max(1, w)}" height="${rowH - 8}" rx="3" fill="${color}" data-tip="${esc(p.product)}: profit ${m0(p.profit)} on ${m0(p.revenue)} revenue (${pct(p.margin)} margin), ${int(p.units)} units"></rect><text x="${p.profit >= 0 ? x + w + 6 : zero + 6}" y="${y + 15}">${pct(p.margin)}</text>`;
   }).join('') + `<line x1="${zero}" x2="${zero}" y1="0" y2="${H}" stroke="var(--line)"/>`;
