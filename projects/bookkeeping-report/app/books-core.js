@@ -90,7 +90,7 @@
     ['gusto tax', 'Payroll taxes', 'out', 'first'], ['linkedin ads', 'Advertising & marketing', 'out', 'first'], ['meta platforms', 'Advertising & marketing', 'out'],
     ['linkedin', 'Software & subscriptions', 'out'], ['notion labs', 'Software & subscriptions', 'out'], ['digitalocean', 'Software & subscriptions', 'out'],
     ['calendly', 'Software & subscriptions', 'out'], ['docusign', 'Software & subscriptions', 'out'], ['interest payment', 'Interest income', 'in'],
-    ['eidl', 'Loan principal', 'out']
+    ['sba eidl', 'Loan principal', 'out']
   ];
   function defaultRules() {
     const all = DEFAULT_RULE_LIST.map((r, i) => ({ id: 'd' + i, op: 'contains', value: r[0], category: r[1], sign: r[2] || 'any', builtIn: true, first: r[3] === 'first' }));
