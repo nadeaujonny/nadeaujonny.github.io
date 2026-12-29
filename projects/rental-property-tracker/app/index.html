@@ -6,8 +6,8 @@
 <title>Rental Property Tracker: rent roll, cash flow per unit and year-end summary</title>
 <meta name="description" content="Track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent, and get a year-end summary grouped the way landlords report it. Runs in your browser; data stays on your device.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229bm">
-<link rel="stylesheet" href="rental.css?v=20261229bm">
+<link rel="stylesheet" href="app.css?v=20261229bn">
+<link rel="stylesheet" href="rental.css?v=20261229bn">
 </head>
 <body>
 <header class="top">
@@ -110,7 +110,7 @@
       <select id="fUnit" aria-label="Unit filter"></select>
       <select id="fMonth" aria-label="Month filter"></select>
       <button class="btn" type="button" id="btnRentMonth">Record a month's rent</button>
-      <label class="btn">Import bank file<input type="file" id="importFile" accept=".csv,.txt,.xlsx,.ofx,.qfx,.qbo,.qif,text/csv" hidden></label>
+      <label class="btn">Import bank file<input type="file" id="importFile" accept=".csv,.txt,.xlsx,.xlsm,.xls,.ofx,.qfx,.qbo,.qif,text/csv" hidden></label>
       <button class="btn" type="button" id="btnExport">Export CSV</button>
     </div>
     <p class="muted small">Import takes a bank download (a CSV or Excel .xlsx file with date, description and amount columns, or an OFX, QFX, QBO or QIF file) or a CSV in this tool's own export format. Made-up files to try: <a href="samples/sample-rental-bank.csv" download>bank download for 2027</a> (load the sample data first), <a href="samples/sample-rental-ledger.csv" download>a full year in the export format</a>.</p>
@@ -122,7 +122,7 @@
   <section class="panel" id="tab-setup" role="tabpanel" hidden>
     <div class="toolbar">
       <button class="btn primary" type="button" id="btnAddProp">Add a property</button>
-      <label class="btn">Import rent roll<input type="file" id="rollFile" accept=".csv,.txt,.xlsx,text/csv" hidden></label>
+      <label class="btn">Import rent roll<input type="file" id="rollFile" accept=".csv,.txt,.xlsx,.xlsm,.xls,text/csv" hidden></label>
       <button class="btn" type="button" id="btnRollExport">Export rent roll CSV</button>
       <button class="btn" type="button" id="btnIcs" title="Download lease end dates and renewal reminders as a calendar file">Lease dates to calendar</button>
       <label>Share property-wide costs across units <select id="alloc"><option value="rent">by rent</option><option value="even">evenly</option><option value="none">don't share</option></select></label>
@@ -173,9 +173,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229bm"></script>
-<script src="rental-core.js?v=20261229bm"></script>
-<script src="samples.js?v=20261229bm"></script>
-<script src="app.js?v=20261229bm"></script>
+<script src="common.js?v=20261229bn"></script>
+<script src="rental-core.js?v=20261229bn"></script>
+<script src="samples.js?v=20261229bn"></script>
+<script src="app.js?v=20261229bn"></script>
 </body>
 </html>

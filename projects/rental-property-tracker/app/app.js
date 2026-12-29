@@ -527,10 +527,13 @@
   let pending = null;
   async function importFile(file) {
     let text;
-    if (/\.(xls|pdf)$/i.test(file.name)) { toast(file.name + ' is an older Excel or PDF file. Save it as CSV or .xlsx first, or download the CSV version from your bank.'); return; }
+    if (/\.pdf$/i.test(file.name)) { toast(file.name + ' is a PDF. Download the CSV version of the statement from your bank.'); return; }
     if (/\.xls[xm]$/i.test(file.name)) {
       try { text = C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(file))); }
       catch (e) { toast("That Excel file couldn't be read. Save it as CSV and try again."); return; }
+    } else if (/\.xls$/i.test(file.name)) {
+      text = C.legacyXlsToCSV(await C.readFileBuffer(file));
+      if (!text) { toast(file.name + ' is an older Excel file. Save it as CSV or .xlsx first, or download the CSV version from your bank.'); return; }
     } else text = await C.readFileText(file);
     if (C.statementKind(text) !== 'csv') {
       if (!data.properties.length) { toast('Add a property first, then import its bank file.'); showTab('setup'); return; }
@@ -997,7 +1000,11 @@
     $('#rollFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       let rows;
-      if (/\.xls[xm]$/i.test(f.name)) {
+      if (/\.xls$/i.test(f.name)) {
+        const t = C.legacyXlsToCSV(await C.readFileBuffer(f));
+        if (!t) { toast(f.name + ' is an older Excel file. Save it as CSV or .xlsx first.'); return; }
+        rows = C.parseCSV(t);
+      } else if (/\.xls[xm]$/i.test(f.name)) {
         // a rent roll kept in Excel: read the first sheet
         try { rows = C.parseCSV(C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(f)))); }
         catch (x) { toast("That Excel file couldn't be read. Save it as CSV and try again."); return; }

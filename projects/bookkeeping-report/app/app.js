@@ -183,11 +183,14 @@
       if (/\.xls[xm]$/i.test(file.name)) {
         try { text = C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(file))); }
         catch (e) { toast(file.name + " couldn't be read as an Excel file. Save it as CSV and try again."); continue; }
+      } else if (/\.xls$/i.test(file.name)) {
+        text = C.legacyXlsToCSV(await C.readFileBuffer(file));
+        if (!text) { toast(file.name + ' is an older Excel file. Save it as CSV or .xlsx first, or download the CSV version from your bank.'); continue; }
       } else text = await C.readFileText(file);
       const fmt = B.sniffFormat(text);
       if (fmt === 'csv' && !C.parseCSV(text).length) { toast(file.name + " doesn't look like a CSV."); continue; }
-      if (fmt === 'csv' && /\.(xls|pdf)$/i.test(file.name)) { toast(file.name + ' is an older Excel or PDF file. Save it as CSV or .xlsx first, or download the CSV version from your bank.'); continue; }
-      const base = file.name.replace(/\.(csv|txt|tsv|ofx|qfx|qbo|qif|xlsx)$/i, '').replace(/[_\-]+/g, ' ').trim();
+      if (fmt === 'csv' && /\.pdf$/i.test(file.name)) { toast(file.name + ' is a PDF. Download the CSV version of the statement from your bank.'); continue; }
+      const base = file.name.replace(/\.(csv|txt|tsv|ofx|qfx|qbo|qif|xlsx|xlsm|xls)$/i, '').replace(/[_\-]+/g, ' ').trim();
       const nf = { id: C.uid(), name: file.name, account: uniqueAccount(base || 'Account'), text };
       const known = state.formats[headerSig(text)];
       if (known) { if (known.cols) nf.cols = Object.assign({}, known.cols); nf.flip = known.flip; nf.dateOrder = known.dateOrder; nf.reused = true; }

@@ -31,6 +31,16 @@ test('import a bank file and a PayPal file: fees split out, pending rows left ou
   assert.deepEqual(a.errors, []);
 });
 
+test('a bank "Excel" download that is really an HTML table is read; a real old .xls gets a clear message', opts, async () => {
+  const a = load(APP); await a.ready;
+  const html = '<html><body><table><tr><th>Date</th><th>Description</th><th>Amount</th></tr><tr><td>12/01/2026</td><td>HOME DEPOT</td><td>-50.00</td></tr><tr><td>12/02/2026</td><td>CLIENT PAYMENT</td><td>900.00</td></tr></table></body></html>';
+  await a.pickFiles(a.d.querySelector('#fileInput'), [{ name: 'statement.xls', data: html }]);
+  assert.match(a.d.querySelector('#fileList').textContent, /2 transactions|2 rows|statement/);
+  await a.pickFiles(a.d.querySelector('#fileInput'), [{ name: 'old.xls', data: Buffer.from([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]) }]);
+  assert.match(a.d.querySelector('#toast').textContent, /older Excel file/);
+  assert.deepEqual(a.errors, []);
+});
+
 test('changing a category, then Undo puts it back', opts, async () => {
   const a = load(APP, '#sample'); await a.ready;
   await a.tab('txns');

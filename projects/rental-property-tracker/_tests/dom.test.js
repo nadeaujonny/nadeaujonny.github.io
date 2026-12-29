@@ -82,6 +82,16 @@ test('bank files with separate Debit Amount and Credit Amount columns read both 
   assert.deepEqual(a.errors, []);
 });
 
+test('a bank "Excel" download that is really tab-separated text is read', opts, async () => {
+  const a = load(APP, '#sample'); await a.ready;
+  const tsv = 'Date\tDescription\tAmount\n12/02/2026\tHOME DEPOT\t-50.00\n';
+  await a.pickFiles(a.d.querySelector('#importFile'), [{ name: 'bank.xls', data: tsv }]);
+  const rows = [...a.d.querySelectorAll('#impTable tbody tr')];
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].textContent, /HOME DEPOT/);
+  assert.deepEqual(a.errors, []);
+});
+
 test('mortgage payments in a bank file are left unticked so they can be split', opts, async () => {
   const a = load(APP, '#sample'); await a.ready;
   const csv = 'Date,Description,Amount\n12/01/2026,ROCKET MORTGAGE PMT,-2400.00\n12/02/2026,HOME DEPOT,-50.00\n';

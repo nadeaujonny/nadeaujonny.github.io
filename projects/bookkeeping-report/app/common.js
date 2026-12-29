@@ -666,6 +666,42 @@
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+  // Many banks' "Excel" downloads are really an HTML table or tab-separated text saved as .xls. Turn those into CSV
+  // text; a real old binary .xls (or anything else) gives null.
+  function legacyXlsToCSV(buf) {
+    const b = new Uint8Array(buf);
+    if (b.length >= 4 && b[0] === 0xD0 && b[1] === 0xCF && b[2] === 0x11 && b[3] === 0xE0) return null;
+    let text = new TextDecoder('utf-8').decode(b).replace(/^\uFEFF/, '');
+    if (/\u0000/.test(text.slice(0, 2000))) text = new TextDecoder('utf-16le').decode(b).replace(/^\uFEFF/, '');
+    if (/<table/i.test(text) && !/urn:schemas-microsoft-com:office:spreadsheet/i.test(text.slice(0, 2000))) {
+      const dec = t => t.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
+      const rows = [];
+      for (const tr of text.match(/<tr[\s\S]*?<\/tr>/gi) || []) {
+        const cells = (tr.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/gi) || []).map(dec);
+        if (cells.some(c => c !== '')) rows.push(cells);
+      }
+      return rows.length ? rowsToPlainCSV(rows) : null;
+    }
+    if (/<\?xml[\s\S]{0,400}urn:schemas-microsoft-com:office:spreadsheet/i.test(text)) {
+      // Excel 2003 "XML Spreadsheet"
+      const rows = [];
+      for (const row of text.match(/<(?:ss:)?Row[\s\S]*?<\/(?:ss:)?Row>/gi) || []) {
+        const cells = [];
+        for (const c of row.match(/<(?:ss:)?Cell\b[^>]*?(?:\/>|>[\s\S]*?<\/(?:ss:)?Cell>)/gi) || []) {
+          const idx = /(?:ss:)?Index="(\d+)"/i.exec(c);
+          if (idx) while (cells.length < +idx[1] - 1) cells.push('');
+          const d = /<(?:ss:)?Data[^>]*>([\s\S]*?)<\/(?:ss:)?Data>/i.exec(c);
+          if (d && /Type="DateTime"/i.test(d[0])) { cells.push(d[1].trim().slice(0, 10)); continue; }
+          cells.push(d ? d[1].replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim() : '');
+        }
+        if (cells.some(x => x !== '')) rows.push(cells);
+      }
+      return rows.length ? rowsToPlainCSV(rows) : null;
+    }
+    if (/[\t,;]/.test(text.split(/\r?\n/, 1)[0] || '') && !/[\u0000-\u0008]/.test(text.slice(0, 2000))) return text;
+    return null;
+  }
+
   function readFileText(file) {
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsText(file); });
   }
@@ -682,6 +718,6 @@
     hashStr, uid, rng, escapeHTML, normHeader,
     barChart, hbarChart, lineChart, niceTicks, toXLSX, rowsToCells, XLSX_TYPE, crc32,
     amountQuery, statementKind, readStatement, readXLSX, rowsToPlainCSV, unzip,
-    download, readFileText, readFileBuffer, store, load
+    download, readFileText, readFileBuffer, store, load, legacyXlsToCSV
   };
 });
