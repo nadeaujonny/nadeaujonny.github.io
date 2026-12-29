@@ -437,6 +437,13 @@
    */
   function lateFeeCandidates(data, months, today) {
     const out = [];
+    // entries by unit, only the two categories that matter, so many units and years stay quick
+    const byUnit = new Map();
+    for (const t of data.txns || []) {
+      if (t.cat !== 'rent' && t.cat !== 'late_fee') continue;
+      if (!byUnit.has(t.unitId)) byUnit.set(t.unitId, []);
+      byUnit.get(t.unitId).push(t);
+    }
     for (const l of data.leases || []) {
       const fee = Number(l.lateFee) || 0;
       if (!(fee > 0)) continue;
@@ -448,10 +455,11 @@
         const deadline = C.addDays(dueDate, grace);
         if (deadline >= today) continue;
         const from = C.addDays(mk + '-01', -10);
-        const paid = (data.txns || []).filter(t => t.unitId === l.unitId && t.cat === 'rent' && t.date >= from && t.date <= deadline).reduce((a, t) => a + Number(t.amount), 0);
+        const ut = byUnit.get(l.unitId) || [];
+        const paid = ut.filter(t => t.cat === 'rent' && t.date >= from && t.date <= deadline).reduce((a, t) => a + Number(t.amount), 0);
         if (paid >= due - 0.5) continue;
         const nextMk = C.shiftMonth(mk, 1);
-        if ((data.txns || []).some(t => t.unitId === l.unitId && t.cat === 'late_fee' && (t.date.startsWith(mk) || t.date.startsWith(nextMk)))) continue;
+        if (ut.some(t => t.cat === 'late_fee' && (t.date.startsWith(mk) || t.date.startsWith(nextMk)))) continue;
         out.push({ leaseId: l.id, unitId: l.unitId, month: mk, fee, paidByDeadline: C.round2(paid), due, deadline });
       }
     }
