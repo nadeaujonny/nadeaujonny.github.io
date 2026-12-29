@@ -614,5 +614,8 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { const el = e.target.closest?.('[data-tip]'); if (el) { tip.textContent = el.dataset.tip; tip.hidden = false; tip.style.left = Math.min(e.clientX, window.innerWidth - 250) + 'px'; tip.style.top = (e.clientY - 50) + 'px'; } else tip.hidden = true; } });
 
 load();
-if (new URLSearchParams(location.search).get('sample') === 'etsy') loadSample('etsy');
-else if (new URLSearchParams(location.search).has('sample')) loadSample('shopify');
+// ?sample, ?sample=etsy, and optionally &range=30 or &range=90 to open on that view
+const qs = new URLSearchParams(location.search);
+const openRange = () => { const r = qs.get('range'); if (r === '30' || r === '90') document.querySelector(`#rangeSeg button[data-range="${r}"]`)?.click(); };
+if (qs.get('sample') === 'etsy') loadSample('etsy').then(openRange);
+else if (qs.has('sample')) loadSample('shopify').then(openRange);
