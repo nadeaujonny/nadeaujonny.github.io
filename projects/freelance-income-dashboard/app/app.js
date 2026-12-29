@@ -192,9 +192,12 @@ function renderDashboard() {
   </div>`;
 }
 
-// Income compared with the same dates a year earlier, shown only when there was income then.
+// Income compared with the same dates a year earlier, shown only when records cover those dates and there was income then.
 function yoyLine(net, r) {
   const prev = C.yearEarlier(r); if (!prev) return '';
+  // Only compare when records go back to the start of last year's dates; a part-covered year would mislead.
+  const first = [...state.payments.map(x => x.date), ...state.time.map(x => x.date)].filter(Boolean).sort()[0];
+  if (!first || first > C.addDays(prev.from, 7)) return '';
   const p = C.incomeSummary(state, prev).net;
   if (!(p > 0)) return '';
   const ch = (net - p) / p;

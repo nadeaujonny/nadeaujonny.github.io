@@ -223,7 +223,10 @@ test('dashboard compares income with the same dates last year when there was any
   const had = sel.value;
   sel.value = 'month'; sel.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(400);
   const txt = view.querySelector('.cards').textContent;
-  assert.match(txt, /vs same dates last year/);
+  assert.match(txt, /vs same dates last year/, 'sample data covers last December');
+  const s1 = view.querySelector('select[data-set="period"]');
+  s1.value = 'ytd'; s1.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(400);
+  assert.ok(!/vs same dates last year/.test(view.querySelector('.cards').textContent), 'records do not cover all of last year');
   const sel2 = view.querySelector('select[data-set="period"]');
   sel2.value = 'all'; sel2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(400);
   assert.ok(!/vs same dates last year/.test(view.querySelector('.cards').textContent));
