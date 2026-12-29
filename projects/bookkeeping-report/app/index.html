@@ -6,7 +6,7 @@
 <title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
 <meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229n">
+<link rel="stylesheet" href="app.css?v=20261229o">
 </head>
 <body>
 <header class="top">
@@ -149,6 +149,9 @@
       <label>Business name <input id="bizName" placeholder="Your business"></label>
       <button class="btn primary" id="btnPrint" type="button">Print or save as PDF</button>
     </div>
+    <details class="noprint sum-notes-edit"><summary>Add your own notes to the summary</summary>
+      <textarea id="ownNotes" rows="3" placeholder="For example: the March travel was the trade show; the new oven is under Equipment."></textarea>
+    </details>
     <div id="summary" class="summary"></div>
   </section>
 </main>
@@ -192,9 +195,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229n"></script>
-<script src="books-core.js?v=20261229n"></script>
-<script src="samples.js?v=20261229n"></script>
-<script src="app.js?v=20261229n"></script>
+<script src="common.js?v=20261229o"></script>
+<script src="books-core.js?v=20261229o"></script>
+<script src="samples.js?v=20261229o"></script>
+<script src="app.js?v=20261229o"></script>
 </body>
 </html>

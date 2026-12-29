@@ -26,7 +26,7 @@
       budgets: {},          // category -> monthly amount (positive)
       formats: {},          // header signature -> {cols, flip, dateOrder} the user set, reused for next month's file
       notes: {},            // txn id -> the owner's own note (for the accountant)
-      settings: { opening: '', from: '', to: '', accounts: null, bizName: '', remember: true, plCols: 'month' }
+      settings: { opening: '', from: '', to: '', accounts: null, bizName: '', remember: true, plCols: 'month', ownNotes: '' }
     };
   }
   function categories() { return B.DEFAULT_CATEGORIES.concat(state.customCats); }
@@ -77,7 +77,7 @@
     for (const [k, v] of Object.entries(obj(src.budgets))) if (catNames.has(k) && +v > 0) out.budgets[k] = C.round2(+v);
     for (const [k, v] of Object.entries(obj(src.formats))) { const fv = obj(v); out.formats[str(k, 2000)] = { cols: cleanCols(fv.cols), flip: !!fv.flip, dateOrder: ['MDY', 'DMY', 'YMD'].includes(fv.dateOrder) ? fv.dateOrder : undefined }; }
     const st = obj(src.settings);
-    out.settings = Object.assign(out.settings, { opening: isFinite(+st.opening) && st.opening !== '' ? String(+st.opening) : '', from: /^\d{4}-\d{2}$/.test(st.from) ? st.from : '', to: /^\d{4}-\d{2}$/.test(st.to) ? st.to : '', bizName: str(st.bizName, 80), plCols: ['month', 'quarter', 'year'].includes(st.plCols) ? st.plCols : 'month', accounts: Array.isArray(st.accounts) ? st.accounts.filter(a => typeof a === 'string').map(a => a.slice(0, 60)) : null });
+    out.settings = Object.assign(out.settings, { opening: isFinite(+st.opening) && st.opening !== '' ? String(+st.opening) : '', from: /^\d{4}-\d{2}$/.test(st.from) ? st.from : '', to: /^\d{4}-\d{2}$/.test(st.to) ? st.to : '', bizName: str(st.bizName, 80), ownNotes: str(st.ownNotes, 2000), plCols: ['month', 'quarter', 'year'].includes(st.plCols) ? st.plCols : 'month', accounts: Array.isArray(st.accounts) ? st.accounts.filter(a => typeof a === 'string').map(a => a.slice(0, 60)) : null });
     return out;
   }
 
@@ -612,6 +612,7 @@
   /* ---------------- Summary (printable) ---------------- */
   function renderSummary() {
     $('#bizName').value = state.settings.bizName || '';
+    $('#ownNotes').value = state.settings.ownNotes || '';
     if (!report) { $('#summary').innerHTML = emptyMsg(); return; }
     const T = report.totals, S = report.sections, L = report.lines, M = report.months;
     const name = state.settings.bizName || 'Your business';
@@ -647,6 +648,7 @@
       <div class="card sum-chart"><div id="sumChart"></div></div>
       <h3>Profit and loss</h3>${pl}
       <h3>Notes</h3><ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+      <div id="ownNotesOut">${ownNotesHtml()}</div>
       ${payees.length ? `<h3>Who you paid most</h3><table class="sum-table"><thead><tr><th>Payee</th><th>Usual category</th><th class="num">Payments</th><th class="num">Total</th><th class="num">% of costs</th></tr></thead><tbody>${payees.map(p => `<tr><td title="${esc(p.example)}">${esc(titleCase(p.name))}</td><td>${esc(p.category)}</td><td class="num">${p.count}</td><td class="num">${money(p.total, { decimals: 0 })}</td><td class="num muted">${C.fmtPct(p.share)}</td></tr>`).join('')}</tbody></table><p class="muted tiny">Grouped by the first words of each description, so one vendor's card and bank payments land together.</p>` : ''}
       ${recurring.length ? `<h3>Recurring monthly charges</h3><p class="small">${recurring.length} charge${recurring.length === 1 ? '' : 's'} came back most months at a steady amount, about ${money(recurring.reduce((a, r) => a + r.perMonth, 0), { decimals: 0 })} a month together. Worth a look for anything no longer used.</p><table class="sum-table"><thead><tr><th>Charge</th><th>Category</th><th class="num">Months</th><th class="num">Usual amount</th></tr></thead><tbody>${recurring.slice(0, 12).map(r => `<tr><td>${esc(titleCase(r.name))}</td><td>${esc(r.category)}</td><td class="num">${r.months}</td><td class="num">${money(r.perMonth)}</td></tr>`).join('')}</tbody></table>${recurring.length > 12 ? `<p class="muted tiny">and ${recurring.length - 12} more in the Excel export.</p>` : ''}` : ''}
       ${scheduleCHtml()}
@@ -658,6 +660,10 @@
     });
   }
 
+  function ownNotesHtml() {
+    const t = (state.settings.ownNotes || '').trim();
+    return t ? `<h3>Owner's notes</h3>${t.split(/\n+/).map(l => `<p class="own-note">${esc(l)}</p>`).join('')}` : '';
+  }
   function scheduleCHtml() {
     const sc = B.scheduleC(report);
     const rows = sc.lines.filter(l => Math.abs(l.amount) >= 0.005).map(l => `<tr class="ind"><td><span class="muted">${l.no}</span> ${esc(l.name)}</td><td class="muted small">${esc(l.cats.join(', '))}</td><td class="num">${money(l.amount, { parens: true })}</td></tr>`).join('');
@@ -743,6 +749,7 @@
     $('#pFrom').onchange = () => { state.settings.from = $('#pFrom').value; if (state.settings.to && state.settings.to < state.settings.from) state.settings.to = state.settings.from; computeReport(); renderReports(); save(); };
     $('#pTo').onchange = () => { state.settings.to = $('#pTo').value; if (state.settings.from && state.settings.from > state.settings.to) state.settings.from = state.settings.to; computeReport(); renderReports(); save(); };
     $('#opening').onchange = () => { state.settings.opening = $('#opening').value; computeReport(); renderReports(); save(); };
+    $('#ownNotes').oninput = () => { state.settings.ownNotes = $('#ownNotes').value.slice(0, 2000); save(); const o = $('#ownNotesOut'); if (o) o.innerHTML = ownNotesHtml(); };
     $('#bizName').oninput = () => { state.settings.bizName = $('#bizName').value; save(); const h = $('#summary h2'); if (h) h.textContent = state.settings.bizName || 'Your business'; };
     $('#btnPrint').onclick = () => { showTab('summary'); setTimeout(() => window.print(), 50); };
     $('#btnAddRule').onclick = () => openRuleDialog(null);

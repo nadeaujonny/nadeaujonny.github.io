@@ -185,6 +185,9 @@ polyline.line { fill: none !important; }
 .sum-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 2px solid var(--text); margin-bottom: 14px; }
 .sum-head h2 { margin: 0; }
 .sum-head p { margin: 4px 0 10px; }
+.sum-notes-edit { margin: 0 0 12px; max-width: 900px; }
+.sum-notes-edit textarea { width: 100%; margin-top: 6px; font: inherit; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.own-note { margin: 4px 0; }
 .tx .note { color: var(--net); font-style: italic; }
 .sum-table { width: 100%; font-size: .85rem; margin-bottom: 10px; }
 .sum-table td, .sum-table th { padding: 4px 8px; }
