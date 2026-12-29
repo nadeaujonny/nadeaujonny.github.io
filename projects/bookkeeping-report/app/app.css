@@ -295,7 +295,7 @@ tr.tot .spark polyline, tr.key .spark polyline, tr.grand .spark polyline { strok
   #rulesTable td:nth-child(2) { grid-area: when; }
   #rulesTable td:nth-child(3) { grid-area: money; color: var(--muted); font-size: .86em; }
   #rulesTable td:nth-child(4) { grid-area: cat; font-weight: 600; }
-  #rulesTable td:nth-child(4)::before { content: "→ "; color: var(--muted); font-weight: 400; }
+  #rulesTable td:nth-child(4)::before { content: "→ "; content: "→ " / ""; color: var(--muted); font-weight: 400; }
   #rulesTable td:nth-child(5) { grid-area: cnt; color: var(--muted); font-size: .86em; }
   #rulesTable td:nth-child(6) { grid-area: act; margin-top: 4px; }
   #rulesTable td[colspan], #rulesTable tr:only-child td:only-child { grid-column: 1 / -1; }
