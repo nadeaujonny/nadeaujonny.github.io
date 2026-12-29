@@ -73,7 +73,7 @@ test('supplier price list import updates prices', async () => {
   await tab('ingredients');
   pickFile('prices.csv', 'Item Description,Vendor,Pack Size,Case Price\nGround beef 80/20,Valley Meats,10 lb,$70.00\nShallots,Harbor Produce,5 x 2 lb,18.40');
   button(b => b.dataset.act === 'import-prices').click(); await sleep(60);
-  assert.match(dlg.textContent, /1 will update existing prices, 1 are new/);
+  assert.match(dlg.textContent, /1 will update existing prices, 1 is new/);
   dlg.close('import'); await sleep();
   assert.match(w.document.querySelector('#toast').textContent, /1 added, 1 updated/);
 });
@@ -218,4 +218,23 @@ test('saved data survives a reload', async () => {
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
   assert.equal(st.ingredients.find(i => i.id === 'beef').packPrice, 70);
   assert.deepEqual(errors, []);
+});
+
+test('a hostile backup cannot inject markup', async () => {
+  const evil = '<img src=x onerror=alert(1)>"\'';
+  const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
+  st.ingredients[0].name = evil; st.ingredients[0].supplier = evil; st.recipes[0].name = evil;
+  st.ingredients[0].quotes = [{ id: 'q"x', supplier: evil, packQty: 1, packUnit: 'lb', packPrice: 1 }];
+  st.waste = [{ id: 'w"1', date: '2026-01-01', type: 'ing', ref: st.ingredients[0].id, qty: 1, unit: 'lb', reason: evil, note: evil }];
+  st.events = [{ id: 'e"1', name: evil, guests: 3, items: [{ ref: st.recipes.find(r => r.kind === 'menu').id, perGuest: 1 }] }];
+  pickFile('evil.json', JSON.stringify(st));
+  await tab('data');
+  button(b => b.dataset.act === 'restore').click(); await sleep(80);
+  for (const t of ['menu', 'recipes', 'ingredients', 'engineering', 'prices', 'actual', 'catering']) {
+    await tab(t);
+    assert.equal(view.querySelector('img'), null, t);
+    assert.ok(!view.querySelector('[onerror]'), t);
+  }
+  await tab('ingredients');
+  assert.ok(view.textContent.includes('<img src=x'), 'the name shows as plain text, so the backup was opened');
 });

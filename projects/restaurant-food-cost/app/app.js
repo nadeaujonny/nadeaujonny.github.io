@@ -885,7 +885,7 @@ async function importPrices() {
   const preview = () => {
     const { items, problems } = C.ingredientsFromCSV(rows.slice(1), map);
     const existing = new Set(state.ingredients.map(i => i.name.trim().toLowerCase()));
-    return `<p class="small">${pl(items.length, 'item', 'items')} found: ${items.filter(i => existing.has(i.name.toLowerCase())).length} will update existing prices, ${items.filter(i => !existing.has(i.name.toLowerCase())).length} are new.</p>
+    return `<p class="small">${pl(items.length, 'item', 'items')} found: ${items.filter(i => existing.has(i.name.toLowerCase())).length} will update existing prices, ${(n => `${n} ${n === 1 ? 'is' : 'are'} new`)(items.filter(i => !existing.has(i.name.toLowerCase())).length)}.</p>
       ${problems.length ? `<div class="notice small">${problems.slice(0, 6).map(esc).join('<br>')}${problems.length > 6 ? `<br>…and ${problems.length - 6} more` : ''}</div>` : ''}
       <div class="table-wrap"><table><thead><tr><th>Name</th><th class="num">Pack</th><th class="num">Price</th><th class="num">Yield</th></tr></thead><tbody>
       ${items.slice(0, 8).map(i => `<tr><td>${esc(i.name)}</td><td class="num">${n2(i.packQty)} ${esc(C.UNITS[i.packUnit]?.label)}</td><td class="num">${money(i.packPrice)}</td><td class="num">${n2(i.yieldPct)}%</td></tr>`).join('')}</tbody></table></div>`;
@@ -904,7 +904,7 @@ async function importPrices() {
     const { items } = C.ingredientsFromCSV(rows.slice(1), map);
     const res = C.mergeIngredients(state.ingredients, items, () => uid('i'), today());
     state.ingredients = res.ingredients; commit();
-    toast(`${res.added} added, ${res.updated} updated, ${res.priceChanges} price changes`);
+    toast(`${res.added} added, ${res.updated} updated, ${pl(res.priceChanges, 'price change')}`);
   };
   dlg.showModal();
 }
