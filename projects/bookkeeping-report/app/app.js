@@ -718,6 +718,10 @@
     notes.push(`Cash went from ${money(report.opening, { decimals: 0 })} to ${money(report.ending, { decimals: 0 })} (${T.netCash >= 0 ? 'up' : 'down'} ${money(Math.abs(T.netCash), { decimals: 0 })}), after ${money(-T.financing, { decimals: 0 })} of net owner, loan and tax payments${T.investing ? ` and ${money(-T.investing, { decimals: 0 })} of equipment` : ''}.`);
     const moved = B.biggestChanges(report, prior, 3, Math.max(100, Math.abs(T.income) * 0.01));
     if (moved.length) notes.push(`Biggest changes from the ${prior.months.length === 12 ? 'year' : 'period'} before: ` + moved.map(c => `${c.name} ${c.change > 0 ? 'up' : 'down'} ${money(Math.abs(c.change), { decimals: 0 })}${c.before ? ` (${c.change > 0 ? '+' : ''}${Math.round(c.change / c.before * 100)}%)` : ' (new)'}`).join(', ') + '.');
+    // sales tax is money held for the state, so the summary shows what came in against what went out
+    const stc = (S.financing.find(r => r.name === 'Sales tax collected') || {}).total || 0, stp = -((S.financing.find(r => r.name === 'Sales tax paid') || {}).total || 0);
+    if (Math.abs(stc) >= 0.005) notes.push(`Sales tax collected from customers: ${money(stc, { decimals: 0 })}; sales tax paid to the state: ${money(stp, { decimals: 0 })}. Neither counts as income or expense.`);
+    else if (Math.abs(stp) >= 0.005) notes.push(`Sales tax paid to the state: ${money(stp, { decimals: 0 })}, kept out of expenses. The sales tax customers paid you is still inside Sales unless a PayPal, Stripe or Square file splits it out.`);
     if (report.uncategorizedCount) notes.push(`${report.uncategorizedCount} transactions are still uncategorized.`);
     $('#summary').innerHTML = `
       <div class="sum-head"><div><h2>${esc(name)}</h2><p>Profit and loss and cash summary · ${esc(period)}</p></div><p class="muted small">Cash basis · ${report.count} transactions from ${[...selectedAccounts()].map(esc).join(', ')}</p></div>
