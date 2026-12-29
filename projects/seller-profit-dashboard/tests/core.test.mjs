@@ -198,3 +198,8 @@ test('Squarespace orders export (Shopify-like Lineitem columns, Order ID) is rea
   const { orders } = C.normalizeOrders(records, 'squarespace');
   assert.equal(orders.length, 1); assert.equal(orders[0].platform, 'squarespace'); assert.equal(orders[0].itemsGross, 40);
 });
+test('money with a typographic minus or non-breaking spaces', () => {
+  assert.equal(C.parseMoney('\u221212.50'), -12.5);
+  assert.equal(C.parseMoney('1\u00a0234,56'), 1234.56);
+  assert.equal(C.parseMoney('$ 1,200.00'), 1200);
+});

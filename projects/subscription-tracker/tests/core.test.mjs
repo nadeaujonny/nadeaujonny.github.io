@@ -170,3 +170,7 @@ test('OFX / QFX bank downloads are read, with or without closing tags', () => {
   assert.equal(C.ymd(r.txns[0].date), '2026-01-09');
   assert.equal(C.findRecurring(r.txns).series[0].name, 'Netflix');
 });
+test('amounts with a typographic minus are read as money out', () => {
+  const r = C.readBankFile('Date,Description,Amount\n01/05/2026,NETFLIX.COM,\u221215.49\n01/06/2026,PAYROLL ACME,2000.00\n02/05/2026,NETFLIX.COM,\u221215.49\n', 'x');
+  assert.equal(r.txns[0].amount, 15.49);
+});

@@ -61,7 +61,8 @@ export function toCSV(rows) {
 // ---------- values ----------
 export function parseMoney(v) {
   if (v == null) return 0;
-  let s = String(v).trim();
+  // typographic minus (U+2212), en dash and non-breaking or thin spaces show up in exports from spreadsheets
+  let s = String(v).replace(/[\u2212\u2013]/g, '-').replace(/[\u00a0\u202f\u2009\s]/g, '').trim();
   if (!s) return 0;
   let neg = false;
   if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
