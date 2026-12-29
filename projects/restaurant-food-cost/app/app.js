@@ -920,7 +920,7 @@ function renderData() {
   <div class="panel"><div class="grid-form">
     <label class="field">Currency<select data-set="currency" data-k="s-cur">${cur.map(c => `<option ${c === s.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
     <label class="field">Target food cost %<input type="number" min="1" max="99" step="0.5" data-set="targetPct" data-k="s-t" value="${n2(s.targetPct)}"></label>
-    ${(() => { const secs = [...new Set(state.recipes.filter(r => r.kind === 'menu').map(r => r.category || '').filter(Boolean))].sort(); return secs.length > 1 ? `<details class="field" style="grid-column:1/-1"><summary>Different targets by menu section</summary><p class="muted small">Drinks and desserts often run a lower food cost than mains. Leave a section blank to use the target above.</p><div class="row" style="flex-wrap:wrap;gap:10px">${secs.map(c => `<label class="small">${esc(c)} <input type="number" min="1" max="99" step="0.5" data-sect="${esc(c)}" data-k="s-sect-${esc(c)}" value="${(s.sectionTargets || {})[c] ? n2(s.sectionTargets[c]) : ''}" placeholder="${n2(s.targetPct)}" style="width:64px" aria-label="${esc(c)} target food cost percent"> %</label>`).join('')}</div></details>` : ''; })()}
+    ${(() => { const secs = [...new Set(state.recipes.filter(r => r.kind === 'menu').map(r => r.category || '').filter(Boolean))].sort(); return secs.length > 1 ? `<details class="field" style="grid-column:1/-1" ${ui.sectOpen || Object.keys(s.sectionTargets || {}).length ? 'open' : ''}><summary>Different targets by menu section</summary><p class="muted small">Drinks and desserts often run a lower food cost than mains. Leave a section blank to use the target above.</p><div class="row" style="flex-wrap:wrap;gap:10px">${secs.map(c => `<label class="small">${esc(c)} <input type="number" min="1" max="99" step="0.5" data-sect="${esc(c)}" data-k="s-sect-${esc(c)}" value="${(s.sectionTargets || {})[c] ? n2(s.sectionTargets[c]) : ''}" placeholder="${n2(s.targetPct)}" style="width:64px" aria-label="${esc(c)} target food cost percent"> %</label>`).join('')}</div></details>` : ''; })()}
     <label class="field">Round suggested prices up to<select data-set="priceStep" data-k="s-step">${[0.01, 0.05, 0.1, 0.25, 0.5, 1].map(v => `<option value="${v}" ${+s.priceStep === v ? 'selected' : ''}>${money(v)}</option>`).join('')}</select></label>
     <label class="field">Suggested prices end in<select data-set="priceStyle" data-k="s-style">${[['step', 'the rounding step above'], ['50', '.00 or .50'], ['95', '.95'], ['99', '.99']].map(([v, l]) => `<option value="${v}" ${(s.priceStyle || 'step') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="field">Sales are counted per<select data-set="period" data-k="s-per">${['week', 'month', 'quarter', 'year'].map(v => `<option ${v === s.period ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -1359,7 +1359,7 @@ view.addEventListener('change', (e) => {
   if (t.dataset.sect != null) {
     const v = numv(); const m = { ...(state.settings.sectionTargets || {}) };
     if (v > 0 && v < 100) m[t.dataset.sect] = v; else delete m[t.dataset.sect];
-    state.settings.sectionTargets = m; save(); later(render); return;
+    state.settings.sectionTargets = m; ui.sectOpen = true; save(); later(render); return;
   }
   if (t.dataset.set) {
     const k = t.dataset.set;

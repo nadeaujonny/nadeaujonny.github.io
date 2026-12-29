@@ -368,6 +368,7 @@ test('menu sections can have their own targets', async () => {
   assert.ok(inp, 'section target inputs on settings');
   inp.value = '20'; inp.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(400);
   assert.equal(JSON.parse(w.localStorage.getItem('platecost.v1')).settings.sectionTargets.Desserts, 20);
+  assert.ok(view.querySelector('[data-sect="Desserts"]').closest('details').open, 'stays open after an edit');
   await tab('menu');
   assert.match(view.textContent, /Price at target/);
   w.document.querySelector('#undo-btn').click(); await sleep();
