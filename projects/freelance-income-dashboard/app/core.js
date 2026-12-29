@@ -584,3 +584,16 @@ export const SCHEDULE_C = {
   'Other': 'Line 27a, Other expenses',
 };
 export const scheduleCLine = (cat) => SCHEDULE_C[cat] || 'Line 27a, Other expenses';
+
+// What a rate rise of `pct` percent is worth at the last 12 months' billable hours (platform clients excluded,
+// since the platform sets the rate): extra per year, or the hours a week you could drop for the same income.
+export function raiseImpact(state, pct, today) {
+  const r = periodRange('12m', today);
+  const plat = new Set(state.clients.filter(c => c.noInvoices).map(c => c.id));
+  const own = state.time.filter(e => inRange(e.date, r) && e.billable !== false && e.clientId && !plat.has(e.clientId));
+  const value = own.reduce((t, e) => t + entryValue(e, state.clients), 0);
+  const hours = own.reduce((t, e) => t + num(e.hours), 0);
+  const p = Math.max(0, num(pct)) / 100;
+  const weeks = Math.max(1, (daysBetween(r.from, r.to) + 1) / 7);
+  return { value: r2(value), hours: r2(hours), extra: r2(value * p), hoursSavedPerWeek: Math.round(hours * (1 - 1 / (1 + p)) / weeks * 10) / 10 };
+}

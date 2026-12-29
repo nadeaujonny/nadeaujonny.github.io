@@ -324,3 +324,11 @@ test('invoice note text', () => {
   assert.match(t, /^Hi Sam,/); assert.match(t, /invoice INV-7 for \$120.00 \(1 item\), due on Jan 5/); assert.match(t, /pay by: Zelle/); assert.match(t, /Pat Tutoring$/);
   assert.doesNotMatch(C.invoiceNoteText({ number: 'X', amount: 1, dueDate: 'd', money }), /pay by/);
 });
+
+test('raise impact uses the last 12 months of own-client billable hours', () => {
+  const st = C.normalizeState({ clients: [{ id: 'a', name: 'A', rate: 50 }, { id: 'p', name: 'P', rate: 40, noInvoices: true }],
+    time: [{ id: '1', date: '2026-11-01', clientId: 'a', hours: 100 }, { id: '2', date: '2026-11-02', clientId: 'p', hours: 50 }, { id: '3', date: '2024-01-01', clientId: 'a', hours: 99 }, { id: '4', date: '2026-11-03', clientId: 'a', hours: 5, billable: false }] });
+  const r = C.raiseImpact(st, 10, '2026-12-29');
+  assert.equal(r.value, 5000); assert.equal(r.extra, 500); assert.equal(r.hours, 100);
+  assert.ok(r.hoursSavedPerWeek > 0.1 && r.hoursSavedPerWeek < 0.25);
+});

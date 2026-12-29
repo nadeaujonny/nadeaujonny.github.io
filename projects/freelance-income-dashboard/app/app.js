@@ -768,7 +768,8 @@ function ratePlanner() {
     <div class="s"><div class="l">Clients pay you per year</div><div class="v">${money(res.grossNeeded, 0)}</div></div>
     <div class="s"><div class="l">Billable hours per year</div><div class="v">${hrs(res.hours)}</div></div>
     ${billed ? `<div class="s"><div class="l">You billed lately</div><div class="v">${money(billed)}<span class="muted small"> /hour</span></div></div>` : ''}</div>
-  ${state.settings.plan ? '<button class="btn sm" data-act="plan-reset">Reset to my numbers</button>' : ''}</div>`;
+  ${state.settings.plan ? '<button class="btn sm" data-act="plan-reset">Reset to my numbers</button>' : ''}
+  ${(() => { const pr = +(state.settings.raisePct ?? 10); const ri = C.raiseImpact(state, pr, t); return ri.hours > 0 ? `<p class="small" style="margin-bottom:0">Raising your own clients' rates by <input type="number" min="0" max="100" step="1" data-set="raisePct" data-k="s-raise" value="${n2(pr)}" style="width:60px" aria-label="Rate rise percent">% would bring in about <b>${money(ri.extra, 0)}</b> more a year at your last 12 months of hours, or let you work about <b>${hrs(ri.hoursSavedPerWeek)}</b> fewer hours a week for the same money.${state.clients.some(c => c.noInvoices) ? ' Platform work is left out, since the platform sets that rate.' : ''}</p>` : ''; })()}</div>`;
 }
 
 function clientDialog(id) {
@@ -1138,7 +1139,7 @@ view.addEventListener('change', (e) => {
   if (t.dataset.plan) { state.settings.plan = { ...(state.settings.plan || {}), [t.dataset.plan]: Math.max(0, +t.value || 0) }; save(); later(render); return; }
   if (t.dataset.set) {
     const k = t.dataset.set;
-    const numeric = ['taxPct', 'incomeTaxPct', 'stateTaxPct', 'terms', 'weeklyGoal', 'timerRound'];
+    const numeric = ['taxPct', 'incomeTaxPct', 'stateTaxPct', 'terms', 'weeklyGoal', 'timerRound', 'raisePct'];
     state.settings[k] = numeric.includes(k) ? Math.max(0, +t.value || 0) : t.value;
     save(); later(render);
   }
