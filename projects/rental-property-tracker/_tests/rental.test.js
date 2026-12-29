@@ -162,3 +162,17 @@ test('rent roll CSV round trip and re-import skips existing leases', () => {
   const other = R.parseRoll(C.parseCSV('Building,Apt,Resident,Rent,Move in\nElm St,2B,K. Ito,1450,15/03/2026\n'), { properties: [], leases: [], txns: [] });
   assert.deepStrictEqual([other.props, other.units, other.leases], [1, 1, 1]);
 });
+
+test('fuzz: imports never throw on random CSV and the report stays finite', () => {
+  const r = C.rng(7);
+  const alphabet = 'abcXYZ019,;"\n $().-/';
+  const rand = n => Array.from({ length: n }, () => alphabet[Math.floor(r() * alphabet.length)]).join('');
+  for (let k = 0; k < 300; k++) {
+    const head = k % 2 ? 'Property,Unit,Tenant,Lease start,Lease end,Rent,Deposit\n' : 'Date,Property,Unit,Category,Amount,Memo\n';
+    const rows = C.parseCSV(head + rand(Math.floor(r() * 200)));
+    const d = { properties: [], leases: [], txns: [] };
+    if (k % 2) R.parseRoll(rows, d); else { const res = R.parseLedger(rows, d); if (res) d.txns = res.txns; }
+    const rep = R.buildReport(d, { months: C.monthsBetween('2026-01', '2026-12') });
+    assert.ok(Number.isFinite(rep.T.cashFlow) && Number.isFinite(rep.T.occupancy));
+  }
+});

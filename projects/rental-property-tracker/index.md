@@ -69,7 +69,7 @@ stack:
   <ul>
     <li><strong>A made-up year</strong> for a duplex and a fourplex, with a tenant who moves out in June and a new one who moves in on August 15, a late payment with a fee, a partial payment caught up the next month, an unpaid December, a new roof, deposits returned and taken, and monthly mortgage, utilities and management fees.</li>
     <li>The tests check that the vacancy comes out at exactly 45 days, that the October and December statuses and the $1,650 still owed are right, that each property's cash flow equals the sum of its entries, that unit cash flows add back up to the property under both sharing methods, that the Schedule E grouping matches the totals and NOI leaves out interest and depreciation, that day-prorated rent is right for mid-month moves, that overlapping leases are flagged, that an exported CSV imports back to the same entries, that a $300,000 loan at 6% over 30 years gives the textbook $1,798.65 payment and $1,500.00 first-month interest, and that escrow is counted once.</li>
-    <li>Run them with <code>node --test projects/rental-property-tracker/_tests/</code>.</li>
+    <li>A fuzz test feeds the rent roll and ledger importers hundreds of random files to check nothing crashes. Run them with <code>node --test projects/rental-property-tracker/_tests/</code>.</li>
   </ul>
   </div>
 </details>

@@ -262,3 +262,24 @@ test('xlsx writer produces a valid workbook', () => {
   if (r.error || r.status !== 0) { if (/No module named/.test(r.stderr || '') || r.error) return; assert.fail(r.stderr); }
   assert.strictEqual(r.stdout.trim(), "['P&L 2026', 'Two'] Sales <net> 1200.5 Ünïcode & \"quotes\" -3 True");
 });
+
+test('fuzz: parsers never throw and keep their contracts on random input', () => {
+  const r = C.rng(42);
+  const alphabet = 'abcXYZ019,;\t"\'\n\r $()-./:#*&<>é€';
+  const rand = n => Array.from({ length: n }, () => alphabet[Math.floor(r() * alphabet.length)]).join('');
+  for (let k = 0; k < 400; k++) {
+    const s = rand(Math.floor(r() * 300));
+    const rows = C.parseCSV(s);
+    assert.ok(Array.isArray(rows) && rows.every(x => Array.isArray(x)));
+    const d = C.parseDate(rand(10));
+    assert.ok(d === null || /^\d{4}-\d{2}-\d{2}$/.test(d));
+    const a = C.parseAmount(rand(8));
+    assert.ok(a === null || Number.isFinite(a));
+    const m = B.detectMapping(rows.length ? rows : [['x']], 'f.csv');
+    const n = B.normalize(rows.length ? rows : [['x']], m, {});
+    for (const t of n.txns) { assert.ok(Number.isFinite(t.amount)); assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(t.date)); }
+    B.categorize(n.txns, B.defaultRules());
+    if (n.txns.length) { const rep = B.buildReport(n.txns, B.DEFAULT_CATEGORIES, {}); assert.ok(Number.isFinite(rep.totals.net)); }
+    B.parseOFX('<OFX>' + s, {}); B.parseQIF('!Type:Bank\n' + s, {});
+  }
+});
