@@ -34,7 +34,7 @@
       <summary>Where do I get these files?</summary>
       <ul>
         <li><strong>Shopify:</strong> Admin → Orders → Export. Pick the date range, choose “CSV for Excel, Numbers, or other spreadsheet programs”, and export. Shopify emails a download link for large exports.</li>
-        <li><strong>Etsy:</strong> Shop Manager → Settings → Options → Download Data. Under Orders, choose the year (and month), type “Order Items”, and download. Use the <em>Sold Order Items</em> file, not Sold Orders, because only the items file has one row per product.</li>
+        <li><strong>Etsy:</strong> Shop Manager → Settings → Options → Download Data. Under Orders, choose the year (and month), type “Order Items”, and download. The <em>Sold Order Items</em> file has one row per product. Add the <em>Sold Orders</em> file for the same months as well and the tool picks up refunds and the card fees Etsy actually charged.</li>
         <li><strong>Anything else:</strong> any CSV with a date, a product or SKU, a quantity and a price. You'll pick the columns.</li>
       </ul>
     </details>
@@ -114,6 +114,14 @@
     </section>
 
     <section class="kpis" id="kpis" aria-live="polite"></section>
+
+    <section class="card whatif">
+      <div class="row between wrap gap">
+        <h2 style="margin:0">Try a price change</h2>
+        <label class="row gap" style="flex-direction:row;align-items:center">All prices <input type="range" id="whatIf" min="-20" max="30" step="1" value="0" aria-label="Price change in percent" style="width:200px"> <strong id="whatIfVal" style="min-width:3.2em;color:var(--ink)">0%</strong></label>
+      </div>
+      <p id="whatIfOut" class="fine" style="font-size:.9rem;color:var(--ink2)"></p>
+    </section>
 
     <section class="grid2">
       <div class="card">

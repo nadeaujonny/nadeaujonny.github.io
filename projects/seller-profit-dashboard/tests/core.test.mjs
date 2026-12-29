@@ -148,3 +148,20 @@ test('CSV round trip', () => {
   const rows = [['a', 'b,c', 'd"e'], ['1', '', 'x\ny']];
   assert.deepEqual(C.parseCSV(C.toCSV(rows)), rows.map(r => r.map(v => v)).map(r => r).filter(r => r.some(c => c !== '')));
 });
+test('Etsy Sold Orders file adds refunds and the actual card fee', () => {
+  const items = C.toObjects(C.parseCSV(etsyCSV));
+  const { orders } = C.normalizeOrders(items.records, 'etsy');
+  const so = C.toObjects(C.parseCSV('Sale Date,Order ID,Number of Items,Order Total,Card Processing Fees,Adjusted Order Total,Adjusted Card Processing Fees\n01/10/26,111,3,28.84,-1.12,18.04,-0.80\n'));
+  const r = C.normalizeOrders(so.records, 'etsy-orders');
+  assert.equal(C.detectOrderFormat(so.headers), 'etsy-orders');
+  assert.equal(r.orders.length, 0); assert.equal(r.extras.size, 1);
+  const merged = C.applyEtsyExtras(orders, r.extras);
+  near(merged[0].refund, 10.80); near(merged[0].actualProcessing, 0.80);
+  near(C.orderFees(merged[0], C.FEE_PRESETS['etsy-us']).processing, 0.80);
+});
+test('price what-if scales item prices and keeps units', () => {
+  const o = { id: 'x', date: new Date(Date.UTC(2026, 0, 1)), itemsGross: 100, discount: 10, shipping: 5, tax: 9, refund: 0, total: 104, lines: [{ sku: 'A', product: 'A', qty: 2, gross: 100 }] };
+  const [s] = C.scalePrices([o], 10);
+  near(s.itemsGross, 110); near(s.discount, 11); near(s.tax, 9.9); near(s.total, 110 - 11 + 5 + 9.9); assert.equal(s.lines[0].qty, 2);
+  assert.equal(C.scalePrices([o], 0)[0], o);
+});

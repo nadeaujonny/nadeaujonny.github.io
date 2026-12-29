@@ -225,8 +225,30 @@ export function detectPolarity(records, cols) {
   return neg >= pos ? 'negative' : 'positive';
 }
 // -> [{date, desc, merchantRaw, amount (positive = money out), file}]
+// Some banks put a summary block above the real header (Bank of America) or leave the header out (Wells Fargo).
+export function locateTable(rows) {
+  for (let i = 0; i < Math.min(rows.length, 25); i++) {
+    const c = detectBankColumns(rows[i].map(x => x.trim()));
+    if (c.date && (c.amount || c.debit) && (c.desc || c.merchant) && !rows[i].some(x => parseDate(x))) return { headerRow: i, rows: rows.slice(i) };
+  }
+  // no header: guess columns from the values
+  const sample = rows.slice(0, 60);
+  const width = Math.max(...sample.map(r => r.length));
+  const score = (k, test) => sample.filter(r => test((r[k] || '').trim())).length / sample.length;
+  let dateCol = -1, amtCol = -1, descCol = -1, best = 0;
+  for (let k = 0; k < width; k++) { const sc = score(k, v => !!parseDate(v)); if (sc > best) { best = sc; dateCol = k; } }
+  if (best < 0.8) return { headerRow: -1, rows };
+  best = 0;
+  for (let k = 0; k < width; k++) { if (k === dateCol) continue; const sc = score(k, v => /^[-+(]?\$?\d[\d,]*\.\d{2}\)?$/.test(v)); if (sc > best) { best = sc; amtCol = k; } }
+  let longest = 0;
+  for (let k = 0; k < width; k++) { if (k === dateCol || k === amtCol) continue; const len = sample.reduce((a, r) => a + (r[k] || '').length, 0); if (len > longest) { longest = len; descCol = k; } }
+  if (amtCol < 0 || descCol < 0) return { headerRow: -1, rows };
+  const header = Array.from({ length: width }, (_, k) => k === dateCol ? 'Date' : k === amtCol ? 'Amount' : k === descCol ? 'Description' : 'Column ' + (k + 1));
+  return { headerRow: -1, synthetic: true, rows: [header, ...rows] };
+}
 export function readBankFile(text, fileName, override = {}) {
-  const { headers, records } = toObjects(parseCSV(text));
+  const located = locateTable(parseCSV(text));
+  const { headers, records } = toObjects(located.rows);
   const cols = { ...detectBankColumns(headers), ...override.cols };
   const warnings = [];
   if (!cols.date || !(cols.amount || cols.debit) || !(cols.desc || cols.merchant)) {

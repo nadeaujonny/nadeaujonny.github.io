@@ -34,7 +34,7 @@ stack:
   <summary><strong>What it does</strong></summary>
   <div>
   <ul>
-    <li><strong>Reads any bank's CSV:</strong> finds the date, description and amount columns on its own, including files with separate money-in and money-out columns, and works out whether money going out is written as negative (most checking accounts) or positive (many credit cards). Several accounts can be loaded together.</li>
+    <li><strong>Reads any bank's CSV:</strong> finds the date, description and amount columns on its own, including files with separate money-in and money-out columns, files with a summary block above the table, and files with no header row at all, and works out whether money going out is written as negative (most checking accounts) or positive (many credit cards). Several accounts can be loaded together.</li>
     <li><strong>Finds what repeats:</strong> weekly, every two weeks, monthly, every two or three months, twice a year and yearly, allowing for a missed month and for months of different lengths.</li>
     <li><strong>Knows about 120 common services</strong> by the way they show up on statements, from streaming and music to gyms, delivery memberships, software, phone and insurance, and still finds services it doesn't know if they charge the same amount on a steady schedule.</li>
     <li><strong>Separates bills from subscriptions:</strong> phone, internet, power and insurance change from month to month, so they get their own table with a typical amount and a range.</li>
@@ -64,7 +64,7 @@ stack:
   <div>
   <ul>
     <li><strong>No server:</strong> plain JavaScript modules and no libraries. The file is read with the browser's File API and never uploaded; only Keep, Cancel and hide choices are kept, in local storage.</li>
-    <li><strong>Tests:</strong> 17 Node tests cover name cleaning, column and sign detection for several bank layouts, each schedule, price changes, split plans, bills, cancelled plans, every flag, the calendar file, and that regular shopping and transfers are never counted.</li>
+    <li><strong>Tests:</strong> 20 Node tests cover name cleaning, column and sign detection for Chase, Capital One, Apple Card, American Express, Bank of America and Wells Fargo style layouts, each schedule, price changes, split plans, bills, cancelled plans, every flag, the calendar file, and that regular shopping and transfers are never counted.</li>
     <li><strong>Sample data:</strong> a generator script makes two years of a made-up checking account with 22 recurring charges planted among about 1,000 ordinary purchases: price rises, a double charge, a cancelled service, a new one, a delivery membership that stopped being used, overlapping streaming services, two Apple plans and a gym's yearly fee. The tracker finds all 22 and nothing else, and a test checks that.</li>
   </ul>
   <p>Source: <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/subscription-tracker">projects/subscription-tracker</a> on GitHub.</p>

@@ -100,6 +100,7 @@ function makeOrders(n, platform) {
   seed = 77;
   const orders = makeOrders(900, 'etsy');
   let oid = 3100000000, tid = 4200000000;
+  const orderRows = [['Sale Date', 'Order ID', 'Buyer User ID', 'Number of Items', 'Payment Method', 'Date Shipped', 'Currency', 'Order Value', 'Coupon Code', 'Coupon Details', 'Discount Amount', 'Shipping Discount', 'Shipping', 'Sales Tax', 'Order Total', 'Status', 'Card Processing Fees', 'Order Net', 'Adjusted Order Total', 'Adjusted Card Processing Fees', 'Adjusted Net Order Amount', 'Order Type', 'Payment Type', 'SKU']];
   for (const o of orders.slice().reverse()) {
     oid += 1 + Math.floor(rnd() * 40);
     const dt = new Date(o.t);
@@ -109,11 +110,19 @@ function makeOrders(n, platform) {
     const disc = code ? Math.round(sub * 0.10 * 100) / 100 : 0;
     const ship = sub >= 35 ? 0 : 5.95;
     const tax = Math.round((sub - disc + ship) * 0.08 * 100) / 100;
+    const total = Math.round((sub - disc + ship + tax) * 100) / 100;
+    const fee = Math.round((total * 0.03 + 0.25) * 100) / 100;
+    const refundIt = rnd() < (o.lines.some(l => l.p.sku === 'BWL-RMN') ? 0.08 : 0.02);
+    const refundAmt = refundIt ? Math.round(o.lines[0].p.price * (1 - (code ? 0.1 : 0)) * 1.08 * 100) / 100 : 0;
+    const adjTotal = refundIt ? Math.round((total - refundAmt) * 100) / 100 : '';
+    const adjFee = refundIt ? Math.round((fee - refundAmt * 0.03) * 100) / 100 : '';
+    orderRows.push([ds, String(oid), 'buyer' + ((oid % 997) + 1), o.lines.reduce((a, l) => a + l.qty, 0), 'Credit card', ds, 'USD', money(sub), code, code ? '10% off' : '', money(disc), '0.00', money(ship), money(tax), money(total), refundIt ? 'Partially refunded' : 'Completed', money(-fee), money(total - fee), adjTotal === '' ? '' : money(adjTotal), adjFee === '' ? '' : money(-adjFee), adjTotal === '' ? '' : money(adjTotal - adjFee), 'online', 'online_cc', o.lines.map(l => l.p.sku).join(',')]);
     for (const l of o.lines) {
       rows.push([ds, l.p.name, 'buyer' + ((oid % 997) + 1), l.qty, money(l.p.price), code, code ? '10% off' : '', money(disc), '0.00', money(ship), money(tax), money(l.p.price * l.qty), 'USD', String(tid++), String(1500000000 + P.indexOf(l.p) * 1117), ds, ds, '', '', '', '', '', '', 'United States', String(oid), '', 'online', 'listing', 'online_cc', '', '', '', l.p.sku]);
     }
   }
   writeFileSync(new URL('etsy-sold-order-items-sample.csv', out), toCSV(rows));
+  writeFileSync(new URL('etsy-sold-orders-sample.csv', out), toCSV(orderRows));
 }
 
 // ---------- costs ----------

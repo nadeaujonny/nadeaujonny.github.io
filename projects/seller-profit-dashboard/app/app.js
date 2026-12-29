@@ -1,4 +1,4 @@
-import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey } from './core.js';
+import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, scalePrices } from './core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -54,7 +54,7 @@ function handleOrderText(name, text) {
   addFile(name, format, records);
 }
 function addFile(name, format, records, map) {
-  const { orders, warnings } = normalizeOrders(records, format, map);
+  const { orders, warnings, extras } = normalizeOrders(records, format, map);
   if (format === 'shopify') {
     const cur = records.find(r => r['Currency'])?.['Currency'];
     if (cur && /^[A-Z]{3}$/.test(cur)) CUR = cur;
@@ -62,11 +62,14 @@ function addFile(name, format, records, map) {
     const cur = records.find(r => r['Currency'])?.['Currency'];
     if (cur && /^[A-Z]{3}$/.test(cur)) CUR = cur;
   }
-  if (!orders.length && !warnings.length) warnings.push(`No orders found in ${name}.`);
+  if (!orders.length && !warnings.length && !extras) warnings.push(`No orders found in ${name}.`);
   const first = state.files.length === 0;
-  state.files.push({ name, format, orders, warnings });
+  state.files.push({ name, format, orders, warnings, extras });
+  if (format === 'etsy-orders' && !state.files.some(f => f.format === 'etsy')) {
+    warnings.push('This is Etsy\u2019s Sold Orders file. It adds refunds and the real card fees, but has no products. Add the Sold Order Items file for the same months too.');
+  }
   if (first && !state.hasSaved) {
-    const preset = format === 'etsy' ? 'etsy-us' : format === 'shopify' ? 'shopify-basic' : 'custom';
+    const preset = format === 'etsy' || format === 'etsy-orders' ? 'etsy-us' : format === 'shopify' ? 'shopify-basic' : 'custom';
     setPreset(preset);
   }
   syncCosts();
@@ -75,7 +78,9 @@ function addFile(name, format, records, map) {
 function allOrders() {
   const seen = new Map();
   for (const f of state.files) for (const o of f.orders) seen.set(o.platform + '|' + o.id, o);
-  return [...seen.values()];
+  let list = [...seen.values()];
+  for (const f of state.files) if (f.extras) list = applyEtsyExtras(list, f.extras);
+  return list;
 }
 function syncCosts() {
   const keys = new Set(state.costs.map(c => c.sku ? 'sku:' + c.sku.trim().toLowerCase() : 'name:' + normName(c.product)));
@@ -126,17 +131,21 @@ $('#cancelMap').addEventListener('click', () => { $('#mapping').hidden = true; s
 // ---------- samples ----------
 async function loadSample(kind) {
   state.sample = true; state.files = []; CUR = 'USD';
-  const [orders, costs] = await Promise.all([
-    fetch(kind === 'etsy' ? 'sample/etsy-sold-order-items-sample.csv' : 'sample/shopify-orders-sample.csv').then(r => r.text()),
-    fetch('sample/product-costs-sample.csv').then(r => r.text()),
+  const get = (f) => fetch('sample/' + f).then(r => r.text());
+  const [orders, costs, extra] = await Promise.all([
+    get(kind === 'etsy' ? 'etsy-sold-order-items-sample.csv' : 'shopify-orders-sample.csv'),
+    get('product-costs-sample.csv'),
+    kind === 'etsy' ? get('etsy-sold-orders-sample.csv') : Promise.resolve(null),
   ]);
   const c = toObjects(parseCSV(costs));
   state.costs = parseCosts(c.records, c.headers);
   state.settings = structuredClone(DEFAULTS);
   state.settings.monthlyFixed = kind === 'etsy' ? 15 : 39;
   setPreset(kind === 'etsy' ? 'etsy-us' : 'shopify-basic');
+  const fmt = kind === 'etsy' ? 'etsy' : 'shopify';
   const o = toObjects(parseCSV(orders));
-  state.files.push({ name: kind === 'etsy' ? 'Sample Etsy shop (made up)' : 'Sample Shopify store (made up)', format: kind === 'etsy' ? 'etsy' : 'shopify', ...normalizeOrders(o.records, kind === 'etsy' ? 'etsy' : 'shopify') });
+  state.files.push({ name: kind === 'etsy' ? 'Sample Etsy items (made up)' : 'Sample Shopify store (made up)', format: fmt, ...normalizeOrders(o.records, fmt) });
+  if (extra) { const x = toObjects(parseCSV(extra)); state.files.push({ name: 'Sample Etsy orders', format: 'etsy-orders', ...normalizeOrders(x.records, 'etsy-orders') }); }
   showApp();
 }
 $('#sampleShopify').addEventListener('click', () => loadSample('shopify'));
@@ -264,9 +273,19 @@ function render() {
   renderMonths(r);
   renderProducts(r);
   renderReorder(r);
+  renderWhatIf(orders, settings, r);
 }
+function renderWhatIf(orders, settings, base) {
+  const chg = +$('#whatIf').value || 0;
+  $('#whatIfVal').textContent = (chg > 0 ? '+' : '') + chg + '%';
+  if (!chg) { $('#whatIfOut').textContent = 'Move the slider to see what a price change would do, if you sold the same number of units.'; return; }
+  const r = analyze(scalePrices(orders, chg), state.costs, settings);
+  const diff = r.totals.profit - base.totals.profit;
+  $('#whatIfOut').innerHTML = `Profit would be <strong>${m0(r.totals.profit)}</strong> (${diff >= 0 ? '+' : '−'}${m0(Math.abs(diff))}), a ${pct(r.totals.margin, 1)} margin, if you sold the same number of units. ${chg < 0 ? `To earn the same profit you'd need to sell about ${Math.round(base.totals.profit > 0 && r.totals.profit > 0 ? (base.totals.profit / r.totals.profit - 1) * 100 : 0)}% more.` : `You could sell about ${Math.round(r.totals.profit > 0 ? (1 - base.totals.profit / r.totals.profit) * 100 : 0)}% fewer units and still earn today's profit.`}`;
+}
+$('#whatIf').addEventListener('input', () => render());
 function renderFiles() {
-  $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${int(f.orders.length)} orders${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
+  $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.extras ? int(f.extras.size) + ' orders (refunds and fees)' : int(f.orders.length) + ' orders'}${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
 }
 $('#fileList').addEventListener('click', e => {
   const i = e.target.dataset.rm; if (i == null) return;
@@ -276,7 +295,9 @@ $('#fileList').addEventListener('click', e => {
 });
 function renderWarnings(r) {
   const w = [];
-  for (const f of state.files) w.push(...f.warnings);
+  const hasEtsyOrders = state.files.some(f => f.extras && f.extras.size);
+  for (const f of state.files) w.push(...f.warnings.filter(x => !(hasEtsyOrders && x.startsWith('Etsy\u2019s item file'))));
+  if (hasEtsyOrders) { const n = allOrders().filter(o => o.actualProcessing != null).length; w.push(`Refunds and actual card fees were matched for ${int(n)} Etsy orders from the Sold Orders file.`); }
   if (r.missingCost.length) w.push(`${r.missingCost.length} product${r.missingCost.length > 1 ? 's have' : ' has'} no unit cost yet, so ${r.missingCost.length > 1 ? 'their' : 'its'} profit is overstated: ${r.missingCost.slice(0, 4).map(m => m.product).join(', ')}${r.missingCost.length > 4 ? ', …' : ''}. Add costs under “Your fees and costs”.`);
   $('#warnings').innerHTML = w.map(x => `<li>${esc(x)}</li>`).join('');
 }

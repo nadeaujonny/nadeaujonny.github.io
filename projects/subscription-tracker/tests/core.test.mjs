@@ -134,3 +134,21 @@ test('sample file: finds exactly the planted recurring charges', () => {
   const card = C.readBankFile(readFileSync(new URL('../app/sample/sample-card-positive-charges.csv', import.meta.url), 'utf8'), 'card');
   assert.equal(card.polarity, 'positive');
 });
+
+test('Bank of America style file with a summary block above the header', () => {
+  const text = 'Description,,Summary Amt.\nBeginning balance as of 01/01/2026,,"1,000.00"\nTotal credits,,"2,000.00"\n\nDate,Description,Amount,Running Bal.\n01/05/2026,NETFLIX.COM,-15.49,984.51\n02/05/2026,NETFLIX.COM,-15.49,969.02\n03/05/2026,NETFLIX.COM,-15.49,953.53\n';
+  const r = C.readBankFile(text, 'boa');
+  assert.equal(r.txns.length, 3); assert.equal(r.txns[0].amount, 15.49);
+  assert.equal(C.findRecurring(r.txns).series[0].name, 'Netflix');
+});
+test('Wells Fargo style file with no header row', () => {
+  const text = '"01/05/2026","-15.49","*","","NETFLIX.COM 866-579-7172 CA"\n"01/09/2026","2000.00","*","","PAYROLL ACME"\n"02/05/2026","-15.49","*","","NETFLIX.COM 866-579-7172 CA"\n';
+  const r = C.readBankFile(text, 'wf');
+  assert.equal(r.txns.length, 3);
+  assert.equal(r.txns[0].desc, 'NETFLIX.COM 866-579-7172 CA'); assert.equal(r.txns[0].amount, 15.49); assert.equal(r.txns[1].amount, -2000);
+});
+test('American Express style file (charges positive, extra columns)', () => {
+  const text = 'Date,Description,Card Member,Account #,Amount\n01/05/2026,SPOTIFY USA,A MEMBER,-12345,11.99\n01/20/2026,AUTOPAY PAYMENT - THANK YOU,A MEMBER,-12345,-300.00\n02/05/2026,SPOTIFY USA,A MEMBER,-12345,11.99\n';
+  const r = C.readBankFile(text, 'amex');
+  assert.equal(r.polarity, 'positive'); assert.equal(r.txns[0].amount, 11.99); assert.equal(r.txns[1].amount, -300);
+});

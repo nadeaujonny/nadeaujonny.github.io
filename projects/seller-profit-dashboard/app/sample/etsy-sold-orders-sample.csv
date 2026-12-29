@@ -1,0 +1,888 @@
+Sale Date,Order ID,Buyer User ID,Number of Items,Payment Method,Date Shipped,Currency,Order Value,Coupon Code,Coupon Details,Discount Amount,Shipping Discount,Shipping,Sales Tax,Order Total,Status,Card Processing Fees,Order Net,Adjusted Order Total,Adjusted Card Processing Fees,Adjusted Net Order Amount,Order Type,Payment Type,SKU
+12/27/26,3100000021,buyer6,1,Credit card,12/27/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/27/26,3100000060,buyer45,1,Credit card,12/27/26,USD,22.00,THANKYOU10,10% off,2.20,0.00,5.95,2.06,27.81,Completed,-1.08,26.73,,,,online,online_cc,PLT-DST
+12/27/26,3100000097,buyer82,2,Credit card,12/27/26,USD,84.00,,,0.00,0.00,0.00,6.72,90.72,Completed,-2.97,87.75,,,,online,online_cc,"CUP-ESP,PLN-LG"
+12/27/26,3100000107,buyer92,2,Credit card,12/27/26,USD,50.00,,,0.00,0.00,0.00,4.00,54.00,Completed,-1.87,52.13,,,,online,online_cc,"MAT-BOX,PLN-LG"
+12/27/26,3100000115,buyer100,1,Credit card,12/27/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Partially refunded,-0.57,10.18,6.43,-0.44,5.99,online,online_cc,MAT-BOX
+12/27/26,3100000148,buyer133,2,Credit card,12/27/26,USD,36.00,,,0.00,0.00,0.00,2.88,38.88,Completed,-1.42,37.46,,,,online,online_cc,CST-SET
+12/26/26,3100000157,buyer142,2,Credit card,12/26/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"MAT-BOX,CUP-ESP"
+12/26/26,3100000195,buyer180,2,Credit card,12/26/26,USD,44.00,THANKYOU10,10% off,4.40,0.00,0.00,3.17,42.77,Completed,-1.53,41.24,,,,online,online_cc,PLT-DST
+12/26/26,3100000216,buyer201,3,Credit card,12/26/26,USD,72.00,,,0.00,0.00,0.00,5.76,77.76,Completed,-2.58,75.18,,,,online,online_cc,"PLT-DST,CND-LG"
+12/26/26,3100000235,buyer220,3,Credit card,12/26/26,USD,80.00,,,0.00,0.00,0.00,6.40,86.40,Completed,-2.84,83.56,,,,online,online_cc,"CND-LG,CND-SM,CUP-ESP"
+12/26/26,3100000273,buyer258,1,Credit card,12/26/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/26/26,3100000290,buyer275,2,Credit card,12/26/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+12/25/26,3100000292,buyer277,1,Credit card,12/25/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+12/25/26,3100000296,buyer281,1,Credit card,12/25/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+12/25/26,3100000328,buyer313,1,Credit card,12/25/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/25/26,3100000346,buyer331,1,Credit card,12/25/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/25/26,3100000357,buyer342,1,Credit card,12/25/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+12/25/26,3100000369,buyer354,3,Credit card,12/25/26,USD,45.00,,,0.00,0.00,0.00,3.60,48.60,Completed,-1.71,46.89,,,,online,online_cc,"PLT-DST,CND-SM,CND-TIN"
+12/24/26,3100000374,buyer359,1,Credit card,12/24/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+12/24/26,3100000410,buyer395,1,Credit card,12/24/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/24/26,3100000431,buyer416,1,Credit card,12/24/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+12/24/26,3100000441,buyer426,1,Credit card,12/24/26,USD,38.00,THANKYOU10,10% off,3.80,0.00,0.00,2.74,36.94,Completed,-1.36,35.58,,,,online,online_cc,CUP-ESP
+12/24/26,3100000463,buyer448,3,Credit card,12/24/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"CND-TIN,CND-LG"
+12/23/26,3100000473,buyer458,5,Credit card,12/23/26,USD,142.00,,,0.00,0.00,0.00,11.36,153.36,Completed,-4.85,148.51,,,,online,online_cc,"CST-SET,BWL-RMN"
+12/23/26,3100000485,buyer470,1,Credit card,12/23/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/23/26,3100000486,buyer471,1,Credit card,12/23/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+12/23/26,3100000524,buyer509,1,Credit card,12/23/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+12/23/26,3100000530,buyer515,1,Credit card,12/23/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/23/26,3100000550,buyer535,1,Credit card,12/23/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/22/26,3100000563,buyer548,3,Credit card,12/22/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"CND-TIN,CND-LG"
+12/22/26,3100000599,buyer584,4,Credit card,12/22/26,USD,82.00,,,0.00,0.00,0.00,6.56,88.56,Completed,-2.91,85.65,,,,online,online_cc,"CND-SM,MAT-BOX,MUG-SPK"
+12/22/26,3100000601,buyer586,1,Credit card,12/22/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/22/26,3100000619,buyer604,1,Credit card,12/22/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/22/26,3100000637,buyer622,1,Credit card,12/22/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+12/22/26,3100000653,buyer638,1,Credit card,12/22/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/21/26,3100000676,buyer661,1,Credit card,12/21/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/21/26,3100000706,buyer691,2,Credit card,12/21/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+12/21/26,3100000726,buyer711,4,Credit card,12/21/26,USD,84.00,,,0.00,0.00,0.00,6.72,90.72,Completed,-2.97,87.75,,,,online,online_cc,"MUG-SPK,CND-SM,INC-CNE"
+12/21/26,3100000764,buyer749,1,Credit card,12/21/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+12/21/26,3100000802,buyer787,2,Credit card,12/21/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"CND-LG,CND-SM"
+12/21/26,3100000803,buyer788,1,Credit card,12/21/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+12/20/26,3100000843,buyer828,1,Credit card,12/20/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/20/26,3100000854,buyer839,3,Credit card,12/20/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"MAT-BOX,CND-SM"
+12/20/26,3100000877,buyer862,1,Credit card,12/20/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+12/20/26,3100000903,buyer888,1,Credit card,12/20/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/20/26,3100000927,buyer912,1,Credit card,12/20/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/20/26,3100000929,buyer914,2,Credit card,12/20/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+12/19/26,3100000951,buyer936,3,Credit card,12/19/26,USD,30.00,THANKYOU10,10% off,3.00,0.00,5.95,2.64,35.59,Completed,-1.32,34.27,,,,online,online_cc,"WAX-MLT,CND-SM"
+12/19/26,3100000971,buyer956,2,Credit card,12/19/26,USD,79.00,,,0.00,0.00,0.00,6.32,85.32,Completed,-2.81,82.51,,,,online,online_cc,"CND-SM,GFT-SET"
+12/19/26,3100000977,buyer962,3,Credit card,12/19/26,USD,84.00,,,0.00,0.00,0.00,6.72,90.72,Completed,-2.97,87.75,,,,online,online_cc,CND-LG
+12/19/26,3100000991,buyer976,1,Credit card,12/19/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+12/19/26,3100001031,buyer19,1,Credit card,12/19/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/19/26,3100001050,buyer38,1,Credit card,12/19/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+12/18/26,3100001079,buyer67,2,Credit card,12/18/26,USD,66.00,THANKYOU10,10% off,6.60,0.00,0.00,4.75,64.15,Completed,-2.17,61.98,,,,online,online_cc,"CUP-ESP,CND-LG"
+12/18/26,3100001094,buyer82,1,Credit card,12/18/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/18/26,3100001102,buyer90,1,Credit card,12/18/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/18/26,3100001129,buyer117,2,Credit card,12/18/26,USD,76.00,,,0.00,0.00,0.00,6.08,82.08,Completed,-2.71,79.37,,,,online,online_cc,CUP-ESP
+12/18/26,3100001146,buyer134,1,Credit card,12/18/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/17/26,3100001175,buyer163,3,Credit card,12/17/26,USD,36.00,,,0.00,0.00,0.00,2.88,38.88,Completed,-1.42,37.46,,,,online,online_cc,"CND-LG,MAT-BOX"
+12/17/26,3100001212,buyer200,1,Credit card,12/17/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/17/26,3100001252,buyer240,1,Credit card,12/17/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/17/26,3100001269,buyer257,1,Credit card,12/17/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/17/26,3100001290,buyer278,1,Credit card,12/17/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/17/26,3100001320,buyer308,1,Credit card,12/17/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/16/26,3100001346,buyer334,3,Credit card,12/16/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"CND-SM,CND-SM"
+12/16/26,3100001363,buyer351,1,Credit card,12/16/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/16/26,3100001374,buyer362,2,Credit card,12/16/26,USD,30.00,THANKYOU10,10% off,3.00,0.00,5.95,2.64,35.59,Completed,-1.32,34.27,,,,online,online_cc,"INC-CNE,DIF-RD"
+12/16/26,3100001404,buyer392,2,Credit card,12/16/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,MAT-BOX
+12/16/26,3100001406,buyer394,2,Credit card,12/16/26,USD,48.00,,,0.00,0.00,0.00,3.84,51.84,Completed,-1.81,50.03,,,,online,online_cc,DIF-RD
+12/15/26,3100001440,buyer428,2,Credit card,12/15/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+12/15/26,3100001448,buyer436,4,Credit card,12/15/26,USD,88.00,,,0.00,0.00,0.00,7.04,95.04,Completed,-3.10,91.94,,,,online,online_cc,"CND-LG,CND-SM,MUG-SPK"
+12/15/26,3100001468,buyer456,4,Credit card,12/15/26,USD,84.00,,,0.00,0.00,0.00,6.72,90.72,Completed,-2.97,87.75,,,,online,online_cc,"CND-LG,CUP-ESP,CND-TIN"
+12/15/26,3100001471,buyer459,1,Credit card,12/15/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+12/15/26,3100001496,buyer484,3,Credit card,12/15/26,USD,120.00,,,0.00,0.00,0.00,9.60,129.60,Completed,-4.14,125.46,,,,online,online_cc,"BWL-RMN,MUG-SPK"
+12/15/26,3100001499,buyer487,2,Credit card,12/15/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,"CND-SM,CND-SM"
+12/14/26,3100001521,buyer509,1,Credit card,12/14/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/14/26,3100001534,buyer522,1,Credit card,12/14/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/14/26,3100001558,buyer546,1,Credit card,12/14/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+12/14/26,3100001593,buyer581,2,Credit card,12/14/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,"CUP-ESP,CST-SET"
+12/14/26,3100001613,buyer601,1,Credit card,12/14/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+12/14/26,3100001621,buyer609,1,Credit card,12/14/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+12/13/26,3100001650,buyer638,2,Credit card,12/13/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CND-TIN
+12/13/26,3100001688,buyer676,1,Credit card,12/13/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/13/26,3100001720,buyer708,2,Credit card,12/13/26,USD,97.00,,,0.00,0.00,0.00,7.76,104.76,Completed,-3.39,101.37,,,,online,online_cc,"GFT-SET,MUG-SPK"
+12/13/26,3100001753,buyer741,3,Credit card,12/13/26,USD,93.00,,,0.00,0.00,0.00,7.44,100.44,Completed,-3.26,97.18,,,,online,online_cc,"CND-SM,GFT-SET"
+12/13/26,3100001772,buyer760,1,Credit card,12/13/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+12/13/26,3100001800,buyer788,1,Credit card,12/13/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+12/12/26,3100001806,buyer794,2,Credit card,12/12/26,USD,10.00,,,0.00,0.00,5.95,1.28,17.23,Completed,-0.77,16.46,,,,online,online_cc,"MAT-BOX,INC-CNE"
+12/12/26,3100001816,buyer804,3,Credit card,12/12/26,USD,52.00,,,0.00,0.00,0.00,4.16,56.16,Completed,-1.93,54.23,,,,online,online_cc,"INC-CNE,PLT-DST,DIF-RD"
+12/12/26,3100001826,buyer814,2,Credit card,12/12/26,USD,92.00,,,0.00,0.00,0.00,7.36,99.36,Completed,-3.23,96.13,,,,online,online_cc,PLN-LG
+12/12/26,3100001827,buyer815,1,Credit card,12/12/26,USD,28.00,THANKYOU10,10% off,2.80,0.00,5.95,2.49,33.64,Completed,-1.26,32.38,,,,online,online_cc,CND-LG
+12/12/26,3100001840,buyer828,1,Credit card,12/12/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/12/26,3100001880,buyer868,1,Credit card,12/12/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+12/11/26,3100001919,buyer907,1,Credit card,12/11/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/11/26,3100001934,buyer922,1,Credit card,12/11/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+12/11/26,3100001941,buyer929,3,Credit card,12/11/26,USD,68.00,,,0.00,0.00,0.00,5.44,73.44,Completed,-2.45,70.99,,,,online,online_cc,"MUG-SPK,MAT-BOX"
+12/11/26,3100001966,buyer954,1,Credit card,12/11/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+12/11/26,3100001991,buyer979,1,Credit card,12/11/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+12/11/26,3100002006,buyer994,1,Credit card,12/11/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/10/26,3100002037,buyer28,2,Credit card,12/10/26,USD,70.00,,,0.00,0.00,0.00,5.60,75.60,Completed,-2.52,73.08,,,,online,online_cc,"MUG-SPK,CUP-ESP"
+12/10/26,3100002047,buyer38,3,Credit card,12/10/26,USD,61.00,THANKYOU10,10% off,6.10,0.00,0.00,4.39,59.29,Completed,-2.03,57.26,,,,online,online_cc,"CND-LG,CND-TIN,DIF-RD"
+12/10/26,3100002076,buyer67,3,Credit card,12/10/26,USD,73.00,THANKYOU10,10% off,7.30,0.00,0.00,5.26,70.96,Completed,-2.38,68.58,,,,online,online_cc,"CND-TIN,MUG-SPK"
+12/10/26,3100002114,buyer105,1,Credit card,12/10/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/10/26,3100002144,buyer135,1,Credit card,12/10/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/10/26,3100002162,buyer153,1,Credit card,12/10/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/09/26,3100002168,buyer159,1,Credit card,12/09/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Partially refunded,-0.90,20.65,6.43,-0.45,5.98,online,online_cc,CND-SM
+12/09/26,3100002197,buyer188,3,Credit card,12/09/26,USD,55.00,,,0.00,0.00,0.00,4.40,59.40,Completed,-2.03,57.37,,,,online,online_cc,"CND-LG,CST-SET,CND-TIN"
+12/09/26,3100002201,buyer192,2,Credit card,12/09/26,USD,27.00,,,0.00,0.00,5.95,2.64,35.59,Completed,-1.32,34.27,,,,online,online_cc,"CND-TIN,CST-SET"
+12/09/26,3100002207,buyer198,1,Credit card,12/09/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+12/09/26,3100002227,buyer218,1,Credit card,12/09/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+12/08/26,3100002265,buyer256,3,Credit card,12/08/26,USD,72.00,,,0.00,0.00,0.00,5.76,77.76,Completed,-2.58,75.18,,,,online,online_cc,"CND-LG,PLT-DST"
+12/08/26,3100002271,buyer262,3,Credit card,12/08/26,USD,90.00,,,0.00,0.00,0.00,7.20,97.20,Completed,-3.17,94.03,,,,online,online_cc,"DIF-RD,CUP-ESP,CND-LG"
+12/08/26,3100002305,buyer296,2,Credit card,12/08/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+12/08/26,3100002341,buyer332,1,Credit card,12/08/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/08/26,3100002352,buyer343,2,Credit card,12/08/26,USD,76.00,,,0.00,0.00,0.00,6.08,82.08,Completed,-2.71,79.37,,,,online,online_cc,CUP-ESP
+12/07/26,3100002376,buyer367,1,Credit card,12/07/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/07/26,3100002381,buyer372,1,Credit card,12/07/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/07/26,3100002393,buyer384,1,Credit card,12/07/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+12/07/26,3100002406,buyer397,1,Credit card,12/07/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+12/07/26,3100002428,buyer419,2,Credit card,12/07/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+12/06/26,3100002450,buyer441,2,Credit card,12/06/26,USD,42.00,THANKYOU10,10% off,4.20,0.00,0.00,3.02,40.82,Completed,-1.47,39.35,,,,online,online_cc,"CND-SM,CND-LG"
+12/06/26,3100002462,buyer453,1,Credit card,12/06/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/06/26,3100002482,buyer473,1,Credit card,12/06/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+12/06/26,3100002488,buyer479,2,Credit card,12/06/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+12/06/26,3100002519,buyer510,1,Credit card,12/06/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Partially refunded,-0.90,20.65,6.43,-0.45,5.98,online,online_cc,CND-SM
+12/06/26,3100002523,buyer514,1,Credit card,12/06/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/05/26,3100002550,buyer541,3,Credit card,12/05/26,USD,66.00,,,0.00,0.00,0.00,5.28,71.28,Completed,-2.39,68.89,,,,online,online_cc,"CND-SM,CUP-ESP"
+12/05/26,3100002558,buyer549,2,Credit card,12/05/26,USD,36.00,,,0.00,0.00,0.00,2.88,38.88,Completed,-1.42,37.46,,,,online,online_cc,"CND-SM,PLT-DST"
+12/05/26,3100002573,buyer564,2,Credit card,12/05/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"MUG-SPK,CND-SM"
+12/05/26,3100002593,buyer584,3,Credit card,12/05/26,USD,86.00,THANKYOU10,10% off,8.60,0.00,0.00,6.19,83.59,Completed,-2.76,80.83,,,,online,online_cc,"MUG-SPK,PLT-DST"
+12/05/26,3100002633,buyer624,1,Credit card,12/05/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/04/26,3100002664,buyer655,1,Credit card,12/04/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+12/04/26,3100002693,buyer684,3,Credit card,12/04/26,USD,82.00,,,0.00,0.00,0.00,6.56,88.56,Completed,-2.91,85.65,,,,online,online_cc,"CND-LG,VSE-BUD"
+12/04/26,3100002709,buyer700,2,Credit card,12/04/26,USD,60.00,,,0.00,0.00,0.00,4.80,64.80,Completed,-2.19,62.61,,,,online,online_cc,"CND-LG,MUG-SPK"
+12/04/26,3100002722,buyer713,2,Credit card,12/04/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"MUG-SPK,CND-SM"
+12/04/26,3100002758,buyer749,3,Credit card,12/04/26,USD,105.00,,,0.00,0.00,0.00,8.40,113.40,Completed,-3.65,109.75,,,,online,online_cc,"GFT-SET,CND-SM,VSE-BUD"
+12/03/26,3100002798,buyer789,2,Credit card,12/03/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"MUG-SPK,CND-SM"
+12/03/26,3100002828,buyer819,1,Credit card,12/03/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+12/03/26,3100002850,buyer841,1,Credit card,12/03/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/03/26,3100002873,buyer864,1,Credit card,12/03/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/03/26,3100002913,buyer904,1,Credit card,12/03/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+12/03/26,3100002941,buyer932,1,Credit card,12/03/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+12/02/26,3100002966,buyer957,1,Credit card,12/02/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+12/02/26,3100003001,buyer992,2,Credit card,12/02/26,USD,48.00,,,0.00,0.00,0.00,3.84,51.84,Completed,-1.81,50.03,,,,online,online_cc,DIF-RD
+12/02/26,3100003020,buyer14,1,Credit card,12/02/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+12/02/26,3100003034,buyer28,2,Credit card,12/02/26,USD,34.00,,,0.00,0.00,5.95,3.20,43.15,Completed,-1.54,41.61,,,,online,online_cc,"INC-CNE,CND-LG"
+12/02/26,3100003036,buyer30,1,Credit card,12/02/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+12/02/26,3100003072,buyer66,2,Credit card,12/02/26,USD,40.00,,,0.00,0.00,0.00,3.20,43.20,Completed,-1.55,41.65,,,,online,online_cc,"CND-SM,VSE-BUD"
+12/01/26,3100003075,buyer69,1,Credit card,12/01/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+12/01/26,3100003100,buyer94,2,Credit card,12/01/26,USD,60.00,,,0.00,0.00,0.00,4.80,64.80,Completed,-2.19,62.61,,,,online,online_cc,"CUP-ESP,PLT-DST"
+12/01/26,3100003108,buyer102,1,Credit card,12/01/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+12/01/26,3100003139,buyer133,1,Credit card,12/01/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+12/01/26,3100003146,buyer140,3,Credit card,12/01/26,USD,101.00,,,0.00,0.00,0.00,8.08,109.08,Completed,-3.52,105.56,,,,online,online_cc,"CND-LG,GFT-SET,WAX-MLT"
+12/01/26,3100003170,buyer164,3,Credit card,12/01/26,USD,102.00,,,0.00,0.00,0.00,8.16,110.16,Completed,-3.55,106.61,,,,online,online_cc,"CND-SM,BWL-RMN"
+11/30/26,3100003195,buyer189,2,Credit card,11/30/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,PLT-DST
+11/30/26,3100003229,buyer223,1,Credit card,11/30/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+11/30/26,3100003240,buyer234,1,Credit card,11/30/26,USD,28.00,THANKYOU10,10% off,2.80,0.00,5.95,2.49,33.64,Completed,-1.26,32.38,,,,online,online_cc,CND-LG
+11/30/26,3100003242,buyer236,1,Credit card,11/30/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+11/29/26,3100003257,buyer251,1,Credit card,11/29/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/29/26,3100003261,buyer255,1,Credit card,11/29/26,USD,6.00,THANKYOU10,10% off,0.60,0.00,5.95,0.91,12.26,Completed,-0.62,11.64,,,,online,online_cc,INC-CNE
+11/29/26,3100003278,buyer272,2,Credit card,11/29/26,USD,40.00,,,0.00,0.00,0.00,3.20,43.20,Completed,-1.55,41.65,,,,online,online_cc,"CST-SET,PLT-DST"
+11/29/26,3100003295,buyer289,1,Credit card,11/29/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+11/28/26,3100003328,buyer322,3,Credit card,11/28/26,USD,90.00,,,0.00,0.00,0.00,7.20,97.20,Completed,-3.17,94.03,,,,online,online_cc,"CND-SM,MUG-SPK,BWL-RMN"
+11/28/26,3100003332,buyer326,1,Credit card,11/28/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/28/26,3100003334,buyer328,2,Credit card,11/28/26,USD,76.00,,,0.00,0.00,0.00,6.08,82.08,Completed,-2.71,79.37,,,,online,online_cc,CUP-ESP
+11/28/26,3100003369,buyer363,1,Credit card,11/28/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+11/28/26,3100003393,buyer387,1,Credit card,11/28/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+11/27/26,3100003396,buyer390,1,Credit card,11/27/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+11/27/26,3100003417,buyer411,1,Credit card,11/27/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+11/27/26,3100003453,buyer447,2,Credit card,11/27/26,USD,12.00,,,0.00,0.00,5.95,1.44,19.39,Completed,-0.83,18.56,,,,online,online_cc,INC-CNE
+11/27/26,3100003482,buyer476,1,Credit card,11/27/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+11/27/26,3100003486,buyer480,3,Credit card,11/27/26,USD,74.00,,,0.00,0.00,0.00,5.92,79.92,Completed,-2.65,77.27,,,,online,online_cc,"PLN-LG,CND-SM"
+11/26/26,3100003507,buyer501,1,Credit card,11/26/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+11/26/26,3100003536,buyer530,2,Credit card,11/26/26,USD,23.00,,,0.00,0.00,5.95,2.32,31.27,Completed,-1.19,30.08,,,,online,online_cc,"CND-SM,CND-TIN"
+11/26/26,3100003571,buyer565,3,Credit card,11/26/26,USD,63.00,,,0.00,0.00,0.00,5.04,68.04,Completed,-2.29,65.75,,,,online,online_cc,"CND-TIN,CND-LG,VSE-BUD"
+11/26/26,3100003590,buyer584,2,Credit card,11/26/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"PLT-DST,DIF-RD"
+11/26/26,3100003614,buyer608,1,Credit card,11/26/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+11/25/26,3100003637,buyer631,2,Credit card,11/25/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,"MUG-SPK,DIF-RD"
+11/25/26,3100003651,buyer645,3,Credit card,11/25/26,USD,84.00,,,0.00,0.00,0.00,6.72,90.72,Completed,-2.97,87.75,,,,online,online_cc,"VSE-BUD,MUG-SPK"
+11/25/26,3100003669,buyer663,1,Credit card,11/25/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+11/25/26,3100003697,buyer691,3,Credit card,11/25/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,"CND-TIN,CND-LG"
+11/24/26,3100003712,buyer706,3,Credit card,11/24/26,USD,82.00,,,0.00,0.00,0.00,6.56,88.56,Completed,-2.91,85.65,,,,online,online_cc,"BWL-RMN,CND-SM,DIF-RD"
+11/24/26,3100003727,buyer721,2,Credit card,11/24/26,USD,28.00,THANKYOU10,10% off,2.80,0.00,5.95,2.49,33.64,Completed,-1.26,32.38,,,,online,online_cc,"DIF-RD,MAT-BOX"
+11/24/26,3100003734,buyer728,2,Credit card,11/24/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"CND-SM,CND-LG"
+11/24/26,3100003763,buyer757,2,Credit card,11/24/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"CND-LG,CND-SM"
+11/23/26,3100003786,buyer780,1,Credit card,11/23/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+11/23/26,3100003818,buyer812,3,Credit card,11/23/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,"INC-CNE,MAT-BOX"
+11/23/26,3100003844,buyer838,1,Credit card,11/23/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+11/23/26,3100003856,buyer850,2,Credit card,11/23/26,USD,17.00,,,0.00,0.00,5.95,1.84,24.79,Completed,-0.99,23.80,,,,online,online_cc,"CND-TIN,WAX-MLT"
+11/22/26,3100003859,buyer853,3,Credit card,11/22/26,USD,50.00,,,0.00,0.00,0.00,4.00,54.00,Completed,-1.87,52.13,,,,online,online_cc,"PLT-DST,CND-SM"
+11/22/26,3100003899,buyer893,3,Credit card,11/22/26,USD,50.00,,,0.00,0.00,0.00,4.00,54.00,Completed,-1.87,52.13,,,,online,online_cc,"WAX-MLT,CND-SM,CND-LG"
+11/22/26,3100003927,buyer921,1,Credit card,11/22/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/22/26,3100003959,buyer953,1,Credit card,11/22/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+11/21/26,3100003981,buyer975,1,Credit card,11/21/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+11/21/26,3100004016,buyer13,4,Credit card,11/21/26,USD,145.00,,,0.00,0.00,0.00,11.60,156.60,Completed,-4.95,151.65,,,,online,online_cc,"CST-SET,GFT-SET,BWL-RMN"
+11/21/26,3100004030,buyer27,1,Credit card,11/21/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+11/21/26,3100004038,buyer35,2,Credit card,11/21/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,"VSE-BUD,CST-SET"
+11/21/26,3100004062,buyer59,3,Credit card,11/21/26,USD,20.00,,,0.00,0.00,5.95,2.08,28.03,Completed,-1.09,26.94,,,,online,online_cc,"WAX-MLT,MAT-BOX"
+11/20/26,3100004068,buyer65,1,Credit card,11/20/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/20/26,3100004080,buyer77,2,Credit card,11/20/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CND-TIN
+11/20/26,3100004116,buyer113,1,Credit card,11/20/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/20/26,3100004133,buyer130,1,Credit card,11/20/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/19/26,3100004148,buyer145,1,Credit card,11/19/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+11/19/26,3100004166,buyer163,3,Credit card,11/19/26,USD,84.00,,,0.00,0.00,0.00,6.72,90.72,Completed,-2.97,87.75,,,,online,online_cc,"PLT-DST,BWL-RMN,CST-SET"
+11/19/26,3100004170,buyer167,2,Credit card,11/19/26,USD,64.00,THANKYOU10,10% off,6.40,0.00,0.00,4.61,62.21,Completed,-2.12,60.09,,,,online,online_cc,"VSE-BUD,CUP-ESP"
+11/19/26,3100004176,buyer173,2,Credit card,11/19/26,USD,36.00,,,0.00,0.00,0.00,2.88,38.88,Completed,-1.42,37.46,,,,online,online_cc,"MAT-BOX,MUG-SPK"
+11/18/26,3100004189,buyer186,1,Credit card,11/18/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/18/26,3100004195,buyer192,3,Credit card,11/18/26,USD,132.00,,,0.00,0.00,0.00,10.56,142.56,Completed,-4.53,138.03,,,,online,online_cc,BWL-RMN
+11/18/26,3100004207,buyer204,2,Credit card,11/18/26,USD,52.00,THANKYOU10,10% off,5.20,0.00,0.00,3.74,50.54,Partially refunded,-1.77,48.77,25.27,-1.01,24.26,online,online_cc,VSE-BUD
+11/18/26,3100004243,buyer240,1,Credit card,11/18/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+11/17/26,3100004270,buyer267,1,Credit card,11/17/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+11/17/26,3100004274,buyer271,1,Credit card,11/17/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+11/17/26,3100004285,buyer282,1,Credit card,11/17/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+11/17/26,3100004290,buyer287,3,Credit card,11/17/26,USD,58.00,,,0.00,0.00,0.00,4.64,62.64,Completed,-2.13,60.51,,,,online,online_cc,"WAX-MLT,BWL-RMN,INC-CNE"
+11/17/26,3100004293,buyer290,1,Credit card,11/17/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+11/16/26,3100004294,buyer291,1,Credit card,11/16/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+11/16/26,3100004327,buyer324,1,Credit card,11/16/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+11/16/26,3100004365,buyer362,1,Credit card,11/16/26,USD,26.00,THANKYOU10,10% off,2.60,0.00,5.95,2.35,31.70,Completed,-1.20,30.50,,,,online,online_cc,VSE-BUD
+11/16/26,3100004377,buyer374,2,Credit card,11/16/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+11/15/26,3100004395,buyer392,1,Credit card,11/15/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+11/15/26,3100004411,buyer408,3,Credit card,11/15/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,CND-SM
+11/15/26,3100004434,buyer431,1,Credit card,11/15/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/15/26,3100004465,buyer462,1,Credit card,11/15/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+11/14/26,3100004472,buyer469,1,Credit card,11/14/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/14/26,3100004475,buyer472,1,Credit card,11/14/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/14/26,3100004511,buyer508,1,Credit card,11/14/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+11/14/26,3100004535,buyer532,2,Credit card,11/14/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"CND-SM,MUG-SPK"
+11/13/26,3100004544,buyer541,2,Credit card,11/13/26,USD,16.00,,,0.00,0.00,5.95,1.76,23.71,Completed,-0.96,22.75,,,,online,online_cc,WAX-MLT
+11/13/26,3100004555,buyer552,3,Credit card,11/13/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,"CND-TIN,WAX-MLT"
+11/13/26,3100004581,buyer578,1,Credit card,11/13/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+11/13/26,3100004602,buyer599,1,Credit card,11/13/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+11/13/26,3100004627,buyer624,3,Credit card,11/13/26,USD,54.00,,,0.00,0.00,0.00,4.32,58.32,Completed,-2.00,56.32,,,,online,online_cc,"VSE-BUD,INC-CNE,PLT-DST"
+11/12/26,3100004667,buyer664,2,Credit card,11/12/26,USD,44.00,THANKYOU10,10% off,4.40,0.00,0.00,3.17,42.77,Completed,-1.53,41.24,,,,online,online_cc,PLT-DST
+11/12/26,3100004684,buyer681,1,Credit card,11/12/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+11/12/26,3100004702,buyer699,1,Credit card,11/12/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+11/12/26,3100004707,buyer704,2,Credit card,11/12/26,USD,23.00,,,0.00,0.00,5.95,2.32,31.27,Completed,-1.19,30.08,,,,online,online_cc,"CND-SM,CND-TIN"
+11/11/26,3100004744,buyer741,3,Credit card,11/11/26,USD,50.00,,,0.00,0.00,0.00,4.00,54.00,Completed,-1.87,52.13,,,,online,online_cc,"CST-SET,CND-SM"
+11/11/26,3100004769,buyer766,1,Credit card,11/11/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+11/11/26,3100004779,buyer776,1,Credit card,11/11/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+11/11/26,3100004804,buyer801,2,Credit card,11/11/26,USD,34.00,THANKYOU10,10% off,3.40,0.00,5.95,2.92,39.47,Completed,-1.43,38.04,,,,online,online_cc,"WAX-MLT,VSE-BUD"
+11/11/26,3100004807,buyer804,2,Credit card,11/11/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,MUG-SPK
+11/10/26,3100004827,buyer824,3,Credit card,11/10/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"VSE-BUD,CND-SM,INC-CNE"
+11/10/26,3100004864,buyer861,1,Credit card,11/10/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+11/10/26,3100004903,buyer900,1,Credit card,11/10/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+11/10/26,3100004918,buyer915,1,Credit card,11/10/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+11/09/26,3100004956,buyer953,1,Credit card,11/09/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+11/09/26,3100004983,buyer980,1,Credit card,11/09/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+11/09/26,3100005007,buyer7,2,Credit card,11/09/26,USD,62.00,,,0.00,0.00,0.00,4.96,66.96,Completed,-2.26,64.70,,,,online,online_cc,"CUP-ESP,DIF-RD"
+11/09/26,3100005010,buyer10,1,Credit card,11/09/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/08/26,3100005041,buyer41,1,Credit card,11/08/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+11/08/26,3100005053,buyer53,2,Credit card,11/08/26,USD,58.00,,,0.00,0.00,0.00,4.64,62.64,Completed,-2.13,60.51,,,,online,online_cc,"CND-SM,BWL-RMN"
+11/08/26,3100005087,buyer87,1,Credit card,11/08/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/08/26,3100005121,buyer121,4,Credit card,11/08/26,USD,101.00,THANKYOU10,10% off,10.10,0.00,0.00,7.27,98.17,Completed,-3.20,94.97,,,,online,online_cc,"MUG-SPK,CND-TIN,CND-LG"
+11/07/26,3100005122,buyer122,3,Credit card,11/07/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,"WAX-MLT,CND-LG"
+11/07/26,3100005141,buyer141,1,Credit card,11/07/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/07/26,3100005150,buyer150,1,Credit card,11/07/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+11/07/26,3100005163,buyer163,2,Credit card,11/07/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+11/06/26,3100005173,buyer173,1,Credit card,11/06/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+11/06/26,3100005207,buyer207,1,Credit card,11/06/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/06/26,3100005236,buyer236,2,Credit card,11/06/26,USD,48.00,,,0.00,0.00,0.00,3.84,51.84,Completed,-1.81,50.03,,,,online,online_cc,DIF-RD
+11/06/26,3100005266,buyer266,1,Credit card,11/06/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/06/26,3100005296,buyer296,1,Credit card,11/06/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+11/05/26,3100005311,buyer311,2,Credit card,11/05/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"WAX-MLT,DIF-RD"
+11/05/26,3100005312,buyer312,1,Credit card,11/05/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+11/05/26,3100005341,buyer341,1,Credit card,11/05/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+11/05/26,3100005358,buyer358,2,Credit card,11/05/26,USD,23.00,,,0.00,0.00,5.95,2.32,31.27,Completed,-1.19,30.08,,,,online,online_cc,"CND-TIN,CND-SM"
+11/04/26,3100005390,buyer390,1,Credit card,11/04/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+11/04/26,3100005404,buyer404,1,Credit card,11/04/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+11/04/26,3100005441,buyer441,1,Credit card,11/04/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+11/04/26,3100005479,buyer479,3,Credit card,11/04/26,USD,96.00,,,0.00,0.00,0.00,7.68,103.68,Completed,-3.36,100.32,,,,online,online_cc,"CND-TIN,GFT-SET,PLT-DST"
+11/04/26,3100005500,buyer500,3,Credit card,11/04/26,USD,68.00,,,0.00,0.00,0.00,5.44,73.44,Completed,-2.45,70.99,,,,online,online_cc,"CST-SET,MUG-SPK"
+11/03/26,3100005502,buyer502,4,Credit card,11/03/26,USD,66.00,,,0.00,0.00,0.00,5.28,71.28,Completed,-2.39,68.89,,,,online,online_cc,"CND-SM,PLT-DST,WAX-MLT"
+11/03/26,3100005505,buyer505,2,Credit card,11/03/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,"CND-SM,WAX-MLT"
+11/03/26,3100005518,buyer518,2,Credit card,11/03/26,USD,42.00,THANKYOU10,10% off,4.20,0.00,0.00,3.02,40.82,Completed,-1.47,39.35,,,,online,online_cc,"CND-SM,CND-LG"
+11/03/26,3100005533,buyer533,1,Credit card,11/03/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+11/02/26,3100005550,buyer550,4,Credit card,11/02/26,USD,112.00,,,0.00,0.00,0.00,8.96,120.96,Completed,-3.88,117.08,,,,online,online_cc,"CST-SET,MUG-SPK,BWL-RMN"
+11/02/26,3100005582,buyer582,3,Credit card,11/02/26,USD,110.00,THANKYOU10,10% off,11.00,0.00,0.00,7.92,106.92,Completed,-3.46,103.46,,,,online,online_cc,"CUP-ESP,BWL-RMN,CND-LG"
+11/02/26,3100005607,buyer607,3,Credit card,11/02/26,USD,57.00,,,0.00,0.00,0.00,4.56,61.56,Completed,-2.10,59.46,,,,online,online_cc,"CND-TIN,PLT-DST,VSE-BUD"
+11/02/26,3100005634,buyer634,3,Credit card,11/02/26,USD,50.00,,,0.00,0.00,0.00,4.00,54.00,Completed,-1.87,52.13,,,,online,online_cc,"CND-SM,PLT-DST"
+11/02/26,3100005637,buyer637,2,Credit card,11/02/26,USD,79.00,,,0.00,0.00,0.00,6.32,85.32,Completed,-2.81,82.51,,,,online,online_cc,"GFT-SET,CND-SM"
+11/01/26,3100005642,buyer642,2,Credit card,11/01/26,USD,53.00,,,0.00,0.00,0.00,4.24,57.24,Completed,-1.97,55.27,,,,online,online_cc,"BWL-RMN,CND-TIN"
+11/01/26,3100005659,buyer659,1,Credit card,11/01/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+11/01/26,3100005694,buyer694,4,Credit card,11/01/26,USD,82.00,,,0.00,0.00,0.00,6.56,88.56,Completed,-2.91,85.65,,,,online,online_cc,"DIF-RD,INC-CNE,CND-LG"
+11/01/26,3100005700,buyer700,1,Credit card,11/01/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+10/31/26,3100005729,buyer729,2,Credit card,10/31/26,USD,52.00,,,0.00,0.00,0.00,4.16,56.16,Completed,-1.93,54.23,,,,online,online_cc,VSE-BUD
+10/31/26,3100005766,buyer766,2,Credit card,10/31/26,USD,17.00,THANKYOU10,10% off,1.70,0.00,5.95,1.70,22.95,Completed,-0.94,22.01,,,,online,online_cc,"WAX-MLT,CND-TIN"
+10/31/26,3100005790,buyer790,2,Credit card,10/31/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+10/30/26,3100005828,buyer828,1,Credit card,10/30/26,USD,22.00,THANKYOU10,10% off,2.20,0.00,5.95,2.06,27.81,Completed,-1.08,26.73,,,,online,online_cc,PLT-DST
+10/30/26,3100005832,buyer832,4,Credit card,10/30/26,USD,110.00,,,0.00,0.00,0.00,8.80,118.80,Completed,-3.81,114.99,,,,online,online_cc,"MUG-SPK,CND-SM"
+10/30/26,3100005844,buyer844,1,Credit card,10/30/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+10/29/26,3100005877,buyer877,2,Credit card,10/29/26,USD,36.00,,,0.00,0.00,0.00,2.88,38.88,Completed,-1.42,37.46,,,,online,online_cc,"CND-SM,PLT-DST"
+10/29/26,3100005878,buyer878,1,Credit card,10/29/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+10/28/26,3100005890,buyer890,1,Credit card,10/28/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+10/28/26,3100005893,buyer893,1,Credit card,10/28/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+10/28/26,3100005915,buyer915,2,Credit card,10/28/26,USD,48.00,,,0.00,0.00,0.00,3.84,51.84,Completed,-1.81,50.03,,,,online,online_cc,DIF-RD
+10/27/26,3100005932,buyer932,1,Credit card,10/27/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+10/27/26,3100005970,buyer970,1,Credit card,10/27/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+10/27/26,3100005978,buyer978,1,Credit card,10/27/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+10/26/26,3100005987,buyer987,1,Credit card,10/26/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+10/26/26,3100006027,buyer30,5,Credit card,10/26/26,USD,170.00,THANKYOU10,10% off,17.00,0.00,0.00,12.24,165.24,Completed,-5.21,160.03,,,,online,online_cc,"WAX-MLT,DIF-RD,GFT-SET"
+10/25/26,3100006059,buyer62,1,Credit card,10/25/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+10/25/26,3100006094,buyer97,2,Credit card,10/25/26,USD,12.00,,,0.00,0.00,5.95,1.44,19.39,Completed,-0.83,18.56,,,,online,online_cc,"WAX-MLT,MAT-BOX"
+10/24/26,3100006122,buyer125,1,Credit card,10/24/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+10/24/26,3100006123,buyer126,1,Credit card,10/24/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+10/23/26,3100006157,buyer160,1,Credit card,10/23/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+10/23/26,3100006166,buyer169,1,Credit card,10/23/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+10/23/26,3100006193,buyer196,2,Credit card,10/23/26,USD,52.00,,,0.00,0.00,0.00,4.16,56.16,Completed,-1.93,54.23,,,,online,online_cc,VSE-BUD
+10/22/26,3100006231,buyer234,1,Credit card,10/22/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+10/22/26,3100006256,buyer259,4,Credit card,10/22/26,USD,139.00,,,0.00,0.00,0.00,11.12,150.12,Completed,-4.75,145.37,,,,online,online_cc,"CST-SET,GFT-SET,CND-LG"
+10/21/26,3100006270,buyer273,1,Credit card,10/21/26,USD,6.00,THANKYOU10,10% off,0.60,0.00,5.95,0.91,12.26,Completed,-0.62,11.64,,,,online,online_cc,INC-CNE
+10/21/26,3100006298,buyer301,1,Credit card,10/21/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+10/20/26,3100006323,buyer326,2,Credit card,10/20/26,USD,74.00,,,0.00,0.00,0.00,5.92,79.92,Completed,-2.65,77.27,,,,online,online_cc,"CND-TIN,GFT-SET"
+10/20/26,3100006348,buyer351,1,Credit card,10/20/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+10/20/26,3100006372,buyer375,1,Credit card,10/20/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+10/19/26,3100006410,buyer413,3,Credit card,10/19/26,USD,51.00,,,0.00,0.00,0.00,4.08,55.08,Completed,-1.90,53.18,,,,online,online_cc,"CND-SM,CND-LG,CND-TIN"
+10/19/26,3100006424,buyer427,2,Credit card,10/19/26,USD,16.00,,,0.00,0.00,5.95,1.76,23.71,Completed,-0.96,22.75,,,,online,online_cc,WAX-MLT
+10/19/26,3100006459,buyer462,3,Credit card,10/19/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,INC-CNE
+10/18/26,3100006496,buyer499,2,Credit card,10/18/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CND-TIN
+10/18/26,3100006507,buyer510,1,Credit card,10/18/26,USD,6.00,THANKYOU10,10% off,0.60,0.00,5.95,0.91,12.26,Completed,-0.62,11.64,,,,online,online_cc,INC-CNE
+10/17/26,3100006546,buyer549,1,Credit card,10/17/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+10/17/26,3100006568,buyer571,2,Credit card,10/17/26,USD,72.00,,,0.00,0.00,0.00,5.76,77.76,Completed,-2.58,75.18,,,,online,online_cc,"BWL-RMN,CND-LG"
+10/16/26,3100006588,buyer591,1,Credit card,10/16/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+10/16/26,3100006594,buyer597,1,Credit card,10/16/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+10/16/26,3100006613,buyer616,1,Credit card,10/16/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+10/15/26,3100006649,buyer652,1,Credit card,10/15/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+10/15/26,3100006668,buyer671,1,Credit card,10/15/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+10/15/26,3100006669,buyer672,1,Credit card,10/15/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+10/14/26,3100006696,buyer699,2,Credit card,10/14/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,MUG-SPK
+10/14/26,3100006719,buyer722,3,Credit card,10/14/26,USD,61.00,,,0.00,0.00,0.00,4.88,65.88,Completed,-2.23,63.65,,,,online,online_cc,"CND-TIN,CND-LG,DIF-RD"
+10/14/26,3100006753,buyer756,1,Credit card,10/14/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+10/13/26,3100006766,buyer769,3,Credit card,10/13/26,USD,87.00,,,0.00,0.00,0.00,6.96,93.96,Completed,-3.07,90.89,,,,online,online_cc,"WAX-MLT,GFT-SET,CND-SM"
+10/13/26,3100006794,buyer797,2,Credit card,10/13/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+10/12/26,3100006795,buyer798,2,Credit card,10/12/26,USD,37.00,,,0.00,0.00,0.00,2.96,39.96,Completed,-1.45,38.51,,,,online,online_cc,"CND-TIN,CND-LG"
+10/12/26,3100006809,buyer812,1,Credit card,10/12/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+10/12/26,3100006847,buyer850,1,Credit card,10/12/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+10/11/26,3100006871,buyer874,1,Credit card,10/11/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+10/11/26,3100006891,buyer894,3,Credit card,10/11/26,USD,70.00,,,0.00,0.00,0.00,5.60,75.60,Completed,-2.52,73.08,,,,online,online_cc,"CND-LG,DIF-RD,CST-SET"
+10/10/26,3100006924,buyer927,4,Credit card,10/10/26,USD,106.00,,,0.00,0.00,0.00,8.48,114.48,Partially refunded,-3.68,110.80,99.36,-3.23,96.13,online,online_cc,"CND-SM,MUG-SPK,CND-LG"
+10/10/26,3100006961,buyer964,2,Credit card,10/10/26,USD,12.00,,,0.00,0.00,5.95,1.44,19.39,Completed,-0.83,18.56,,,,online,online_cc,INC-CNE
+10/09/26,3100006971,buyer974,2,Credit card,10/09/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,MUG-SPK
+10/09/26,3100006979,buyer982,1,Credit card,10/09/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+10/09/26,3100006981,buyer984,3,Credit card,10/09/26,USD,54.00,,,0.00,0.00,0.00,4.32,58.32,Completed,-2.00,56.32,,,,online,online_cc,"MAT-BOX,PLT-DST,CND-LG"
+10/08/26,3100007001,buyer7,1,Credit card,10/08/26,USD,28.00,THANKYOU10,10% off,2.80,0.00,5.95,2.49,33.64,Completed,-1.26,32.38,,,,online,online_cc,CND-LG
+10/08/26,3100007015,buyer21,2,Credit card,10/08/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"MUG-SPK,CND-SM"
+10/08/26,3100007027,buyer33,2,Credit card,10/08/26,USD,60.00,,,0.00,0.00,0.00,4.80,64.80,Completed,-2.19,62.61,,,,online,online_cc,"MUG-SPK,CND-LG"
+10/07/26,3100007041,buyer47,1,Credit card,10/07/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+10/07/26,3100007057,buyer63,1,Credit card,10/07/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+10/07/26,3100007064,buyer70,2,Credit card,10/07/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+10/06/26,3100007099,buyer105,1,Credit card,10/06/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+10/06/26,3100007125,buyer131,1,Credit card,10/06/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+10/05/26,3100007134,buyer140,1,Credit card,10/05/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+10/05/26,3100007145,buyer151,1,Credit card,10/05/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+10/05/26,3100007155,buyer161,1,Credit card,10/05/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+10/04/26,3100007162,buyer168,1,Credit card,10/04/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+10/04/26,3100007195,buyer201,1,Credit card,10/04/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+10/04/26,3100007221,buyer227,2,Credit card,10/04/26,USD,36.00,,,0.00,0.00,0.00,2.88,38.88,Completed,-1.42,37.46,,,,online,online_cc,"CND-SM,PLT-DST"
+10/03/26,3100007251,buyer257,1,Credit card,10/03/26,USD,8.00,THANKYOU10,10% off,0.80,0.00,5.95,1.05,14.20,Completed,-0.68,13.52,,,,online,online_cc,WAX-MLT
+10/03/26,3100007264,buyer270,1,Credit card,10/03/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+10/02/26,3100007298,buyer304,2,Credit card,10/02/26,USD,58.00,,,0.00,0.00,0.00,4.64,62.64,Completed,-2.13,60.51,,,,online,online_cc,"CND-SM,BWL-RMN"
+10/02/26,3100007325,buyer331,1,Credit card,10/02/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+10/01/26,3100007349,buyer355,3,Credit card,10/01/26,USD,90.00,,,0.00,0.00,0.00,7.20,97.20,Completed,-3.17,94.03,,,,online,online_cc,"CND-LG,CST-SET,BWL-RMN"
+10/01/26,3100007382,buyer388,1,Credit card,10/01/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+09/30/26,3100007410,buyer416,3,Credit card,09/30/26,USD,79.00,,,0.00,0.00,0.00,6.32,85.32,Completed,-2.81,82.51,,,,online,online_cc,"PLN-LG,CND-TIN,DIF-RD"
+09/30/26,3100007441,buyer447,2,Credit card,09/30/26,USD,53.00,,,0.00,0.00,0.00,4.24,57.24,Completed,-1.97,55.27,,,,online,online_cc,"BWL-RMN,CND-TIN"
+09/29/26,3100007474,buyer480,3,Credit card,09/29/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,"VSE-BUD,CND-TIN"
+09/29/26,3100007488,buyer494,1,Credit card,09/29/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+09/28/26,3100007493,buyer499,1,Credit card,09/28/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+09/28/26,3100007505,buyer511,1,Credit card,09/28/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+09/27/26,3100007533,buyer539,2,Credit card,09/27/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,PLT-DST
+09/27/26,3100007558,buyer564,1,Credit card,09/27/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+09/26/26,3100007580,buyer586,3,Credit card,09/26/26,USD,90.00,,,0.00,0.00,0.00,7.20,97.20,Completed,-3.17,94.03,,,,online,online_cc,"CUP-ESP,VSE-BUD"
+09/26/26,3100007591,buyer597,1,Credit card,09/26/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+09/25/26,3100007596,buyer602,1,Credit card,09/25/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+09/25/26,3100007600,buyer606,1,Credit card,09/25/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+09/24/26,3100007602,buyer608,2,Credit card,09/24/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+09/24/26,3100007615,buyer621,1,Credit card,09/24/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+09/24/26,3100007647,buyer653,1,Credit card,09/24/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+09/23/26,3100007650,buyer656,3,Credit card,09/23/26,USD,70.00,,,0.00,0.00,0.00,5.60,75.60,Completed,-2.52,73.08,,,,online,online_cc,"DIF-RD,PLT-DST"
+09/23/26,3100007688,buyer694,1,Credit card,09/23/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+09/22/26,3100007728,buyer734,4,Credit card,09/22/26,USD,84.00,,,0.00,0.00,0.00,6.72,90.72,Completed,-2.97,87.75,,,,online,online_cc,"CND-SM,CND-LG"
+09/22/26,3100007733,buyer739,1,Credit card,09/22/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+09/21/26,3100007770,buyer776,1,Credit card,09/21/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+09/21/26,3100007805,buyer811,1,Credit card,09/21/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+09/20/26,3100007820,buyer826,1,Credit card,09/20/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+09/20/26,3100007834,buyer840,1,Credit card,09/20/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+09/19/26,3100007851,buyer857,1,Credit card,09/19/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Partially refunded,-0.73,15.42,6.43,-0.44,5.99,online,online_cc,CND-TIN
+09/19/26,3100007861,buyer867,2,Credit card,09/19/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Partially refunded,-1.48,39.51,25.87,-1.03,24.84,online,online_cc,"CND-SM,CST-SET"
+09/18/26,3100007875,buyer881,1,Credit card,09/18/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+09/18/26,3100007891,buyer897,4,Credit card,09/18/26,USD,104.00,,,0.00,0.00,0.00,8.32,112.32,Completed,-3.62,108.70,,,,online,online_cc,"MAT-BOX,CND-LG,BWL-RMN"
+09/17/26,3100007916,buyer922,1,Credit card,09/17/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+09/17/26,3100007927,buyer933,2,Credit card,09/17/26,USD,23.00,,,0.00,0.00,5.95,2.32,31.27,Completed,-1.19,30.08,,,,online,online_cc,"CND-SM,CND-TIN"
+09/16/26,3100007933,buyer939,1,Credit card,09/16/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+09/16/26,3100007969,buyer975,1,Credit card,09/16/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+09/15/26,3100008007,buyer16,1,Credit card,09/15/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+09/15/26,3100008036,buyer45,3,Credit card,09/15/26,USD,78.00,,,0.00,0.00,0.00,6.24,84.24,Completed,-2.78,81.46,,,,online,online_cc,"CND-LG,PLT-DST"
+09/14/26,3100008045,buyer54,2,Credit card,09/14/26,USD,47.00,,,0.00,0.00,0.00,3.76,50.76,Completed,-1.77,48.99,,,,online,online_cc,"CUP-ESP,CND-TIN"
+09/14/26,3100008052,buyer61,2,Credit card,09/14/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,"CUP-ESP,INC-CNE"
+09/13/26,3100008088,buyer97,1,Credit card,09/13/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+09/13/26,3100008114,buyer123,1,Credit card,09/13/26,USD,28.00,THANKYOU10,10% off,2.80,0.00,5.95,2.49,33.64,Completed,-1.26,32.38,,,,online,online_cc,CND-LG
+09/12/26,3100008117,buyer126,1,Credit card,09/12/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+09/12/26,3100008138,buyer147,1,Credit card,09/12/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+09/11/26,3100008173,buyer182,1,Credit card,09/11/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+09/11/26,3100008188,buyer197,2,Credit card,09/11/26,USD,20.00,,,0.00,0.00,5.95,2.08,28.03,Completed,-1.09,26.94,,,,online,online_cc,"INC-CNE,CND-SM"
+09/10/26,3100008195,buyer204,2,Credit card,09/10/26,USD,48.00,,,0.00,0.00,0.00,3.84,51.84,Completed,-1.81,50.03,,,,online,online_cc,DIF-RD
+09/10/26,3100008207,buyer216,1,Credit card,09/10/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+09/09/26,3100008229,buyer238,2,Credit card,09/09/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"CND-LG,MAT-BOX"
+09/09/26,3100008245,buyer254,2,Credit card,09/09/26,USD,93.00,,,0.00,0.00,0.00,7.44,100.44,Completed,-3.26,97.18,,,,online,online_cc,"GFT-SET,CND-LG"
+09/08/26,3100008267,buyer276,1,Credit card,09/08/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+09/08/26,3100008300,buyer309,2,Credit card,09/08/26,USD,12.00,,,0.00,0.00,5.95,1.44,19.39,Completed,-0.83,18.56,,,,online,online_cc,INC-CNE
+09/07/26,3100008316,buyer325,2,Credit card,09/07/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+09/07/26,3100008324,buyer333,1,Credit card,09/07/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+09/06/26,3100008364,buyer373,1,Credit card,09/06/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+09/06/26,3100008392,buyer401,2,Credit card,09/06/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"CST-SET,CND-SM"
+09/05/26,3100008415,buyer424,1,Credit card,09/05/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+09/05/26,3100008424,buyer433,1,Credit card,09/05/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+09/04/26,3100008433,buyer442,3,Credit card,09/04/26,USD,78.00,,,0.00,0.00,0.00,6.24,84.24,Completed,-2.78,81.46,,,,online,online_cc,"MUG-SPK,DIF-RD,PLT-DST"
+09/04/26,3100008453,buyer462,2,Credit card,09/04/26,USD,23.00,,,0.00,0.00,5.95,2.32,31.27,Completed,-1.19,30.08,,,,online,online_cc,"CND-TIN,CND-SM"
+09/03/26,3100008463,buyer472,1,Credit card,09/03/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+09/03/26,3100008472,buyer481,1,Credit card,09/03/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+09/02/26,3100008494,buyer503,1,Credit card,09/02/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+09/02/26,3100008516,buyer525,1,Credit card,09/02/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+09/01/26,3100008552,buyer561,2,Credit card,09/01/26,USD,79.00,,,0.00,0.00,0.00,6.32,85.32,Completed,-2.81,82.51,,,,online,online_cc,"GFT-SET,CND-SM"
+09/01/26,3100008581,buyer590,1,Credit card,09/01/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+08/31/26,3100008616,buyer625,1,Credit card,08/31/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+08/31/26,3100008635,buyer644,1,Credit card,08/31/26,USD,44.00,THANKYOU10,10% off,4.40,0.00,0.00,3.17,42.77,Completed,-1.53,41.24,,,,online,online_cc,BWL-RMN
+08/30/26,3100008647,buyer656,3,Credit card,08/30/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"WAX-MLT,INC-CNE,MUG-SPK"
+08/29/26,3100008677,buyer686,1,Credit card,08/29/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Partially refunded,-0.70,14.37,6.43,-0.44,5.99,online,online_cc,WAX-MLT
+08/29/26,3100008707,buyer716,2,Credit card,08/29/26,USD,46.00,THANKYOU10,10% off,4.60,0.00,0.00,3.31,44.71,Completed,-1.59,43.12,,,,online,online_cc,"MUG-SPK,CND-SM"
+08/28/26,3100008742,buyer751,3,Credit card,08/28/26,USD,32.00,THANKYOU10,10% off,3.20,0.00,5.95,2.78,37.53,Completed,-1.38,36.15,,,,online,online_cc,"CND-TIN,CND-SM"
+08/28/26,3100008748,buyer757,1,Credit card,08/28/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+08/27/26,3100008774,buyer783,1,Credit card,08/27/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+08/27/26,3100008788,buyer797,1,Credit card,08/27/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+08/26/26,3100008815,buyer824,1,Credit card,08/26/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+08/26/26,3100008845,buyer854,1,Credit card,08/26/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+08/25/26,3100008871,buyer880,2,Credit card,08/25/26,USD,28.00,THANKYOU10,10% off,2.80,0.00,5.95,2.49,33.64,Completed,-1.26,32.38,,,,online,online_cc,CND-SM
+08/25/26,3100008880,buyer889,1,Credit card,08/25/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+08/24/26,3100008914,buyer923,2,Credit card,08/24/26,USD,62.00,,,0.00,0.00,0.00,4.96,66.96,Completed,-2.26,64.70,,,,online,online_cc,"DIF-RD,CUP-ESP"
+08/24/26,3100008953,buyer962,1,Credit card,08/24/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+08/23/26,3100008982,buyer991,1,Credit card,08/23/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+08/23/26,3100009021,buyer33,2,Credit card,08/23/26,USD,62.00,,,0.00,0.00,0.00,4.96,66.96,Completed,-2.26,64.70,,,,online,online_cc,"DIF-RD,CUP-ESP"
+08/22/26,3100009025,buyer37,1,Credit card,08/22/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+08/22/26,3100009041,buyer53,1,Credit card,08/22/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+08/21/26,3100009069,buyer81,1,Credit card,08/21/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+08/21/26,3100009108,buyer120,1,Credit card,08/21/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+08/20/26,3100009130,buyer142,1,Credit card,08/20/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+08/20/26,3100009151,buyer163,3,Credit card,08/20/26,USD,60.00,,,0.00,0.00,0.00,4.80,64.80,Completed,-2.19,62.61,,,,online,online_cc,"CND-LG,MAT-BOX"
+08/19/26,3100009190,buyer202,1,Credit card,08/19/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+08/19/26,3100009197,buyer209,1,Credit card,08/19/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+08/18/26,3100009231,buyer243,1,Credit card,08/18/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+08/18/26,3100009249,buyer261,2,Credit card,08/18/26,USD,30.00,,,0.00,0.00,5.95,2.88,38.83,Completed,-1.41,37.42,,,,online,online_cc,"INC-CNE,DIF-RD"
+08/17/26,3100009284,buyer296,1,Credit card,08/17/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+08/17/26,3100009300,buyer312,1,Credit card,08/17/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+08/16/26,3100009310,buyer322,2,Credit card,08/16/26,USD,72.00,,,0.00,0.00,0.00,5.76,77.76,Completed,-2.58,75.18,,,,online,online_cc,"CND-LG,BWL-RMN"
+08/16/26,3100009322,buyer334,2,Credit card,08/16/26,USD,69.00,THANKYOU10,10% off,6.90,0.00,0.00,4.97,67.07,Completed,-2.26,64.81,,,,online,online_cc,"GFT-SET,MAT-BOX"
+08/15/26,3100009349,buyer361,2,Credit card,08/15/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,"CST-SET,INC-CNE"
+08/15/26,3100009370,buyer382,1,Credit card,08/15/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+08/14/26,3100009383,buyer395,4,Credit card,08/14/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,"WAX-MLT,MAT-BOX,INC-CNE"
+08/14/26,3100009396,buyer408,2,Credit card,08/14/26,USD,58.00,THANKYOU10,10% off,5.80,0.00,0.00,4.18,56.38,Completed,-1.94,54.44,,,,online,online_cc,"CND-SM,BWL-RMN"
+08/13/26,3100009435,buyer447,1,Credit card,08/13/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+08/12/26,3100009467,buyer479,1,Credit card,08/12/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+08/12/26,3100009484,buyer496,3,Credit card,08/12/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"DIF-RD,CND-TIN"
+08/11/26,3100009496,buyer508,1,Credit card,08/11/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+08/11/26,3100009531,buyer543,4,Credit card,08/11/26,USD,36.00,,,0.00,0.00,0.00,2.88,38.88,Completed,-1.42,37.46,,,,online,online_cc,"MAT-BOX,CND-TIN,CND-SM"
+08/10/26,3100009571,buyer583,1,Credit card,08/10/26,USD,24.00,THANKYOU10,10% off,2.40,0.00,5.95,2.20,29.75,Completed,-1.14,28.61,,,,online,online_cc,DIF-RD
+08/10/26,3100009583,buyer595,4,Credit card,08/10/26,USD,90.00,,,0.00,0.00,0.00,7.20,97.20,Completed,-3.17,94.03,,,,online,online_cc,"CST-SET,BWL-RMN,CND-SM"
+08/09/26,3100009591,buyer603,1,Credit card,08/09/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+08/09/26,3100009631,buyer643,4,Credit card,08/09/26,USD,39.00,,,0.00,0.00,0.00,3.12,42.12,Completed,-1.51,40.61,,,,online,online_cc,"CND-SM,CND-TIN,WAX-MLT"
+08/08/26,3100009632,buyer644,2,Credit card,08/08/26,USD,28.00,THANKYOU10,10% off,2.80,0.00,5.95,2.49,33.64,Completed,-1.26,32.38,,,,online,online_cc,CND-SM
+08/08/26,3100009639,buyer651,3,Credit card,08/08/26,USD,92.00,,,0.00,0.00,0.00,7.36,99.36,Completed,-3.23,96.13,,,,online,online_cc,"VSE-BUD,CND-LG,CUP-ESP"
+08/07/26,3100009661,buyer673,2,Credit card,08/07/26,USD,93.00,,,0.00,0.00,0.00,7.44,100.44,Completed,-3.26,97.18,,,,online,online_cc,"GFT-SET,CND-LG"
+08/07/26,3100009676,buyer688,1,Credit card,08/07/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+08/06/26,3100009698,buyer710,1,Credit card,08/06/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+08/06/26,3100009714,buyer726,2,Credit card,08/06/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+08/05/26,3100009730,buyer742,2,Credit card,08/05/26,USD,53.00,,,0.00,0.00,0.00,4.24,57.24,Completed,-1.97,55.27,,,,online,online_cc,"CND-TIN,BWL-RMN"
+08/05/26,3100009764,buyer776,1,Credit card,08/05/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+08/04/26,3100009781,buyer793,1,Credit card,08/04/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+08/04/26,3100009793,buyer805,1,Credit card,08/04/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+08/03/26,3100009823,buyer835,2,Credit card,08/03/26,USD,54.00,,,0.00,0.00,0.00,4.32,58.32,Completed,-2.00,56.32,,,,online,online_cc,"PLN-LG,WAX-MLT"
+08/03/26,3100009840,buyer852,1,Credit card,08/03/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+08/02/26,3100009844,buyer856,1,Credit card,08/02/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+08/02/26,3100009847,buyer859,3,Credit card,08/02/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,"CND-LG,CND-SM"
+08/01/26,3100009871,buyer883,4,Credit card,08/01/26,USD,71.00,,,0.00,0.00,0.00,5.68,76.68,Completed,-2.55,74.13,,,,online,online_cc,"CND-LG,CND-TIN,INC-CNE"
+08/01/26,3100009904,buyer916,1,Credit card,08/01/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+07/31/26,3100009917,buyer929,1,Credit card,07/31/26,USD,44.00,THANKYOU10,10% off,4.40,0.00,0.00,3.17,42.77,Partially refunded,-1.53,41.24,0.00,-0.25,-0.25,online,online_cc,BWL-RMN
+07/31/26,3100009948,buyer960,2,Credit card,07/31/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"CST-SET,CND-SM"
+07/30/26,3100009969,buyer981,2,Credit card,07/30/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+07/30/26,3100010001,buyer16,1,Credit card,07/30/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+07/29/26,3100010031,buyer46,1,Credit card,07/29/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+07/29/26,3100010047,buyer62,3,Credit card,07/29/26,USD,92.00,,,0.00,0.00,0.00,7.36,99.36,Completed,-3.23,96.13,,,,online,online_cc,"PLT-DST,PLN-LG,DIF-RD"
+07/28/26,3100010078,buyer93,1,Credit card,07/28/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+07/28/26,3100010099,buyer114,1,Credit card,07/28/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+07/27/26,3100010119,buyer134,2,Credit card,07/27/26,USD,27.00,,,0.00,0.00,5.95,2.64,35.59,Completed,-1.32,34.27,,,,online,online_cc,"CND-TIN,CST-SET"
+07/26/26,3100010124,buyer139,1,Credit card,07/26/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+07/26/26,3100010151,buyer166,2,Credit card,07/26/26,USD,27.00,,,0.00,0.00,5.95,2.64,35.59,Completed,-1.32,34.27,,,,online,online_cc,"CND-TIN,CST-SET"
+07/25/26,3100010179,buyer194,1,Credit card,07/25/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+07/25/26,3100010191,buyer206,1,Credit card,07/25/26,USD,18.00,THANKYOU10,10% off,1.80,0.00,5.95,1.77,23.92,Completed,-0.97,22.95,,,,online,online_cc,CST-SET
+07/24/26,3100010195,buyer210,1,Credit card,07/24/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+07/24/26,3100010234,buyer249,3,Credit card,07/24/26,USD,72.00,,,0.00,0.00,0.00,5.76,77.76,Completed,-2.58,75.18,,,,online,online_cc,"BWL-RMN,CND-SM"
+07/23/26,3100010252,buyer267,1,Credit card,07/23/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+07/23/26,3100010262,buyer277,3,Credit card,07/23/26,USD,84.00,,,0.00,0.00,0.00,6.72,90.72,Completed,-2.97,87.75,,,,online,online_cc,CND-LG
+07/22/26,3100010301,buyer316,1,Credit card,07/22/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+07/22/26,3100010302,buyer317,2,Credit card,07/22/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,"DIF-RD,CND-SM"
+07/21/26,3100010336,buyer351,3,Credit card,07/21/26,USD,34.00,THANKYOU10,10% off,3.40,0.00,5.95,2.92,39.47,Completed,-1.43,38.04,,,,online,online_cc,"INC-CNE,PLT-DST"
+07/21/26,3100010341,buyer356,1,Credit card,07/21/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+07/20/26,3100010358,buyer373,1,Credit card,07/20/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+07/20/26,3100010362,buyer377,2,Credit card,07/20/26,USD,16.00,,,0.00,0.00,5.95,1.76,23.71,Completed,-0.96,22.75,,,,online,online_cc,WAX-MLT
+07/19/26,3100010399,buyer414,2,Credit card,07/19/26,USD,58.00,,,0.00,0.00,0.00,4.64,62.64,Completed,-2.13,60.51,,,,online,online_cc,"VSE-BUD,MUG-SPK"
+07/19/26,3100010423,buyer438,2,Credit card,07/19/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,MAT-BOX
+07/18/26,3100010438,buyer453,1,Credit card,07/18/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+07/17/26,3100010453,buyer468,1,Credit card,07/17/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+07/17/26,3100010475,buyer490,1,Credit card,07/17/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+07/16/26,3100010487,buyer502,3,Credit card,07/16/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"CND-SM,WAX-MLT,DIF-RD"
+07/16/26,3100010503,buyer518,3,Credit card,07/16/26,USD,30.00,,,0.00,0.00,5.95,2.88,38.83,Completed,-1.41,37.42,,,,online,online_cc,"WAX-MLT,CND-SM"
+07/15/26,3100010511,buyer526,3,Credit card,07/15/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,"MAT-BOX,INC-CNE"
+07/14/26,3100010551,buyer566,1,Credit card,07/14/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+07/14/26,3100010587,buyer602,1,Credit card,07/14/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+07/13/26,3100010616,buyer631,1,Credit card,07/13/26,USD,6.00,,,0.00,0.00,5.95,0.96,12.91,Completed,-0.64,12.27,,,,online,online_cc,INC-CNE
+07/13/26,3100010651,buyer666,2,Credit card,07/13/26,USD,88.00,,,0.00,0.00,0.00,7.04,95.04,Completed,-3.10,91.94,,,,online,online_cc,BWL-RMN
+07/12/26,3100010688,buyer703,1,Credit card,07/12/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+07/12/26,3100010695,buyer710,2,Credit card,07/12/26,USD,16.00,,,0.00,0.00,5.95,1.76,23.71,Completed,-0.96,22.75,,,,online,online_cc,WAX-MLT
+07/11/26,3100010725,buyer740,1,Credit card,07/11/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+07/11/26,3100010755,buyer770,3,Credit card,07/11/26,USD,42.00,THANKYOU10,10% off,4.20,0.00,0.00,3.02,40.82,Completed,-1.47,39.35,,,,online,online_cc,"DIF-RD,CND-TIN"
+07/10/26,3100010769,buyer784,4,Credit card,07/10/26,USD,80.00,THANKYOU10,10% off,8.00,0.00,0.00,5.76,77.76,Completed,-2.58,75.18,,,,online,online_cc,"WAX-MLT,MUG-SPK"
+07/10/26,3100010796,buyer811,1,Credit card,07/10/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+07/09/26,3100010799,buyer814,1,Credit card,07/09/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+07/09/26,3100010823,buyer838,1,Credit card,07/09/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+07/08/26,3100010829,buyer844,3,Credit card,07/08/26,USD,66.00,,,0.00,0.00,0.00,5.28,71.28,Completed,-2.39,68.89,,,,online,online_cc,"CND-SM,CUP-ESP"
+07/08/26,3100010833,buyer848,1,Credit card,07/08/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+07/07/26,3100010845,buyer860,2,Credit card,07/07/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,"CND-SM,MAT-BOX"
+07/07/26,3100010874,buyer889,1,Credit card,07/07/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+07/06/26,3100010888,buyer903,4,Credit card,07/06/26,USD,70.00,,,0.00,0.00,0.00,5.60,75.60,Completed,-2.52,73.08,,,,online,online_cc,"VSE-BUD,CND-TIN"
+07/06/26,3100010924,buyer939,1,Credit card,07/06/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+07/05/26,3100010931,buyer946,3,Credit card,07/05/26,USD,90.00,,,0.00,0.00,0.00,7.20,97.20,Completed,-3.17,94.03,,,,online,online_cc,"MUG-SPK,VSE-BUD"
+07/05/26,3100010960,buyer975,3,Credit card,07/05/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,"CND-LG,WAX-MLT"
+07/04/26,3100010990,buyer8,1,Credit card,07/04/26,USD,46.00,THANKYOU10,10% off,4.60,0.00,0.00,3.31,44.71,Completed,-1.59,43.12,,,,online,online_cc,PLN-LG
+07/04/26,3100011011,buyer29,1,Credit card,07/04/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+07/03/26,3100011051,buyer69,1,Credit card,07/03/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+07/03/26,3100011071,buyer89,1,Credit card,07/03/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+07/02/26,3100011076,buyer94,3,Credit card,07/02/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,"CND-TIN,PLN-LG"
+07/01/26,3100011093,buyer111,1,Credit card,07/01/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+07/01/26,3100011133,buyer151,1,Credit card,07/01/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+06/30/26,3100011154,buyer172,1,Credit card,06/30/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+06/30/26,3100011190,buyer208,1,Credit card,06/30/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+06/29/26,3100011210,buyer228,2,Credit card,06/29/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+06/29/26,3100011231,buyer249,4,Credit card,06/29/26,USD,72.00,,,0.00,0.00,0.00,5.76,77.76,Completed,-2.58,75.18,,,,online,online_cc,"CST-SET,MAT-BOX,PLN-LG"
+06/28/26,3100011251,buyer269,1,Credit card,06/28/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+06/28/26,3100011281,buyer299,2,Credit card,06/28/26,USD,26.00,THANKYOU10,10% off,2.60,0.00,5.95,2.35,31.70,Completed,-1.20,30.50,,,,online,online_cc,"WAX-MLT,CST-SET"
+06/27/26,3100011318,buyer336,1,Credit card,06/27/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+06/27/26,3100011353,buyer371,1,Credit card,06/27/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+06/26/26,3100011360,buyer378,1,Credit card,06/26/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+06/26/26,3100011399,buyer417,2,Credit card,06/26/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"CST-SET,CND-SM"
+06/25/26,3100011411,buyer429,3,Credit card,06/25/26,USD,68.00,,,0.00,0.00,0.00,5.44,73.44,Completed,-2.45,70.99,,,,online,online_cc,"WAX-MLT,MUG-SPK,CND-LG"
+06/25/26,3100011426,buyer444,3,Credit card,06/25/26,USD,84.00,,,0.00,0.00,0.00,6.72,90.72,Completed,-2.97,87.75,,,,online,online_cc,CND-LG
+06/24/26,3100011453,buyer471,3,Credit card,06/24/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,CND-SM
+06/24/26,3100011468,buyer486,1,Credit card,06/24/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+06/23/26,3100011502,buyer520,2,Credit card,06/23/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+06/23/26,3100011503,buyer521,2,Credit card,06/23/26,USD,40.00,,,0.00,0.00,0.00,3.20,43.20,Completed,-1.55,41.65,,,,online,online_cc,"WAX-MLT,MUG-SPK"
+06/22/26,3100011525,buyer543,1,Credit card,06/22/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+06/22/26,3100011561,buyer579,3,Credit card,06/22/26,USD,90.00,,,0.00,0.00,0.00,7.20,97.20,Completed,-3.17,94.03,,,,online,online_cc,"MUG-SPK,VSE-BUD"
+06/21/26,3100011584,buyer602,1,Credit card,06/21/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+06/20/26,3100011606,buyer624,1,Credit card,06/20/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+06/20/26,3100011641,buyer659,4,Credit card,06/20/26,USD,90.00,,,0.00,0.00,0.00,7.20,97.20,Completed,-3.17,94.03,,,,online,online_cc,"PLT-DST,MUG-SPK,CST-SET"
+06/19/26,3100011662,buyer680,1,Credit card,06/19/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+06/19/26,3100011665,buyer683,1,Credit card,06/19/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+06/18/26,3100011703,buyer721,1,Credit card,06/18/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+06/18/26,3100011725,buyer743,1,Credit card,06/18/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+06/17/26,3100011759,buyer777,4,Credit card,06/17/26,USD,110.00,,,0.00,0.00,0.00,8.80,118.80,Completed,-3.81,114.99,,,,online,online_cc,"CND-TIN,PLN-LG"
+06/17/26,3100011781,buyer799,2,Credit card,06/17/26,USD,23.00,,,0.00,0.00,5.95,2.32,31.27,Completed,-1.19,30.08,,,,online,online_cc,"CND-TIN,CND-SM"
+06/16/26,3100011815,buyer833,1,Credit card,06/16/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Partially refunded,-1.35,35.32,6.43,-0.44,5.99,online,online_cc,CND-LG
+06/16/26,3100011852,buyer870,1,Credit card,06/16/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+06/15/26,3100011874,buyer892,1,Credit card,06/15/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+06/15/26,3100011896,buyer914,1,Credit card,06/15/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+06/14/26,3100011901,buyer919,3,Credit card,06/14/26,USD,76.00,,,0.00,0.00,0.00,6.08,82.08,Completed,-2.71,79.37,,,,online,online_cc,"DIF-RD,CND-LG"
+06/14/26,3100011918,buyer936,3,Credit card,06/14/26,USD,67.00,THANKYOU10,10% off,6.70,0.00,0.00,4.82,65.12,Completed,-2.20,62.92,,,,online,online_cc,"BWL-RMN,CND-SM,CND-TIN"
+06/13/26,3100011949,buyer967,2,Credit card,06/13/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+06/13/26,3100011987,buyer8,3,Credit card,06/13/26,USD,50.00,,,0.00,0.00,0.00,4.00,54.00,Completed,-1.87,52.13,,,,online,online_cc,"CND-TIN,MUG-SPK"
+06/12/26,3100012013,buyer34,2,Credit card,06/12/26,USD,15.00,,,0.00,0.00,5.95,1.68,22.63,Completed,-0.93,21.70,,,,online,online_cc,"INC-CNE,CND-TIN"
+06/12/26,3100012036,buyer57,2,Credit card,06/12/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,"CND-SM,WAX-MLT"
+06/11/26,3100012069,buyer90,2,Credit card,06/11/26,USD,54.00,,,0.00,0.00,0.00,4.32,58.32,Completed,-2.00,56.32,,,,online,online_cc,"CND-LG,VSE-BUD"
+06/11/26,3100012084,buyer105,1,Credit card,06/11/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+06/10/26,3100012097,buyer118,1,Credit card,06/10/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+06/10/26,3100012133,buyer154,2,Credit card,06/10/26,USD,62.00,,,0.00,0.00,0.00,4.96,66.96,Completed,-2.26,64.70,,,,online,online_cc,"CUP-ESP,DIF-RD"
+06/09/26,3100012134,buyer155,1,Credit card,06/09/26,USD,26.00,THANKYOU10,10% off,2.60,0.00,5.95,2.35,31.70,Completed,-1.20,30.50,,,,online,online_cc,VSE-BUD
+06/09/26,3100012162,buyer183,1,Credit card,06/09/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+06/08/26,3100012175,buyer196,1,Credit card,06/08/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+06/08/26,3100012186,buyer207,1,Credit card,06/08/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+06/07/26,3100012199,buyer220,4,Credit card,06/07/26,USD,39.00,,,0.00,0.00,0.00,3.12,42.12,Completed,-1.51,40.61,,,,online,online_cc,"WAX-MLT,CND-SM,CND-TIN"
+06/07/26,3100012209,buyer230,2,Credit card,06/07/26,USD,52.00,,,0.00,0.00,0.00,4.16,56.16,Completed,-1.93,54.23,,,,online,online_cc,"WAX-MLT,BWL-RMN"
+06/06/26,3100012234,buyer255,1,Credit card,06/06/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+06/06/26,3100012236,buyer257,1,Credit card,06/06/26,USD,32.00,THANKYOU10,10% off,3.20,0.00,5.95,2.78,37.53,Completed,-1.38,36.15,,,,online,online_cc,MUG-SPK
+06/05/26,3100012246,buyer267,1,Credit card,06/05/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+06/05/26,3100012262,buyer283,2,Credit card,06/05/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,MUG-SPK
+06/04/26,3100012268,buyer289,2,Credit card,06/04/26,USD,36.00,,,0.00,0.00,0.00,2.88,38.88,Completed,-1.42,37.46,,,,online,online_cc,"WAX-MLT,CND-LG"
+06/04/26,3100012295,buyer316,1,Credit card,06/04/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+06/03/26,3100012302,buyer323,3,Credit card,06/03/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,"CND-LG,CND-TIN"
+06/02/26,3100012307,buyer328,1,Credit card,06/02/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+06/02/26,3100012340,buyer361,1,Credit card,06/02/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+06/01/26,3100012379,buyer400,1,Credit card,06/01/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+06/01/26,3100012382,buyer403,1,Credit card,06/01/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+05/31/26,3100012419,buyer440,1,Credit card,05/31/26,USD,32.00,THANKYOU10,10% off,3.20,0.00,5.95,2.78,37.53,Partially refunded,-1.38,36.15,6.43,-0.45,5.98,online,online_cc,MUG-SPK
+05/31/26,3100012452,buyer473,1,Credit card,05/31/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+05/30/26,3100012453,buyer474,3,Credit card,05/30/26,USD,47.00,,,0.00,0.00,0.00,3.76,50.76,Completed,-1.77,48.99,,,,online,online_cc,"CND-SM,DIF-RD,CND-TIN"
+05/30/26,3100012459,buyer480,2,Credit card,05/30/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+05/29/26,3100012469,buyer490,2,Credit card,05/29/26,USD,72.00,,,0.00,0.00,0.00,5.76,77.76,Completed,-2.58,75.18,,,,online,online_cc,"VSE-BUD,PLN-LG"
+05/29/26,3100012487,buyer508,1,Credit card,05/29/26,USD,9.00,THANKYOU10,10% off,0.90,0.00,5.95,1.12,15.17,Completed,-0.71,14.46,,,,online,online_cc,CND-TIN
+05/29/26,3100012504,buyer525,1,Credit card,05/29/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+05/28/26,3100012544,buyer565,1,Credit card,05/28/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+05/28/26,3100012554,buyer575,1,Credit card,05/28/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+05/28/26,3100012576,buyer597,2,Credit card,05/28/26,USD,76.00,,,0.00,0.00,0.00,6.08,82.08,Completed,-2.71,79.37,,,,online,online_cc,CUP-ESP
+05/27/26,3100012592,buyer613,4,Credit card,05/27/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,"CND-SM,PLT-DST"
+05/27/26,3100012606,buyer627,1,Credit card,05/27/26,USD,28.00,THANKYOU10,10% off,2.80,0.00,5.95,2.49,33.64,Completed,-1.26,32.38,,,,online,online_cc,CND-LG
+05/26/26,3100012625,buyer646,3,Credit card,05/26/26,USD,152.00,,,0.00,0.00,0.00,12.16,164.16,Completed,-5.17,158.99,,,,online,online_cc,"PLT-DST,GFT-SET"
+05/26/26,3100012643,buyer664,2,Credit card,05/26/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CND-TIN
+05/25/26,3100012646,buyer667,3,Credit card,05/25/26,USD,39.00,,,0.00,0.00,0.00,3.12,42.12,Completed,-1.51,40.61,,,,online,online_cc,"WAX-MLT,PLT-DST,CND-TIN"
+05/25/26,3100012659,buyer680,1,Credit card,05/25/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+05/25/26,3100012689,buyer710,1,Credit card,05/25/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+05/24/26,3100012716,buyer737,1,Credit card,05/24/26,USD,9.00,THANKYOU10,10% off,0.90,0.00,5.95,1.12,15.17,Completed,-0.71,14.46,,,,online,online_cc,CND-TIN
+05/24/26,3100012743,buyer764,2,Credit card,05/24/26,USD,53.00,,,0.00,0.00,0.00,4.24,57.24,Completed,-1.97,55.27,,,,online,online_cc,"BWL-RMN,CND-TIN"
+05/23/26,3100012780,buyer801,1,Credit card,05/23/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+05/23/26,3100012813,buyer834,2,Credit card,05/23/26,USD,50.00,,,0.00,0.00,0.00,4.00,54.00,Completed,-1.87,52.13,,,,online,online_cc,"INC-CNE,BWL-RMN"
+05/23/26,3100012822,buyer843,2,Credit card,05/23/26,USD,52.00,,,0.00,0.00,0.00,4.16,56.16,Completed,-1.93,54.23,,,,online,online_cc,"WAX-MLT,BWL-RMN"
+05/22/26,3100012849,buyer870,1,Credit card,05/22/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+05/22/26,3100012855,buyer876,1,Credit card,05/22/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+05/21/26,3100012885,buyer906,1,Credit card,05/21/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+05/21/26,3100012918,buyer939,2,Credit card,05/21/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CND-TIN
+05/20/26,3100012928,buyer949,1,Credit card,05/20/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+05/20/26,3100012963,buyer984,2,Credit card,05/20/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,MUG-SPK
+05/19/26,3100012989,buyer13,1,Credit card,05/19/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+05/19/26,3100013009,buyer33,1,Credit card,05/19/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+05/19/26,3100013011,buyer35,1,Credit card,05/19/26,USD,26.00,THANKYOU10,10% off,2.60,0.00,5.95,2.35,31.70,Completed,-1.20,30.50,,,,online,online_cc,VSE-BUD
+05/18/26,3100013029,buyer53,1,Credit card,05/18/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+05/18/26,3100013043,buyer67,3,Credit card,05/18/26,USD,17.00,,,0.00,0.00,5.95,1.84,24.79,Completed,-0.99,23.80,,,,online,online_cc,"CND-TIN,MAT-BOX"
+05/17/26,3100013072,buyer96,3,Credit card,05/17/26,USD,37.00,,,0.00,0.00,0.00,2.96,39.96,Completed,-1.45,38.51,,,,online,online_cc,"CND-SM,CND-TIN"
+05/17/26,3100013105,buyer129,2,Credit card,05/17/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+05/17/26,3100013136,buyer160,1,Credit card,05/17/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+05/16/26,3100013162,buyer186,2,Credit card,05/16/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+05/16/26,3100013182,buyer206,3,Credit card,05/16/26,USD,57.00,,,0.00,0.00,0.00,4.56,61.56,Completed,-2.10,59.46,,,,online,online_cc,"DIF-RD,CND-TIN"
+05/15/26,3100013218,buyer242,1,Credit card,05/15/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+05/15/26,3100013222,buyer246,4,Credit card,05/15/26,USD,90.00,,,0.00,0.00,0.00,7.20,97.20,Completed,-3.17,94.03,,,,online,online_cc,"CST-SET,MUG-SPK,WAX-MLT"
+05/15/26,3100013245,buyer269,3,Credit card,05/15/26,USD,68.00,,,0.00,0.00,0.00,5.44,73.44,Completed,-2.45,70.99,,,,online,online_cc,"WAX-MLT,CND-SM,PLN-LG"
+05/14/26,3100013264,buyer288,2,Credit card,05/14/26,USD,16.00,,,0.00,0.00,5.95,1.76,23.71,Completed,-0.96,22.75,,,,online,online_cc,WAX-MLT
+05/14/26,3100013294,buyer318,2,Credit card,05/14/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,MUG-SPK
+05/13/26,3100013327,buyer351,1,Credit card,05/13/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+05/13/26,3100013351,buyer375,2,Credit card,05/13/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"MAT-BOX,CND-LG"
+05/13/26,3100013384,buyer408,1,Credit card,05/13/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+05/12/26,3100013395,buyer419,4,Credit card,05/12/26,USD,116.00,,,0.00,0.00,0.00,9.28,125.28,Completed,-4.01,121.27,,,,online,online_cc,"BWL-RMN,CND-SM"
+05/12/26,3100013403,buyer427,3,Credit card,05/12/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"INC-CNE,CST-SET,WAX-MLT"
+05/12/26,3100013441,buyer465,2,Credit card,05/12/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+05/11/26,3100013460,buyer484,1,Credit card,05/11/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+05/11/26,3100013469,buyer493,2,Credit card,05/11/26,USD,18.00,THANKYOU10,10% off,1.80,0.00,5.95,1.77,23.92,Completed,-0.97,22.95,,,,online,online_cc,"MAT-BOX,CND-SM"
+05/10/26,3100013497,buyer521,3,Credit card,05/10/26,USD,62.00,,,0.00,0.00,0.00,4.96,66.96,Completed,-2.26,64.70,,,,online,online_cc,"CST-SET,VSE-BUD"
+05/10/26,3100013506,buyer530,1,Credit card,05/10/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+05/10/26,3100013543,buyer567,1,Credit card,05/10/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+05/09/26,3100013548,buyer572,1,Credit card,05/09/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+05/09/26,3100013555,buyer579,1,Credit card,05/09/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+05/08/26,3100013563,buyer587,3,Credit card,05/08/26,USD,55.00,,,0.00,0.00,0.00,4.40,59.40,Completed,-2.03,57.37,,,,online,online_cc,"DIF-RD,PLT-DST,CND-TIN"
+05/08/26,3100013596,buyer620,1,Credit card,05/08/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+05/07/26,3100013616,buyer640,1,Credit card,05/07/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+05/07/26,3100013638,buyer662,2,Credit card,05/07/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CND-TIN
+05/07/26,3100013652,buyer676,1,Credit card,05/07/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+05/06/26,3100013691,buyer715,1,Credit card,05/06/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+05/06/26,3100013709,buyer733,1,Credit card,05/06/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+05/05/26,3100013715,buyer739,1,Credit card,05/05/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+05/05/26,3100013732,buyer756,2,Credit card,05/05/26,USD,60.00,THANKYOU10,10% off,6.00,0.00,0.00,4.32,58.32,Completed,-2.00,56.32,,,,online,online_cc,"CND-SM,PLN-LG"
+05/04/26,3100013746,buyer770,1,Credit card,05/04/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+05/04/26,3100013771,buyer795,1,Credit card,05/04/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+05/03/26,3100013779,buyer803,2,Credit card,05/03/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"CND-SM,CST-SET"
+05/03/26,3100013796,buyer820,2,Credit card,05/03/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+05/02/26,3100013816,buyer840,1,Credit card,05/02/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+05/02/26,3100013828,buyer852,2,Credit card,05/02/26,USD,88.00,,,0.00,0.00,0.00,7.04,95.04,Completed,-3.10,91.94,,,,online,online_cc,BWL-RMN
+05/01/26,3100013839,buyer863,1,Credit card,05/01/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+05/01/26,3100013856,buyer880,1,Credit card,05/01/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+05/01/26,3100013863,buyer887,2,Credit card,05/01/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+04/30/26,3100013869,buyer893,1,Credit card,04/30/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+04/30/26,3100013877,buyer901,1,Credit card,04/30/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+04/29/26,3100013892,buyer916,1,Credit card,04/29/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+04/29/26,3100013907,buyer931,1,Credit card,04/29/26,USD,22.00,THANKYOU10,10% off,2.20,0.00,5.95,2.06,27.81,Completed,-1.08,26.73,,,,online,online_cc,PLT-DST
+04/28/26,3100013935,buyer959,2,Credit card,04/28/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+04/27/26,3100013943,buyer967,1,Credit card,04/27/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+04/27/26,3100013967,buyer991,2,Credit card,04/27/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+04/26/26,3100014000,buyer27,1,Credit card,04/26/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+04/26/26,3100014028,buyer55,1,Credit card,04/26/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+04/25/26,3100014031,buyer58,3,Credit card,04/25/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,"CND-SM,CST-SET,DIF-RD"
+04/25/26,3100014062,buyer89,1,Credit card,04/25/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+04/24/26,3100014087,buyer114,1,Credit card,04/24/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+04/24/26,3100014094,buyer121,3,Credit card,04/24/26,USD,66.00,,,0.00,0.00,0.00,5.28,71.28,Completed,-2.39,68.89,,,,online,online_cc,"WAX-MLT,BWL-RMN,CND-SM"
+04/23/26,3100014117,buyer144,1,Credit card,04/23/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+04/23/26,3100014148,buyer175,1,Credit card,04/23/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+04/22/26,3100014186,buyer213,1,Credit card,04/22/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+04/22/26,3100014195,buyer222,1,Credit card,04/22/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+04/21/26,3100014218,buyer245,1,Credit card,04/21/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+04/21/26,3100014226,buyer253,1,Credit card,04/21/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+04/20/26,3100014248,buyer275,2,Credit card,04/20/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+04/20/26,3100014263,buyer290,1,Credit card,04/20/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+04/19/26,3100014283,buyer310,2,Credit card,04/19/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"CND-LG,CND-SM"
+04/19/26,3100014313,buyer340,2,Credit card,04/19/26,USD,72.00,THANKYOU10,10% off,7.20,0.00,0.00,5.18,69.98,Completed,-2.35,67.63,,,,online,online_cc,"PLN-LG,VSE-BUD"
+04/18/26,3100014337,buyer364,3,Credit card,04/18/26,USD,82.00,,,0.00,0.00,0.00,6.56,88.56,Completed,-2.91,85.65,,,,online,online_cc,"INC-CNE,CUP-ESP"
+04/18/26,3100014340,buyer367,2,Credit card,04/18/26,USD,53.00,,,0.00,0.00,0.00,4.24,57.24,Completed,-1.97,55.27,,,,online,online_cc,"CND-TIN,BWL-RMN"
+04/17/26,3100014342,buyer369,2,Credit card,04/17/26,USD,88.00,,,0.00,0.00,0.00,7.04,95.04,Completed,-3.10,91.94,,,,online,online_cc,BWL-RMN
+04/17/26,3100014343,buyer370,1,Credit card,04/17/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+04/16/26,3100014362,buyer389,3,Credit card,04/16/26,USD,54.00,,,0.00,0.00,0.00,4.32,58.32,Completed,-2.00,56.32,,,,online,online_cc,"WAX-MLT,CUP-ESP"
+04/16/26,3100014370,buyer397,1,Credit card,04/16/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+04/15/26,3100014381,buyer408,1,Credit card,04/15/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+04/15/26,3100014416,buyer443,1,Credit card,04/15/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+04/14/26,3100014454,buyer481,1,Credit card,04/14/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+04/13/26,3100014457,buyer484,1,Credit card,04/13/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+04/13/26,3100014487,buyer514,1,Credit card,04/13/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+04/12/26,3100014512,buyer539,1,Credit card,04/12/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+04/11/26,3100014521,buyer548,1,Credit card,04/11/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+04/10/26,3100014524,buyer551,1,Credit card,04/10/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+04/10/26,3100014563,buyer590,1,Credit card,04/10/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+04/09/26,3100014565,buyer592,1,Credit card,04/09/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+04/09/26,3100014598,buyer625,2,Credit card,04/09/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+04/08/26,3100014604,buyer631,1,Credit card,04/08/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+04/08/26,3100014621,buyer648,2,Credit card,04/08/26,USD,12.00,,,0.00,0.00,5.95,1.44,19.39,Completed,-0.83,18.56,,,,online,online_cc,INC-CNE
+04/07/26,3100014642,buyer669,1,Credit card,04/07/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+04/07/26,3100014682,buyer709,4,Credit card,04/07/26,USD,138.00,THANKYOU10,10% off,13.80,0.00,0.00,9.94,134.14,Completed,-4.27,129.87,,,,online,online_cc,"GFT-SET,MAT-BOX"
+04/06/26,3100014707,buyer734,1,Credit card,04/06/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+04/06/26,3100014716,buyer743,1,Credit card,04/06/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+04/05/26,3100014755,buyer782,2,Credit card,04/05/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+04/05/26,3100014775,buyer802,1,Credit card,04/05/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+04/04/26,3100014813,buyer840,3,Credit card,04/04/26,USD,37.00,,,0.00,0.00,0.00,2.96,39.96,Completed,-1.45,38.51,,,,online,online_cc,"CND-TIN,CND-SM"
+04/04/26,3100014842,buyer869,1,Credit card,04/04/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+04/03/26,3100014856,buyer883,1,Credit card,04/03/26,USD,44.00,THANKYOU10,10% off,4.40,0.00,0.00,3.17,42.77,Completed,-1.53,41.24,,,,online,online_cc,BWL-RMN
+04/03/26,3100014884,buyer911,2,Credit card,04/03/26,USD,73.00,,,0.00,0.00,0.00,5.84,78.84,Completed,-2.62,76.22,,,,online,online_cc,"GFT-SET,WAX-MLT"
+04/02/26,3100014907,buyer934,1,Credit card,04/02/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+04/02/26,3100014947,buyer974,1,Credit card,04/02/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+04/01/26,3100014983,buyer13,1,Credit card,04/01/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+04/01/26,3100014995,buyer25,1,Credit card,04/01/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+03/31/26,3100015001,buyer31,2,Credit card,03/31/26,USD,52.00,,,0.00,0.00,0.00,4.16,56.16,Completed,-1.93,54.23,,,,online,online_cc,"CND-LG,DIF-RD"
+03/31/26,3100015035,buyer65,1,Credit card,03/31/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+03/30/26,3100015061,buyer91,2,Credit card,03/30/26,USD,88.00,,,0.00,0.00,0.00,7.04,95.04,Completed,-3.10,91.94,,,,online,online_cc,BWL-RMN
+03/30/26,3100015070,buyer100,1,Credit card,03/30/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+03/29/26,3100015079,buyer109,2,Credit card,03/29/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,"CUP-ESP,INC-CNE"
+03/29/26,3100015102,buyer132,2,Credit card,03/29/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,"CST-SET,CND-SM"
+03/28/26,3100015117,buyer147,3,Credit card,03/28/26,USD,47.00,,,0.00,0.00,0.00,3.76,50.76,Completed,-1.77,48.99,,,,online,online_cc,"DIF-RD,CND-TIN,CND-SM"
+03/28/26,3100015142,buyer172,1,Credit card,03/28/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+03/27/26,3100015172,buyer202,1,Credit card,03/27/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+03/26/26,3100015179,buyer209,2,Credit card,03/26/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+03/26/26,3100015192,buyer222,1,Credit card,03/26/26,USD,28.00,THANKYOU10,10% off,2.80,0.00,5.95,2.49,33.64,Completed,-1.26,32.38,,,,online,online_cc,CND-LG
+03/25/26,3100015225,buyer255,1,Credit card,03/25/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+03/25/26,3100015255,buyer285,2,Credit card,03/25/26,USD,52.00,,,0.00,0.00,0.00,4.16,56.16,Completed,-1.93,54.23,,,,online,online_cc,VSE-BUD
+03/24/26,3100015266,buyer296,5,Credit card,03/24/26,USD,154.00,,,0.00,0.00,0.00,12.32,166.32,Completed,-5.24,161.08,,,,online,online_cc,"CUP-ESP,MUG-SPK,VSE-BUD"
+03/24/26,3100015288,buyer318,2,Credit card,03/24/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,"INC-CNE,WAX-MLT"
+03/23/26,3100015312,buyer342,1,Credit card,03/23/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+03/23/26,3100015351,buyer381,1,Credit card,03/23/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+03/22/26,3100015389,buyer419,1,Credit card,03/22/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN
+03/22/26,3100015398,buyer428,1,Credit card,03/22/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+03/21/26,3100015415,buyer445,1,Credit card,03/21/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+03/20/26,3100015432,buyer462,1,Credit card,03/20/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+03/20/26,3100015456,buyer486,2,Credit card,03/20/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,CND-LG
+03/19/26,3100015487,buyer517,2,Credit card,03/19/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,"VSE-BUD,CST-SET"
+03/18/26,3100015498,buyer528,3,Credit card,03/18/26,USD,111.00,,,0.00,0.00,0.00,8.88,119.88,Completed,-3.85,116.03,,,,online,online_cc,"CND-SM,GFT-SET,MUG-SPK"
+03/18/26,3100015502,buyer532,1,Credit card,03/18/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+03/17/26,3100015506,buyer536,1,Credit card,03/17/26,USD,32.00,THANKYOU10,10% off,3.20,0.00,5.95,2.78,37.53,Completed,-1.38,36.15,,,,online,online_cc,MUG-SPK
+03/17/26,3100015513,buyer543,2,Credit card,03/17/26,USD,35.00,,,0.00,0.00,0.00,2.80,37.80,Completed,-1.38,36.42,,,,online,online_cc,"VSE-BUD,CND-TIN"
+03/16/26,3100015524,buyer554,2,Credit card,03/16/26,USD,41.00,,,0.00,0.00,0.00,3.28,44.28,Completed,-1.58,42.70,,,,online,online_cc,"CND-TIN,MUG-SPK"
+03/16/26,3100015544,buyer574,4,Credit card,03/16/26,USD,54.00,,,0.00,0.00,0.00,4.32,58.32,Completed,-2.00,56.32,,,,online,online_cc,"DIF-RD,CND-SM,WAX-MLT"
+03/15/26,3100015554,buyer584,3,Credit card,03/15/26,USD,62.00,,,0.00,0.00,0.00,4.96,66.96,Completed,-2.26,64.70,,,,online,online_cc,"PLN-LG,WAX-MLT"
+03/15/26,3100015568,buyer598,4,Credit card,03/15/26,USD,112.00,,,0.00,0.00,0.00,8.96,120.96,Completed,-3.88,117.08,,,,online,online_cc,"MUG-SPK,DIF-RD,CND-LG"
+03/14/26,3100015581,buyer611,1,Credit card,03/14/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+03/14/26,3100015587,buyer617,1,Credit card,03/14/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+03/13/26,3100015588,buyer618,4,Credit card,03/13/26,USD,105.00,,,0.00,0.00,0.00,8.40,113.40,Completed,-3.65,109.75,,,,online,online_cc,"PLT-DST,GFT-SET,CND-TIN"
+03/12/26,3100015592,buyer622,1,Credit card,03/12/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+03/12/26,3100015603,buyer633,3,Credit card,03/12/26,USD,82.00,,,0.00,0.00,0.00,6.56,88.56,Completed,-2.91,85.65,,,,online,online_cc,"CND-SM,PLT-DST,PLN-LG"
+03/11/26,3100015606,buyer636,2,Credit card,03/11/26,USD,54.00,,,0.00,0.00,0.00,4.32,58.32,Completed,-2.00,56.32,,,,online,online_cc,"VSE-BUD,CND-LG"
+03/10/26,3100015615,buyer645,1,Credit card,03/10/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+03/10/26,3100015648,buyer678,2,Credit card,03/10/26,USD,48.00,,,0.00,0.00,0.00,3.84,51.84,Completed,-1.81,50.03,,,,online,online_cc,"PLT-DST,VSE-BUD"
+03/09/26,3100015668,buyer698,2,Credit card,03/09/26,USD,23.00,,,0.00,0.00,5.95,2.32,31.27,Completed,-1.19,30.08,,,,online,online_cc,"CND-TIN,CND-SM"
+03/09/26,3100015678,buyer708,1,Credit card,03/09/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+03/08/26,3100015700,buyer730,1,Credit card,03/08/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+03/08/26,3100015728,buyer758,1,Credit card,03/08/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+03/07/26,3100015760,buyer790,1,Credit card,03/07/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Partially refunded,-0.85,19.18,6.42,-0.44,5.98,online,online_cc,CND-SM
+03/06/26,3100015786,buyer816,1,Credit card,03/06/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+03/06/26,3100015787,buyer817,1,Credit card,03/06/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+03/05/26,3100015800,buyer830,1,Credit card,03/05/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+03/04/26,3100015811,buyer841,1,Credit card,03/04/26,USD,4.00,,,0.00,0.00,5.95,0.80,10.75,Completed,-0.57,10.18,,,,online,online_cc,MAT-BOX
+03/04/26,3100015845,buyer875,2,Credit card,03/04/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"CUP-ESP,MAT-BOX"
+03/03/26,3100015876,buyer906,1,Credit card,03/03/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+03/03/26,3100015890,buyer920,1,Credit card,03/03/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+03/02/26,3100015894,buyer924,2,Credit card,03/02/26,USD,60.00,,,0.00,0.00,0.00,4.80,64.80,Completed,-2.19,62.61,,,,online,online_cc,"MUG-SPK,CND-LG"
+03/02/26,3100015915,buyer945,2,Credit card,03/02/26,USD,66.00,,,0.00,0.00,0.00,5.28,71.28,Completed,-2.39,68.89,,,,online,online_cc,"PLT-DST,BWL-RMN"
+03/01/26,3100015950,buyer980,4,Credit card,03/01/26,USD,88.00,,,0.00,0.00,0.00,7.04,95.04,Completed,-3.10,91.94,,,,online,online_cc,"CND-TIN,BWL-RMN,VSE-BUD"
+03/01/26,3100015971,buyer4,3,Credit card,03/01/26,USD,78.00,,,0.00,0.00,0.00,6.24,84.24,Completed,-2.78,81.46,,,,online,online_cc,"MUG-SPK,CND-SM"
+02/28/26,3100015995,buyer28,2,Credit card,02/28/26,USD,54.00,,,0.00,0.00,0.00,4.32,58.32,Completed,-2.00,56.32,,,,online,online_cc,"PLN-LG,WAX-MLT"
+02/28/26,3100016032,buyer65,1,Credit card,02/28/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+02/27/26,3100016042,buyer75,3,Credit card,02/27/26,USD,68.00,,,0.00,0.00,0.00,5.44,73.44,Completed,-2.45,70.99,,,,online,online_cc,"MUG-SPK,CST-SET"
+02/27/26,3100016052,buyer85,2,Credit card,02/27/26,USD,48.00,,,0.00,0.00,0.00,3.84,51.84,Completed,-1.81,50.03,,,,online,online_cc,DIF-RD
+02/26/26,3100016065,buyer98,1,Credit card,02/26/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+02/26/26,3100016066,buyer99,4,Credit card,02/26/26,USD,110.00,,,0.00,0.00,0.00,8.80,118.80,Completed,-3.81,114.99,,,,online,online_cc,"PLT-DST,CND-LG,CUP-ESP"
+02/25/26,3100016105,buyer138,3,Credit card,02/25/26,USD,112.00,,,0.00,0.00,0.00,8.96,120.96,Partially refunded,-3.88,117.08,97.20,-3.17,94.03,online,online_cc,"PLT-DST,PLN-LG,BWL-RMN"
+02/25/26,3100016127,buyer160,1,Credit card,02/25/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+02/24/26,3100016151,buyer184,1,Credit card,02/24/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+02/24/26,3100016180,buyer213,3,Credit card,02/24/26,USD,61.00,THANKYOU10,10% off,6.10,0.00,0.00,4.39,59.29,Completed,-2.03,57.26,,,,online,online_cc,"VSE-BUD,CND-TIN"
+02/23/26,3100016217,buyer250,4,Credit card,02/23/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"CND-SM,CND-TIN"
+02/23/26,3100016255,buyer288,3,Credit card,02/23/26,USD,83.00,,,0.00,0.00,0.00,6.64,89.64,Completed,-2.94,86.70,,,,online,online_cc,"GFT-SET,CND-TIN"
+02/22/26,3100016295,buyer328,1,Credit card,02/22/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+02/22/26,3100016315,buyer348,1,Credit card,02/22/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+02/21/26,3100016354,buyer387,2,Credit card,02/21/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"WAX-MLT,CUP-ESP"
+02/21/26,3100016379,buyer412,4,Credit card,02/21/26,USD,60.00,,,0.00,0.00,0.00,4.80,64.80,Completed,-2.19,62.61,,,,online,online_cc,"DIF-RD,MAT-BOX,CND-LG"
+02/20/26,3100016395,buyer428,1,Credit card,02/20/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+02/20/26,3100016413,buyer446,1,Credit card,02/20/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+02/19/26,3100016427,buyer460,3,Credit card,02/19/26,USD,66.00,,,0.00,0.00,0.00,5.28,71.28,Completed,-2.39,68.89,,,,online,online_cc,"BWL-RMN,WAX-MLT,CND-SM"
+02/19/26,3100016434,buyer467,3,Credit card,02/19/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,"CND-LG,CND-TIN"
+02/18/26,3100016440,buyer473,2,Credit card,02/18/26,USD,30.00,,,0.00,0.00,5.95,2.88,38.83,Completed,-1.41,37.42,,,,online,online_cc,"PLT-DST,WAX-MLT"
+02/18/26,3100016450,buyer483,1,Credit card,02/18/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+02/17/26,3100016464,buyer497,4,Credit card,02/17/26,USD,164.00,,,0.00,0.00,0.00,13.12,177.12,Completed,-5.56,171.56,,,,online,online_cc,"BWL-RMN,CUP-ESP"
+02/17/26,3100016488,buyer521,1,Credit card,02/17/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+02/16/26,3100016489,buyer522,2,Credit card,02/16/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CND-TIN
+02/16/26,3100016524,buyer557,3,Credit card,02/16/26,USD,76.00,,,0.00,0.00,0.00,6.08,82.08,Completed,-2.71,79.37,,,,online,online_cc,"PLT-DST,MUG-SPK"
+02/15/26,3100016561,buyer594,4,Credit card,02/15/26,USD,110.00,,,0.00,0.00,0.00,8.80,118.80,Completed,-3.81,114.99,,,,online,online_cc,"CND-LG,CST-SET,PLN-LG"
+02/15/26,3100016562,buyer595,1,Credit card,02/15/26,USD,24.00,,,0.00,0.00,5.95,2.40,32.35,Completed,-1.22,31.13,,,,online,online_cc,DIF-RD
+02/14/26,3100016602,buyer635,1,Credit card,02/14/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+02/14/26,3100016604,buyer637,1,Credit card,02/14/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+02/13/26,3100016637,buyer670,1,Credit card,02/13/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+02/12/26,3100016641,buyer674,1,Credit card,02/12/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+02/12/26,3100016654,buyer687,3,Credit card,02/12/26,USD,133.00,,,0.00,0.00,0.00,10.64,143.64,Completed,-4.56,139.08,,,,online,online_cc,"DIF-RD,GFT-SET,BWL-RMN"
+02/11/26,3100016674,buyer707,1,Credit card,02/11/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+02/11/26,3100016677,buyer710,2,Credit card,02/11/26,USD,64.00,THANKYOU10,10% off,6.40,0.00,0.00,4.61,62.21,Completed,-2.12,60.09,,,,online,online_cc,MUG-SPK
+02/10/26,3100016690,buyer723,2,Credit card,02/10/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"MUG-SPK,CND-SM"
+02/10/26,3100016697,buyer730,3,Credit card,02/10/26,USD,106.00,,,0.00,0.00,0.00,8.48,114.48,Completed,-3.68,110.80,,,,online,online_cc,"PLN-LG,CND-SM"
+02/09/26,3100016726,buyer759,2,Credit card,02/09/26,USD,52.00,,,0.00,0.00,0.00,4.16,56.16,Completed,-1.93,54.23,,,,online,online_cc,"INC-CNE,PLN-LG"
+02/08/26,3100016729,buyer762,1,Credit card,02/08/26,USD,26.00,,,0.00,0.00,5.95,2.56,34.51,Completed,-1.29,33.22,,,,online,online_cc,VSE-BUD
+02/08/26,3100016766,buyer799,2,Credit card,02/08/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-SM
+02/07/26,3100016767,buyer800,2,Credit card,02/07/26,USD,40.00,,,0.00,0.00,0.00,3.20,43.20,Completed,-1.55,41.65,,,,online,online_cc,"CND-SM,VSE-BUD"
+02/06/26,3100016799,buyer832,3,Credit card,02/06/26,USD,158.00,,,0.00,0.00,0.00,12.64,170.64,Completed,-5.37,165.27,,,,online,online_cc,"CND-LG,GFT-SET"
+02/06/26,3100016827,buyer860,2,Credit card,02/06/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"CND-SM,CND-LG"
+02/05/26,3100016845,buyer878,2,Credit card,02/05/26,USD,56.00,THANKYOU10,10% off,5.60,0.00,0.00,4.03,54.43,Completed,-1.88,52.55,,,,online,online_cc,CND-LG
+02/04/26,3100016862,buyer895,1,Credit card,02/04/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+02/04/26,3100016879,buyer912,2,Credit card,02/04/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"CND-SM,CND-LG"
+02/03/26,3100016886,buyer919,2,Credit card,02/03/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,"MAT-BOX,CUP-ESP"
+02/02/26,3100016910,buyer943,2,Credit card,02/02/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CND-TIN
+02/02/26,3100016938,buyer971,3,Credit card,02/02/26,USD,40.00,,,0.00,0.00,0.00,3.20,43.20,Completed,-1.55,41.65,,,,online,online_cc,"CND-LG,INC-CNE"
+02/01/26,3100016943,buyer976,3,Credit card,02/01/26,USD,88.00,,,0.00,0.00,0.00,7.04,95.04,Completed,-3.10,91.94,,,,online,online_cc,"PLT-DST,CND-LG,CUP-ESP"
+02/01/26,3100016961,buyer994,3,Credit card,02/01/26,USD,16.00,,,0.00,0.00,5.95,1.76,23.71,Completed,-0.96,22.75,,,,online,online_cc,"MAT-BOX,WAX-MLT"
+01/31/26,3100016976,buyer12,1,Credit card,01/31/26,USD,6.00,THANKYOU10,10% off,0.60,0.00,5.95,0.91,12.26,Completed,-0.62,11.64,,,,online,online_cc,INC-CNE
+01/31/26,3100016978,buyer14,1,Credit card,01/31/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+01/30/26,3100017002,buyer38,1,Credit card,01/30/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+01/29/26,3100017018,buyer54,1,Credit card,01/29/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+01/28/26,3100017036,buyer72,1,Credit card,01/28/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,GFT-SET
+01/28/26,3100017076,buyer112,2,Credit card,01/28/26,USD,48.00,,,0.00,0.00,0.00,3.84,51.84,Completed,-1.81,50.03,,,,online,online_cc,DIF-RD
+01/27/26,3100017091,buyer127,1,Credit card,01/27/26,USD,14.00,,,0.00,0.00,5.95,1.60,21.55,Completed,-0.90,20.65,,,,online,online_cc,CND-SM
+01/27/26,3100017102,buyer138,2,Credit card,01/27/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,MAT-BOX
+01/26/26,3100017107,buyer143,2,Credit card,01/26/26,USD,68.00,,,0.00,0.00,0.00,5.44,73.44,Completed,-2.45,70.99,,,,online,online_cc,"BWL-RMN,DIF-RD"
+01/26/26,3100017140,buyer176,1,Credit card,01/26/26,USD,22.00,,,0.00,0.00,5.95,2.24,30.19,Completed,-1.16,29.03,,,,online,online_cc,PLT-DST
+01/25/26,3100017144,buyer180,1,Credit card,01/25/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+01/24/26,3100017181,buyer217,1,Credit card,01/24/26,USD,9.00,,,0.00,0.00,5.95,1.20,16.15,Completed,-0.73,15.42,,,,online,online_cc,CND-TIN
+01/23/26,3100017214,buyer250,3,Credit card,01/23/26,USD,64.00,,,0.00,0.00,0.00,5.12,69.12,Completed,-2.32,66.80,,,,online,online_cc,"MUG-SPK,MAT-BOX,CND-LG"
+01/22/26,3100017246,buyer282,3,Credit card,01/22/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Completed,-2.36,67.84,,,,online,online_cc,"CND-TIN,CND-LG"
+01/22/26,3100017273,buyer309,1,Credit card,01/22/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+01/21/26,3100017309,buyer345,1,Credit card,01/21/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+01/21/26,3100017324,buyer360,1,Credit card,01/21/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,PLN-LG
+01/20/26,3100017340,buyer376,5,Credit card,01/20/26,USD,149.00,,,0.00,0.00,0.00,11.92,160.92,Completed,-5.08,155.84,,,,online,online_cc,"CND-TIN,PLN-LG,DIF-RD"
+01/20/26,3100017368,buyer404,1,Credit card,01/20/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+01/19/26,3100017391,buyer427,1,Credit card,01/19/26,USD,14.00,THANKYOU10,10% off,1.40,0.00,5.95,1.48,20.03,Completed,-0.85,19.18,,,,online,online_cc,CND-SM
+01/19/26,3100017424,buyer460,2,Credit card,01/19/26,USD,50.00,,,0.00,0.00,0.00,4.00,54.00,Completed,-1.87,52.13,,,,online,online_cc,"CND-LG,PLT-DST"
+01/18/26,3100017445,buyer481,1,Credit card,01/18/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+01/18/26,3100017473,buyer509,1,Credit card,01/18/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+01/17/26,3100017492,buyer528,1,Credit card,01/17/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+01/17/26,3100017515,buyer551,2,Credit card,01/17/26,USD,58.00,,,0.00,0.00,0.00,4.64,62.64,Completed,-2.13,60.51,,,,online,online_cc,"BWL-RMN,CND-SM"
+01/16/26,3100017531,buyer567,1,Credit card,01/16/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+01/16/26,3100017560,buyer596,1,Credit card,01/16/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+01/15/26,3100017593,buyer629,3,Credit card,01/15/26,USD,42.00,,,0.00,0.00,0.00,3.36,45.36,Completed,-1.61,43.75,,,,online,online_cc,CND-SM
+01/15/26,3100017595,buyer631,2,Credit card,01/15/26,USD,36.00,,,0.00,0.00,0.00,2.88,38.88,Completed,-1.42,37.46,,,,online,online_cc,"MUG-SPK,MAT-BOX"
+01/14/26,3100017605,buyer641,2,Credit card,01/14/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Partially refunded,-1.35,35.32,21.55,-0.90,20.65,online,online_cc,CND-SM
+01/13/26,3100017637,buyer673,2,Credit card,01/13/26,USD,36.00,THANKYOU10,10% off,3.60,0.00,0.00,2.59,34.99,Completed,-1.30,33.69,,,,online,online_cc,CST-SET
+01/12/26,3100017640,buyer676,1,Credit card,01/12/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+01/12/26,3100017645,buyer681,4,Credit card,01/12/26,USD,101.00,,,0.00,0.00,0.00,8.08,109.08,Completed,-3.52,105.56,,,,online,online_cc,"CND-SM,GFT-SET,WAX-MLT"
+01/11/26,3100017685,buyer721,2,Credit card,01/11/26,USD,72.00,,,0.00,0.00,0.00,5.76,77.76,Partially refunded,-2.58,75.18,47.52,-1.67,45.85,online,online_cc,"CND-LG,BWL-RMN"
+01/11/26,3100017701,buyer737,5,Credit card,01/11/26,USD,153.00,,,0.00,0.00,0.00,12.24,165.24,Completed,-5.21,160.03,,,,online,online_cc,"CND-LG,BWL-RMN,CND-TIN"
+01/10/26,3100017723,buyer759,2,Credit card,01/10/26,USD,60.00,,,0.00,0.00,0.00,4.80,64.80,Completed,-2.19,62.61,,,,online,online_cc,"MUG-SPK,CND-LG"
+01/10/26,3100017762,buyer798,1,Credit card,01/10/26,USD,18.00,,,0.00,0.00,5.95,1.92,25.87,Completed,-1.03,24.84,,,,online,online_cc,CST-SET
+01/09/26,3100017778,buyer814,2,Credit card,01/09/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"WAX-MLT,CUP-ESP"
+01/09/26,3100017782,buyer818,1,Credit card,01/09/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,WAX-MLT
+01/08/26,3100017806,buyer842,1,Credit card,01/08/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+01/08/26,3100017815,buyer851,2,Credit card,01/08/26,USD,40.00,,,0.00,0.00,0.00,3.20,43.20,Completed,-1.55,41.65,,,,online,online_cc,"MUG-SPK,WAX-MLT"
+01/07/26,3100017817,buyer853,4,Credit card,01/07/26,USD,106.00,,,0.00,0.00,0.00,8.48,114.48,Completed,-3.68,110.80,,,,online,online_cc,"CND-SM,MUG-SPK,CND-LG"
+01/06/26,3100017855,buyer891,3,Credit card,01/06/26,USD,62.00,,,0.00,0.00,0.00,4.96,66.96,Completed,-2.26,64.70,,,,online,online_cc,"CND-SM,DIF-RD"
+01/06/26,3100017863,buyer899,2,Credit card,01/06/26,USD,8.00,,,0.00,0.00,5.95,1.12,15.07,Completed,-0.70,14.37,,,,online,online_cc,MAT-BOX
+01/05/26,3100017881,buyer917,2,Credit card,01/05/26,USD,46.00,,,0.00,0.00,0.00,3.68,49.68,Completed,-1.74,47.94,,,,online,online_cc,"DIF-RD,PLT-DST"
+01/05/26,3100017918,buyer954,1,Credit card,01/05/26,USD,32.00,,,0.00,0.00,5.95,3.04,40.99,Completed,-1.48,39.51,,,,online,online_cc,MUG-SPK
+01/04/26,3100017927,buyer963,3,Credit card,01/04/26,USD,88.00,,,0.00,0.00,0.00,7.04,95.04,Completed,-3.10,91.94,,,,online,online_cc,"PLT-DST,BWL-RMN"
+01/04/26,3100017944,buyer980,3,Credit card,01/04/26,USD,56.00,,,0.00,0.00,0.00,4.48,60.48,Completed,-2.06,58.42,,,,online,online_cc,"CND-SM,CND-LG"
+01/03/26,3100017968,buyer7,1,Credit card,01/03/26,USD,38.00,,,0.00,0.00,0.00,3.04,41.04,Completed,-1.48,39.56,,,,online,online_cc,CUP-ESP
+01/03/26,3100018004,buyer43,1,Credit card,01/03/26,USD,65.00,,,0.00,0.00,0.00,5.20,70.20,Partially refunded,-2.36,67.84,0.00,-0.25,-0.25,online,online_cc,GFT-SET
+01/02/26,3100018029,buyer68,1,Credit card,01/02/26,USD,28.00,,,0.00,0.00,5.95,2.72,36.67,Completed,-1.35,35.32,,,,online,online_cc,CND-LG
+01/01/26,3100018056,buyer95,1,Credit card,01/01/26,USD,44.00,,,0.00,0.00,0.00,3.52,47.52,Completed,-1.68,45.84,,,,online,online_cc,BWL-RMN

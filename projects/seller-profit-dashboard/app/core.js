@@ -153,7 +153,7 @@ export function guessColumns(headers) {
 export function normalizeOrders(records, format, columnMap) {
   if (format === 'shopify') return normShopify(records);
   if (format === 'etsy') return normEtsy(records);
-  if (format === 'etsy-orders') return { orders: [], warnings: ['This looks like Etsy\u2019s \u201cSold Orders\u201d file, which has no item lines. Download \u201cSold Order Items\u201d instead (Shop Manager \u2192 Settings \u2192 Options \u2192 Download Data).'] };
+  if (format === 'etsy-orders') return normEtsyOrders(records);
   return normGeneric(records, columnMap || {});
 }
 
@@ -229,8 +229,43 @@ function normEtsy(records) {
     o.total = o.itemsGross - o.discount + o.shipping + o.tax;
     orders.push(o);
   }
-  if (orders.length) warnings.push('Etsy\u2019s item file doesn\u2019t include refunds, so refunded orders still count as sales here.');
+  if (orders.length) warnings.push('Etsy\u2019s item file doesn\u2019t include refunds. Add the Sold Orders file for the same months to count refunds and the card fees Etsy actually charged.');
   return { orders, warnings };
+}
+
+// Etsy's "Sold Orders" file has one row per order: no items, but refunds and the real card fees.
+// Loaded next to the items file, it fills those in. Loaded alone, it can't give per-product numbers.
+function normEtsyOrders(records) {
+  const extras = new Map();
+  for (const r of records) {
+    const id = r['Order ID']; if (!id) continue;
+    const total = parseMoney(r['Order Total']);
+    const adjTotal = r['Adjusted Order Total'] ? parseMoney(r['Adjusted Order Total']) : null;
+    const fee = r['Card Processing Fees'] ? Math.abs(parseMoney(r['Card Processing Fees'])) : null;
+    const adjFee = r['Adjusted Card Processing Fees'] ? Math.abs(parseMoney(r['Adjusted Card Processing Fees'])) : null;
+    extras.set(id, { refund: adjTotal != null && adjTotal < total ? total - adjTotal : 0, processing: adjFee ?? fee });
+  }
+  return { orders: [], extras, warnings: extras.size ? [] : ['No orders found in this Etsy Sold Orders file.'] };
+}
+// Apply Sold Orders extras (refunds, actual processing fees) to Etsy item orders. Returns new order objects.
+export function applyEtsyExtras(orders, extras) {
+  if (!extras || !extras.size) return orders;
+  return orders.map(o => {
+    const x = o.platform === 'etsy' ? extras.get(o.id) : null;
+    return x ? { ...o, refund: x.refund || o.refund, actualProcessing: x.processing } : o;
+  });
+}
+// What-if: every item price changes by pct percent, units stay the same.
+export function scalePrices(orders, pct) {
+  if (!pct) return orders;
+  const f = 1 + pct / 100;
+  return orders.map(o => {
+    const lines = o.lines.map(l => ({ ...l, gross: l.gross * f }));
+    const itemsGross = o.itemsGross * f, discount = o.discount * f;
+    const taxRate = (o.itemsGross - o.discount) > 0 ? o.tax / (o.itemsGross - o.discount) : 0;
+    const tax = (itemsGross - discount) * taxRate;
+    return { ...o, lines, itemsGross, discount, tax, total: itemsGross - discount + o.shipping + tax, refund: (o.refund || 0) * f, actualProcessing: o.actualProcessing != null ? o.actualProcessing * f : o.actualProcessing };
+  });
 }
 
 function normGeneric(records, map) {
@@ -336,7 +371,7 @@ export function orderFees(o, s) {
   if (s.basis === 'etsy') {
     const units = o.lines.reduce((a, l) => a + l.qty, 0);
     const transaction = (s.transactionPct / 100) * (net + o.shipping);
-    const processing = (s.pct / 100) * o.total + s.fixed;
+    const processing = o.actualProcessing != null && s.useActualFees !== false ? o.actualProcessing : (s.pct / 100) * o.total + s.fixed;
     const listing = (s.listingFee || 0) * units;
     const ads = ((s.offsiteAdsShare || 0) / 100) * Math.min(((s.offsiteAdsPct || 15) / 100) * (net + o.shipping), 100);
     return { transaction, processing, listing, ads, total: transaction + processing + listing + ads };

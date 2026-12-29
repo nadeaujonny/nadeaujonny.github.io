@@ -35,11 +35,12 @@ stack:
   <summary><strong>What it does</strong></summary>
   <div>
   <ul>
-    <li><strong>Reads the real exports:</strong> Shopify's orders CSV (one row per line item, order totals on the first row only), Etsy's Sold Order Items CSV (order shipping and tax repeated on every item row), or any CSV with one row per item, where you pick the columns. Cancelled and voided orders are dropped, and several files can be combined.</li>
+    <li><strong>Reads the real exports:</strong> Shopify's orders CSV (one row per line item, order totals on the first row only), Etsy's Sold Order Items CSV (order shipping and tax repeated on every item row) plus, if you add it, Etsy's Sold Orders CSV for refunds and the card fees Etsy actually charged, or any CSV with one row per item, where you pick the columns. Cancelled and voided orders are dropped, and several files can be combined.</li>
     <li><strong>Profit per product:</strong> revenue after discounts and refunds, without sales tax, minus platform and payment fees, product cost, shipping labels and packaging. Order-level money is split across the items in each order by value or by units, and heavy items can carry their own shipping cost.</li>
     <li><strong>Fee plans built in:</strong> Shopify Basic, Grow, Advanced and Plus with Shopify Payments, Shopify with an outside payment provider, and Etsy's transaction, processing, listing and Offsite Ads fees. Every rate can be edited.</li>
     <li><strong>Where each dollar goes:</strong> a breakdown of revenue into product cost, fees, shipping, packaging, fixed monthly costs and what's left, plus sales and profit by month.</li>
     <li><strong>Reorder alerts:</strong> from recent sales speed, stock on hand and supplier lead time, each product is marked out of stock, reorder now, reorder soon or OK, with a suggested order quantity.</li>
+    <li><strong>Try a price change:</strong> a slider shows what raising or cutting every price would do to profit if the same units sold, and how many fewer (or more) units would earn today's profit.</li>
     <li><strong>Flags what needs attention:</strong> products losing money, margins under 15%, and products with no cost entered, so the profit isn't quietly overstated.</li>
     <li><strong>Exports:</strong> the product table, the reorder list and the cost table, as CSV.</li>
   </ul>
@@ -52,7 +53,7 @@ stack:
   <ul>
     <li><strong>Fees per order:</strong> Shopify payment fees are charged on the order total, tax included, plus a fixed fee per order. Etsy's transaction fee is charged on items plus shipping, without tax; its processing fee on the full total; and a $0.20 listing fee is charged again each time a unit sells. Offsite Ads, if you use them, cost 12% or 15% of the order, capped at $100.</li>
     <li><strong>Splitting an order:</strong> an order's discount, shipping charged, fees, label and packaging are shared out across its items in proportion to their value (or units, if you choose). A product's profit is the sum of its shares across every order, so the product rows always add up to the shop total.</li>
-    <li><strong>Refunds:</strong> Shopify's refunded amount includes tax, so only the item and shipping part is taken off revenue. Fees aren't returned on refunds, so they stay as a cost. Etsy's item file has no refunds, which the tool says on screen.</li>
+    <li><strong>Refunds:</strong> Shopify's refunded amount includes tax, so only the item and shipping part is taken off revenue. Fees aren't returned on refunds, so they stay as a cost. Etsy's item file has no refunds, so the tool reads them, and the actual card fee per order, from the Sold Orders file when it's added.</li>
     <li><strong>Reorder point:</strong> units sold per day over the last 30 days (you can change the window), times lead time plus safety days. The suggested quantity covers the lead time, the safety stock and a month after the delivery arrives. Alerts always use the newest sales in the file, so looking at an old date range never hides a stock problem today.</li>
   </ul>
   <p>Default rates are the published US rates checked in December 2026 on Shopify's pricing page and Etsy's fee schedule. Rates differ by country and change over time, so the tool keeps them editable.</p>
@@ -65,7 +66,7 @@ stack:
   <ul>
     <li><strong>No server:</strong> plain JavaScript modules and no libraries. The CSV parser handles quoted fields, commas and line breaks inside fields, semicolon files and European number formats. Files are read with the browser's File API and never uploaded; only the cost table and settings are kept, in the browser's local storage.</li>
     <li><strong>Charts:</strong> hand-built SVG that follows the system's light or dark mode, with tooltips on touch and mouse.</li>
-    <li><strong>Tests:</strong> 18 Node tests check the parser, the Shopify and Etsy readers, each fee formula against hand-worked answers, the order-splitting math (product rows must add up to the total), refunds, per-unit shipping and the reorder math.</li>
+    <li><strong>Tests:</strong> 20 Node tests check the parser, the Shopify and Etsy readers (including matching Etsy's two files), each fee formula against hand-worked answers, the order-splitting math (product rows must add up to the total), refunds, per-unit shipping and the reorder math.</li>
     <li><strong>Sample shops:</strong> a generator script makes a year of orders for a made-up candle and ceramics shop in both Shopify and Etsy formats, with a holiday peak, discount codes, refunds, a sold-out product and one product with no cost entered.</li>
   </ul>
   <p>Source: <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/seller-profit-dashboard">projects/seller-profit-dashboard</a> on GitHub.</p>
