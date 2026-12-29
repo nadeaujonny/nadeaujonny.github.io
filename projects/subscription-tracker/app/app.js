@@ -17,7 +17,7 @@ setCurrency(CUR);
 const m2 = (x) => money.format(x || 0), m0 = (x) => money0.format(Math.round(x || 0));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const BADGE = { increase: 'Price up', intro: 'Intro ended', unused: 'Unused?', double: 'Charged twice', overlap: 'Overlap', new: 'New', renewal: 'Renews soon' };
+const BADGE = { increase: 'Price up', intro: 'Intro ended', twice: 'Paying twice', unused: 'Unused?', double: 'Charged twice', overlap: 'Overlap', new: 'New', renewal: 'Renews soon' };
 
 // ---------- loading ----------
 async function addFiles(list) {
@@ -148,7 +148,7 @@ function renderFiles(r) {
 }
 const decideHTML = (s, withHide = false) => `<span class="decide" role="group" aria-label="Decision for ${esc(s.name)}">${[['keep', 'Keep'], ['cancel', 'Cancel'], ...(withHide ? [['hide', 'Not a subscription']] : [])].map(([d, l]) => `<button data-id="${esc(s.id)}" data-d="${d}" class="${decisionOf(s) === d ? 'on' : ''}" aria-pressed="${decisionOf(s) === d}">${l}</button>`).join('')}</span>`;
 function renderLooks(series) {
-  const rank = { double: 0, unused: 1, increase: 2, intro: 3, new: 3, overlap: 4, renewal: 5 };
+  const rank = { double: 0, twice: 0, unused: 1, increase: 2, intro: 3, new: 3, overlap: 4, renewal: 5 };
   const list = series.filter(s => s.active && s.flags.some(f => f.type in rank))
     .sort((a, b) => Math.min(...a.flags.map(f => rank[f.type] ?? 9)) - Math.min(...b.flags.map(f => rank[f.type] ?? 9)) || b.yearly - a.yearly);
   const shown = state.showAllLooks ? list : list.slice(0, 6);

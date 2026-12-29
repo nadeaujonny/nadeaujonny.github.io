@@ -503,6 +503,13 @@ function renderProductBars(rows) {
   $('#productBars').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Profit by product: ' + list.map(p => `${p.product} ${m0(p.profit)}${p.margin != null ? `, ${pct(p.margin, 0)} margin` : ''}`).join('; '))}">${svg}</svg><div class="legend"><span><i style="background:var(--c-profit)"></i>Margin 15% or more</span><span><i style="background:var(--warn)"></i>Under 15%</span><span><i style="background:var(--bad)"></i>Losing money</span></div>`;
 }
 // What one unit earns: average price in, each cost out, and the price where profit would be zero.
+// say so when refunds eat noticeably more of a product's sales than the shop's
+function refundNote(p) {
+  const t = state.lastResult?.totals; if (!t || !p.refunds) return '';
+  const rate = p.refunds / (p.revenue + p.refunds), shop = t.refunds / (t.revenue + t.refunds);
+  if (rate < 0.03 || rate < shop * 1.5) return '';
+  return `<p class="fine"><strong class="neg">Refunds took ${pct(rate, 0)} of this product's sales</strong>, against ${pct(shop, 1)} for the shop as a whole. Worth checking for breakage, or a listing that promises more than the item delivers.</p>`;
+}
 function unitHTML(p) {
   const u = p.units || 1;
   const price = (p.gross - p.discounts) / u, ship = p.shippingCharged / u, refunds = p.refunds / u;
@@ -511,7 +518,7 @@ function unitHTML(p) {
   const breakeven = Math.max(0, price - profit / Math.max(0.5, 1 - feeRate));
   const row = (l, v, neg) => `<li><span>${l}</span><span class="num ${neg ? 'neg' : ''}">${neg ? '−' : ''}${m2(Math.abs(v))}</span></li>`;
   return `<div class="unit"><ul class="waterfall">${row('Average price after discounts', price)}${ship > 0.005 ? row('Shipping the buyer paid', ship) : ''}${refunds > 0.005 ? row('Refunds', refunds, true) : ''}${row('Platform and payment fees', fees, true)}${p.hasCost ? row('Product cost', cogs, true) : '<li><span>Product cost</span><span class="num">not entered</span></li>'}${row('Shipping label', label, true)}${pack > 0.005 ? row('Packaging', pack, true) : ''}<li class="total"><span>Profit per unit</span><span class="num ${profit < 0 ? 'neg' : ''}">${m2(profit)}</span></li></ul>
-  <p class="fine">${p.hasCost ? `At these costs, a price of about <strong>${m2(breakeven)}</strong> would only break even. ` : ''}${int(p.units)} units in ${int(p.orders)} orders. Shipping and fees are this product's share of each order it was in.</p></div>`;
+  ${refundNote(p)}<p class="fine">${p.hasCost ? `At these costs, a price of about <strong>${m2(breakeven)}</strong> would only break even. ` : ''}${int(p.units)} units in ${int(p.orders)} orders. Shipping and fees are this product's share of each order it was in.</p></div>`;
 }
 $('#productTable').addEventListener('click', e => {
   const x = e.target.closest('button.expand');

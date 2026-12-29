@@ -47,7 +47,7 @@ stack:
     <li><strong>Where each dollar goes:</strong> a breakdown of revenue into product cost, fees, shipping, packaging, fixed monthly costs and what's left, plus sales and profit by month.</li>
     <li><strong>Reorder alerts:</strong> from recent sales speed, stock on hand and supplier lead time, each product is marked out of stock, reorder now, reorder soon or OK, with a suggested order quantity.</li>
     <li><strong>Try a price change:</strong> a slider shows what raising or cutting every price would do to profit if the same units sold, and how many fewer (or more) units would earn today's profit.</li>
-    <li><strong>Flags what needs attention:</strong> products losing money, margins under 15%, and products with no cost entered, so the profit isn't quietly overstated.</li>
+    <li><strong>Flags what needs attention:</strong> products losing money, margins under 15%, products with no cost entered, so the profit isn't quietly overstated, and products whose refunds run well above the shop's rate.</li>
     <li><strong>Discount codes:</strong> each code's orders, what it gave away, and the profit per order next to orders with no code.</li>
     <li><strong>Costs from Shopify:</strong> Shopify's product export already holds each variant's cost per item and inventory, so it can be loaded as the cost table.</li>
     <li><strong>Exports:</strong> the product table, the reorder list and the cost table, as CSV.</li>

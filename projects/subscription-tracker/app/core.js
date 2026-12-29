@@ -479,6 +479,24 @@ export function findRecurring(txns, opts = {}) {
   }
   function detectGroup(g) {
     const whole = evaluateSeries(g.charges, g.known);
+    // The same monthly service paid twice (two accounts, or one on the card and one on checking) looks like
+    // a charge every two weeks. Split by day of the month and see if it is really two monthly plans.
+    if (whole && whole.cad.days <= 14 && g.charges.length >= 6) {
+      const day = (c) => c.date.getUTCDate();
+      const circ = (a, b) => { const x = Math.abs(a - b); return Math.min(x, 31 - x); };
+      const d0 = day(g.charges[0]), other = g.charges.find(c => circ(day(c), d0) >= 7);
+      if (other) {
+        const d1 = day(other);
+        const A = g.charges.filter(c => circ(day(c), d0) <= circ(day(c), d1)), B = g.charges.filter(c => circ(day(c), d0) > circ(day(c), d1));
+        const ea = A.length >= 3 && evaluateSeries(A, g.known), eb = B.length >= 3 && evaluateSeries(B, g.known);
+        const tight = (cl, d) => cl.every(c => circ(day(c), d) <= 4); // a real every-two-weeks charge drifts through the month
+        if (ea && eb && ea.cad.key === 'monthly' && eb.cad.key === 'monthly' && tight(A, d0) && tight(B, d1)) {
+          const ord = (n) => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+          [[ea, d0], [eb, d1]].forEach(([e, d], i) => { const b = build(g, e, `${g.name} · around the ${ord(d)}`, i); b.twin = true; series.push(b); });
+          return;
+        }
+      }
+    }
     // Several plans billed under one name (Apple, Google, a gym's monthly fee plus its yearly fee) show up as
     // groups of amounts that run at the same time. A price change shows up as groups that follow each other.
     const clusters = splitByAmount(g.charges).filter(cl => cl.length >= 2);
@@ -552,6 +570,7 @@ function addFlags(series, all, asOf, from) {
         f.push({ type: 'intro', text: `Intro price ended: ${fmtPlain(lastChange.from)} for the first ${before > 1 ? before + ' charges' : 'charge'}, ${fmtPlain(lastChange.to)} since ${shortDate(lastChange.date)}.` });
       } else f.push({ type: 'increase', text: `Price went up ${fmtPlain(lastChange.from)} → ${fmtPlain(lastChange.to)} on ${shortDate(lastChange.date)}, about ${fmtPlain(extra)} more a year.`, extraYearly: extra, pct: (lastChange.to - lastChange.from) / lastChange.from });
     }
+    if (s.twin) { const twins = series.filter(x => x.key === s.key && x.twin && x.active); if (twins.length > 1) f.push({ type: 'twice', text: `You pay for ${s.name.replace(/ ·.*/, '')} ${twins.length === 2 ? 'twice' : twins.length + ' times'} a month: separate charges around different days. Two accounts, or one on a card and one on checking? Keeping one saves ${fmtPlain(s.yearly)} a year.` }); }
     for (const c of s.charges) if (c.doubleCharged || c.dupes > 1) f.push({ type: 'double', text: `Charged twice around ${shortDate(c.date)} (${fmtPlain(c.amount)} each). Worth asking for a refund.` });
     if (s.related && spanDays >= 45) {
       const window = Math.min(60, spanDays);
@@ -565,7 +584,14 @@ function addFlags(series, all, asOf, from) {
   }
   const byCat = new Map();
   for (const s of active) if (s.kind === 'subscription' && OVERLAP_CATS.has(s.category)) { const a = byCat.get(s.category) || []; a.push(s); byCat.set(s.category, a); }
-  for (const [cat, list] of byCat) if (list.length >= 2) for (const s of list) s.flags.push({ type: 'overlap', text: `One of ${list.length} ${CATEGORIES[cat].toLowerCase()} services you pay for: ${list.filter(x => x !== s).map(x => x.name).join(', ')}.` });
+  for (const [cat, list] of byCat) {
+    const services = new Set(list.map(x => x.key)); // the same service paid twice is flagged on its own, not as an overlap
+    if (services.size < 2) continue;
+    for (const s of list) {
+      const others = [...new Set(list.filter(x => x.key !== s.key).map(x => x.name.replace(/ · around.*/, '')))];
+      s.flags.push({ type: 'overlap', text: `One of ${services.size} ${CATEGORIES[cat].toLowerCase()} services you pay for: ${others.join(', ')}.` });
+    }
+  }
 }
 const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function shortDate(d) { return `${MON3[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; }
@@ -577,7 +603,7 @@ export function summarize(series, decisions = {}) {
   const bills = act.filter(s => s.kind === 'bill');
   const sum = (a, k) => a.reduce((x, s) => x + s[k], 0);
   const cancel = act.filter(s => decisions[s.id] === 'cancel');
-  const flagged = act.filter(s => s.flags.some(f => ['increase', 'intro', 'unused', 'double', 'overlap', 'new'].includes(f.type)));
+  const flagged = act.filter(s => s.flags.some(f => ['increase', 'intro', 'unused', 'double', 'twice', 'overlap', 'new'].includes(f.type)));
   return {
     subsCount: subs.length, billsCount: bills.length,
     subsMonthly: sum(subs, 'monthly'), subsYearly: sum(subs, 'yearly'),

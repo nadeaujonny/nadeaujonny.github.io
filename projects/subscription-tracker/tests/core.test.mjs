@@ -137,7 +137,7 @@ test('sample file: finds exactly the planted recurring charges', () => {
   const r = C.readBankFile(readFileSync(new URL('../app/sample/sample-checking.csv', import.meta.url), 'utf8'), 'sample');
   const { series } = C.findRecurring(r.txns);
   const names = series.map(s => s.name.replace(/ ·.*/, '')).sort();
-  const expected = ['Adobe', 'Amazon Prime', 'Apple', 'Apple', 'DashPass', 'Dropbox', 'Duolingo', 'Electric', 'GEICO', 'Google One', 'Hulu', 'Max', 'Netflix', 'New York Times', 'NordVPN', 'Paramount+', 'Peacock', 'Planet Fitness', 'Planet Fitness', 'Spotify', 'Verizon', 'Xfinity'].sort();
+  const expected = ['Adobe', 'Amazon Prime', 'Apple', 'Apple', 'DashPass', 'Dropbox', 'Duolingo', 'Electric', 'GEICO', 'Google One', 'Hulu', 'Max', 'Netflix', 'New York Times', 'NordVPN', 'Paramount+', 'Peacock', 'Planet Fitness', 'Planet Fitness', 'SiriusXM', 'Spotify', 'Verizon', 'Xfinity'].sort();
   assert.deepEqual(names, expected);
   assert.deepEqual(C.findRecurring(r.txns).candidates.map(c => c.name), ['Sunset Yoga Studio']);
   const card = C.readBankFile(readFileSync(new URL('../app/sample/sample-card-positive-charges.csv', import.meta.url), 'utf8'), 'card');
@@ -267,4 +267,18 @@ test('Canadian (RBC-style) and German-style headers are recognised', () => {
   const g = C.readBankFile(de.join('\n'), 'konto.csv');
   assert.equal(g.dateOrder, 'dmy'); assert.equal(g.txns.length, 6);
   assert.equal(g.txns[0].amount, 13.99);
+});
+
+test('one service paid twice a month is two monthly plans, not every two weeks', () => {
+  const t = (y, m, d, a, n) => ({ date: new Date(Date.UTC(y, m, d)), desc: n, merchantRaw: n, amount: a });
+  const tx = [];
+  for (let m = 0; m < 8; m++) { tx.push(t(2026, m, 3, 15.49, 'NETFLIX.COM')); tx.push(t(2026, m, 19, 15.49, 'NETFLIX.COM')); }
+  for (let k = 0; k < 14; k++) tx.push({ date: new Date(Date.UTC(2026, 0, 6) + k * 14 * 86400000), desc: 'SPARKLE CLEANING CO', merchantRaw: 'SPARKLE CLEANING CO', amount: 120 });
+  const r = C.findRecurring(tx);
+  const nf = r.series.filter(s => s.key === r.series.find(x => /netflix/i.test(x.name)).key);
+  assert.equal(nf.length, 2);
+  assert.ok(nf.every(s => s.cadence.key === 'monthly' && s.flags.some(f => f.type === 'twice') && !s.flags.some(f => f.type === 'overlap')));
+  const clean = r.series.find(s => /sparkle/i.test(s.name));
+  assert.equal(clean.cadence.key, 'biweekly');
+  assert.ok(!clean.flags.some(f => f.type === 'twice'));
 });
