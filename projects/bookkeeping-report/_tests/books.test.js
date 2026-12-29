@@ -440,7 +440,8 @@ test('payment processor files: gross in, fee split out, pending and failed rows 
   assert.equal(st.res.txns[1].desc, 'Stripe fee · Invoice 1001');
   const sq = load('square.csv');
   assert.equal(sq.m.kind, 'Square CSV');
-  assert.deepEqual(sq.res.txns.map(t => t.amount), [12.5, -0.41, 4]);
+  // Square: Total Collected (sales, tax and tip), so the money matches the Net Total that gets paid out
+  assert.deepEqual(sq.res.txns.map(t => t.amount), [15.69, -0.41, 4.38]);
 });
 
 test('checks warn when processor payouts in the bank are counted as income too', () => {

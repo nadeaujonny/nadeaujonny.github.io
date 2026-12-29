@@ -101,7 +101,8 @@
     category: ['category', 'split', 'account', 'account name', 'class', 'expense category', 'type of expense'],
     type: ['type', 'transaction type', 'details', 'credit/debit', 'dr/cr'],
     // payment processor exports (PayPal, Stripe, Square): the sale amount and the fee taken from it
-    gross: ['gross', 'gross amount', 'gross sales', 'amount gross'],
+    // Square's Total Collected includes the tax and tips the payout is built from, so it beats Gross Sales
+    gross: ['total collected', 'gross', 'gross amount', 'gross sales', 'amount gross'],
     fee: ['fee', 'fees', 'processing fee', 'processing fees', 'transaction fee', 'fee amount'],
     status: ['status', 'transaction status'],
     currency: ['currency']
