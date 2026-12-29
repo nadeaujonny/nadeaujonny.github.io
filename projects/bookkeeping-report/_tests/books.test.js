@@ -471,3 +471,11 @@ test('biggest changes against the prior period', () => {
   assert.deepEqual(c.map(x => [x.name, x.change]), [['Sales', 2000], ['Advertising', 600], ['Travel', 500]]);
   assert.equal(B.biggestChanges(rep, Object.assign({}, prior, { partial: true })).length, 0);
 });
+
+test('a Datetime column and "+ $25.00" style amounts', () => {
+  const text = 'Account Statement\n,ID,Datetime,Type,Status,Note,From,To,Amount (total)\n,1,2026-01-05T14:22:10,Payment,Complete,Lunch catering,A Client,Me,+ $250.00\n,2,2026-01-06T09:00:00,Payment,Complete,Supplies,Me,A Shop,- $40.10\n';
+  const rows = C.parseCSV(text), m = B.detectMapping(rows, 'statement.csv');
+  assert.equal(m.headerRow, 1);
+  const r = B.normalize(rows, m, {});
+  assert.deepEqual(r.txns.map(t => [t.date, t.amount, t.desc]), [['2026-01-05', 250, 'Lunch catering'], ['2026-01-06', -40.1, 'Supplies']]);
+});

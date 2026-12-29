@@ -92,7 +92,7 @@
   /* ---------------- Format detection ---------------- */
 
   const H = {
-    date: ['date', 'transaction date', 'trans date', 'posted date', 'posting date', 'post date', 'txn date', 'booking date', 'value date', 'trans. date', 'created (utc)', 'created utc', 'created date', 'created'],
+    date: ['date', 'transaction date', 'trans date', 'posted date', 'posting date', 'post date', 'txn date', 'booking date', 'value date', 'trans. date', 'created (utc)', 'created utc', 'created date', 'created', 'datetime', 'date time', 'transaction datetime'],
     desc: ['description', 'memo description', 'memo/description', 'payee', 'name', 'merchant', 'details', 'transaction description', 'narrative', 'merchant name', 'transaction', 'original description'],
     memo: ['memo', 'note', 'notes', 'extended details', 'additional info', 'reference'],
     amount: ['amount', 'transaction amount', 'amount usd', 'net amount', 'value', 'amt'],
@@ -134,7 +134,7 @@
       const filled = r.filter(c => c !== '').length;
       if (filled < 2) continue;
       const nh = r.map(C.normHeader);
-      const hasDate = nh.some(h => H.date.map(C.normHeader).includes(h) || /\bdate\b|^created\b/.test(h));
+      const hasDate = nh.some(h => H.date.map(C.normHeader).includes(h) || /\bdate\b|^created\b|datetime/.test(h));
       const hasMoney = nh.some(h => /amount|debit|credit|withdraw|deposit|spent|received|charge|value|inflow|outflow|^gross\b|^net\b/.test(h));
       if (hasDate && hasMoney) return i;
     }
