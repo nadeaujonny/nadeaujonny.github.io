@@ -465,10 +465,11 @@ test('a processor file whose only money columns are Gross, Fee and Net is still 
 
 test('biggest changes against the prior period', () => {
   const sec = (rows) => ({ income: rows.filter(r => r[2]).map(r => ({ name: r[0], total: r[1] })), cogs: [], expense: rows.filter(r => !r[2]).map(r => ({ name: r[0], total: r[1] })), otherIn: [], otherOut: [], uncatIn: [], uncatOut: [] });
-  const rep = { sections: sec([['Sales', 12000, true], ['Advertising', -900], ['Rent', -2400], ['Travel', -500]]) };
-  const prior = { byName: { Sales: 10000, Advertising: -300, Rent: -2400, Meals: -250 }, partial: false };
-  const c = B.biggestChanges(rep, prior, 3, 100);
-  assert.deepEqual(c.map(x => [x.name, x.change]), [['Sales', 2000], ['Advertising', 600], ['Travel', 500]]);
+  const rep = { sections: Object.assign(sec([['Sales', 12000, true], ['Advertising', -900], ['Rent', -2400], ['Travel', -500]]), { financing: [{ name: 'Owner draw', total: -9000 }] }) };
+  const prior = { byName: { Sales: 10000, Advertising: -300, Rent: -2400, Meals: -650, 'Owner draw': -1000 }, sections: sec([['Sales', 10000, true], ['Advertising', -300], ['Rent', -2400], ['Meals', -650]]), partial: false };
+  const c = B.biggestChanges(rep, prior, 4, 100);
+  // owner draws aren't a profit and loss line; Meals dropped to nothing
+  assert.deepEqual(c.map(x => [x.name, x.change]), [['Sales', 2000], ['Meals', -650], ['Advertising', 600], ['Travel', 500]]);
   assert.equal(B.biggestChanges(rep, Object.assign({}, prior, { partial: true })).length, 0);
 });
 

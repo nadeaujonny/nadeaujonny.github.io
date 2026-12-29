@@ -852,10 +852,12 @@
     if (!rep || !prior || prior.partial) return [];
     const S = rep.sections, out = [];
     const income = new Set(S.income.concat(S.otherIn || []).map(r => r.name));
-    const names = new Set(Object.keys(prior.byName));
-    for (const key of Object.keys(S)) for (const r of S[key]) names.add(r.name);
-    const nowBy = {};
-    for (const key of Object.keys(S)) for (const r of S[key]) nowBy[r.name] = r.total;
+    // profit and loss lines only: transfers, owner money, loans and equipment aren't income or costs
+    const PL = ['income', 'cogs', 'expense', 'otherIn', 'otherOut'];
+    const nowBy = {}, priorPL = new Set();
+    for (const key of PL) for (const r of S[key] || []) nowBy[r.name] = r.total;
+    if (prior.sections) for (const key of PL) for (const r of prior.sections[key] || []) priorPL.add(r.name);
+    const names = new Set(Object.keys(nowBy).concat([...priorPL]));
     for (const name of names) {
       if (/^Uncategorized/.test(name)) continue;
       const isIncome = income.has(name) || (nowBy[name] == null && prior.byName[name] > 0);
