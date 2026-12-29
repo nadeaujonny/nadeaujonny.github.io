@@ -766,7 +766,7 @@ function renderActual() {
 function countChart(counts) {
   const pts = counts.slice(0, 12).reverse().map(c => ({ c, a: C.actualFoodCost(c, c.theoreticalPct) })).filter(x => x.a.pct != null && x.a.pct >= 0);
   if (pts.length < 2) return '';
-  const W = 560, H = 150, L = 34, B = 22, T = 10, bw = Math.min(36, (W - L) / pts.length / 2.6);
+  const W = Math.min(560, 34 + pts.length * 90), H = 150, L = 34, B = 22, T = 10, bw = Math.min(30, (W - L) / pts.length / 2.6);
   const max = Math.max(0.05, ...pts.map(x => Math.max(x.a.pct, +x.c.theoreticalPct || 0))) * 1.15;
   const Y = (v) => T + (H - T - B) * (1 - v / max);
   const step = (W - L) / pts.length;
