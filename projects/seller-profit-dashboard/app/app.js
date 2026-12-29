@@ -473,7 +473,7 @@ function renderReorder(r) {
     ? `Based on sales in the ${ro.velocityDays} days up to ${dateLabel(ro.asOf)}, the newest order in your files. “Order” is how many to buy so you don't run out before the next delivery and have ${state.settings.coverDays} days of stock after it arrives.`
     : 'Add stock on hand in the product table to get reorder alerts.';
   $('#reorderTable tbody').innerHTML = ro.rows.map(x => `<tr><td><span class="status ${ST[x.status][1]}">${ST[x.status][0]}</span></td><td class="name">${esc(x.product)}<span class="skutag">${esc(x.sku)}</span></td>
-    <td class="num">${int(x.stock)}</td><td class="num">${x.perWeek ? x.perWeek.toFixed(1) : '0'}</td><td class="num">${isFinite(x.daysLeft) ? Math.max(0, Math.floor(x.daysLeft)) : '–'}</td><td class="num">${int(x.leadDays)}</td><td class="num"><strong>${x.suggested ? int(x.suggested) : '–'}</strong></td></tr>`).join('');
+    <td class="num">${int(x.stock)}</td><td class="num">${x.perWeek ? x.perWeek.toFixed(1) : '0'}</td><td class="num">${isFinite(x.daysLeft) ? Math.max(0, Math.floor(x.daysLeft)) : '–'}</td><td class="num">${int(x.leadDays)}</td><td class="num"><strong>${x.suggested && ['out', 'now', 'soon'].includes(x.status) ? int(x.suggested) : '–'}</strong></td></tr>`).join('');
 }
 $('#exportReorder').addEventListener('click', () => {
   const r = state.lastResult; if (!r) return;
