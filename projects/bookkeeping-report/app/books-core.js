@@ -484,6 +484,24 @@
         if (['cogs', 'expense', 'other_expense', 'investing', 'uncat_out'].includes(g) || OUT_NORMAL.has(cat)) t.amount = -t.amount;
         t.hint2 = t.hint; t.hint = t.group;
       }
+      // A General Ledger or "by account" report lists each transaction twice: under the bank or card account and
+      // under its income or expense account. Keep the income/expense copy and leave out the bank/card copy.
+      const cats = opts.categories || DEFAULT_CATEGORIES;
+      const isPL = grp => { const c = categoryFromHint(grp, cats); if (!c) return false; return ['income', 'cogs', 'expense', 'other_income', 'other_expense'].includes(groupOf(c, cats)); };
+      const plGroups = new Set([...new Set(txns.map(t => t.group).filter(Boolean))].filter(isPL));
+      const k = t => [t.date, Math.abs(t.amount).toFixed(2), (t.desc || '').toLowerCase()].join('|');
+      const plKeys = new Map();
+      for (const t of txns) if (plGroups.has(t.group)) plKeys.set(k(t), (plKeys.get(k(t)) || 0) + 1);
+      const bankLike = grp => { const c = categoryFromHint(grp, cats); return !c || c === 'Transfer' || c === 'Credit card payment'; };
+      if (plKeys.size) {
+        const kept = [];
+        for (const t of txns) {
+          const n = plKeys.get(k(t)) || 0;
+          if (t.group && !plGroups.has(t.group) && bankLike(t.group) && n > 0) { plKeys.set(k(t), n - 1); skipped++; continue; }
+          kept.push(t);
+        }
+        if (kept.length < txns.length) { issues.push({ row: 0, msg: `Left out ${txns.length - kept.length} rows listed again under a bank or card account` }); txns.length = 0; txns.push(...kept); }
+      }
     }
     return { txns, skipped, issues };
   }

@@ -643,3 +643,10 @@ test('a month still running is not compared with a whole month; split charges st
   const rec = B.recurringCharges(parts, {});
   assert.ok(rec.length >= 1 && rec.some(r => Math.abs(Math.abs(r.amount || r.avg || r.typical || 50) - 50) < 0.01 || JSON.stringify(r).includes('50')), JSON.stringify(rec));
 });
+
+test('QuickBooks general ledger: a transaction listed under the bank account and its expense account counts once', () => {
+  const csv = 'Co\nGeneral Ledger\nJan 2026\n\n,Date,Transaction Type,Num,Name,Memo/Description,Split,Amount,Balance\nBusiness Checking\n,01/05/2026,Expense,,ACME ADS,Ad buy,Advertising & Marketing,-500.00,-500.00\n,01/06/2026,Deposit,,CLIENT,Payment,Sales of Product Income,900.00,400.00\nTotal for Business Checking,,,,,,,400.00\nAdvertising & Marketing\n,01/05/2026,Expense,,ACME ADS,Ad buy,Business Checking,500.00,500.00\nSales of Product Income\n,01/06/2026,Deposit,,CLIENT,Payment,Business Checking,900.00,900.00\n';
+  const rows = C.parseCSV(csv), m = B.detectMapping(rows, 'gl.csv');
+  const r = B.normalize(rows, m, {});
+  assert.deepEqual(r.txns.map(t => t.amount), [-500, 900]);
+});
