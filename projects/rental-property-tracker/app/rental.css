@@ -9,6 +9,7 @@
 .form-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
 .form-row label { display: flex; flex-direction: column; gap: 3px; }
 .form-row label.grow { flex: 1 1 200px; }
+.form-row label.chk { flex-direction: row; align-items: center; gap: 6px; }
 .form-row input[type=number] { width: 120px; }
 .link-btn.plain { background: none; border: 0; padding: 0; font: inherit; }
 .grid-table { width: auto; min-width: 100%; }
