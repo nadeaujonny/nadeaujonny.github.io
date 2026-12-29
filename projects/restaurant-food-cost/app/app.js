@@ -334,6 +334,7 @@ function lastChange(ing) {
 }
 
 function renderIngredients() {
+  const cheaper = new Map(C.supplierSavings(state).rows.map(r => [r.ing.id, r]));
   const q = ui.ingSearch.toLowerCase();
   const cats = [...new Set(state.ingredients.map(i => i.category).filter(Boolean))].sort();
   const list = state.ingredients
@@ -351,7 +352,7 @@ function renderIngredients() {
   <div class="table-wrap"><table>
     <thead><tr><th>Ingredient</th><th class="hide-sm">Supplier</th><th class="num">Pack size</th><th>Unit</th><th class="num">Pack price</th><th class="num">Yield %</th><th class="num">Usable cost</th><th class="num hide-sm">Used in</th><th></th></tr></thead>
     <tbody>${list.map(i => `<tr>
-      <td><b>${esc(i.name)}</b>${i.needsPrice ? ' <span class="chip bad">needs price</span>' : ''}<div class="muted small">${esc(i.category || '')}</div></td>
+      <td><b>${esc(i.name)}</b>${i.needsPrice ? ' <span class="chip bad">needs price</span>' : ''}${cheaper.has(i.id) ? ` <span class="chip good" title="${esc(cheaper.get(i.id).quote.supplier || 'Another supplier')} is cheaper. See Price changes.">${pct(-cheaper.get(i.id).diff)} cheaper elsewhere</span>` : ''}<div class="muted small">${esc(i.category || '')}</div></td>
       <td class="hide-sm">${esc(i.supplier || '')}</td>
       <td class="num"><input class="w-qty" type="number" min="0" step="any" data-k="i-q-${esc(i.id)}" data-ing="${esc(i.id)}" data-if="packQty" value="${n2(i.packQty)}" aria-label="Pack size"></td>
       <td><select data-k="i-u-${esc(i.id)}" data-ing="${esc(i.id)}" data-if="packUnit" aria-label="Pack unit">${C.UNIT_ORDER.map(u => `<option value="${u}" ${u === i.packUnit ? 'selected' : ''}>${C.UNITS[u].label}</option>`).join('')}</select></td>
