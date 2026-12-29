@@ -386,3 +386,27 @@ test('category guesses: short words as whole words, power bills are utilities no
   assert.equal(g('HOA DUES'), 'hoa');
   assert.equal(g('FACEBOOK ADS'), 'advertising');
 });
+
+test('ledger counts rent and deposit paid at signing; turnover month gets one rent entry per tenant; neighbours stay apart', () => {
+  const units = [{ id: 'u', name: 'A', rent: 2000 }, { id: 'v', name: 'B', rent: 2000 }];
+  const tx = (id, date, cat, amount) => ({ id, date, propId: 'p', unitId: 'u', cat, amount });
+  const lease = { id: 'l', unitId: 'u', tenant: 'New', start: '2026-03-01', end: '', rent: 2000, deposit: 2000 };
+  let d = { properties: [{ id: 'p', name: 'P', units }], leases: [lease], txns: [tx('1', '2026-02-25', 'rent', 2000), tx('2', '2026-02-25', 'deposit_in', 2000)] };
+  const tl = R.tenantLedger(d, lease, '2026-03-15');
+  assert.equal(tl.balance, 0); assert.equal(tl.deposit, 2000);
+  // turnover mid-June: two entries, each tenant's share
+  const old = { id: 'o', unitId: 'u', tenant: 'Old', start: '2025-01-01', end: '2026-06-15', rent: 2000, dueDay: 1 };
+  const nu = { id: 'n', unitId: 'u', tenant: 'New', start: '2026-06-16', end: '', rent: 2000, dueDay: 1 };
+  d = { properties: [{ id: 'p', name: 'P', units: [units[0]] }], leases: [old, nu], txns: [] };
+  const es = R.rentEntriesFor(d, '2026-06');
+  assert.deepEqual(es.map(e => [e.date, e.amount, e.memo]), [['2026-06-01', 1000, 'Rent - Old'], ['2026-06-16', 1000, 'Rent - New']]);
+  // the new tenant's payment before move-in doesn't pay the old tenant's last month
+  const o2 = { id: 'o', unitId: 'u', start: '2025-01-01', end: '2026-06-30', rent: 2000, lateFee: 50, graceDays: 5, dueDay: 1 };
+  const n2 = { id: 'n', unitId: 'u', start: '2026-07-01', end: '', rent: 2000, lateFee: 50, graceDays: 5, dueDay: 1 };
+  d = { properties: [{ id: 'p', name: 'P', units: [units[0]] }], leases: [o2, n2], txns: [tx('a', '2026-05-01', 'rent', 2000), tx('b', '2026-06-28', 'rent', 2000)] };
+  assert.deepEqual(R.lateFeeCandidates(d, ['2026-05', '2026-06', '2026-07'], '2026-08-01').map(x => x.month), ['2026-06']);
+  // a unit vacant all year shares property costs by its market rent for the same months
+  d = { properties: [{ id: 'p', name: 'P', units }], leases: [{ id: 'z', unitId: 'u', start: '2026-01-01', end: '', rent: 2000 }], txns: [] };
+  const w = R.unitWeights(d.properties[0], d.leases, C.monthsBetween('2026-01', '2026-12'), 'rent');
+  assert.ok(Math.abs(w.get('u') - 0.5) < 1e-9 && Math.abs(w.get('v') - 0.5) < 1e-9);
+});

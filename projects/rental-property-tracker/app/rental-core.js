@@ -113,7 +113,7 @@
     if (method === 'rent') {
       let tot = 0;
       for (const u of prop.units) {
-        const v = months.reduce((s, m) => s + expectedRent(leases, u.id, m), 0) || Number(u.rent) || 0;
+        const v = months.reduce((s, m) => s + expectedRent(leases, u.id, m), 0) || (Number(u.rent) || 0) * months.length; // vacant: market rent for the same months
         w.set(u.id, v); tot += v;
       }
       if (tot > 0) { for (const [k, v] of w) w.set(k, v / tot); return w; }
@@ -238,7 +238,7 @@
       income: sum(tot.income), expense: sum(tot.expense), noi: sum(tot.noi), cashFlow: sum(tot.cashFlow), principal: sum(tot.principal), capital: sum(tot.capital),
       interest: sum(tot.interest), debtService: C.round2(sum(tot.interest) + sum(tot.principal)),
       escrow: C.round2(plist.reduce((s, p) => s + p.T.escrow, 0)), escrowPaid: C.round2(plist.reduce((s, p) => s + p.T.escrowPaid, 0)),
-      expected: C.round2(ulist.reduce((s, u) => s + u.T.expected, 0)), collected: sum(tot.collected), owed: C.round2(ulist.reduce((s, u) => s + u.T.owed, 0)),
+      expected: C.round2(ulist.reduce((s, u) => s + u.T.expected, 0)), collected: sum(tot.collected.filter((_, i) => !opts.asOf || months[i] + '-01' <= opts.asOf)), owed: C.round2(ulist.reduce((s, u) => s + u.T.owed, 0)),
       occupancy: totD ? occD / totD : null, deposits: C.round2(plist.reduce((s, p) => s + p.T.deposits, 0)), taxable: C.round2(plist.reduce((s, p) => s + p.T.taxable, 0)),
       units: ulist.length, unassignedRent: sum(unassignedRent), vacancyLoss: C.round2(ulist.reduce((s, u) => s + u.T.vacancyLoss, 0))
     };
@@ -400,9 +400,15 @@
       if (exp < 0.005) continue;
       const already = data.txns.some(t => t.unitId === u.id && t.cat === 'rent' && t.date.startsWith(monthKey));
       if (already) continue;
-      const lease = data.leases.filter(l => l.unitId === u.id && leaseDaysInMonth(l, monthKey) > 0).sort((a, b) => a.start < b.start ? 1 : -1)[0];
-      const day = lease && lease.start > monthKey + '-01' ? lease.start : monthKey + '-' + C.pad(Math.min(Number(lease && lease.dueDay) || 1, C.daysInMonth(monthKey)));
-      out.push({ id: C.uid(), date: day, propId: p.id, unitId: u.id, cat: 'rent', amount: exp, memo: 'Rent' + (lease && lease.tenant ? ' - ' + lease.tenant : '') });
+      // a move-out and a move-in in one month: one entry per lease, each with its own share and date
+      const ls = data.leases.filter(l => l.unitId === u.id && leaseDaysInMonth(l, monthKey) > 0).sort((a, b) => a.start < b.start ? -1 : 1);
+      if (!ls.length) { out.push({ id: C.uid(), date: monthKey + '-01', propId: p.id, unitId: u.id, cat: 'rent', amount: exp, memo: 'Rent' }); continue; }
+      for (const lease of ls) {
+        const amt = expectedRent([lease], u.id, monthKey);
+        if (amt < 0.005) continue;
+        const day = lease.start > monthKey + '-01' ? lease.start : monthKey + '-' + C.pad(Math.min(Number(lease.dueDay) || 1, C.daysInMonth(monthKey)));
+        out.push({ id: C.uid(), date: day, propId: p.id, unitId: u.id, cat: 'rent', amount: amt, memo: 'Rent' + (lease.tenant ? ' - ' + lease.tenant : '') });
+      }
     }
     return out;
   }
@@ -463,7 +469,11 @@
       // doesn't also count toward the next. Only this lease's payments (from 10 days before it starts).
       const first = months.length ? C.addDays(months[0] + '-01', -10) : '';
       const lo = l.start && C.addDays(l.start, -10) > first ? C.addDays(l.start, -10) : first;
-      const hi = l.end ? C.addDays(l.end, 31) : '9999-12-31';
+      let hi = l.end ? C.addDays(l.end, 31) : '9999-12-31';
+      // each payment belongs to one lease: rent paid in the 10 days before the next lease starts is the new
+      // tenant's first month, so it can't also pay off this tenant's last month
+      const nextStart = (data.leases || []).filter(o => o !== l && o.unitId === l.unitId && o.start > l.start).map(o => o.start).sort()[0];
+      if (nextStart && C.addDays(nextStart, -11) < hi) hi = C.addDays(nextStart, -11);
       const pool = ut.filter(t => t.cat === 'rent' && t.date >= lo && t.date <= hi)
         .map(t => ({ date: t.date, left: Math.abs(Number(t.amount) || 0) })).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
       for (const mk of months) {
@@ -509,9 +519,15 @@
     }
     const later = (data.leases || []).filter(l => l.unitId === lease.unitId && l.start > lease.start).map(l => l.start).sort()[0];
     const stop = later ? C.addDays(later, -1) : '9999-12-31';
+    // first month's rent and the deposit are often paid at signing, before the lease starts: look back 30 days,
+    // but not into the previous tenant's lease
+    const prevEnd = (data.leases || []).filter(l => l.unitId === lease.unitId && l.start < lease.start).map(l => l.end || C.addDays(lease.start, -1)).sort().pop();
+    let payFrom = C.addDays(from, -30);
+    if (prevEnd && prevEnd >= payFrom) payFrom = C.addDays(prevEnd, 1);
+    if (payFrom > from) payFrom = from;
     let deposit = 0;
     for (const t of data.txns || []) {
-      if (t.unitId !== lease.unitId || t.date < from || t.date > stop) continue;
+      if (t.unitId !== lease.unitId || t.date < payFrom || t.date > stop) continue;
       if (t.cat === 'rent') rows.push({ date: t.date, kind: 'payment', text: 'Rent received' + (t.memo ? ' (' + t.memo + ')' : ''), charge: 0, paid: Number(t.amount) });
       else if (t.cat === 'late_fee') rows.push({ date: t.date, kind: 'fee', text: 'Late fee received', charge: Number(t.amount), paid: Number(t.amount) });
       else if (t.cat === 'deposit_in') deposit += Number(t.amount);
