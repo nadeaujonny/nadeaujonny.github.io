@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription Cost Tracker: find every recurring charge in your bank file</title>
+<meta name="description" content="Load a bank or card CSV and see every subscription and recurring bill, what each costs a year, which prices went up, which look unused, and what renews next. Runs in your browser; your files never leave your computer.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234338ca'/%3E%3Cpath d='M10 11a7 7 0 1 1-1 8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M6 9l3 3 3-3' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span class="logo" aria-hidden="true"></span><div><h1>Subscription Cost Tracker</h1><p class="sub">Every recurring charge in your bank file, and what it costs a year</p></div></div>
+    <nav class="top-links"><a href="../">About this tool</a></nav>
+  </div>
+</header>
+
+<main id="main">
+  <p class="privacy" role="note"><strong>Private by design.</strong> Everything runs in your browser. Your bank file is read on your own computer and is never uploaded anywhere. Only your keep and cancel choices are saved, in this browser.</p>
+
+  <section id="start" class="card start">
+    <h2>Start with a bank or card file</h2>
+    <p>Download your transactions as a CSV, ideally the last 12 months or more, and drop the file here. You can add a checking account and credit cards together.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose bank files">
+      <strong>Drop bank or card CSV files here</strong><span>or click to choose. Any bank's export with a date, a description and an amount.</span>
+      <input type="file" id="bankFile" accept=".csv,text/csv,.txt" multiple hidden>
+    </div>
+    <div class="row gap wrap">
+      <button class="btn primary" id="sample">Try it with sample data</button>
+    </div>
+    <details class="help">
+      <summary>How do I get a CSV from my bank?</summary>
+      <ul>
+        <li>Sign in to your bank or card website on a computer and open the account.</li>
+        <li>Look for <strong>Download</strong>, <strong>Export</strong> or a download icon near the list of transactions.</li>
+        <li>Choose <strong>CSV</strong> (sometimes called “Excel” or “spreadsheet”) and the longest date range offered. Yearly charges only show up if the file covers more than a year.</li>
+        <li>Most phone apps can't export, so use the website.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="mapping" class="card" hidden>
+    <h2>Which column is which?</h2>
+    <p id="mapIntro"></p>
+    <div id="mapFields" class="map-grid"></div>
+    <div class="row gap"><button class="btn primary" id="applyMap">Use these columns</button><button class="btn" id="cancelMap">Cancel</button></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card files">
+      <div class="row between wrap">
+        <div id="fileList" class="file-list"></div>
+        <div class="row gap wrap">
+          <label class="btn small">Add a file<input type="file" id="moreFiles" accept=".csv,text/csv,.txt" multiple hidden></label>
+          <button class="btn small ghost" id="reset">Start over</button>
+        </div>
+      </div>
+      <ul id="warnings" class="warnings"></ul>
+    </section>
+
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+
+    <section class="card">
+      <div class="row between wrap"><h2>Worth a look</h2><span class="hint">Price rises, overlaps, double charges and memberships you don't seem to use</span></div>
+      <div id="looks" class="looks"></div>
+      <div id="saveBanner" class="save-banner" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <div class="row between wrap">
+        <h2>Your subscriptions</h2>
+        <div class="row gap wrap"><button class="btn small ghost" id="unhide" hidden></button><input type="search" id="search" placeholder="Filter" aria-label="Filter subscriptions"><button class="btn small" id="exportCsv">Export CSV</button></div>
+      </div>
+      <div class="table-wrap"><table id="subsTable" class="data"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <p class="fine">“Per year” is the latest price times how often it charges. Mark a charge “Not a subscription” to leave it out of the totals. Your choices are saved in this browser only.</p>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <div class="row between wrap"><h2>Coming up</h2><button class="btn small" id="ics">Add to calendar</button></div>
+        <p class="fine" id="upNote"></p>
+        <ul id="upcoming" class="upcoming"></ul>
+      </div>
+      <div class="card">
+        <h2>Recurring spending by month</h2>
+        <div id="trend" class="chart"></div>
+        <h2 style="margin-top:16px">Per year by category</h2>
+        <div id="cats" class="chart"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary><h2 style="display:inline">Bills that change each month</h2> <span class="hint" id="billsHint"></span></summary>
+        <div class="table-wrap"><table id="billsTable" class="data"><thead><tr><th>Bill</th><th>How often</th><th class="num">Last charge</th><th class="num">Typical</th><th class="num">Per year</th><th class="num">Range</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </section>
+
+    <section class="card" id="endedCard">
+      <details>
+        <summary><h2 style="display:inline">Looks cancelled</h2> <span class="hint" id="endedHint"></span></summary>
+        <div class="table-wrap"><table id="endedTable" class="data"><thead><tr><th>Name</th><th>How often</th><th class="num">Last charge</th><th class="num">Paid in this file</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </section>
+  </div>
+</main>
+<footer class="foot"><p>Built by <a href="/">Jonathan Nadeau</a>. Plain JavaScript, no tracking, no server. <a href="../">How it works</a></p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

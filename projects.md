@@ -655,6 +655,17 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
     </a>
   </div>
 
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #12103a 0%, #3730a3 55%, #6366f1 100%);" href="/projects/subscription-tracker/" aria-label="Open Small Business Tools project: Subscription Cost Tracker">
+      <div class="project-card-content">
+        <h2>JavaScript · SVG · Node tests</h2>
+        <h3>Subscription Cost Tracker</h3>
+        <p>Reads any bank or card CSV and finds every subscription and recurring bill, with yearly cost, price rises, overlapping services, unused memberships, double charges and upcoming renewals. Runs in the browser; files never leave the computer.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
 </div>
 
 <h2 class="projects-section-heading" id="games-media">Games &amp; Media</h2>

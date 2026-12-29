@@ -1,0 +1,136 @@
+// node --test projects/subscription-tracker/tests/core.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as C from '../app/core.js';
+
+const DAY = 86400000;
+const d = (y, m, day) => new Date(Date.UTC(y, m - 1, day));
+const t = (date, desc, amount) => ({ date, desc, merchantRaw: desc, amount, file: 'x' });
+function monthly(desc, amount, from, n, day = 5, f = (i) => amount) { const out = []; for (let i = 0; i < n; i++) { const y = from[0] + Math.floor((from[1] - 1 + i) / 12), m = ((from[1] - 1 + i) % 12) + 1; out.push(t(d(y, m, day), desc, f(i))); } return out; }
+
+test('merchant names are cleaned of card noise', () => {
+  assert.equal(C.cleanMerchant('SQ *BLUE BOTTLE COF 4821 OAKLAND CA 12/03'), 'BLUE BOTTLE COF');
+  assert.equal(C.cleanMerchant('NETFLIX.COM 866-579-7172 CA'), 'NETFLIX');
+  assert.equal(C.cleanMerchant('PURCHASE AUTHORIZED ON 03/12 TRADER JOE S #123 TORRANCE CA S386071553 CARD 4821'), 'TRADER JOE S');
+  assert.equal(C.knownService('GOOGLE *YouTubePremium g.co/helppay#')?.name, 'YouTube Premium');
+  assert.equal(C.knownService('APPLE.COM/BILL 866-712-7753 CA')?.name, 'Apple');
+  assert.equal(C.knownService('DOORDASH DASHPASS SAN FRANCISCO CA')?.name, 'DashPass');
+});
+test('column detection for common bank layouts', () => {
+  const chase = C.detectBankColumns(['Details', 'Posting Date', 'Description', 'Amount', 'Type', 'Balance', 'Check or Slip #']);
+  assert.equal(chase.date, 'Posting Date'); assert.equal(chase.desc, 'Description'); assert.equal(chase.amount, 'Amount');
+  const cap1 = C.detectBankColumns(['Transaction Date', 'Posted Date', 'Card No.', 'Description', 'Category', 'Debit', 'Credit']);
+  assert.equal(cap1.date, 'Transaction Date'); assert.equal(cap1.debit, 'Debit'); assert.equal(cap1.credit, 'Credit');
+  const apple = C.detectBankColumns(['Transaction Date', 'Clearing Date', 'Description', 'Merchant', 'Category', 'Type', 'Amount (USD)', 'Purchased By']);
+  assert.equal(apple.merchant, 'Merchant'); assert.equal(apple.amount, 'Amount (USD)');
+});
+test('sign convention: checking (negative out) and card (positive out)', () => {
+  const neg = C.readBankFile('Date,Description,Amount\n01/05/2026,NETFLIX.COM,-15.49\n01/06/2026,PAYROLL ACME,2000.00\n01/07/2026,STARBUCKS,-5.10\n', 'a');
+  assert.equal(neg.polarity, 'negative'); assert.equal(neg.txns[0].amount, 15.49); assert.equal(neg.txns[1].amount, -2000);
+  const pos = C.readBankFile('Date,Description,Amount\n01/05/2026,NETFLIX.COM,15.49\n01/06/2026,ONLINE PAYMENT - THANK YOU,-500.00\n01/07/2026,STARBUCKS,5.10\n', 'b');
+  assert.equal(pos.polarity, 'positive'); assert.equal(pos.txns[0].amount, 15.49);
+  const split = C.readBankFile('Transaction Date,Description,Debit,Credit\n2026-01-05,NETFLIX.COM,15.49,\n2026-01-06,REFUND,,4.00\n', 'c');
+  assert.equal(split.txns[0].amount, 15.49); assert.equal(split.txns[1].amount, -4);
+});
+test('monthly subscription found, with next date and yearly cost', () => {
+  const tx = monthly('NETFLIX.COM 866-579-7172 CA', 15.49, [2026, 1], 6);
+  const { series } = C.findRecurring(tx);
+  assert.equal(series.length, 1);
+  const s = series[0];
+  assert.equal(s.name, 'Netflix'); assert.equal(s.cadence.key, 'monthly'); assert.equal(s.active, true);
+  assert.ok(Math.abs(s.yearly - 15.49 * 12) < 0.2);
+  assert.equal(C.ymd(s.nextDate), '2026-07-05');
+});
+test('price increase is flagged with the extra yearly cost', () => {
+  const tx = monthly('SPOTIFY USA', 11.99, [2025, 6], 12, 14, (i) => i < 8 ? 11.99 : 12.99);
+  const s = C.findRecurring(tx).series[0];
+  const f = s.flags.find(x => x.type === 'increase');
+  assert.ok(f); assert.ok(Math.abs(f.extraYearly - 12) < 0.1);
+  assert.equal(s.lastAmount, 12.99);
+});
+test('random shopping is not a subscription, even at a regular store', () => {
+  const tx = [];
+  for (let i = 0; i < 52; i++) tx.push(t(new Date(d(2026, 1, 4).getTime() + i * 7 * DAY), 'TRADER JOE S #123 TORRANCE CA', 40 + ((i * 37) % 50)));
+  for (let i = 0; i < 40; i++) tx.push(t(new Date(d(2026, 1, 1).getTime() + i * 9 * DAY), 'TARGET T-1234', [12.5, 30, 12.5, 44.1, 9.99][i % 5]));
+  assert.equal(C.findRecurring(tx).series.length, 0);
+});
+test('transfers, rent by Zelle and card payments are left out', () => {
+  const tx = [...monthly('Zelle payment to Landlord', 2100, [2026, 1], 8), ...monthly('AUTOMATIC PAYMENT - THANK YOU', 500, [2026, 1], 8)];
+  assert.equal(C.findRecurring(tx).series.length, 0);
+});
+test('two plans billed under one name are split (Apple)', () => {
+  const tx = [...monthly('APPLE.COM/BILL', 2.99, [2026, 1], 10, 17), ...monthly('APPLE.COM/BILL', 6.99, [2026, 1], 10, 25)];
+  const s = C.findRecurring(tx).series;
+  assert.equal(s.length, 2);
+  assert.deepEqual(s.map(x => x.lastAmount).sort(), [2.99, 6.99]);
+});
+test('a monthly fee and a yearly fee at the same gym are two charges', () => {
+  const tx = [...monthly('PLANET FITNESS 844', 24.99, [2025, 1], 24, 1), t(d(2025, 6, 18), 'PLANET FITNESS ANNUAL FEE', 49), t(d(2026, 6, 18), 'PLANET FITNESS ANNUAL FEE', 49)];
+  const s = C.findRecurring(tx).series;
+  assert.equal(s.length, 2);
+  assert.equal(s.find(x => x.lastAmount === 49).cadence.key, 'yearly');
+});
+test('a varying utility bill is a bill, not a subscription', () => {
+  const tx = monthly('SO CAL EDISON CO BILL PAYMT', 0, [2025, 1], 14, 12, (i) => [92, 84, 71, 66, 88, 131, 178, 189, 152, 97, 74, 89][i % 12]);
+  const s = C.findRecurring(tx).series;
+  assert.equal(s.length, 1); assert.equal(s[0].kind, 'bill');
+});
+test('stopped subscriptions are marked as looking cancelled and not counted', () => {
+  const tx = [...monthly('PEACOCK', 7.99, [2025, 1], 6), ...monthly('NETFLIX.COM', 15.49, [2025, 1], 14)];
+  const { series } = C.findRecurring(tx);
+  const p = series.find(x => x.name === 'Peacock');
+  assert.equal(p.active, false);
+  const S = C.summarize(series);
+  assert.equal(S.subsCount, 1);
+});
+test('double charge, overlap and unused membership flags', () => {
+  const tx = [
+    ...monthly('HULU 877', 9.99, [2026, 1], 10, 22), t(d(2026, 9, 24), 'HULU 877', 9.99),
+    ...monthly('NETFLIX.COM', 17.99, [2026, 1], 10, 9),
+    ...monthly('DOORDASH DASHPASS', 9.99, [2026, 1], 10, 2),
+    t(d(2026, 2, 10), 'DOORDASH*CHIPOTLE', 22.40), t(d(2026, 3, 10), 'DOORDASH*CHIPOTLE', 19.10),
+  ];
+  const { series } = C.findRecurring(tx);
+  const hulu = series.find(s => s.name === 'Hulu');
+  assert.ok(hulu.flags.some(f => f.type === 'double'));
+  assert.ok(hulu.flags.some(f => f.type === 'overlap'));
+  const dp = series.find(s => s.name === 'DashPass');
+  assert.ok(dp.flags.some(f => f.type === 'unused'), 'no DoorDash orders in the last 60 days');
+});
+test('membership in use is not flagged unused', () => {
+  const tx = [...monthly('UBER *ONE MEMBERSHIP', 9.99, [2026, 1], 6, 3), ...monthly('UBER *TRIP HELP.UBER.COM', 18, [2026, 1], 6, 20, (i) => 15 + i)];
+  const s = C.findRecurring(tx).series.find(x => x.name === 'Uber One');
+  assert.ok(s); assert.ok(!s.flags.some(f => f.type === 'unused'));
+});
+test('yearly subscription needs two charges and gets a renewal heads-up', () => {
+  const tx = [t(d(2025, 2, 1), 'NORDVPN NORDSEC.COM', 99), t(d(2026, 2, 1), 'NORDVPN NORDSEC.COM', 99), ...monthly('STARBUCKS', 5, [2025, 1], 13, 15, (i) => 4 + i * 0.37)];
+  const { series } = C.findRecurring(tx, { asOf: d(2027, 1, 10) });
+  const n = series.find(s => s.name === 'NordVPN');
+  assert.equal(n.cadence.key, 'yearly');
+  assert.ok(n.flags.some(f => f.type === 'renewal'));
+});
+test('upcoming list and calendar file', () => {
+  const tx = monthly('NETFLIX.COM', 15.49, [2026, 1], 6);
+  const r = C.findRecurring(tx);
+  assert.equal(C.upcoming(r.series, r.asOf, 45).length, 1);
+  const up = C.upcoming(r.series, r.asOf, 70);
+  assert.deepEqual(up.map(u => C.ymd(u.date)), ['2026-07-05', '2026-08-05']);
+  const ics = C.toICS(up, new Date(Date.UTC(2026, 6, 1)));
+  assert.match(ics, /BEGIN:VCALENDAR/); assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2); assert.match(ics, /DTSTART;VALUE=DATE:20260705/);
+});
+test('monthly dates keep the day of the month', () => {
+  const cad = C.CADENCES.find(c => c.key === 'monthly');
+  assert.equal(C.ymd(C.addCycles(d(2026, 1, 31), cad, 1)), '2026-02-28');
+  assert.equal(C.ymd(C.addCycles(d(2026, 1, 31), cad, 2)), '2026-03-31');
+  assert.equal(C.ymd(C.addCycles(d(2026, 12, 15), C.CADENCES.find(c => c.key === 'yearly'), 1)), '2027-12-15');
+});
+test('sample file: finds exactly the planted recurring charges', () => {
+  const r = C.readBankFile(readFileSync(new URL('../app/sample/sample-checking.csv', import.meta.url), 'utf8'), 'sample');
+  const { series } = C.findRecurring(r.txns);
+  const names = series.map(s => s.name.replace(/ ·.*/, '')).sort();
+  const expected = ['Adobe', 'Amazon Prime', 'Apple', 'Apple', 'DashPass', 'Dropbox', 'Duolingo', 'Electric', 'GEICO', 'Google One', 'Hulu', 'Max', 'Netflix', 'New York Times', 'NordVPN', 'Paramount+', 'Peacock', 'Planet Fitness', 'Planet Fitness', 'Spotify', 'Verizon', 'Xfinity'].sort();
+  assert.deepEqual(names, expected);
+  const card = C.readBankFile(readFileSync(new URL('../app/sample/sample-card-positive-charges.csv', import.meta.url), 'utf8'), 'card');
+  assert.equal(card.polarity, 'positive');
+});
