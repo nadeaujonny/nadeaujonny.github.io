@@ -1,4 +1,4 @@
-import { parseCSV, toObjects, toCSV, readBankFile, findRecurring, summarize, monthlyTrend, upcoming, toICS, CATEGORIES, shortDate, DAY, detectBankColumns } from './core.js';
+import { setMoneyFormat, parseCSV, toObjects, toCSV, readBankFile, findRecurring, summarize, monthlyTrend, upcoming, toICS, CATEGORIES, shortDate, DAY, detectBankColumns } from './core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -6,10 +6,13 @@ const STORE = 'subscription-tracker:v1';
 const state = { showAllLooks: false, showAllUp: false, expanded: new Set(), files: [], decisions: {}, sample: false, result: null, search: '', sort: { key: 'yearly', dir: -1 }, pending: null };
 
 try { state.decisions = JSON.parse(localStorage.getItem(STORE) || '{}').decisions || {}; } catch { }
-const saveDecisions = () => { if (state.sample) return; try { localStorage.setItem(STORE, JSON.stringify({ decisions: state.decisions })); } catch { } };
+const saveDecisions = () => { if (state.sample) return; try { localStorage.setItem(STORE, JSON.stringify({ decisions: state.decisions, currency: CUR })); } catch { } };
 
-const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' });
-const money0 = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+let CUR = 'USD';
+try { CUR = JSON.parse(localStorage.getItem(STORE) || '{}').currency || 'USD'; } catch { }
+let money, money0;
+function setCurrency(c) { CUR = c; money = new Intl.NumberFormat(undefined, { style: 'currency', currency: c }); money0 = new Intl.NumberFormat(undefined, { style: 'currency', currency: c, maximumFractionDigits: 0 }); setMoneyFormat((x) => money.format(x)); }
+setCurrency(CUR);
 const m2 = (x) => money.format(x || 0), m0 = (x) => money0.format(Math.round(x || 0));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -64,6 +67,7 @@ $('#moreFiles').addEventListener('change', e => { real(e.target.files); e.target
 $('#reset').addEventListener('click', () => { state.files = []; if (state.sample) { state.sample = false; state.decisions = {}; try { state.decisions = JSON.parse(localStorage.getItem(STORE) || '{}').decisions || {}; } catch { } } $('#app').hidden = true; $('#start').hidden = false; window.scrollTo({ top: 0 }); });
 
 $('#fileList').addEventListener('change', e => {
+  if (e.target.id === 'currency') { setCurrency(e.target.value); saveDecisions(); show(); return; }
   const i = e.target.dataset.pol; if (i == null) return;
   const f = state.files[+i];
   const r = readBankFile(f.text, f.name, { ...f.override, polarity: e.target.value });
@@ -122,7 +126,8 @@ function render() {
 function renderFiles(r) {
   $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.txns.length} rows
     ${f.cols.amount && !f.cols.debit ? `<label class="polarity">money out is <select data-pol="${i}" aria-label="Sign of money going out in ${esc(f.name)}"><option value="negative" ${f.polarity === 'negative' ? 'selected' : ''}>negative</option><option value="positive" ${f.polarity === 'positive' ? 'selected' : ''}>positive</option></select></label>` : ''}
-    ${state.sample ? '' : `<button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
+    ${state.sample ? '' : `<button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') +
+    `<label class="polarity">currency <select id="currency" aria-label="Currency">${['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'NZD', 'INR', 'JPY', 'MXN', 'SGD', 'CHF', 'SEK', 'NOK', 'DKK', 'ZAR', 'BRL'].map(c => `<option ${c === CUR ? 'selected' : ''}>${c}</option>`).join('')}</select></label>` + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
 }
 const decideHTML = (s, withHide = false) => `<span class="decide" role="group" aria-label="Decision for ${esc(s.name)}">${[['keep', 'Keep'], ['cancel', 'Cancel'], ...(withHide ? [['hide', 'Not a subscription']] : [])].map(([d, l]) => `<button data-id="${esc(s.id)}" data-d="${d}" class="${decisionOf(s) === d ? 'on' : ''}" aria-pressed="${decisionOf(s) === d}">${l}</button>`).join('')}</span>`;
 function renderLooks(series) {
@@ -215,7 +220,7 @@ function renderTrend(series) {
   const max = niceMax(Math.max(...ms.map(m => m.subs + m.bills)));
   const y = v => T + (H - T - B) * (1 - v / max);
   const bw = (W - L - R) / ms.length;
-  let svg = [0, .25, .5, .75, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(max * f) + 4}" text-anchor="end">$${Math.round(max * f)}</text>`).join('');
+  let svg = [0, .25, .5, .75, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(max * f) + 4}" text-anchor="end">${m0(max * f)}</text>`).join('');
   ms.forEach((m, i) => {
     const x = L + i * bw + bw * 0.15, w = bw * 0.7;
     const tip = `${MON[+m.month.slice(5) - 1]} ${m.month.slice(0, 4)}: subscriptions ${m2(m.subs)}, bills ${m2(m.bills)}`;

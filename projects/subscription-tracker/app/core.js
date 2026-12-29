@@ -465,7 +465,10 @@ export function findRecurring(txns, opts = {}) {
   candidates.sort((a, b) => ((b.others === 0) - (a.others === 0)) || b.count - a.count);
   return { series, asOf, from, candidates: candidates.slice(0, 40) };
 }
-const fmtPlain = (x) => '$' + x.toFixed(2);
+let moneyFmt = (x) => '$' + x.toFixed(2);
+// The app sets this to the chosen currency so flag texts match the rest of the page.
+export function setMoneyFormat(f) { moneyFmt = f; }
+const fmtPlain = (x) => moneyFmt(x);
 const OVERLAP_CATS = new Set(['video', 'music', 'cloud', 'security', 'news', 'mealkit', 'dating', 'delivery']);
 
 function addFlags(series, all, asOf, from) {
@@ -545,7 +548,7 @@ export function toICS(items, now = new Date()) {
   items.forEach((it, i) => {
     const d = it.date.toISOString().slice(0, 10).replace(/-/g, '');
     const next = new Date(it.date.getTime() + DAY).toISOString().slice(0, 10).replace(/-/g, '');
-    const text = `${it.s.name}: about $${it.amount.toFixed(2)}`.replace(/[,;\\]/g, m => '\\' + m);
+    const text = `${it.s.name}: about ${fmtPlain(it.amount)}`.replace(/[,;\\]/g, m => '\\' + m);
     lines.push('BEGIN:VEVENT', `UID:sub-${i}-${d}@subscription-tracker`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${next}`, `SUMMARY:${text}`, `DESCRIPTION:Expected ${it.s.cadence.label.toLowerCase()} charge`, 'END:VEVENT');
   });
   lines.push('END:VCALENDAR');
