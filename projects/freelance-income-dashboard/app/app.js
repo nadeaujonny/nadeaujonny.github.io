@@ -315,7 +315,7 @@ function renderTime() {
     <button class="btn primary" type="submit">Add</button>
   </form>
   <div class="row" style="margin:4px 0 8px"><div class="seg" role="group" aria-label="Time view"><button class="btn sm ${ui.timeView !== 'week' ? 'primary' : ''}" data-act="time-view" data-v="list" aria-pressed="${ui.timeView !== 'week'}">List</button><button class="btn sm ${ui.timeView === 'week' ? 'primary' : ''}" data-act="time-view" data-v="week" aria-pressed="${ui.timeView === 'week'}">Week</button></div></div>
-  ${ui.timeView === 'week' ? weekView() : `<p class="muted small">${list.length} entr${list.length === 1 ? 'y' : 'ies'} · ${hrs(total)} hours · ${money(value)} billable value</p>
+  ${ui.timeView === 'week' ? weekView() : `${heatMap()}<p class="muted small">${list.length} entr${list.length === 1 ? 'y' : 'ies'} · ${hrs(total)} hours · ${money(value)} billable value</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Client</th><th>Note</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Value</th><th>Status</th><th></th></tr></thead>
     <tbody>${list.slice(0, ui.timeLimit).map(e => {
@@ -338,6 +338,20 @@ function weekTable(g) {
     <tbody>${g.rows.map(r => `<tr><td><span class="dot" style="background:${clientColor(r.clientId)}"></span>${esc(r.clientId ? clientName(r.clientId) : 'No client')}</td>${r.hours.map(h => `<td class="num">${cell(h)}</td>`).join('')}<td class="num"><b>${hrs(r.total)}</b></td><td class="num">${money(r.value)}</td></tr>`).join('') || `<tr><td colspan="10" class="empty">No time this week.</td></tr>`}</tbody>
     ${g.rows.length ? `<tfoot><tr class="tot"><td>Total</td>${g.dayTotals.map(h => `<td class="num">${cell(h)}</td>`).join('')}<td class="num">${hrs(g.total)}</td><td class="num">${money(g.value)}</td></tr></tfoot>` : ''}
   </table></div>`;
+}
+function heatMap() {
+  const h = C.dayHeat(state.time, todayIso(), 26, ui.clientFilter);
+  if (!(h.max > 0)) return '';
+  const S = 12, G = 3, L = 26, T = 14, W = L + h.cols.length * (S + G), H = T + 7 * (S + G);
+  const lvl = (v) => v == null ? -1 : v <= 0 ? 0 : Math.min(4, Math.ceil(v / h.max * 4));
+  const op = [0.08, 0.3, 0.5, 0.75, 1];
+  const months = h.cols.map((c, w) => (w === 0 || c[0].date.slice(5, 7) !== h.cols[w - 1][0].date.slice(5, 7)) ? `<text x="${L + w * (S + G)}" y="10" class="hm-l">${esc(C.monthName(c[0].date.slice(0, 7)).slice(0, 3))}</text>` : '').join('');
+  return `<div class="panel" style="margin-bottom:10px;overflow-x:auto"><div class="row small"><b>Hours by day</b><span class="muted">last 26 weeks</span></div>
+    <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Hours logged each day over the last 26 weeks, busiest day ${hrs(h.max)} hours">
+      <style>.hm-l{font-size:9px;fill:var(--muted)}</style>${months}
+      ${['Mon', '', 'Wed', '', 'Fri', '', ''].map((d, k) => d ? `<text x="0" y="${T + k * (S + G) + 9}" class="hm-l">${d}</text>` : '').join('')}
+      ${h.cols.map((c, w) => c.map((d, k) => d.hours == null ? '' : `<rect x="${L + w * (S + G)}" y="${T + k * (S + G)}" width="${S}" height="${S}" rx="2" fill="var(--accent)" fill-opacity="${op[lvl(d.hours)]}"><title>${esc(fmtDate(d.date))}: ${hrs(d.hours)} h</title></rect>`).join('')).join('')}
+    </svg></div>`;
 }
 function weekView() {
   const start = ui.week || C.weekStart(todayIso());

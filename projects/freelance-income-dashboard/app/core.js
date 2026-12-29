@@ -569,6 +569,17 @@ export function copyWeekEntries(time, fromStart, toStart, clientFilter = '') {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// Hours per day for the `weeks` weeks ending with the week of `today` (weeks start Monday), for a heat map.
+export function dayHeat(time, today, weeks = 26, clientFilter = '') {
+  const start = addDays(weekStart(today), -7 * (weeks - 1));
+  const hours = new Map();
+  for (const e of time) if (e.date >= start && e.date <= today && (!clientFilter || e.clientId === clientFilter)) hours.set(e.date, (hours.get(e.date) || 0) + num(e.hours));
+  const cols = [];
+  for (let w = 0; w < weeks; w++) cols.push(Array.from({ length: 7 }, (_, d) => { const date = addDays(start, w * 7 + d); return { date, hours: date > today ? null : r2(hours.get(date) || 0) }; }));
+  const vals = [...hours.values()];
+  return { start, cols, max: vals.length ? Math.max(...vals) : 0 };
+}
+
 // ---------- monthly expenses ----------
 // An expense marked monthly repeats on the same day each month (the 29th to 31st fall back to the month's last day).
 // Returns the copies due up to today that are not logged yet, oldest first, at most 12 per series.

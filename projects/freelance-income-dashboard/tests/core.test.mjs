@@ -396,3 +396,12 @@ test('monthly expenses come due on the same day, clamped to short months', () =>
   assert.ok(due.every(d => d.amount === 12 && d.monthly));
   assert.equal(C.dueMonthlyExpenses([...ex, { id: 'c', date: '2026-03-31', category: 'software', amount: 12, note: 'Design app' }], '2026-04-15').length, 0, 'an unmarked newest copy ends the series');
 });
+
+test('dayHeat puts each day in its week column', () => {
+  const h = C.dayHeat([{ date: '2026-12-21', hours: 2 }, { date: '2026-12-23', hours: 1 }, { date: '2026-12-23', hours: 0.5 }], '2026-12-24', 2);
+  assert.equal(h.start, '2026-12-14');
+  assert.equal(h.cols.length, 2);
+  assert.equal(h.cols[1][0].hours, 2); assert.equal(h.cols[1][2].hours, 1.5);
+  assert.equal(h.cols[1][4].hours, null, 'future days are empty');
+  assert.equal(h.max, 2);
+});

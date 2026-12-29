@@ -278,6 +278,13 @@ test('clients show how long they take to pay', async () => {
   assert.match(view.textContent, /pays in \d+ days/);
 });
 
+test('time list shows an hours-by-day heat map', async () => {
+  await tab('time');
+  const svg = view.querySelector('svg[aria-label^="Hours logged each day"]');
+  assert.ok(svg);
+  assert.ok(svg.querySelectorAll('rect').length > 150);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
