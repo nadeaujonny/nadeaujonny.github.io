@@ -585,6 +585,25 @@ export function quoteText(state, ev, money) {
   return lines.join('\n');
 }
 
+// ---------- plate cost over time ----------
+// Ingredient history entries hold the old price and the date it was replaced. So the price in effect on a day
+// is the first history entry dated after that day, or the current price when there is none.
+export function stateAsOf(state, day) {
+  return { ...state, ingredients: state.ingredients.map(i => {
+    const h = (i.history || []).filter(x => x.date > day).sort((a, b) => a.date.localeCompare(b.date))[0];
+    return h ? { ...i, packPrice: h.packPrice, packQty: h.packQty ?? i.packQty, packUnit: h.packUnit ?? i.packUnit } : i;
+  }) };
+}
+// The recipe's cost per portion after each recorded price change, oldest first. Each point is the cost from that
+// date on; the first point (date null) is the cost before the first change. Repeats are dropped.
+export function costHistory(state, recipe) {
+  const dates = [...new Set(state.ingredients.flatMap(i => (i.history || []).map(h => h.date)).filter(Boolean))].sort();
+  const per = (st) => { try { const c = costRecipe(recipe, st); return c.errors.length ? null : c.perPortion; } catch { return null; } };
+  const pts = [{ date: null, cost: dates.length ? per(stateAsOf(state, '0000-00-00')) : per(state) }];
+  for (const d of dates) pts.push({ date: d, cost: per(stateAsOf(state, d)) });
+  return pts.filter((p, k) => p.cost != null && (k === 0 || Math.abs(p.cost - pts[k - 1].cost) > 1e-9));
+}
+
 // ---------- recipe import ----------
 // One row per ingredient line: Recipe, Type (menu/prep), Category, Price, Portions/Yield, Yield unit, Ingredient, Qty, Unit.
 export const RECIPE_FIELDS = {

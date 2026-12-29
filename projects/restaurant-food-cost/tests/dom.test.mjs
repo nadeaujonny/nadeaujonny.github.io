@@ -311,6 +311,13 @@ test('menu engineering can look at one menu section', async () => {
   const s2 = view.querySelector('[data-act="eng-cat"]'); s2.value = ''; s2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
 });
 
+test('a dish shows how its cost moved with price changes', async () => {
+  await tab('recipes');
+  button(b => /Classic burger/.test(b.textContent) && b.closest('.list, [data-recipe], aside, div')).click(); await sleep(30);
+  assert.ok(view.querySelector('svg[aria-label^="Plate cost after each"]'));
+  assert.match(view.textContent, /Plate cost was \$[\d.]+ before/);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

@@ -481,3 +481,14 @@ test('quote text lists prices and the total, never costs', async () => {
   assert.match(txt, /Total: \$[\d.]+ before any sales tax/);
   assert.ok(!/cost/i.test(txt));
 });
+
+test('plate cost history follows each recorded price change', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const burger = st.recipes.find(r => r.id === 'm_burger');
+  const h = C.costHistory(st, burger);
+  assert.ok(h.length >= 3, 'beef changed twice');
+  assert.equal(h[0].date, null);
+  assert.ok(h[0].cost < h.at(-1).cost, 'beef went up');
+  assert.ok(Math.abs(h.at(-1).cost - C.costRecipe(burger, st).perPortion) < 1e-9, 'last point is today');
+});

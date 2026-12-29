@@ -284,6 +284,7 @@ function renderRecipes() {
     <div class="legend">${shown.map((x, k) => `<span><i style="background:${PALETTE[k]}"></i>${esc(x.name)} ${pct(share(x.cost), 0)}</span>`).join('')}${rest > 0 ? `<span><i style="background:${PALETTE[7]}"></i>Other ${pct(share(rest), 0)}</span>` : ''}</div>` : ''}
     <p class="small" style="margin:10px 0 0">${(() => { const al = C.recipeAllergens(r, state, idx); return al.length ? `<b>Contains:</b> ${al.map(a => `<span class="chip warn">${esc(C.ALLERGEN_LABEL[a])}</span>`).join(' ')}` : '<span class="muted">No major allergens marked on its ingredients.</span>'; })()}</p>
     ${isMenu && +r.sold > 0 && m.cost > 0 ? (() => { const op = C.overPortionCost(m.cost, +r.sold, state.settings.overPct ?? 10, state.settings.period); return `<p class="small muted" style="margin:6px 0 0">If each plate goes out <input type="number" min="0" max="100" step="any" data-set="overPct" data-k="r-over" value="${n2(state.settings.overPct ?? 10)}" style="width:52px" aria-label="Percent heavier than the recipe">% heavier than the recipe, that is ${money(op.perPlate)} a plate, ${money(op.perPeriod, 0)} a ${esc(state.settings.period)} and about <b>${money(op.perYear, 0)} a year</b> at current sales.</p>`; })() : ''}
+    ${costTrend(r, isMenu)}
     <h3>Ingredients ${isMenu && +r.yieldQty > 1 ? `<span class="muted small">(for ${n2(r.yieldQty)} portions)</span>` : ''}</h3>
     <div class="table-wrap"><table>
       <thead><tr><th>Ingredient or prep recipe</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th class="num hide-sm">Share</th><th></th></tr></thead>
@@ -443,6 +444,16 @@ function orderTables(g, editable) {
 }
 
 // Usable cost per unit over time, so a change of pack size doesn't look like a price change.
+// How this recipe's cost moved with the ingredient price changes on record.
+function costTrend(r, isMenu) {
+  const h = C.costHistory(state, r);
+  if (h.length < 2) return '';
+  const W = 200, H = 36, lo = Math.min(...h.map(p => p.cost)), hi = Math.max(...h.map(p => p.cost)), span = hi - lo || hi || 1;
+  const xy = h.map((p, k) => `${(k / (h.length - 1) * (W - 8) + 4).toFixed(1)},${(H - 5 - (p.cost - lo) / span * (H - 10)).toFixed(1)}`).join(' ');
+  const ch = h.at(-1).cost / h[0].cost - 1;
+  return `<p class="small muted" style="margin:6px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${isMenu ? 'Plate' : 'Batch'} cost after each recorded price change"><polyline points="${xy}" fill="none" stroke="var(--accent)" stroke-width="2"/></svg>
+    <span>${isMenu ? 'Plate' : 'Batch'} cost was ${money(h[0].cost)} before ${esc(h[1].date)} and is ${money(h.at(-1).cost)} now (${ch >= 0 ? '+' : ''}${(ch * 100).toFixed(1)}%), from the price changes on record.</span></p>`;
+}
 function priceSpark(i) {
   const pts = [];
   for (const h of (i.history || []).slice().sort((a, b) => a.date.localeCompare(b.date))) { try { pts.push(C.ingredientUnitCost({ ...i, packPrice: h.packPrice, packQty: h.packQty ?? i.packQty, packUnit: h.packUnit ?? i.packUnit }).cost); } catch {} }
