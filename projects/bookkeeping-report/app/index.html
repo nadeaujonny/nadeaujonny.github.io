@@ -6,7 +6,7 @@
 <title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
 <meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229e">
+<link rel="stylesheet" href="app.css?v=20261229f">
 </head>
 <body>
 <header class="top">
@@ -58,7 +58,7 @@
   <!-- TRANSACTIONS -->
   <section class="panel" id="tab-txns" role="tabpanel" hidden>
     <div class="toolbar">
-      <input type="search" id="fSearch" placeholder="Search description or memo" aria-label="Search">
+      <input type="search" id="fSearch" placeholder="Search text, or an amount: >500, 12.99, 100-250" aria-label="Search by text or amount" title="Type words to search descriptions and memos, or an amount: >500, <20, =12.99, 100-250">
       <select id="fCat" aria-label="Category filter"></select>
       <select id="fAcct" aria-label="Account filter"></select>
       <select id="fMonth" aria-label="Month filter"></select>
@@ -190,9 +190,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229e"></script>
-<script src="books-core.js?v=20261229e"></script>
-<script src="samples.js?v=20261229e"></script>
-<script src="app.js?v=20261229e"></script>
+<script src="common.js?v=20261229f"></script>
+<script src="books-core.js?v=20261229f"></script>
+<script src="samples.js?v=20261229f"></script>
+<script src="app.js?v=20261229f"></script>
 </body>
 </html>

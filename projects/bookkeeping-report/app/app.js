@@ -252,7 +252,15 @@
   function filteredTxns() {
     const q = $('#fSearch').value.trim().toLowerCase();
     const cat = $('#fCat').value, acct = $('#fAcct').value, mon = $('#fMonth').value, unc = $('#fUncat').checked;
-    return txns.filter(t => (!q || (t.desc + ' ' + t.memo).toLowerCase().includes(q))
+    // amount searches: ">500", "<20", "=12.99", "100-250" (by size, ignoring sign), or a plain number like "12.99"
+    let amt = null;
+    const m = q.replace(/[$,\s]/g, '').match(/^(?:([<>]=?|=)(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)|(\d+\.\d{2}))$/);
+    if (m) {
+      if (m[1]) { const v = +m[2], op = m[1]; amt = a => op === '>' ? a > v : op === '>=' ? a >= v : op === '<' ? a < v : op === '<=' ? a <= v : Math.abs(a - v) < 0.005; }
+      else if (m[3]) { const lo = Math.min(+m[3], +m[4]), hi = Math.max(+m[3], +m[4]); amt = a => a >= lo - 0.005 && a <= hi + 0.005; }
+      else { const v = +m[5]; amt = a => Math.abs(a - v) < 0.005; }
+    }
+    return txns.filter(t => (!q || (amt ? amt(Math.abs(t.amount)) : (t.desc + ' ' + t.memo).toLowerCase().includes(q)))
       && (!cat || t.category === cat) && (!acct || t.account === acct) && (!mon || t.date.startsWith(mon))
       && (!unc || /^Uncategorized/.test(t.category)));
   }
