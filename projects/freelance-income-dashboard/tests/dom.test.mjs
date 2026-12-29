@@ -250,3 +250,12 @@ test('a hostile backup cannot inject markup', async () => {
 });
 
 test.after(() => setTimeout(() => process.exit(0), 50));
+
+test('every form control has a label on every tab', async () => {
+  const named = (el) => el.getAttribute('aria-label') || el.closest('label') || (el.id && w.document.querySelector(`label[for="${el.id}"]`)) || el.type === 'hidden' || el.type === 'submit' || el.type === 'button';
+  for (const t of ['dashboard', 'time', 'invoices', 'payments', 'expenses', 'clients', 'taxes', 'data']) {
+    await tab(t);
+    const bad = [...view.querySelectorAll('input, select, textarea')].filter(el => !named(el)).map(el => el.outerHTML.slice(0, 90));
+    assert.deepEqual(bad, [], t);
+  }
+});
