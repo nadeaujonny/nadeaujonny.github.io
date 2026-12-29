@@ -273,6 +273,11 @@ test('a monthly expense offers the missing months', async () => {
   assert.ok(!view.querySelector('[data-monthly-off]') || ![...view.querySelectorAll('tbody tr')].some(tr => /Scheduling app/.test(tr.textContent) && tr.querySelector('[data-monthly-off]')));
 });
 
+test('clients show how long they take to pay', async () => {
+  await tab('clients');
+  assert.match(view.textContent, /pays in \d+ days/);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
