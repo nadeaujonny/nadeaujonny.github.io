@@ -347,6 +347,21 @@ test('dashboard guesses when unpaid invoices will come in', async () => {
   assert.match(p.textContent, /in the next 30 days/);
 });
 
+test('time left uninvoiced for over a month is flagged', async () => {
+  await tab('time');
+  const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  const ub = st.time.filter(e => !e.invoiceId && e.billable !== false && e.clientId);
+  const b = button(x => ub.some(e => e.id === x.dataset.editTime));
+  assert.ok(b, 'an uninvoiced entry is on screen');
+  b.click(); await sleep();
+  const d = new Date(Date.now() - 45 * 864e5);
+  dlg.querySelector('[name="date"]').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  dlg.close('save'); await sleep(250);
+  await tab('dashboard');
+  assert.match(view.textContent, /oldest 4[4-6] days ago/);
+  w.document.querySelector('#undo-btn').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

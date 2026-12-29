@@ -190,7 +190,7 @@ function renderDashboard() {
     <div class="panel"><h3 style="margin-top:0">Hours per week</h3>${weekChart()}
       ${prepaidPanel()}
       ${(() => { const due = C.dueRetainers(state, t); return ub.length || due.length ? `<h3>Ready to invoice</h3>${due.map(d => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(d.client.name)} <span class="muted small">retainer · ${esc(C.monthName(d.month))}</span></span><b>${money(d.amount)}</b><button class="btn sm" data-retainer="${esc(d.client.id)}|${esc(d.month)}">Create invoice</button></div>`).join('')}` : ''; })()}
-      ${ub.length ? `${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
+      ${ub.length ? `${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span>${x.oldest && C.daysBetween(x.oldest, t) > 30 ? ` <span class="chip warn" title="The oldest entry not invoiced yet is from ${esc(fmtDate(x.oldest))}">oldest ${C.daysBetween(x.oldest, t)} days ago</span>` : ''}</span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
     </div>
   </div>`;
 }
@@ -244,8 +244,9 @@ function paceLine() {
 function unbilledByClient() {
   const m = new Map();
   for (const e of C.unbilled(state)) {
-    const x = m.get(e.clientId) || { clientId: e.clientId, hours: 0, value: 0, n: 0 };
+    const x = m.get(e.clientId) || { clientId: e.clientId, hours: 0, value: 0, n: 0, oldest: e.date };
     x.hours += +e.hours || 0; x.value += C.entryValue(e, state.clients); x.n++;
+    if (e.date && e.date < x.oldest) x.oldest = e.date;
     m.set(e.clientId, x);
   }
   return [...m.values()].sort((a, b) => b.value - a.value);
