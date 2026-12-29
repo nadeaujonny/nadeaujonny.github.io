@@ -672,5 +672,7 @@ test('bank .xls downloads that are really HTML, tab text or Excel 2003 XML becom
 test('Swiss and German whole amounts with a trailing dash are positive', () => {
   assert.equal(C.parseAmount('125.-'), 125);
   assert.equal(C.parseAmount('1.250,-', true), 1250);
+  assert.equal(C.parseAmount('1.250,-'), 1250);
+  assert.equal(C.parseAmount('125.-', true), 125);
   assert.equal(C.parseAmount('125.00-'), -125);
 });

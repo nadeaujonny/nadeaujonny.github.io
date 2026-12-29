@@ -200,7 +200,8 @@
     t = t.replace(/\p{Sc}/gu, '').replace(/(\d)['\u2019](?=\d{3})/g, '$1').trim();
     if (!t) return null;
     // Swiss and German whole amounts: "125.-" or "125,-" is 125, not minus 125
-    t = t.replace(/(\d)[.,]-$/, '$1');
+    // the separator before the dash stands for the decimals, so every other mark in front is a group mark
+    { const w = /^([-+(]?\s*)(\d[\d.,' ]*)[.,]-$/.exec(t); if (w) t = w[1] + w[2].replace(/\D/g, ''); }
     let neg = false;
     if (/^-?\(.*\)$/.test(t)) { neg = true; t = t.replace(/^-/, '').slice(1, -1); }
     if (/-$/.test(t)) { neg = true; t = t.slice(0, -1); }
