@@ -457,12 +457,24 @@
       const refunded = cols.refunded >= 0 ? C.parseAmount(r[cols.refunded], opts.decimalComma) : null;
       if (refunded && Math.abs(refunded) >= 0.005 && amount > 0) {
         const rdate = (cols.refundDate >= 0 && C.parseDate(r[cols.refundDate], mapping.dateOrder)) || date;
-        const rdesc = `Refund · ${desc || 'payment'}`, ra = -Math.min(Math.abs(refunded), amount);
+        // the refund covers the tax too: the tax part comes back off Sales tax collected, the rest off the sale
+        const gross = taxTxn ? amount + taxTxn.amount : amount;
+        const back = Math.min(Math.abs(refunded), gross);
+        const taxBack = taxTxn ? C.round2(taxTxn.amount * back / gross) : 0;
+        const rdesc = `Refund · ${desc || 'payment'}`, ra = -C.round2(back - taxBack);
         txns.push({
           id: C.hashStr([rdate, ra.toFixed(2), rdesc, account, i, 'refund'].join('|')),
           key: [rdate, ra.toFixed(2), rdesc.toLowerCase()].join('|'),
           date: rdate, amount: C.round2(ra), desc: rdesc, memo: '', account, source, hint: 'Sales', group: '', category: null, rule: null, manual: false
         });
+        if (taxBack >= 0.005) {
+          const tdesc = `Refund · ${taxTxn.desc}`;
+          txns.push({
+            id: C.hashStr([rdate, (-taxBack).toFixed(2), tdesc, account, i, 'refundtax'].join('|')),
+            key: [rdate, (-taxBack).toFixed(2), tdesc.toLowerCase()].join('|'),
+            date: rdate, amount: -taxBack, desc: tdesc, memo: '', account, source, hint: 'Sales tax collected', group: '', category: null, rule: null, manual: false
+          });
+        }
       }
       const fee = feeOf(r, mapping, opts.decimalComma);
       if (fee) {

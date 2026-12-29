@@ -694,7 +694,7 @@
     let text = new TextDecoder('utf-8').decode(b).replace(/^\uFEFF/, '');
     if (/\u0000/.test(text.slice(0, 2000))) text = new TextDecoder('utf-16le').decode(b).replace(/^\uFEFF/, '');
     if (/<table/i.test(text) && !/urn:schemas-microsoft-com:office:spreadsheet/i.test(text.slice(0, 2000))) {
-      const dec = t => t.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
+      const dec = t => t.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&amp;/gi, '&').replace(/\s+/g, ' ').trim();
       const rows = [];
       for (const tr of text.match(/<tr[\s\S]*?<\/tr>/gi) || []) {
         const cells = (tr.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/gi) || []).map(dec);
@@ -712,7 +712,7 @@
           if (idx) while (cells.length < +idx[1] - 1) cells.push('');
           const d = /<(?:ss:)?Data[^>]*>([\s\S]*?)<\/(?:ss:)?Data>/i.exec(c);
           if (d && /Type="DateTime"/i.test(d[0])) { cells.push(d[1].trim().slice(0, 10)); continue; }
-          cells.push(d ? d[1].replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim() : '');
+          cells.push(d ? d[1].replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim() : '');
         }
         if (cells.some(x => x !== '')) rows.push(cells);
       }

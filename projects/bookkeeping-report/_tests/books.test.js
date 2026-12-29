@@ -676,3 +676,11 @@ test('Swiss and German whole amounts with a trailing dash are positive', () => {
   assert.equal(C.parseAmount('125.-', true), 125);
   assert.equal(C.parseAmount('125.00-'), -125);
 });
+
+test('a refunded processor sale with sales tax: the tax part comes back off Sales tax collected', () => {
+  const csv = 'id,Created (UTC),Description,Amount,Fee,Tax,Status,Currency,Amount Refunded,Refunded date (UTC)\nch_1,2026-12-01 10:00,Order 1,108.00,3.43,8.00,Paid,usd,108.00,2026-12-05 10:00\n';
+  const rows = C.parseCSV(csv), m = B.detectMapping(rows, 'stripe.csv');
+  const t = B.normalize(rows, m, {}).txns;
+  assert.deepEqual(t.map(x => x.amount), [100, 8, -100, -8, -3.43]);
+  assert.equal(t[3].hint, 'Sales tax collected');
+});
