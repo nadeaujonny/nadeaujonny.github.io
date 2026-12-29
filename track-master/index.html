@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Track Master">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261228">
+<link rel="stylesheet" href="style.css?v=20261229">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -28,7 +28,7 @@
   <button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg></button>
   <div id="board"><canvas id="digits" width="400" height="92" aria-hidden="true"></canvas><p id="boardLine"><span></span><span></span></p></div>
   <svg id="oval" viewBox="0 0 74 44" aria-hidden="true"><rect x="5" y="5" width="64" height="34" rx="17"/><rect id="ovalRun" x="5" y="5" width="64" height="34" rx="17" pathLength="100"/></svg>
-  <p id="place" hidden><b></b> of 8</p>
+  <p id="place" hidden><b></b><span>of 8</span></p>
 </div>
 <p id="call" aria-live="polite"></p>
 
@@ -61,7 +61,9 @@
   <section id="sheet" aria-label="Songs">
     <p id="tally"></p>
     <button type="button" id="daily"><b></b><span></span></button>
+    <div id="tools"><button type="button" class="plain" id="cupsBtn">Cups</button><button type="button" class="plain" id="luckyBtn">Pick one for me</button><input id="find" type="search" placeholder="Search songs" aria-label="Search songs" autocomplete="off"></div>
     <nav id="jump" aria-label="Jump to a group"></nav>
+    <p id="none" hidden>Nothing by that name. Try an artist, or a style like “metal”.</p>
     <div id="list"></div>
     <footer><button type="button" class="text" id="boardBtn" hidden>Leaderboard</button><button type="button" class="text" id="trophyBtn">Trophies</button><button type="button" class="text" id="settingsBtn">Settings</button><button type="button" class="text" id="creditsBtn">Who made the music</button><a href="/projects/track-master/">About the game</a></footer>
   </section>
@@ -71,10 +73,16 @@
   <p class="bib-top" id="resTop"></p>
   <div class="res-main"><div><p id="resBig"></p><p id="resUnit"></p></div><div id="medal"></div></div>
   <p id="resLine"></p>
+  <div class="res-cols">
+  <div id="finish" hidden><h3 id="finishTitle"></h3><ol id="finishList" class="order"></ol></div>
+  <div class="res-side">
+  <div id="cupBox" hidden><h3 id="cupTitle"></h3><ol id="cupList" class="order"></ol></div>
+  <div id="splits" hidden><h3>Quarter by quarter</h3><div id="splitBars"></div><p id="splitLine"></p><button type="button" class="text" id="drillBtn"></button></div>
   <div id="standing" hidden><p></p><button type="button" class="plain" id="joinBtn">Put me on the board</button><button type="button" class="text" id="dealBtn">Deal another name</button><button type="button" class="text" id="seeBtn">See the board</button></div>
   <p id="newTrophy" hidden></p>
   <div id="timing"><svg id="timingPlot" viewBox="0 0 300 56" aria-hidden="true"></svg><p id="timingLine"></p><button type="button" class="text" id="timingFix" hidden></button></div>
-  <div class="go-row"><button class="go" id="againBtn" type="button">Run it again</button><button class="plain" id="menuBtn" type="button">Pick another song</button><button class="text" id="shareBtn" type="button">Share this run</button></div>
+  </div></div>
+  <div class="go-row"><button class="go" id="againBtn" type="button">Run it again</button><button class="plain" id="nextBtn" type="button">Next song</button><button class="text" id="menuBtn" type="button">Song list</button><button class="text" id="shareBtn" type="button">Share this run</button></div>
 </section>
 
 <section id="paused" class="bib centre" hidden aria-label="Paused">
@@ -102,6 +110,12 @@
   <p id="boardNote" aria-live="polite"></p>
   <button type="button" class="go" data-close>Done</button>
 </dialog>
+<dialog id="cups">
+  <h2>Cups</h2>
+  <p id="cupsNote"></p>
+  <ul id="cupsList"></ul>
+  <button type="button" class="go" data-close>Done</button>
+</dialog>
 <dialog id="trophies">
   <h2>Trophies</h2>
   <p id="trophyCount"></p>
@@ -115,11 +129,11 @@
   <button type="button" class="go" data-close>Done</button>
 </dialog>
 
-<script src="venues.js?v=20261228"></script>
-<script src="songs.js?v=20261228"></script>
-<script src="scenery.js?v=20261228"></script>
-<script src="world.js?v=20261228"></script>
-<script src="leaderboard.js?v=20261228"></script>
-<script src="game.js?v=20261228"></script>
+<script src="venues.js?v=20261229"></script>
+<script src="songs.js?v=20261229"></script>
+<script src="scenery.js?v=20261229"></script>
+<script src="world.js?v=20261229"></script>
+<script src="leaderboard.js?v=20261229"></script>
+<script src="game.js?v=20261229"></script>
 </body>
 </html>

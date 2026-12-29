@@ -130,7 +130,7 @@ async function start() {
     let ok = true; try { await loadSong(song); } catch (e) { ok = false; }
     start.busy = false; $('startBtn').disabled = $('againBtn').disabled = false; $('startBtn').textContent = ok ? 'Start' : 'Didn’t load. Try again'; if (!ok) return; }
   closeBus(0); openBus(); pace = mode === 'practice' ? slowTo : 1; useChart(mode === 'practice' && part ? quarter(song.chart, part) : song.chart, mode === 'survival'); const loop = mode === 'survival' || (mode === 'practice' && part > 0);
-  run = { notes: [], sources: [], bot: [0, 0, 0, 0], glow: [0, 0, 0, 0], puffs: [], flyers: [], rings: [], paper: [], bits: [], gates: [], field: [], laid: 0, best: (store.get(bestKey(), null) || { v: 0 }).v, strays: 0, dist: 0, perfects: 0, place: 0, words: [], offs: [], audioLap: 0, laps: 0, lap: 0, points: 0, hits: 0, misses: 0, streak: 0, bestStreak: 0, total: 0, end: 0, frozen: null, wave: null, called: 0, loop, coach: !BOT && store.get('runs', 0) < 1 };
+  run = { notes: [], sources: [], bot: [0, 0, 0, 0], glow: [0, 0, 0, 0], puffs: [], flyers: [], rings: [], paper: [], bits: [], gates: [], field: [], laid: 0, best: (store.get(bestKey(), null) || { v: 0 }).v, strays: 0, dist: 0, split: [[0, 0], [0, 0], [0, 0], [0, 0]], perfects: 0, place: 0, words: [], offs: [], audioLap: 0, laps: 0, lap: 0, points: 0, hits: 0, misses: 0, streak: 0, bestStreak: 0, total: 0, end: 0, frozen: null, wave: null, called: 0, loop, coach: !BOT && store.get('runs', 0) < 1 };
   if (!loop) { layLap(0); run.laps = 1; run.end = LEAD + lapBeats; run.total = run.notes.length;
     const bar = 4 * (chart.bar || 4), q = i => LEAD + Math.round(lapBeats * i / 4 / bar) * bar; run.gates = [[LEAD, ''], [q(1), 'One quarter'], [q(2), 'Halfway'], [q(3), 'Last stretch'], [run.end, 'Finish']];
     if (mode === 'perf') run.field = lineUp(run.total); }
@@ -140,10 +140,11 @@ async function start() {
   for (const id of ['menu', 'result', 'paused']) $(id).hidden = true; $('hud').hidden = false;
   $('place').hidden = !run.field.length; race(0); scoreboard(); clearInterval(pumpId); pumpId = setInterval(pump, 40); pump();
 }
+const quarterOf = n => Math.max(0, Math.min(3, Math.floor(4 * (n.beat - LEAD) / lapBeats)));
 function hit(n, late) {                                      // late: seconds, negative when early
   const a = Math.abs(late), before = multOf(run.streak);
   n.state = n.hold ? 2 : 1; run.hits++; run.streak++; run.bestStreak = Math.max(run.bestStreak, run.streak); run.points += (a < .045 ? 100 : a < .09 ? 75 : 50) * before;
-  run.dist += a < .045 ? 1 : a < .09 ? .75 : .5; if (a < .045) run.perfects++;
+  const part4 = run.split[quarterOf(n)]; part4[0]++; part4[1]++; run.dist += a < .045 ? 1 : a < .09 ? .75 : .5; if (a < .045) run.perfects++;
   if (!BOT) run.offs.push(late * 1000); run.bot[n.lane] = BOT && n.hold ? 1 : 0;
   run.glow[n.lane] = 1; chalk(n.lane, 7); if (rich()) run.rings.push({ lane: n.lane, t: 0, good: a < .045 }); if (rich() && !CALM) shatter(n.lane); else if (!lite && !CALM && !n.hold) run.flyers.push({ lane: n.lane, t: 0, spin: (Math.random() - .5) * 5, dx: (Math.random() - .5) * 90 });
   say(n.lane, a < .045 ? 'Perfect' : late < 0 ? 'Early' : 'Late', a < .045);
@@ -156,15 +157,29 @@ function hit(n, late) {                                      // late: seconds, n
 const spare = () => Math.max(5, Math.round((run.total || 100) * .04));
 const accuracy = of => run.hits / Math.max(1, of + Math.max(0, run.strays - spare()));
 
-/* the race: seven others, each with a level they can hold. They get a head start, so good running reels them in one at a time. */
-const KIT = [['#e2513a', '#ffffff', '#5a3a28', '#1c1420'], ['#1f8f6b', '#ffd02b', '#e9b58c', '#c4803a'], ['#6a3fb5', '#ffffff', '#8d5a3a', '#1c1420'], ['#f08a1c', '#17183b', '#f2c9a4', '#7a4526'], ['#d93b7d', '#ffd02b', '#6b4430', '#20161c'], ['#12a5b8', '#ffffff', '#f4d3b4', '#d9a441'], ['#23285e', '#ffd02b', '#a06b45', '#2a1b18']];   // vest, trim, skin, hair
+/* the race: seven regulars. Each can hold a level, has good days and bad days, and gets a head start you have to run down. */
+const CAST = [
+  { name: 'Big Dennis', hold: .42, vest: '#e2513a', trim: '#ffffff', skin: '#e9b58c', hair: '#8a4b2a', wide: 1.4, band: '#ffd02b' },
+  { name: 'Kevin from Accounts', short: 'Kevin', hold: .53, vest: '#dfe6f2', sleeve: '#dfe6f2', trim: '#39415f', leg: '#39415f', skin: '#f2c9a4', hair: '#5b3a22', bag: '#7a4a2b', shoe: '#1c1420' },
+  { name: 'The Banana', hold: .62, vest: '#ffd83a', trim: '#e0a800', skin: '#ffd83a', hair: '#6b4a12', leg: '#f4c7a0', shape: 'banana' },
+  { name: 'Terry (postman)', short: 'Terry', hold: .70, vest: '#c4302b', sleeve: '#c4302b', trim: '#23285e', skin: '#8d5a3a', hair: '#1c1420', cap: '#23285e', sack: '#d9c49a' },
+  { name: 'Biscuit', hold: .77, shape: 'dog', vest: '#d9934a', trim: '#fff3e0' },
+  { name: 'Nan', hold: .82, vest: '#b48bd0', sleeve: '#b48bd0', trim: '#6b4a8c', skin: '#f4d3b4', hair: '#dfe1ea', bun: true, skirt: '#6b4a8c', shoe: '#ffffff' },
+  { name: 'Colette', hold: .88, vest: '#17183b', trim: '#ffd02b', skin: '#6b4430', hair: '#20161c', tail: true, shoe: '#ffd02b' },
+];
+const known = c => c.short || c.name;
+const dice = (text, n = 0) => { let h = 2166136261 ^ n * 7919; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h = Math.imul(h ^ h >>> 15, 2246822507); return ((h ^ h >>> 13) >>> 0) / 4294967296; };   // the same answer for the same song, always
 function lineUp(total) {
-  const ease = { easy: .08, normal: .03, hard: 0 }[diff], hold = [.42, .53, .63, .71, .77, .83, .88], caught = [.07, .17, .29, .42, .55, .68, .82];   // caught: how far in a perfect run draws level
-  return hold.map((h, i) => { const f = h - ease; return { f, lead: (1 - f) * total * caught[i] / (1 - caught[i]), u: 2.52 + (i * 3 % 7) * .11, kit: KIT[i], no: 11 + i * 13 % 80, off: i * .37 % 1, d: null }; });
+  const ease = { easy: .08, normal: .03, hard: 0 }[diff], caught = [.07, .17, .29, .42, .55, .68, .82];   // caught: how far in a perfect run draws level
+  const field = CAST.map((c, id) => ({ id, c, f: Math.min(.9, c.hold - ease + (dice(song.id, id) - .5) * .3), u: 2.55 + (id * 3 % 7) * .11, no: 11 + id * 13 % 80, off: id * .37 % 1, d: null, ahead: true }));
+  [...field].sort((a, b) => a.f - b.f).forEach((r, i) => { r.lead = (1 - r.f) * total * caught[i] / (1 - caught[i]); }); return field;
 }
+let tellId = 0;
+function tell(text) { const e = $('place').lastElementChild; e.textContent = text; clearTimeout(tellId); tellId = setTimeout(() => { e.textContent = 'of 8'; }, 1700); }
 function race(dt, beat = 0) {
   if (!run || !run.field.length) return; const judged = run.hits + run.misses, p = Math.min(1, judged / run.total); let ahead = 0;
-  for (const r of run.field) { const g = r.f * judged + r.lead * (1 - p) + (p < 1 ? Math.sin(beat * .17 + r.off * 40) * .5 : 0) - run.dist; if (g > 0) ahead++;
+  for (const r of run.field) { const g = r.f * judged + r.lead * (1 - p) + (p < 1 ? Math.sin(beat * .17 + r.off * 40) * .5 : 0) - run.dist, was = r.ahead; r.ahead = p < 1 ? g > (was ? -.4 : .9) : g > 0; if (r.ahead) ahead++;
+    if (was !== r.ahead && run.place) tell(was ? 'past ' + known(r.c) : known(r.c) + ' passed you');
     const to = g >= 0 ? .05 + 1.3 * g / (g + 16) : g * .045; r.d = r.d == null ? to : r.d + (to - r.d) * Math.min(1, dt * 1.6); }
   const place = ahead + 1; if (place === run.place) return; const was = run.place; run.place = place; $('place').firstElementChild.textContent = nth(place);
   if (was && !CALM) $('place').animate([{ transform: `scale(${place < was ? 1.45 : .85})` }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
@@ -182,7 +197,7 @@ function step(now) {
   for (const n of run.notes) {
     if (n.state === 0) {
       if (BOT) { if (now >= n.time) hit(n, 0); else break; }
-      else if (now > n.time + windowOf(n)) { n.state = 3; if (surv) return fall('missed', n.lane, now); run.misses++; slip(n.lane, 'Missed'); }
+      else if (now > n.time + windowOf(n)) { n.state = 3; if (surv) return fall('missed', n.lane, now); run.misses++; run.split[quarterOf(n)][1]++; slip(n.lane, 'Missed'); }
       else if (n.time - now > .5) break;
     } else if (n.state === 2) {
       const done = now >= n.endTime - .03 || (!held(n.lane) && now >= n.endTime - LETGO);
@@ -234,22 +249,34 @@ function shatter(lane) { const x = V.cx + (lane - 1.5) * laneW, y = V.hitY - lan
 function scrap(x, y) { run.paper.push({ x, y, vx: (Math.random() - .5) * 50, vy: 60 + Math.random() * 90, a: Math.random() * 6, w: 5 + Math.random() * 6, c: World.venue.crowd[Math.floor(Math.random() * 4)], t: 0 }); }
 
 // A runner seen from behind. The stride is tied to the beat: one step a beat.
-function runner(u, d, kit, no, beat, off) {
-  const [x, y, s] = P(u, d), h = laneW * 1.5 * s; if (h < 7 || x < -h || x > W + h) return; const small = h < 34, ph = (beat + off * .12) * Math.PI, lean = (P(u, d + .12)[0] - x) / h * .1, up = Math.abs(Math.sin(ph)) * .035;
-  g.fillStyle = 'rgba(15,12,40,.3)'; g.beginPath(); g.ellipse(x - h * .06, y, h * .2, h * .035, 0, 0, 7); g.fill();
-  const X = (a, b) => x + (a + lean * b) * h, Y = b => y - (b + up) * h, limb = (q, wd, ...p) => { g.strokeStyle = q; g.lineWidth = wd * h; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(X(p[i], p[i + 1]), Y(p[i + 1])); g.stroke(); };
-  const [vest, trim, skin, hair] = kit, parts = []; g.lineCap = g.lineJoin = 'round';
-  for (const k of [-1, 1]) { const w = Math.sin(ph) * k, lift = Math.max(0, w), arm = -w;
-    parts.push([skin, .062, k * .068, .47, k * .078, .26 + lift * .05, k * (.075 - lift * .02), .05 + lift * .23]); parts.push([trim, .07, k * (.075 - lift * .02), .045 + lift * .24, k * (.085 - lift * .02), .035 + lift * .2]);
-    parts.push([skin, .046, k * .15, .77, k * (.215 + .02 * arm), .62, k * (.17 - .03 * arm), .64 + arm * .1]); }
+function runner(u, d, r, beat) {
+  const c = r.c, [x, y, s] = P(u, d), h = laneW * (c.shape === 'dog' ? 1.15 : 1.5) * s; if (h < 7 || x < -h || x > W + h) return; const small = h < 34, ph = (beat + r.off * .12) * Math.PI, lean = (P(u, d + .12)[0] - x) / h * .1, up = Math.abs(Math.sin(ph)) * (c.shape === 'dog' ? .08 : .035), F = c.wide || 1;
+  g.fillStyle = 'rgba(15,12,40,.3)'; g.beginPath(); g.ellipse(x - h * .06, y, h * .2 * F, h * .035, 0, 0, 7); g.fill();
+  const X = (a, b) => x + (a * F + lean * b) * h, Y = b => y - (b + up) * h, limb = (q, wd, ...p) => { g.strokeStyle = q; g.lineWidth = wd * h; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(X(p[i], p[i + 1]), Y(p[i + 1])); g.stroke(); };
+  const blob = (q, a, b, rx, ry, t = 0) => { for (const ink of small ? [0] : [1, 0]) { g.fillStyle = ink ? INK : q; g.beginPath(); g.ellipse(X(a, b), Y(b), (rx * F + ink * .013) * h, (ry + ink * .013) * h, t, 0, 7); g.fill(); } };
+  const shape = (q, ...p) => { g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(X(p[i], p[i + 1]), Y(p[i + 1])); g.closePath(); if (!small) { g.strokeStyle = INK; g.lineWidth = h * .026; g.stroke(); } g.fillStyle = q; g.fill(); };
+  g.lineCap = g.lineJoin = 'round';
+  if (c.shape === 'dog') {                                      // Biscuit
+    const w = Math.sin(ph) * .05; for (const ink of small ? [0] : [.026, 0]) for (const k of [-1, 1]) limb(ink ? INK : c.trim, .07 + ink, k * .1, .3, k * .12, .04 - Math.abs(w) + (k > 0 ? w : -w));
+    blob(c.vest, 0, .52, .13, .12); for (const k of [-1, 1]) blob('#a8672c', k * .13, .53 + w * .5, .045, .1, k * -.5); blob(c.vest, 0, .33, .17, .17); g.fillStyle = c.trim; g.beginPath(); g.ellipse(X(0, .25), Y(.25), h * .075, h * .085, 0, 0, 7); g.fill();
+    const t = Math.sin(ph * 2) * .13; for (const ink of small ? [0] : [.026, 0]) limb(ink ? INK : c.vest, .055 + ink, 0, .4, t * .5, .54, t, .66); blob('#e2513a', 0, .435, .11, .022); return;
+  }
+  const leg = c.leg || c.skin, parts = [];
+  for (const k of [-1, 1]) { const w = Math.sin(ph) * k, lift = Math.max(0, w), arm = -w, foot = k * (.075 - lift * .02);
+    parts.push([leg, .062, k * .068, .47, k * .078, .26 + lift * .05, foot, .05 + lift * .23]); parts.push([c.shoe || c.trim, .07, foot, .045 + lift * .24, foot + k * .01, .035 + lift * .2]);
+    parts.push([c.sleeve || c.skin, .05, k * .15, .77, k * (.215 + .02 * arm), .62, k * (.17 - .03 * arm), .64 + arm * .1]); if (c.sleeve) parts.push([c.skin, .046, k * (.17 - .03 * arm), .64 + arm * .1, k * (.167 - .03 * arm), .645 + arm * .1]); }
   if (!small) for (const [, wd, ...p] of parts) limb(INK, wd + .026, ...p); for (const [q, wd, ...p] of parts) limb(q, wd, ...p);
-  const body = grow => { g.beginPath(); for (const [a, b] of [[-.15 - grow, .815 + grow], [.15 + grow, .815 + grow], [.105 + grow, .53 - grow], [.125 + grow, .41 - grow], [-.125 - grow, .41 - grow], [-.105 - grow, .53 - grow]]) g.lineTo(X(a, b), Y(b)); g.closePath(); };
-  if (!small) { body(.013); g.fillStyle = INK; g.fill(); } body(0); g.fillStyle = vest; g.fill();
-  g.fillStyle = trim; g.beginPath(); for (const [a, b] of [[-.107, .53], [.107, .53], [.125, .41], [-.125, .41]]) g.lineTo(X(a, b), Y(b)); g.fill();
-  if (!small) { g.fillStyle = '#fff'; g.fillRect(X(-.075, .67), Y(.735), h * .15, h * .125); if (h > 60) { g.fillStyle = INK; g.font = `850 ${Math.round(h * .1)}px Archivo, Arial Black, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(no, X(0, .67), Y(.668)); } }
-  limb(skin, .06, 0, .82, 0, .87); const hx = X(0, .92), hy = Y(.92); if (!small) { g.fillStyle = INK; g.beginPath(); g.arc(hx, hy, h * .088, 0, 7); g.fill(); }
-  g.fillStyle = skin; g.beginPath(); g.arc(hx, hy, h * .075, 0, 7); g.fill(); g.fillStyle = hair; g.beginPath(); g.arc(hx, hy - h * .008, h * .076, Math.PI * .92, Math.PI * 2.08); g.fill();
-  if (no % 2) { limb(hair, .05, 0, .93, .05 * Math.sin(ph), .83); } if (no % 3 === 0) { g.fillStyle = trim; g.fillRect(hx - h * .076, hy - h * .02, h * .152, h * .026); }
+  if (c.shape === 'banana') { const b = Math.sin(ph) * .015; for (const ink of small ? [0] : [1, 0]) { const o = ink * .014; g.fillStyle = ink ? INK : c.vest; g.beginPath(); g.moveTo(X(-.03 + b, 1.13 + o), Y(1.13 + o)); g.quadraticCurveTo(X(-.2 - o, .95), Y(.95), X(-.17 - o, .62), Y(.62)); g.quadraticCurveTo(X(-.14 - o, .4), Y(.4), X(.02, .36 - o), Y(.36 - o)); g.quadraticCurveTo(X(.17 + o, .42), Y(.42), X(.16 + o, .66), Y(.66)); g.quadraticCurveTo(X(.15 + o, .95), Y(.95), X(.05 + b, 1.13 + o), Y(1.13 + o)); g.closePath(); g.fill(); }
+    limb(c.trim, .018, .01, 1.06, -.05, .8, -.02, .42); limb(c.trim, .014, .04, 1.04, .09, .75, .06, .45); limb(c.hair, .055, 0, 1.12, .015, 1.17); return; }
+  shape(c.vest, -.15, .815, .15, .815, .105, .53, .125, .41, -.125, .41, -.105, .53);
+  if (c.skirt) shape(c.skirt, -.11, .54, .11, .54, .17 + Math.sin(ph) * .015, .3, -.17 + Math.sin(ph) * .015, .3); else { g.fillStyle = c.trim; g.beginPath(); for (const [a, b] of [[-.107, .53], [.107, .53], [.125, .41], [-.125, .41]]) g.lineTo(X(a, b), Y(b)); g.fill(); }
+  if (c.sack) { limb(c.sack, .03, -.13, .8, .1, .55); shape(c.sack, .03, .62, .2, .6, .21, .42, .05, .42); }
+  else if (!small) { g.fillStyle = '#fff'; g.fillRect(X(-.075 / F, .67), Y(.735), h * .15, h * .125); if (h > 60) { g.fillStyle = INK; g.font = `850 ${Math.round(h * .1)}px Archivo, Arial Black, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(r.no, X(0, .67), Y(.668)); } }
+  if (c.bag) { const by = .5 - Math.sin(ph) * .05; shape(c.bag, .13, by, .33, by, .33, by - .15, .13, by - .15); limb(INK, .02, .2, by + .005, .2, by + .035, .26, by + .035, .26, by + .005); }
+  limb(c.skin, .06, 0, .82, 0, .87); blob(c.skin, 0, .92, .075 / F, .075); const hx = X(0, .92), hy = Y(.92); g.fillStyle = c.hair; g.beginPath(); g.arc(hx, hy - h * .008, h * .076, Math.PI * .92, Math.PI * 2.08); g.fill();
+  if (c.bun) blob(c.hair, 0, 1.0, .042, .04); if (c.tail) for (const ink of small ? [0] : [.02, 0]) limb(ink ? INK : c.hair, .045 + ink, 0, .95, .06 * Math.sin(ph), .85, .09 * Math.sin(ph), .76);
+  if (c.band) { g.fillStyle = c.band; g.fillRect(hx - h * .077, hy - h * .022, h * .154, h * .03); }
+  if (c.cap) { g.fillStyle = c.cap; g.beginPath(); g.arc(hx, hy - h * .012, h * .082, Math.PI, 0); g.fill(); g.fillRect(hx - h * .082, hy - h * .014, h * .164, h * .022); }
 }
 // An arch over the track. Its beam sits just above eye level, so however near it gets it never covers the lanes.
 const signs = {};
@@ -267,7 +294,7 @@ function say(lane, s, good) { run.words = run.words.filter(w => w.lane !== lane)
 
 function draw(beat, dt) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  if (state === 'menu') { if (rich()) for (let i = 6; i >= 0; i--) runner([-1.5, .5, 1.5, -.5, -1.5, .5, 1.5][i], .1 + i * .13 + Math.sin(beat * .11 + i * 2) * .04, KIT[i], 11 + i * 13 % 80, beat * 2, i * .37 % 1); return; }
+  if (state === 'menu') { if (rich()) for (let i = 6; i >= 0; i--) runner([-1.5, .5, 1.5, -.5, -1.5, .5, 1.5][i], .1 + i * .13 + Math.sin(beat * .11 + i * 2) * .04, { c: CAST[[5, 2, 4, 1, 0, 3, 6][i]], no: 11 + i * 13 % 80, off: i * .37 % 1 }, beat * 2); return; }
   if (!run || !chart) return; race(dt, beat);
   const L = look(), dB = b => (b - beat) / L; g.lineJoin = 'round';
   // finish line and keys
@@ -284,7 +311,7 @@ function draw(beat, dt) {
   for (const r of run.rings) { r.t += dt; const p = Math.min(1, r.t / .32), e = 1 - (1 - p) * (1 - p), [x, y] = P(r.lane - 1.5, 0); g.globalAlpha = 1 - p; g.strokeStyle = r.good ? '#ffffff' : LANES[r.lane]; g.lineWidth = laneW * .09 * (1 - p) + 1; g.beginPath(); g.ellipse(x, y, laneW * (.35 + .6 * e), laneW * (.35 + .6 * e) * .42, 0, 0, 7); g.stroke(); } run.rings = run.rings.filter(r => r.t < .32); g.globalAlpha = 1;
   if (rich()) {                                                 // arches and the other runners, far ones first
     const far = []; for (const [b, text] of run.gates) { const d = dB(b); if (d > -.2 && d < 1.6) far.push([d, text]); } if (state !== 'result') for (const r of run.field) if (r.d > -.2) far.push([r.d, null, r]);
-    far.sort((a, b) => b[0] - a[0]); for (const [d, text, r] of far) if (r) runner(r.u, d, r.kit, r.no, beat, r.off); else gate(d, text);
+    far.sort((a, b) => b[0] - a[0]); for (const [d, text, r] of far) if (r) runner(r.u, d, r, beat); else gate(d, text);
   }
   // tiles, far ones first
   const TH = .034, up = laneW * .13, seen = []; for (const n of run.notes) { if (n.beat - beat > L * 1.6) break; if (n.state !== 1) seen.push(n); }
@@ -380,13 +407,75 @@ function showResult() {
   $('resBig').textContent = perf ? (acc === 100 ? '100' : acc.toFixed(1)) + '%' : run.hits; $('resUnit').textContent = (perf ? `${run.points.toLocaleString('en-US')} points` : run.hits === 1 ? 'tile' : 'tiles') + (better ? (old ? ', your best yet' : ', your first finish') : '');
   $('medal').innerHTML = m ? `<svg viewBox="0 0 100 130" role="img" aria-label="${MEDALS[m][0]} medal"><path d="M22 0h22l16 46-14 12z" fill="var(--track)"/><path d="M78 0H56L40 46l14 12z" fill="${INK}"/><circle cx="50" cy="88" r="38" fill="${MEDALS[m][1]}" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="88" r="28" fill="none" stroke="${MEDALS[m][2]}" stroke-width="3"/><text x="50" y="102" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="38" fill="${INK}">${{ gold: 1, silver: 2, bronze: 3 }[m]}</text></svg>` : '';
   const why = { missed: 'You missed one in lane', dropped: 'You let go early in lane', stray: 'You tapped with nothing there in lane' }[run.why];
-  $('resLine').textContent = perf ? `${name}. ${run.field.length ? `You came ${nth(run.place)} of 8. ` : ''}${run.hits} of ${run.total} tiles, ${run.perfects} perfect, longest streak ${run.bestStreak}.${run.strays > spare() ? ` ${run.strays} stray taps cost you accuracy.` : ''}` + (drill ? (acc >= 90 ? (slowTo < .9 ? ' That’s clean. Go up a notch.' : ' That’s clean. Try it at full speed.') : ` That was ${Math.round(slowTo * 100)}% speed.`) : m || acc < 60 ? '' : ' Bronze starts at 75%.') : `${name}. ${why} ${run.fallLane + 1}, on lap ${run.lap + 1}.` + (!better && old ? ` Your best is ${old.v}.` : '');
+  $('resLine').textContent = perf ? `${run.field.length ? remark() + ' ' : ''}${name}, ${run.hits} of ${run.total} tiles, ${run.perfects} perfect, longest streak ${run.bestStreak}.${run.strays > spare() ? ` ${run.strays} stray taps cost you accuracy.` : ''}` + (drill ? (acc >= 90 ? (slowTo < .9 ? ' That’s clean. Go up a notch.' : ' That’s clean. Try it at full speed.') : ` That was ${Math.round(slowTo * 100)}% speed.`) : m || acc < 60 ? '' : ' Bronze starts at 75%.') : `${name}. ${why} ${run.fallLane + 1}, on lap ${run.lap + 1}.` + (!better && old ? ` Your best is ${old.v}.` : '');
+  finishTable(); splits(acc);
   $('shareBtn').hidden = drill; if (perf && !BOT && isDaily()) { const n = dayNo(), d = store.get('daily', {}); store.set('daily', { day: n, v: d.day === n ? Math.max(d.v, acc) : acc, run: d.day === n ? d.run : d.day === n - 1 ? d.run + 1 : 1 }); $('resTop').textContent = 'Today’s race: ' + song.title; }
   if (!BOT) store.set('runs', store.get('runs', 0) + 1);
   $('standing').hidden = !Board.on || BOT || drill || !run.hits; if (!$('standing').hidden) { run.card = { song: song.id, mode, diff, hits: run.hits, points: perf ? run.points : 0, day: isDaily() ? isoDay() : null }; standing(); }
   $('newTrophy').hidden = true; if (!BOT && !drill) award();
-  $('shareBtn').textContent = 'Share this run'; timing(); $('result').hidden = false; $('againBtn').focus({ preventScroll: true });
+  $('shareBtn').textContent = 'Share this run'; timing(); if (cupOn) $('timing').hidden = true; $('result').hidden = false; $('result').scrollTop = 0; $(cupOn ? 'nextBtn' : 'againBtn').focus({ preventScroll: true });
 }
+/* the finishing order, a word from the commentary box, and where it went wrong */
+const REMARKS = {
+  1: ['Nobody saw that coming, least of all Colette.', 'First. Somebody find the good trophy.', 'You won, and Nan is demanding a recount.', 'First past the post, with your shoelace undone.'],
+  2: ['Second. So close they had to check twice.', 'Second place, or as Kevin calls it, first loser.', 'Second. The good kind of annoyed.'],
+  3: ['Third. There’s a podium, and you’re on it.', 'Third. Ahead of the dog, some days.', 'Third, and a very dignified collapse at the line.'],
+  4: ['Fourth. The worst place to finish, everyone says so.', 'Fourth. Plenty of sympathy, no cake.'],
+  5: ['Fifth. Solidly in the middle of things.', 'Fifth. You looked good doing it, mostly.'],
+  6: ['Sixth. The dog had a head start, in fairness.', 'Sixth. Warm-up lap, let’s call it.'],
+  7: ['Seventh. At least somebody was behind you.', 'Seventh. Big Dennis sends his regards.'],
+  8: ['Last, but the crowd stayed to clap.', 'Eighth of eight. They were stacking the chairs.', 'Last. Dennis waited for you, which was nice.'] };
+let lastWord = ''; const remark = () => { const l = REMARKS[run.place].filter(t => t !== lastWord); return lastWord = l[Math.floor(Math.random() * l.length)]; };
+const clock = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0');
+function finishTable() {
+  const box = $('finish'); box.hidden = !run.field.length; $('nextBtn').hidden = mode === 'practice'; $('againBtn').hidden = cupOn; $('nextBtn').textContent = 'Next song'; $('nextBtn').className = 'plain'; $('menuBtn').textContent = cupOn ? 'Leave it for now' : 'Song list'; if (box.hidden) return;
+  const rows = run.field.map(r => ({ id: r.id, name: r.c.name, q: r.f, ahead: r.ahead })); rows.push({ id: 7, name: 'You', q: Math.min(1, run.dist / run.total) });
+  rows.sort((a, b) => b.q - a.q || (a.id === 7) - (b.id === 7)); const table = $('finishList'); table.textContent = ''; $('finishTitle').textContent = 'At ' + VENUES[song.venue].name;
+  if (cupOn) { rows.forEach((r, i) => { cup.pts[r.id] += r.won = PRIZE[i]; }); cup.at++; }
+  rows.forEach((r, i) => { const li = document.createElement('li'); if (r.id === 7) li.className = 'you'; for (const [tag, text] of [['b', i + 1], ['span', r.name], ['span', cupOn ? '+' + r.won : clock(song.length * (1 + (1 - r.q) * .09))]]) { const e = document.createElement(tag); e.textContent = text; li.append(e); } table.append(li); });
+  $('cupBox').hidden = !cupOn; if (!cupOn) return;
+  const c = CUPS.find(x => x.id === cup.id), names = [...CAST.map(known), 'You'], order = cup.pts.map((p, id) => ({ p, id })).sort((a, b) => b.p - a.p || (b.id === 7) - (a.id === 7)), mine = order.findIndex(o => o.id === 7) + 1, over = cup.at >= c.songs.length;
+  $('cupTitle').textContent = over ? (mine === 1 ? `You won the ${c.name}!` : `${c.name}: you finished ${nth(mine)}`) : `${c.name}, after race ${cup.at} of ${c.songs.length}`;
+  $('cupList').textContent = ''; order.forEach((o, i) => { if (i > 2 && o.id !== 7) return; const li = document.createElement('li'); if (o.id === 7) li.className = 'you'; for (const [tag, text] of [['b', i + 1], ['span', names[o.id]], ['span', o.p + ' pts']]) { const e = document.createElement(tag); e.textContent = text; li.append(e); } $('cupList').append(li); });
+  $('nextBtn').className = 'go'; $('nextBtn').textContent = over ? 'Back to the cups' : 'Next race';
+  if (over) $('menuBtn').textContent = 'Song list';
+  if (over) { if (mine === 1) { clap(.9); if (rich() && !CALM) for (let i = 0; i < 90; i++) scrap(Math.random() * W, V.vanY * Math.random() * .8); } if (!BOT) { const best = store.get('cups', {}); best[c.id] = Math.min(best[c.id] || 9, mine); store.set('cups', best); } cup = null; }
+  if (!BOT) store.set('cup', cup);
+}
+let weak = -1;
+function splits(acc) {
+  const box = $('splits'), part4 = run.split; box.hidden = cupOn || mode === 'survival' || run.loop || part4.some(p => !p[1]); if (box.hidden) return; const pc = part4.map(p => p[0] / p[1]), names = ['First quarter', 'Second quarter', 'Third quarter', 'Last quarter'];
+  $('splitBars').innerHTML = pc.map((v, i) => `<div><i style="height:${Math.max(4, Math.round((v - .4) / .6 * 100))}%"></i><b>${Math.floor(v * 100)}%</b></div>`).join('');
+  weak = pc.indexOf(Math.min(...pc)); const lost = part4[weak][1] - part4[weak][0], up = { easy: 'Normal', normal: 'Hard' }[diff], down1 = { hard: 'Normal', normal: 'Easy' }[diff];
+  $('splitLine').textContent = lost < 1 ? 'No misses at all.' + (up ? ` Try it on ${up}.` : '') : acc >= 96 && up ? `Hardly a miss. You’re ready for ${up}.` : acc < 60 && down1 ? `Tough one. ${down1} is a good way to learn it.` : `The ${names[weak].toLowerCase()} cost you most: ${lost} ${lost === 1 ? 'tile' : 'tiles'}.`;
+  $('drillBtn').hidden = cupOn || lost < 3; $('drillBtn').textContent = 'Practice that part';
+}
+$('drillBtn').onclick = () => { mode = 'practice'; part = weak + 1; store.set('mode', mode); showSong(); start(); };
+$('nextBtn').onclick = async () => {
+  const b = $('nextBtn'); if (start.busy) return; if (cupOn && !cup) { toMenu(); showCups(); return; }
+  const to = cupOn ? ALL.find(s => s.id === CUPS.find(c => c.id === cup.id).songs[cup.at]) : ALL[(ALL.indexOf(song) + 1) % ALL.length]; choose(b.to || to, false); b.to = song; b.textContent = 'Warming up…'; await start(); if (state === 'result') b.textContent = 'Didn’t load. Try again'; else b.to = null;
+};
+
+/* cups: four races, points for each, same seven rivals */
+const PRIZE = [10, 8, 6, 5, 4, 3, 2, 1];
+const CUPS = [
+  { id: 'sunday', name: 'Sunday League', note: 'Friendly. Mostly.', songs: ['rocknroll', 'country', 'funkedup', 'surf'] },
+  { id: 'seaside', name: 'Seaside Trophy', note: 'Sand gets everywhere.', songs: ['anarchobliss', 'gonefishin', 'actiontrack', 'rollerfever'] },
+  { id: 'winter', name: 'Winter Shield', note: 'Bring gloves. Not for typing.', songs: ['snowboard', 'thechallenge', 'feast', 'punk'] },
+  { id: 'big', name: 'The Big One', note: 'Loud, fast, and Colette has been training.', songs: ['megametal', 'bossfight', 'metalcircuit', 'megasong'] },
+];
+let cup = store.get('cup', null), cupOn = false; if (cup && !(CUPS.find(c => c.id === cup.id) && cup.pts && cup.pts.length === 8 && cup.at < 4)) cup = null;
+function runCup(id) { if (start.busy) return; if (!cup || cup.id !== id) cup = { id, at: 0, pts: Array(8).fill(0), diff }; if (!BOT) store.set('cup', cup); diff = cup.diff; store.set('diff', diff); mode = 'perf'; store.set('mode', mode); cupOn = true; $('cups').close(); choose(ALL.find(s => s.id === CUPS.find(c => c.id === id).songs[cup.at]), false); start().then(() => { if (state === 'menu') cupOn = false; }); }
+function showCups() {
+  const best = store.get('cups', {}), list = $('cupsList'); list.textContent = '';
+  for (const c of CUPS) { const li = document.createElement('li'), live = cup && cup.id === c.id; li.innerHTML = '<b></b><span></span><i></i><button type="button" class="plain"></button>'; li.children[0].textContent = c.name; li.children[1].textContent = c.note + ' ' + c.songs.map(id => ALL.find(s => s.id === id).title).join(', ') + '.';
+    li.children[2].textContent = live ? `Race ${cup.at + 1} of 4 next, on ${cup.diff}` : best[c.id] ? (best[c.id] === 1 ? 'Won it' : 'Best: ' + nth(best[c.id])) : 'Not entered yet'; li.children[3].textContent = live ? 'Carry on' : best[c.id] ? 'Enter again' : 'Enter'; li.children[3].onclick = () => runCup(c.id); list.append(li); }
+  $('cupsNote').textContent = 'Four races each, on ' + { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[diff] + '. Entering a new cup drops the one you’re in.'; stopPreview(); $('cups').showModal();
+}
+$('cupsBtn').onclick = showCups;
+$('luckyBtn').onclick = () => { const fresh = ALL.filter(s => s !== song && !store.get(bestKey(s, 'perf'), null)), from = fresh.length ? fresh : ALL.filter(s => s !== song); choose(from[Math.floor(Math.random() * from.length)], true); $('find').value = ''; sift(); document.querySelector('.song[aria-pressed=true]').scrollIntoView({ block: 'center' }); };
+function sift() { const q = $('find').value.trim().toLowerCase(); let any = false; for (const h of $('list').querySelectorAll('h3')) { let some = false; for (let e = h.nextElementSibling; e && e.tagName !== 'H3'; e = e.nextElementSibling) { if (!e.dataset.id) continue; const s = ALL.find(x => x.id === e.dataset.id); e.hidden = !!q && !`${s.title} ${s.by} ${s.style} ${h.textContent}`.toLowerCase().includes(q); if (!e.hidden) some = any = true; } h.hidden = !some; } $('none').hidden = any; }
+$('find').oninput = sift; $('find').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { const b = [...document.querySelectorAll('.song')].find(x => !x.hidden); if (b) b.click(); e.target.blur(); } });
 function timing() {                                           // like a photo finish: where every tap landed around the beat
   const o = run.offs, box = $('timing'); box.hidden = o.length < 8; if (box.hidden) return; const N = 31, bins = Array(N).fill(0); for (const v of o) bins[Math.max(0, Math.min(N - 1, Math.round(v / 10) + 15))]++;
   const top = Math.max(...bins), col = getComputedStyle(document.documentElement).getPropertyValue('--track'); $('timingPlot').innerHTML = bins.map((b, i) => `<rect x="${i * 300 / N + 1}" y="${50 - 46 * b / top}" width="${300 / N - 2}" height="${46 * b / top}" fill="${Math.abs(i - 15) <= 4 ? col : '#b9bacb'}"/>`).join('') + `<path d="M150 0V56" stroke="${INK}" stroke-width="1.5"/>`;
@@ -457,7 +546,7 @@ async function showBoard(today) {
   } catch (e) { if (id === boardAsk) note.textContent = 'Couldn’t reach the leaderboard. Try again in a minute.'; }
 }
 $('boardBtn').hidden = !Board.on; $('boardBtn').onclick = () => showBoard(isDaily()); $('seeBtn').onclick = () => showBoard(!!run.card.day); $('boardDay').onchange = e => showBoard(e.target.value === 'today');
-function toMenu() { closeBus(.1); clearInterval(pumpId); if (ac && ac.state === 'suspended') ac.resume(); state = 'menu'; run = null; $('call').textContent = ''; for (const id of ['result', 'paused', 'hud']) $(id).hidden = true; $('menu').hidden = false; drawList(); showSong(); }
+function toMenu() { cupOn = false; closeBus(.1); clearInterval(pumpId); if (ac && ac.state === 'suspended') ac.resume(); state = 'menu'; run = null; $('call').textContent = ''; for (const id of ['result', 'paused', 'hud']) $(id).hidden = true; $('menu').hidden = false; drawList(); showSong(); }
 function pause() { if (state !== 'playing') return; run.frozen = songNow(performance.now()); state = 'paused'; ac.suspend(); $('paused').hidden = false; $('resumeBtn').focus({ preventScroll: true }); }
 function resume() { if (state !== 'paused' || resume.busy) return; resume.busy = true; $('paused').hidden = true; let n = 3; const go = () => { if (state !== 'paused') { resume.busy = false; return; } if (n) { call(String(n--)); setTimeout(go, 600); return; }
   ac.resume().then(() => { resume.busy = false; run.frozen = null; tick(true); state = 'playing'; }); }; go(); }
@@ -478,7 +567,7 @@ function drawList() {
     for (const s of grp.songs) { const b = document.createElement('button'), best = store.get(bestKey(s, 'perf'), null); b.type = 'button'; b.className = 'song'; b.dataset.id = s.id; b.setAttribute('aria-pressed', s === song);
       b.innerHTML = '<b></b><span></span><i><em></em><u style="text-decoration:none"></u></i>'; b.children[0].textContent = s.title; b.children[1].textContent = s.by; b.querySelector('u').textContent = s.length ? mmss(s.length) : ''; if (best && medalFor(best.v)) { b.querySelector('em').className = medalFor(best.v); b.querySelector('em').title = MEDALS[medalFor(best.v)][0] + ' on ' + diff; }
       b.onclick = () => choose(s, true); b.ondblclick = start; box.append(b); } }
-  box.scrollTop = at;
+  if ($('find').value) sift(); box.scrollTop = at;
   if (!$('jump').children.length) for (const h of box.querySelectorAll('h3')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'text'; b.textContent = h.textContent; b.onclick = () => { const t = [...box.querySelectorAll('h3')].find(x => x.textContent === b.textContent); box.scrollTop = t.offsetTop - box.offsetTop; }; $('jump').append(b); }
   const won = { gold: 0, silver: 0, bronze: 0 }; for (const s of ALL) { const b = store.get(bestKey(s, 'perf'), null), m = b && medalFor(b.v); if (m) won[m]++; }
   $('tally').innerHTML = `<span>${ALL.length} songs</span>` + (won.gold + won.silver + won.bronze ? Object.keys(won).map(m => `<span><em class="${m}"></em>${won[m]} ${m}</span>`).join('') : '<span style="font-weight:400">Win a medal on each one</span>');
@@ -486,7 +575,7 @@ function drawList() {
 function choose(s, listen) { song = s; store.set('song', s.id); for (const b of document.querySelectorAll('.song')) b.setAttribute('aria-pressed', b.dataset.id === s.id); showSong(); fetchSong(s).catch(() => {}); if (listen) playPreview(s); }
 function showSong() {
   const v = VENUES[song.venue]; document.documentElement.style.setProperty('--track', v.track); World.visit(song.venue, [song.by.split(',')[0], 'Track Master', song.title, song.style]);
-  $('bibBy').textContent = song.by; $('bibTitle').textContent = song.title; $('bibFacts').textContent = `${song.style}, ${Math.round(song.bpm)} beats a minute, ${mmss(song.length)}`;
+  $('bibBy').textContent = song.by; $('bibTitle').textContent = song.title; $('bibFacts').textContent = `${song.style}, ${Math.round(song.bpm)} beats a minute, ${mmss(song.length)}. At ${v.name}.`;
   const e = [...song.shape].map(Number), lo = Math.min(...e), hi = Math.max(...e, lo + 1); $('bibShape').firstElementChild.setAttribute('d', 'M0 20' + e.map((c, i) => `L${(i / (e.length - 1) * 100).toFixed(1)} ${(16 - 15 * (c - lo) / (hi - lo)).toFixed(1)}`).join('') + 'L100 20Z');
   $('drill').hidden = mode !== 'practice'; $('slowTo').value = slowTo; $('part').value = part; $('modeNote').hidden = mode === 'practice';
   $('modeNote').textContent = mode !== 'survival' ? 'The whole song at one speed. A miss costs you the streak, not the run.' : 'Miss once and it’s over. Every lap is faster, with more tiles.';
@@ -498,7 +587,7 @@ function showSong() {
 addEventListener('keydown', e => {
   const l = keys.indexOf(e.code.replace(/^Key(?=.$)/, '')); if (document.querySelector('dialog[open]')) return;
   if (l >= 0 && !e.ctrlKey && !e.metaKey && state !== 'menu') { e.preventDefault(); if (!e.repeat) { down[l] |= 1; press(l, e.timeStamp || performance.now()); } return; }
-  if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && (state === 'paused' && !resume.busy || state === 'result')) { e.preventDefault(); start(); return; }
+  if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && (state === 'paused' && !resume.busy || state === 'result' && !cupOn)) { e.preventDefault(); start(); return; }
   if (e.code === 'Escape') { if (state === 'playing') pause(); else if (state === 'paused') resume(); else if (state === 'result') toMenu(); }
   if (state === 'menu' && !/INPUT|SELECT/.test(e.target.tagName) && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) { e.preventDefault(); const i = (ALL.indexOf(song) + (e.code === 'ArrowDown' ? 1 : -1) + ALL.length) % ALL.length; choose(ALL[i], true); const b = document.querySelector(`.song[data-id="${song.id}"]`); b.scrollIntoView({ block: 'nearest' }); b.focus({ preventScroll: true }); }
   if (state === 'menu' && e.code === 'Enter' && !/BUTTON|A|SELECT/.test(e.target.tagName) || (state === 'menu' && e.code === 'Enter' && e.target.classList.contains('song'))) { e.preventDefault(); start(); }

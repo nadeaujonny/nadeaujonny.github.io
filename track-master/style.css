@@ -165,3 +165,30 @@ dialog>.go{margin-top:18px}
 #place{position:absolute;transform-origin:100% 0;right:calc(10px + var(--sr));top:calc(68px + var(--st));margin:0;padding:6px 9px 4px;min-width:82px;background:var(--ink);border:3px solid #fff;border-radius:5px;color:#fff;font-weight:600;font-size:14px;line-height:1.2;text-align:center}
 #place b{display:block;font-size:clamp(25px,2.6vw,36px);font-weight:900;font-stretch:112%;line-height:.95;letter-spacing:-.03em;color:var(--yellow)}
 #resLine{padding-bottom:16px}
+
+/* finishing order, quarters, cups, search */
+.order{list-style:none;margin:6px 0 0;padding:0}
+.order li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 8px;padding:3px 8px 2px;border-top:1px solid var(--rule);font-variant-numeric:tabular-nums;font-size:15px}
+.order li b{font-weight:800}.order li span:last-child{color:var(--soft)}
+.order li.you{background:var(--yellow);border-color:var(--yellow);font-weight:750}.order li.you span:last-child{color:var(--ink)}
+#result h3{font-size:16px;font-weight:800;font-stretch:105%}
+#cupBox{margin:14px 0 4px;padding:12px 14px 8px;border:2.5px solid var(--ink);border-radius:5px}#cupBox h3{font-size:19px}
+.res-side #timing{margin-top:14px}
+.res-cols{margin-bottom:18px}
+#splits{margin-top:14px}
+#splitBars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;height:62px;margin:8px 0 4px}
+#splitBars div{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;font-size:13px;text-align:center}#splitBars i{display:block;background:var(--track);border-radius:2px 2px 0 0;flex:0 1 auto}
+#splitLine{font-size:15px;color:var(--soft);margin-bottom:4px}
+@media (min-width:861px){#result{width:min(780px,calc(100vw - 40px))}.res-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px;margin-bottom:16px}.res-side #timing{margin-bottom:0}#splits,#cupBox{margin-top:0}}
+#place span{display:block;font-size:13px;max-width:120px}
+#tools{display:flex;gap:8px;padding:10px 24px;border-bottom:1px solid var(--rule)}
+#tools .plain{padding:6px 12px 5px;font-size:15px;white-space:nowrap}
+#find{flex:1;min-width:0;border:2px solid var(--rule);border-radius:5px;padding:5px 10px;font-size:16px;background:#fff}
+#none{padding:22px 24px;color:var(--soft)}
+#cupsNote{color:var(--soft);margin:-8px 0 12px}
+#cupsList{list-style:none;margin:0;padding:0}
+#cupsList li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:12px 0 11px;border-top:1px solid var(--rule)}
+#cupsList b{font-size:20px;font-weight:800;font-stretch:92%}#cupsList span{grid-column:1;color:var(--soft);font-size:14.5px}#cupsList i{grid-column:1;font-style:normal;font-weight:650;font-size:14.5px}
+#cupsList button{grid-column:2;grid-row:1/4;padding:8px 14px 7px}
+@media (max-width:860px){#tools{padding:7px 14px;gap:6px}#tools .plain{padding:5px 9px 4px;font-size:14px}}
+@media (max-height:480px) and (orientation:landscape){#tools{display:none}}

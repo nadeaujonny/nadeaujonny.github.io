@@ -57,7 +57,18 @@ const Scenery = (() => {
     const cv = sheet(2048, 512), c = cv.getContext('2d'), set = SETS[v.back];
     set.forEach(([name], i) => { c.save(); c.translate(i * 512, 0); c.beginPath(); c.rect(2, 2, 508, 508); c.clip(); c.scale(5.12, 5.12);
       c.fillStyle = 'rgba(15,12,40,.28)'; c.beginPath(); c.ellipse(41, 92.5, 34, 5, 0, 0, 7); c.fill(); P[name](c, v); c.restore(); });
-    return { sheet: cv, tall: set.map(s => s[1]) };
+    rough(cv, 2.1); const under = sheet(2048, 512), u = under.getContext('2d');           // a sliver of paper shows where the colour doesn't quite meet the cut
+    set.forEach((_, i) => u.drawImage(cv, i * 512 + 4, 0, 504, 470, i * 512, 0, 504, 470)); u.globalCompositeOperation = 'source-in'; u.fillStyle = dark(v) ? 'rgba(200,210,240,.35)' : 'rgba(255,250,235,.8)'; u.fillRect(0, 0, 2048, 512);
+    u.globalCompositeOperation = 'source-over'; u.drawImage(cv, 0, 0);
+    return { sheet: under, tall: set.map(s => s[1]) };
+  }
+  // Cut with scissors and printed by hand: edges wander a little, and the ink misses a few spots.
+  function rough(src, amp) {
+    const w = src.width, h = src.height, a = sheet(w, h), c = a.getContext('2d'), wob = (t, k) => (Math.sin(t * 3 * k + 1) + Math.sin(t * 7 * k + 4) * .8 + Math.sin(t * 13 * k) * .45) * amp;
+    for (let y = 0; y < h; y += 3) { const d = wob(y / h * 6.28318, 1); for (const o of [-w, 0, w]) c.drawImage(src, 0, y, w, 3, d + o, y, w, 3); }
+    const g = src.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); for (let x = 0; x < w; x += 4) g.drawImage(a, x, 0, 4, h, x, wob(x / w * 6.28318, 3), 4, h);
+    let seed = 99; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.34)';
+    for (let i = 0; i < w * h / 1500; i++) { g.beginPath(); g.ellipse(R() * w, R() * h, .7 + R() * R() * 3.2, .6 + R() * 1.3, R() * 3, 0, 7); g.fill(); } g.globalCompositeOperation = 'source-over'; return src;
   }
   // The far sky: clouds by day, stars by night, light shafts under water. 2048 x 512, repeats sideways.
   const NIGHT = ['floodlights', 'moon', 'village', 'camp', 'rink', 'city'];
@@ -81,5 +92,6 @@ const Scenery = (() => {
     const sun = edge(-7, 5, 'rgba(255,246,214,.55)'), shade = edge(9, -2, 'rgba(18,14,56,.3)'), c = src.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(shade, 0, 0); c.drawImage(sun, 0, 0);
     c.globalCompositeOperation = 'source-atop'; const g = c.createLinearGradient(0, h * .35, 0, h); g.addColorStop(0, mixed(v.sky[1], v.sky[1], 0).replace(')', ',0)').replace('rgb', 'rgba')); g.addColorStop(1, mixed(v.sky[1], v.sky[1], 0).replace(')', ',.22)').replace('rgb', 'rgba')); c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; return src;
   }
-  return { props, sky, light, dark: v => NIGHT.includes(v.back) || v.back === 'reef' };
+  function dark(v) { return NIGHT.includes(v.back) || v.back === 'reef'; }
+  return { props, sky, light, dark, rough };
 })();

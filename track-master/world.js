@@ -13,7 +13,7 @@ const World = (() => {
   const FRAG = `
 precision highp float;
 const float EYE=${EYE.toFixed(1)},RADIUS=${RADIUS.toFixed(1)},HALF=${HALF.toFixed(1)};
-uniform vec2 R,cam,dir; uniform float px,cx,hy,vy,lw,lpb,pos,beat,bg,lift,dusk,sun,wave,big,bar,hq,heat,day,amb;
+uniform vec2 R,cam,dir; uniform float px,cx,hy,vy,lw,lpb,pos,beat,bg,lift,dusk,sun,wave,big,bar,hq,heat,day,amb,kind,sunx,sunr;
 uniform vec3 cT,cL,cG1,cG2,cS1,cS2,cp[4];
 uniform sampler2D back,board,num,air;
 float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -23,7 +23,7 @@ vec3 pick(float h){return h<.25?cp[0]:h<.5?cp[1]:h<.75?cp[2]:cp[3];}
 float dots(vec2 p,float v){vec2 q=fract(mat2(.7071,-.7071,.7071,.7071)*p/5.5)-.5;float r=sqrt(clamp(v,0.,1.))*.72;return smoothstep(r+.11,r-.11,length(q))*step(.015,v);}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/px; float W=R.x/px,H=R.y/px; vec3 c;
-  float boardH=clamp(H*.034,16.,30.), standH=clamp(H*.15,70.,150.)*big, top=vy-boardH-standH;
+  float boardH=clamp(H*.034,16.,30.), fullH=clamp(H*.15,70.,150.)*big, standH=fullH*(hq<.5||kind<.5?1.:kind<1.5?.8:.44), top=vy-boardH-standH;
   if(p.y>=vy){
     // where this pixel is on the ground, first from the runner's eyes, then on the plan of the oval
     float s=max((p.y-vy)/(hy-vy),.004), F=EYE*(1./s-1.), S=(p.x-cx)/(s*lw);
@@ -38,7 +38,7 @@ void main(){
     float au=1.4*length(nc*foot), az=1.4*length(vec2(nc.y,nc.x)*foot)/lpb;
     float far=smoothstep(.03,.16,s);
     c=mix(cG1,cG2,mix(.5,step(.5,fract(g.y/14.)),smoothstep(9.,2.,foot.y)));
-    float sunX=(p.x-W*.76)/W;
+    float sunX=(p.x-W*sunx)/W;
     if(hq>.5){
       c=mix(c,cG2*.93,.55*mix(.5,step(.5,fract(g.x/9.)),smoothstep(7.,1.5,foot.x)));                       // mown both ways, like a pitch
       float cl=sin(g.x*.21+beat*.06)*sin(g.y*.17+1.7)+.45*sin(g.x*.47-g.y*.39);                             // clouds passing over
@@ -73,31 +73,31 @@ void main(){
     } else c*=1.-.22*band(p.y-vy,7.,8.);
   } else {
     float t=clamp((p.y)/(vy),0.,1.); if(hq>.5){ float k=t*6.2,v=smoothstep(.25,.95,fract(k)); c=mix(cS1,cS2,min(1.,(floor(k)+dots(p,v))/6.)); } else c=mix(cS1,cS2,floor(t*7.)/6.);
-    vec2 sp=p-vec2(W*.76,mix(vy*.2,vy*.8,sun)); float sr=clamp(min(W,H)*.06,24.,56.);
+    vec2 sp=p-vec2(W*sunx,mix(vy*.2,vy*.8,sun)); float sr=clamp(min(W,H)*.06,24.,56.)*sunr;
     if(hq>.5){
       float sd=length(sp),an=atan(sp.y,sp.x); vec3 sc=vec3(1.,.95,.78);
       c=mix(c,sc,.15*day*step(.5,fract(an*2.2282+beat*.012))*smoothstep(sr*9.,sr*1.5,sd));                  // poster sunbeams
       c=mix(c,sc,.2*(1.-smoothstep(sr*1.75-1.,sr*1.75+1.,sd))+.13*(1.-smoothstep(sr*2.7-1.,sr*2.7+1.,sd)));
     }
     c=mix(c,vec3(1.,.96,.83),1.-smoothstep(sr-1.,sr+.6,length(sp)));
-    float bh=max(standH*1.5,90.);
+    float bh=max(fullH*1.5+(fullH-standH)*.75,90.);
     if(hq>.5&&p.y<top){ float ah=max(top*1.05,120.); vec4 a=texture2D(air,vec2((p.x+bg*.22+beat*1.4)/(ah*4.),p.y/ah)); c=mix(c,a.rgb/max(a.a,.001),a.a); }
     float by=(top-p.y)/bh; if(by<1.&&by>-.08){ vec4 b=texture2D(back,vec2((p.x+bg*.6)/(bh*4.),1.-max(by,.004))); c=mix(c,b.rgb/max(b.a,.001),b.a); }
-    if(hq>.5&&p.y<=top&&p.y>top-34.*big){                                                                    // flags along the roof
+    if(hq>.5&&kind<1.5&&p.y<=top&&p.y>top-34.*big){                                                                    // flags along the roof
       float fx=mod(p.x+bg,176.)-60.,id=floor((p.x+bg)/176.),up=top-p.y,wv=sin(fx*.22-beat*3.14159)*2.2*clamp(fx*.1,0.,1.);
       if(abs(fx)<1.3) c=vec3(.93,.94,.97); else if(fx>0.&&fx<25.&&up-wv>14.*big&&up-wv<31.*big) c=mod(id,3.)<1.?cp[3]:mod(id,3.)<2.?cp[1]:cp[0];
     }
     if(p.y>top){
       float y=vy-boardH-p.y;
-      if(y<0.){ vec4 b=texture2D(board,vec2((p.x+bg)/(boardH*32.),(p.y-vy+boardH)/boardH)); c=b.rgb; }
+      if(y<0.){ vec4 b=texture2D(board,vec2((p.x+bg)/(boardH*64.),(p.y-vy+boardH)/boardH)); c=b.rgb; }
       else{
-        float n=big>.8?6.:5., rh=standH/(n+.55), row=floor(y/rh); c=cp[2]*(.42+.05*row);
+        float n=big>.8?6.:5.; if(hq>.5&&kind>.5) n=kind<1.5?n-1.:2.; float rh=standH/(n+.55), row=floor(y/rh); c=cp[2]*(.42+.05*row);
         if(row<n){
           float cw=rh*.86; vec2 q=vec2(p.x+bg,y-row*rh); float xx=q.x/cw+.5*mod(row,2.), id=floor(xx);
-          float h=hash(vec2(id,row+3.)),h2=hash(vec2(id+17.,row));
+          float h=hash(vec2(id,row+3.)),h2=hash(vec2(id+17.,row)),odd=hash(vec2(id+5.,row+9.));
           float hop=lift*abs(sin(3.14159*(beat*.5+floor(h*2.)*.5)))*(.4+.6*h2);
           hop=max(hop,1.2*exp(-pow((p.x/W-wave)*9.,2.)));
-          vec2 l=vec2((fract(xx)-.5)*cw,q.y-hop*rh*.24);
+          vec2 l=vec2((fract(xx)-.5)*cw,q.y-hop*rh*.24); if(hq>.5){ l.y+=(odd-.35)*rh*.2; l.x+=(fract(odd*7.)-.5)*cw*.14; }   // nobody is the same height
           float seat=cw*17.,ax=abs(mod(q.x,seat)-seat*.5);
           if(hq>.5&&ax<cw*.62) c=mix(cp[2],vec3(1.),.30)*(q.y<rh*.5?.82:1.);                                  // stairs between the blocks
           else if(h2>.1){
@@ -109,11 +109,13 @@ void main(){
             vec3 skin=h2<.35?vec3(.95,.78,.64):h2<.6?vec3(.78,.55,.38):h2<.82?vec3(.5,.32,.22):vec3(.98,.86,.75);
             float hd=length(l-vec2(0.,rh*.56)); c=mix(c,skin,1.-smoothstep(rh*.19-a,rh*.19+a,hd));
             c=mix(c,mix(vec3(.13,.1,.12),shirt,step(.7,h)),(1.-smoothstep(rh*.2-a,rh*.2+a,hd))*step(rh*.6,l.y));
+            if(hq>.5&&fract(odd*31.)>.955){ vec2 b=abs(l-vec2(0.,rh*(.72+.1*hop))); if(b.x<cw*.47&&b.y<rh*.2) c=b.y>rh*.045&&b.y<rh*.1&&b.x<cw*.34?vec3(.12,.1,.2):vec3(.98,.95,.86); }   // home-made signs
             if(hq>.5){ float fl=hash(vec2(id+floor(beat*3.)*7.,row+31.)); c=mix(c,vec3(1.),step(1.-.012*lift,fl)*smoothstep(rh*.5,rh*.1,length(l-vec2(0.,rh*.45)))); }   // cameras going off
           }
         }
         c*=1.-.3*smoothstep(standH*.72,standH,y);
-        if(hq>.5){
+        if(hq>.5&&kind>.5){ if(standH-y<3.) c=mix(cp[2],vec3(1.),.45); if(kind>1.5&&y<rh*.34&&y>rh*.22) c=mix(cL,cp[2],.12); }
+        if(hq>.5&&kind<.5){
           float rf=standH*.13,dn=standH-y;                                                                     // a roof, its shadow, and bunting under it
           c*=mix(1.,.55,dots(p,1.15-dn/(standH*.42))*step(dn,standH*.46));
           float bx=(p.x+bg)/15.,tri=abs(fract(bx)-.5)*2.; if(dn>rf&&dn<rf+13.*big*(1.-tri)) c=mix(pick(hash(vec2(floor(bx),5.))),vec3(1.),.08);
@@ -204,7 +206,7 @@ void main(){
   function paintBack(v) {                  // twice the size it was first drawn at, wrapped at the edges, then lit
     const c = canvas(2048, 512), g = c.getContext('2d');
     for (const x of [-1024, 1024, 0]) { g.setTransform(2, 0, 0, 2, x * 2, 0); g.save(); SCENES[v.back](g, v); g.restore(); }
-    return Scenery.light(c, v);
+    return Scenery.rough(Scenery.light(c, v), 1.9);
   }
 
   // Scenery beside the track: flat cut-outs that always face you, all in one draw call.
@@ -230,12 +232,14 @@ void main(){
   }
 
   // Advertising boards along the track. They advertise whoever is playing.
-  function paintBoard(v, words) {
-    const c = canvas(2048, 64), g = c.getContext('2d'), cols = [v.crowd[2], '#ffffff', v.crowd[1], v.crowd[3]]; let x = 0;
+  const LETTERS = ['800 Archivo, "Arial Black", sans-serif', 'italic 700 Georgia, "Times New Roman", serif', '500 Archivo, Arial, sans-serif', '700 "Courier New", Courier, monospace'];   // the local ads were clearly not all painted by one person
+  function paintBoard(v, songWords) {
+    const words = songWords.slice(0, 4).flatMap((t, i) => [t, v.ads[i]]);
+    const c = canvas(4096, 64), g = c.getContext('2d'), cols = [v.crowd[2], '#ffffff', v.crowd[1], v.crowd[3]]; let x = 0;
     g.textBaseline = 'middle'; g.textAlign = 'center';
-    for (let i = 0; i < 4; i++) { const w = 512, bgc = cols[i], [r, gg, b] = rgb(bgc), dark = r * .3 + gg * .6 + b * .1 < .55;
+    for (let i = 0; i < 8; i++) { const w = 512, bgc = i % 2 ? ['#f6efdc', cols[2], '#f6efdc', cols[3]][i >> 1] : cols[i >> 1], face = i % 2 ? LETTERS[(v.name.length + (i >> 1)) % 4] : LETTERS[0], cut = face.search(/\d00 /) + 4, [r, gg, b] = rgb(bgc), dark = r * .3 + gg * .6 + b * .1 < .55;
       g.fillStyle = bgc; g.fillRect(x, 0, w, 64); g.fillStyle = dark ? '#ffffff' : '#17183b'; let fs = 44;
-      do { g.font = `800 ${fs}px Archivo, "Arial Black", sans-serif`; fs -= 2; } while (g.measureText(words[i % words.length]).width > 460);
+      do { g.font = face.slice(0, cut) + fs + 'px ' + face.slice(cut); fs -= 2; } while (g.measureText(words[i % words.length]).width > 460);
       g.fillText(words[i % words.length], x + w / 2, 35); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + w - 3, 0, 3, 64); x += w; }
     return c;
   }
@@ -261,7 +265,7 @@ void main(){
     const k = name + words.join(); if (k === key) return; key = k; const v = cur = VENUES[name];
     for (const t of [texBack, texBoard, texNum, texSky, texProps]) if (t) gl.deleteTexture(t);
     texBack = texture(0, paintBack(v), true); texBoard = texture(1, paintBoard(v, words), true); texNum = texture(2, paintNumbers(), false);
-    const pr = Scenery.props(v); tall = pr.tall; texSky = texture(3, Scenery.sky(v), true); texProps = texture(4, pr.sheet, false); gl.uniform1f(uni('day'), Scenery.dark(v) ? 0 : 1); gl.uniform1f(uni('amb'), { rink: 3, reef: 2, floodlights: 1, village: 1, camp: 1, city: 1 }[v.back] || 0);
+    const pr = Scenery.props(v); tall = pr.tall; texSky = texture(3, Scenery.sky(v), true); texProps = texture(4, pr.sheet, false); gl.uniform1f(uni('day'), Scenery.dark(v) ? 0 : 1); gl.uniform1f(uni('amb'), { rink: 3, reef: 2, floodlights: 1, village: 1, camp: 1, city: 1 }[v.back] || 0); gl.uniform1f(uni('kind'), v.stand); gl.uniform1f(uni('sunx'), v.sun[0]); gl.uniform1f(uni('sunr'), v.sun[1]);
     const set = (n, h) => gl.uniform3fv(uni(n), rgb(h));
     set('cT', v.track); set('cL', v.line); set('cG1', v.grass[0]); set('cG2', v.grass[1]); set('cS1', v.sky[0]); set('cS2', v.sky[1]);
     v.crowd.forEach((h, i) => set('cp[' + i + ']', h));
