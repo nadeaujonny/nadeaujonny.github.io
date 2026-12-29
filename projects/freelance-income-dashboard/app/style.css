@@ -183,3 +183,7 @@ footer.foot { color: var(--muted); font-size: 12.5px; padding: 20px 0 40px; bord
   body.printing-invoice > *:not(#print-area) { display: none !important; }
   body.printing-invoice #print-area { display: block; }
 }
+
+/* keep wide tables from stretching grid columns on phones */
+.two > *, .split > *, .cards > *, .adv > * { min-width: 0; }
+.panel > table { display: block; overflow-x: auto; }
