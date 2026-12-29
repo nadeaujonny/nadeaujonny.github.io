@@ -299,3 +299,8 @@ tr.tot .spark polyline, tr.key .spark polyline, tr.grand .spark polyline { strok
   #rulesTable td:nth-child(6) { grid-area: act; margin-top: 4px; }
   #rulesTable td[colspan], #rulesTable tr:only-child td:only-child { grid-column: 1 / -1; }
 }
+
+/* links in the summary's tables look like text on paper */
+a.plain-link { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); }
+a.plain-link:hover { color: var(--link); }
+@media print { a.plain-link { border: 0; } }
