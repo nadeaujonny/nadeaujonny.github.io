@@ -405,3 +405,14 @@ test('dayHeat puts each day in its week column', () => {
   assert.equal(h.cols[1][4].hours, null, 'future days are empty');
   assert.equal(h.max, 2);
 });
+
+test('the offline cache lists only files that exist', async () => {
+  const fs = await import('node:fs');
+  const url = await import('node:url');
+  const dir = url.fileURLToPath(new URL('../app/', import.meta.url));
+  const sw = fs.readFileSync(dir + 'sw.js', 'utf8');
+  const files = JSON.parse(sw.match(/const FILES = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+  for (const f of files) if (f !== './') assert.ok(fs.existsSync(dir + f.slice(2)), f);
+  const man = JSON.parse(fs.readFileSync(dir + 'manifest.webmanifest', 'utf8'));
+  assert.ok(man.name && man.icons.length);
+});

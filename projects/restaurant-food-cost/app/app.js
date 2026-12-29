@@ -1328,3 +1328,6 @@ fromHash();
 render();
 document.getElementById('undo-btn')?.addEventListener('click', undo);
 updateUndo();
+
+// Offline support: only on a real https site, never in tests or when opened from a file.
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

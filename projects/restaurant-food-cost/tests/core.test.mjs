@@ -459,3 +459,14 @@ test('over-portioning cost scales with sales and period', () => {
   assert.ok(Math.abs(o.perPeriod - 295.2) < 1e-9);
   assert.ok(Math.abs(o.perYear - 295.2 * 12) < 1);
 });
+
+test('the offline cache lists only files that exist', async () => {
+  const fs = await import('node:fs');
+  const url = await import('node:url');
+  const dir = url.fileURLToPath(new URL('../app/', import.meta.url));
+  const sw = fs.readFileSync(dir + 'sw.js', 'utf8');
+  const files = JSON.parse(sw.match(/const FILES = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+  for (const f of files) if (f !== './') assert.ok(fs.existsSync(dir + f.slice(2)), f);
+  const man = JSON.parse(fs.readFileSync(dir + 'manifest.webmanifest', 'utf8'));
+  assert.ok(man.name && man.icons.length);
+});
