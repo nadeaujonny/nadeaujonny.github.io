@@ -179,7 +179,7 @@
     for (const file of fileList) {
       if (file.size > 25 * 1024 * 1024) { toast(file.name + ' is over 25 MB; split it into smaller date ranges.'); continue; }
       let text;
-      if (/\.xlsx$/i.test(file.name)) {
+      if (/\.xls[xm]$/i.test(file.name)) {
         try { text = C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(file))); }
         catch (e) { toast(file.name + " couldn't be read as an Excel file. Save it as CSV and try again."); continue; }
       } else text = await C.readFileText(file);

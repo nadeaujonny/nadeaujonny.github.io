@@ -507,7 +507,8 @@
   let pending = null;
   async function importFile(file) {
     let text;
-    if (/\.xlsx$/i.test(file.name)) {
+    if (/\.(xls|pdf)$/i.test(file.name)) { toast(file.name + ' is an older Excel or PDF file. Save it as CSV or .xlsx first, or download the CSV version from your bank.'); return; }
+    if (/\.xls[xm]$/i.test(file.name)) {
       try { text = C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(file))); }
       catch (e) { toast("That Excel file couldn't be read. Save it as CSV and try again."); return; }
     } else text = await C.readFileText(file);
@@ -532,10 +533,13 @@
     if (!data.properties.length) { toast('Add a property first, then import its bank file.'); showTab('setup'); return; }
     // bank file: find header with date and amount columns
     let h = rows.findIndex(r => r.some(c => /date/i.test(c)) && r.some(c => /amount|debit|credit|withdraw|deposit/i.test(c)));
-    if (h < 0) h = 0;
+    if (h < 0) { toast("Couldn't find a date column and an amount column in that file."); return; }
     const head = rows[h].map(C.normHeader);
-    const find = re => head.findIndex(x => re.test(x));
-    const cols = { date: find(/date/), desc: find(/description|payee|memo|name|details/), amt: find(/^amount$|amount/), debit: find(/debit|withdraw|money out|spent/), credit: find(/credit|deposit|money in|received/) };
+    const find = re => head.findIndex(x => re.test(x) && !/balance/.test(x));
+    const cols = { date: find(/date/), desc: find(/description|payee|memo|name|details/), amt: find(/^(amount|transaction amount|amt|net amount)$/), debit: find(/debit|withdraw|money out|spent/), credit: find(/credit|deposit|money in|received/) };
+    // "Debit Amount" and "Credit Amount" columns are two sides, not one signed amount
+    if (cols.amt < 0 && cols.debit < 0 && cols.credit < 0) cols.amt = find(/amount/);
+    if (cols.date < 0) { toast("Couldn't find a date column in that file."); return; }
     const order = C.guessDateOrder(rows.slice(h + 1).map(r => r[cols.date]));
     const items = [];
     for (const r of rows.slice(h + 1)) {
@@ -552,6 +556,7 @@
     $('#importDlg').showModal();
   }
   function guessPending() {
+    const seen = new Map(), saved = new Map();
     for (const it of pending.items) {
       const a = pending.flip ? -it.amount : it.amount;
       it.cat = R.guessCategory(it.desc, a);
@@ -560,7 +565,11 @@
       // bank interest, refunds and reversals aren't rental income: leave them for a person to decide
       it.include = !(it.cat === 'rent' && !it.unitId) && !/transfer|xfer/i.test(it.desc) && !(a > 0 && /interest|refund|reversal|returned item|cash ?back|dividend|rebate/i.test(it.desc));
       // an entry with the same date and amount for this property is probably this one, imported or typed before
-      it.dupe = data.txns.some(t => t.propId === pending.propId && t.date === it.date && Math.abs(Math.abs(t.amount) - Math.abs(a)) < 0.005);
+      // two real payments on one day for the same amount: only as many as are already saved count as repeats
+      const key = it.date + '|' + Math.abs(a).toFixed(2);
+      seen.set(key, (seen.get(key) || 0) + 1);
+      if (!saved.has(key)) saved.set(key, data.txns.filter(t => t.propId === pending.propId && t.date === it.date && Math.abs(Math.abs(t.amount) - Math.abs(a)) < 0.005).length);
+      it.dupe = seen.get(key) <= saved.get(key);
       if (it.dupe) it.include = false;
     }
   }
@@ -951,7 +960,7 @@
     $('#rollFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
       let rows;
-      if (/\.xlsx$/i.test(f.name)) {
+      if (/\.xls[xm]$/i.test(f.name)) {
         // a rent roll kept in Excel: read the first sheet
         try { rows = C.parseCSV(C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(f)))); }
         catch (x) { toast("That Excel file couldn't be read. Save it as CSV and try again."); return; }

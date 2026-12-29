@@ -67,3 +67,17 @@ test('Excel year-end export is a real workbook with the expected sheets', opts, 
   for (const s of ['By unit', 'Rent by month', 'Entries']) assert.ok(text.includes(s), s);
   assert.deepEqual(a.errors, []);
 });
+
+test('bank files with separate Debit Amount and Credit Amount columns read both sides', opts, async () => {
+  const a = load(APP, '#sample'); await a.ready;
+  const csv = 'Posting Date,Description,Debit Amount,Credit Amount,Balance\n12/02/2026,HOME DEPOT,212.40,,4787.60\n12/03/2026,ACME PROPERTY INSURANCE REFUND,,80.00,4867.60\n';
+  await a.pickFiles(a.d.querySelector('#importFile'), [{ name: 'two-sided.csv', data: csv }]);
+  const rows = [...a.d.querySelectorAll('#impTable tbody tr')].map(r => r.cells[2].textContent + ' ' + r.cells[3].textContent);
+  assert.equal(rows.length, 2);
+  assert.match(rows[0], /212\.40/); assert.match(rows[0], /-|−|\(/);
+  assert.doesNotMatch(rows[1], /-|−|\(/);
+  a.d.querySelector('#importDlg').close();
+  await a.pickFiles(a.d.querySelector('#importFile'), [{ name: 'notes.csv', data: 'Note,Value\nhello,1\n' }]);
+  assert.match(a.d.querySelector('#toast').textContent, /date column/);
+  assert.deepEqual(a.errors, []);
+});
