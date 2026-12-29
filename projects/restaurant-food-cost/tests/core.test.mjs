@@ -534,3 +534,16 @@ test('par levels come in from a price list', () => {
   const y = merged.ingredients.find(i => i.name === 'Yeast');
   assert.equal(y.par, 3);
 });
+
+test('a menu section can have its own food cost target', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const dessert = st.recipes.find(r => r.kind === 'menu' && r.category === 'Desserts');
+  const before = C.menuMetrics(st).find(m => m.id === dessert.id);
+  assert.equal(before.target, st.settings.targetPct / 100);
+  st.settings.sectionTargets = { Desserts: 20 };
+  const after = C.menuMetrics(st).find(m => m.id === dessert.id);
+  assert.equal(after.target, 0.2);
+  assert.ok(after.suggestedPrice > before.suggestedPrice);
+  assert.equal(C.targetFor('Mains', st.settings), st.settings.targetPct / 100);
+});

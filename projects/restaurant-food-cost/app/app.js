@@ -92,9 +92,9 @@ const pl = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const n2 = (v) => v === '' || v == null || !Number.isFinite(+v) ? '' : String(Math.round(+v * 1000) / 1000);
 const target = () => (+state.settings.targetPct || 30) / 100;
 
-function pctChip(p) {
+function pctChip(p, tgt) {
   if (p == null) return '<span class="chip warn">no price</span>';
-  const t = target();
+  const t = tgt || target();
   const cls = p <= t ? 'good' : p <= t + 0.05 ? 'warn' : 'bad';
   return `<span class="chip ${cls}">${pct(p)}</span>`;
 }
@@ -176,7 +176,7 @@ function renderMenu() {
   const rows = sortRows(all.filter(i => !ui.menuCat || i.category === ui.menuCat));
   const me = C.menuEngineering(all);
   const priced = all.filter(i => i.price > 0);
-  const over = priced.filter(i => i.foodCostPct > target());
+  const over = priced.filter(i => i.foodCostPct > i.target);
   const errs = all.filter(i => i.errors.length);
   const avgPct = priced.length ? priced.reduce((s, i) => s + i.foodCostPct, 0) / priced.length : null;
   return `
@@ -198,16 +198,16 @@ function renderMenu() {
   ${state.ingredients.some(i => i.needsPrice) ? `<div class="notice">${state.ingredients.filter(i => i.needsPrice).length} imported ingredients still need a pack size and price, so dishes that use them cost too little. <a href="#ingredients">Add prices</a>.</div>` : ''}
   ${errs.length ? `<div class="notice">${errs.length} dish${errs.length > 1 ? 'es have' : ' has'} a costing problem: ${errs.map(i => `<a href="#recipes/${esc(i.id)}">${esc(i.name)}</a>`).join(', ')}. Their cost leaves out the lines that can't be worked out.</div>` : ''}
   <div class="table-wrap"><table>
-    <thead><tr>${th('Dish', 'name')}${th('Category', 'category')}${th('Price', 'price', true)}${th('Plate cost', 'cost', true)}${th('Food cost', 'foodCostPct', true)}${th('Margin', 'margin', true)}${th(`Price at ${pct(target(), 0)}`, 'suggestedPrice', true)}${th('Sold', 'sold', true)}</tr></thead>
+    <thead><tr>${th('Dish', 'name')}${th('Category', 'category')}${th('Price', 'price', true)}${th('Plate cost', 'cost', true)}${th('Food cost', 'foodCostPct', true)}${th('Margin', 'margin', true)}${th(`${Object.keys(state.settings.sectionTargets || {}).length ? 'Price at target' : `Price at ${pct(target(), 0)}`}`, 'suggestedPrice', true)}${th('Sold', 'sold', true)}</tr></thead>
     <tbody>${rows.map(i => `<tr class="clickable" data-open="${esc(i.id)}" tabindex="0">
       <td><b>${esc(i.name)}</b>${i.errors.length ? ' <span class="err" title="' + esc(i.errors[0]) + '">⚠</span>' : ''}</td>
       <td>${esc(i.category)}</td><td class="num">${money(i.price)}</td><td class="num">${money(i.cost)}</td>
-      <td class="num">${pctChip(i.foodCostPct)}</td><td class="num">${money(i.margin)}</td>
-      <td class="num">${i.foodCostPct > target() ? `<b>${money(i.suggestedPrice)}</b>` : `<span class="muted">${money(i.suggestedPrice)}</span>`}</td>
+      <td class="num">${pctChip(i.foodCostPct, i.target)}</td><td class="num">${money(i.margin)}</td>
+      <td class="num">${i.foodCostPct > i.target ? `<b>${money(i.suggestedPrice)}</b>` : `<span class="muted">${money(i.suggestedPrice)}</span>`}</td>
       <td class="num">${i.sold ? i.sold.toLocaleString() : '<span class="muted">–</span>'}</td></tr>`).join('')}</tbody>
   </table></div>
   ${(() => { const cs = C.categorySummary(C.menuMetrics(state)); return cs.length > 1 && !ui.menuCat ? `<h3 style="margin-top:18px">By menu section</h3><div class="table-wrap"><table class="small"><thead><tr><th>Section</th><th class="num">Plates</th><th class="num">Food sales</th><th class="num">Food cost</th><th class="num">Margin</th><th class="num">Share of margin</th></tr></thead><tbody>
-    ${cs.map(g => `<tr><td>${esc(g.category)}</td><td class="num">${g.plates.toLocaleString()}</td><td class="num">${money(g.sales, 0)}</td><td class="num">${pctChip(g.foodCostPct)}</td><td class="num">${money(g.margin, 0)}</td><td class="num">${pct(g.marginShare, 0)}</td></tr>`).join('')}</tbody></table></div>` : ''; })()}
+    ${cs.map(g => `<tr><td>${esc(g.category)}</td><td class="num">${g.plates.toLocaleString()}</td><td class="num">${money(g.sales, 0)}</td><td class="num">${pctChip(g.foodCostPct, C.targetFor(g.category, state.settings))}</td><td class="num">${money(g.margin, 0)}</td><td class="num">${pct(g.marginShare, 0)}</td></tr>`).join('')}</tbody></table></div>` : ''; })()}
   <p class="muted small">Plate cost is the theoretical cost of the ingredients in one portion, after trim and waste (yield). Click a dish to edit its recipe.</p>`;
 }
 
@@ -275,9 +275,9 @@ function renderRecipes() {
     <div class="summary">
       ${isMenu ? `
       <div class="s"><div class="l">Plate cost</div><div class="v">${money(m.cost)}</div></div>
-      <div class="s"><div class="l">Food cost</div><div class="v">${pctChip(m.foodCostPct)}</div></div>
+      <div class="s"><div class="l">Food cost</div><div class="v">${pctChip(m.foodCostPct, m.target)}</div></div>
       <div class="s"><div class="l">Margin per plate</div><div class="v">${money(m.margin)}</div></div>
-      <div class="s"><div class="l">Price at ${pct(target(), 0)} target</div><div class="v">${money(m.suggestedPrice)}</div>${m.price !== m.suggestedPrice && m.suggestedPrice > 0 ? `<button class="btn sm" data-act="use-suggested" style="margin-top:4px">Use this price</button>` : ''}</div>` : `
+      <div class="s"><div class="l">Price at ${pct(m.target, 0)} target</div><div class="v">${money(m.suggestedPrice)}</div>${m.price !== m.suggestedPrice && m.suggestedPrice > 0 ? `<button class="btn sm" data-act="use-suggested" style="margin-top:4px">Use this price</button>` : ''}</div>` : `
       <div class="s"><div class="l">Batch cost</div><div class="v">${money(c.total)}</div></div>
       <div class="s"><div class="l">Cost per ${esc(C.UNITS[r.yieldUnit]?.label || 'unit')}</div><div class="v">${prepUnit != null ? money(prepUnit, prepUnit < 1 ? 3 : 2) : '–'}</div></div>
       <div class="s"><div class="l">Used in</div><div class="v" style="font-size:14px">${used.length ? used.map(u => `<a href="#recipes/${esc(u.id)}">${esc(u.name)}</a>`).join(', ') : '<span class="muted">nothing yet</span>'}</div></div>`}
@@ -920,6 +920,7 @@ function renderData() {
   <div class="panel"><div class="grid-form">
     <label class="field">Currency<select data-set="currency" data-k="s-cur">${cur.map(c => `<option ${c === s.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
     <label class="field">Target food cost %<input type="number" min="1" max="99" step="0.5" data-set="targetPct" data-k="s-t" value="${n2(s.targetPct)}"></label>
+    ${(() => { const secs = [...new Set(state.recipes.filter(r => r.kind === 'menu').map(r => r.category || '').filter(Boolean))].sort(); return secs.length > 1 ? `<details class="field" style="grid-column:1/-1"><summary>Different targets by menu section</summary><p class="muted small">Drinks and desserts often run a lower food cost than mains. Leave a section blank to use the target above.</p><div class="row" style="flex-wrap:wrap;gap:10px">${secs.map(c => `<label class="small">${esc(c)} <input type="number" min="1" max="99" step="0.5" data-sect="${esc(c)}" data-k="s-sect-${esc(c)}" value="${(s.sectionTargets || {})[c] ? n2(s.sectionTargets[c]) : ''}" placeholder="${n2(s.targetPct)}" style="width:64px" aria-label="${esc(c)} target food cost percent"> %</label>`).join('')}</div></details>` : ''; })()}
     <label class="field">Round suggested prices up to<select data-set="priceStep" data-k="s-step">${[0.01, 0.05, 0.1, 0.25, 0.5, 1].map(v => `<option value="${v}" ${+s.priceStep === v ? 'selected' : ''}>${money(v)}</option>`).join('')}</select></label>
     <label class="field">Suggested prices end in<select data-set="priceStyle" data-k="s-style">${[['step', 'the rounding step above'], ['50', '.00 or .50'], ['95', '.95'], ['99', '.99']].map(([v, l]) => `<option value="${v}" ${(s.priceStyle || 'step') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="field">Sales are counted per<select data-set="period" data-k="s-per">${['week', 'month', 'quarter', 'year'].map(v => `<option ${v === s.period ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -962,7 +963,7 @@ function exportReport() {
   const me = C.menuEngineering(items);
   const cls = new Map(me.items.map(i => [i.id, i.cls]));
   const idx = C.indexState(state);
-  const rows = [['Dish', 'Category', 'Price', 'Plate cost', 'Food cost %', 'Margin', `Price at ${state.settings.targetPct}%`, 'Units sold', 'Class', 'Allergens']];
+  const rows = [['Dish', 'Category', 'Price', 'Plate cost', 'Food cost %', 'Margin', (Object.keys(state.settings.sectionTargets || {}).length ? 'Price at target' : `Price at ${state.settings.targetPct}%`), 'Units sold', 'Class', 'Allergens']];
   for (const i of items) rows.push([i.name, i.category, i.price.toFixed(2), i.cost.toFixed(2), i.foodCostPct == null ? '' : (i.foodCostPct * 100).toFixed(1), i.margin.toFixed(2), i.suggestedPrice.toFixed(2), i.sold || 0, cls.get(i.id) || '', C.recipeAllergens(state.recipes.find(r => r.id === i.id), state, idx).map(a => C.ALLERGEN_LABEL[a]).join('; ')]);
   download(`menu-report-${today()}.csv`, C.toCSV(rows), 'text/csv');
 }
@@ -1246,7 +1247,7 @@ view.addEventListener('click', (e) => {
     case 'ev-add': { const c0 = curEvent(); if (!c0) break; const used = new Set(c0.items.map(i => i.ref)); const d = state.recipes.find(r => r.kind === 'menu' && !used.has(r.id)) || state.recipes.find(r => r.kind === 'menu'); if (!d) { toast('Add a dish to the menu first'); break; } c0.items.push({ ref: d.id, perGuest: 1 }); commit(); break; }
     case 'ev-print': printEvent(); break;
     case 'apply-suggested': {
-      const ms = C.menuMetrics(state).filter(i => i.price > 0 && i.foodCostPct > target() && i.suggestedPrice > i.price);
+      const ms = C.menuMetrics(state).filter(i => i.price > 0 && i.foodCostPct > i.target && i.suggestedPrice > i.price);
       for (const m of ms) { const r = state.recipes.find(x => x.id === m.id); if (r) r.price = m.suggestedPrice; }
       commit(); toast(`${ms.length} price${ms.length === 1 ? '' : 's'} raised. Undo puts them back.`); break;
     }
@@ -1355,6 +1356,11 @@ view.addEventListener('change', (e) => {
   if (t.dataset.prephave) { const v = numv(); state.prepOnHand = { ...(state.prepOnHand || {}) }; if (v > 0) state.prepOnHand[t.dataset.prephave] = v; else delete state.prepOnHand[t.dataset.prephave]; save(); later(render); return; }
   if (t.dataset.onhand) { const v = numv(); state.onHand = { ...(state.onHand || {}) }; if (v > 0) state.onHand[t.dataset.onhand] = v; else delete state.onHand[t.dataset.onhand]; save(); later(render); return; }
   if (t.dataset.sold) { const r = state.recipes.find(x => x.id === t.dataset.sold); if (r) { r.sold = Math.max(0, Math.round(numv())); save(); later(render); } return; }
+  if (t.dataset.sect != null) {
+    const v = numv(); const m = { ...(state.settings.sectionTargets || {}) };
+    if (v > 0 && v < 100) m[t.dataset.sect] = v; else delete m[t.dataset.sect];
+    state.settings.sectionTargets = m; save(); later(render); return;
+  }
   if (t.dataset.set) {
     const k = t.dataset.set;
     state.settings[k] = ['targetPct', 'priceStep', 'orderDays', 'orderSafety', 'prepDays', 'overPct'].includes(k) ? Math.max(0, numv()) : t.value;

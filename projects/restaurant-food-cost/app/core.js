@@ -194,13 +194,21 @@ export function prepUnitCost(sub, state, idx, stack) {
   return { dim: u.dim, cost: r.total / yb };
 }
 
+// Target food cost for a menu section: its own target if set, otherwise the menu-wide one (default 30%).
+export function targetFor(category, settings = {}) {
+  const own = num((settings.sectionTargets || {})[category || '']);
+  if (own > 0 && own < 100) return own / 100;
+  return num(settings.targetPct) > 0 ? num(settings.targetPct) / 100 : 0.3;
+}
+
 export function menuItemMetrics(recipe, state, idx = indexState(state), settings = state.settings || {}) {
   const c = costRecipe(recipe, state, idx);
   const price = num(recipe.price);
   const cost = c.perPortion;
-  const target = num(settings.targetPct) > 0 ? num(settings.targetPct) / 100 : 0.3;
+  const target = targetFor(recipe.category, settings);
   return {
     id: recipe.id,
+    target,
     name: recipe.name,
     category: recipe.category || '',
     price,

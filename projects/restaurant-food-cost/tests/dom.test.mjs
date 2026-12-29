@@ -362,6 +362,17 @@ test('an order can be copied as text for each supplier', async () => {
   dlg.close();
 });
 
+test('menu sections can have their own targets', async () => {
+  await tab('data');
+  const inp = view.querySelector('[data-sect="Desserts"]');
+  assert.ok(inp, 'section target inputs on settings');
+  inp.value = '20'; inp.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(400);
+  assert.equal(JSON.parse(w.localStorage.getItem('platecost.v1')).settings.sectionTargets.Desserts, 20);
+  await tab('menu');
+  assert.match(view.textContent, /Price at target/);
+  w.document.querySelector('#undo-btn').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
