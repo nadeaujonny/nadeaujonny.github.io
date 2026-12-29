@@ -102,10 +102,10 @@ function renderDashboard() {
   <div class="two">
     <div class="panel chart"><div class="row"><h3 style="margin:0">Income by month</h3><span class="spacer"></span><span class="legend"><span><i style="background:var(--accent)"></i>Income after fees</span><span><i style="background:var(--muted);height:3px;vertical-align:3px"></i>Hours</span></span></div>${monthChart(m)}</div>
     <div class="panel"><h3 style="margin-top:0">By client</h3>
-      ${bc.length ? bc.slice(0, 7).map(x => `<div class="hbar"><span title="${esc(x.client.name)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.client.name)}</span>
+      ${bc.length ? bc.filter(x => x.net > 0).slice(0, 7).map(x => `<div class="hbar"><span title="${esc(x.client.name)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.client.name)}</span>
         <div class="track"><div class="fill" style="width:${Math.max(2, x.share * 100)}%;background:${clientColor(x.client.id)}"></div></div><span class="small" style="font-variant-numeric:tabular-nums">${money(x.net, 0)}</span></div>`).join('') : '<p class="muted">No income in this period.</p>'}
-      ${bc.length ? `<table class="small" style="margin-top:10px"><thead><tr><th>Client</th><th class="num">Hours</th><th class="num">Real rate</th><th class="num">Share</th></tr></thead><tbody>
-        ${bc.map(x => `<tr><td>${esc(x.client.name)}</td><td class="num">${hrs(x.hours)}</td><td class="num">${x.rate != null ? money(x.rate) : '–'}</td><td class="num">${pct(x.share)}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${bc.length ? `<div style="overflow-x:auto"><table class="small" style="margin-top:10px"><thead><tr><th>Client</th><th class="num">Hours</th><th class="num">Real rate</th><th class="num">Share</th></tr></thead><tbody>
+        ${bc.map(x => `<tr><td>${esc(x.client.name)}</td><td class="num">${hrs(x.hours)}</td><td class="num">${x.rate != null ? money(x.rate) : '–'}</td><td class="num">${pct(x.share)}</td></tr>`).join('')}</tbody></table></div>` : ''}
       ${bc.length && bc[0].share >= 0.5 ? `<div class="notice small">${esc(bc[0].client.name)} is ${pct(bc[0].share)} of your income in this period. Losing one client that big would hurt.</div>` : ''}
     </div>
   </div>

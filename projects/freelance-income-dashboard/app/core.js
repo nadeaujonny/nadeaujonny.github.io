@@ -241,7 +241,7 @@ export function monthly(state, range, today) {
 
 export function byClient(state, range) {
   const m = new Map(state.clients.map(c => [c.id, { client: c, gross: 0, fees: 0, net: 0, hours: 0, billable: 0, unpaid: 0 }]));
-  const get = (id) => { if (!m.has(id)) m.set(id, { client: { id, name: 'No client' }, gross: 0, fees: 0, net: 0, hours: 0, billable: 0, unpaid: 0 }); return m.get(id); };
+  const get = (id) => { if (!m.has(id)) m.set(id, { client: { id, name: id ? 'Unknown client' : 'Admin and other unbilled time' }, gross: 0, fees: 0, net: 0, hours: 0, billable: 0, unpaid: 0 }); return m.get(id); };
   for (const p of state.payments) if (inRange(p.date, range)) { const r = get(p.clientId || ''); r.gross += num(p.amount); r.fees += num(p.fee); r.net += num(p.amount) - num(p.fee); }
   for (const t of state.time) if (inRange(t.date, range)) { const r = get(t.clientId || ''); r.hours += num(t.hours); if (t.billable !== false) r.billable += num(t.hours); }
   const out = [...m.values()].filter(r => r.gross || r.hours).map(r => ({ ...r, rate: r.hours > 0 ? r.net / r.hours : null }));

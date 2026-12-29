@@ -165,4 +165,3 @@ footer.foot { color: var(--muted); font-size: 12.5px; padding: 20px 0 40px; bord
 
 /* keep wide tables from stretching grid columns on phones */
 .two > *, .split > *, .cards > *, .adv > * { min-width: 0; }
-.panel > table { display: block; overflow-x: auto; }
