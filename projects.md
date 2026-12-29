@@ -293,7 +293,7 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>Python · SymPy · Lean 4 · LaTeX</h2>
         <h3>Partition Inequalities – Proofs for Partitions Separated by Parity</h3>
-        <p>An 18-page note proving two partition inequalities a 2026 paper lists as open, known before only for unspecified large n, now for every n ≥ 5 (an AI pipeline posted different proofs a day earlier). Also explicit injections for both halves of one of the paper's conjectures, including the case the authors said they couldn't do combinatorially, and the asymptotics its authors asked for. Every step checked by computer. Follow-up: two open questions in a July 2026 paper turn out to be answered by a 2018 bijection, now made explicit and verified to n = 70. The page also has the newest result: a sharp bound on electrical resistance in networks, formally verified in Lean 4.</p>
+        <p>An 18-page note proving two partition inequalities a 2026 paper lists as open, now for every n ≥ 5 (an AI pipeline posted other proofs a day earlier), plus explicit injections and asymptotics for the paper's conjectures, all computer-checked. The page also has follow-ups, including a Lean-verified resistance bound.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
@@ -365,7 +365,7 @@ description: "52 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>Python · SymPy · pandas</h2>
         <h3>Physics Benchmark Audit – Wrong Answer Keys in AI Test Sets</h3>
-        <p>Screened eight physics and science benchmarks used to grade AI models (about 11,000 problems) and confirmed 205 wrong answer keys, each corrected by hand, plus 175 problems carrying another problem's solution. Two of the benchmarks, UGPhysics and UGMathBench, have since released corrected versions because of these reports. In one of them (ABench-Physics) more than a fifth of all keys are wrong. Math follow-ups found 42 UGMathBench problems its grader can't score, 16 wrong labels in AGIEval's AQuA-RAT set, 12 wrong keys in MathOdyssey and 8 in TAL-SCQ5K; All 67 CMMLU files (11,582 questions, all read by hand) had 194 more. In MMLU-Pro, a widely used benchmark built partly from two of the audited sets, 29 of those wrong keys survive and its conversion added 8 new errors; its 29-language translation, MMLU-ProX, still has 87 of the 89 problems reported. All reported to the maintainers.</p>
+        <p>Screened eight physics and science benchmarks used to grade AI models (about 11,000 problems) and confirmed 205 wrong answer keys, each corrected by hand. UGPhysics and UGMathBench have since released corrected versions. Follow-ups covered math benchmarks, CMMLU and MMLU-Pro. All reported to the maintainers.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
