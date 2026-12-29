@@ -184,7 +184,7 @@ function renderDashboard() {
     <div class="panel"><div class="row"><h3 style="margin:0">Waiting to be paid</h3><span class="spacer"></span>${dtp != null ? `<span class="muted small">Clients take ${Math.round(dtp)} days to pay on average</span>` : ''}</div>
       <div class="aging">${[['current', 'Not due'], ['d30', '1–30 late'], ['d60', '31–60'], ['d90', '61–90'], ['d90p', '90+']].map(([k, l]) => `<div class="${k !== 'current' && ag.buckets[k] > 0 ? 'hot' : ''}">${l}<b>${money(ag.buckets[k], 0)}</b></div>`).join('')}</div>
       ${ag.list.length ? (() => { const f = C.cashForecast(state, t); return `<p class="small" id="cash-forecast" style="margin:8px 0">Likely to come in: <b>${money(f.d30, 0)}</b> in the next 30 days${f.d60 ? `, ${money(f.d60, 0)} in 31 to 60 days` : ''}${f.later ? `, ${money(f.later, 0)} later` : ''}. <span class="muted">A guess from how fast each client has paid you before, or the due date for clients with less history.</span></p>`; })() : ''}
-      ${ag.list.length ? `<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Client</th><th>Due</th><th class="num">Balance</th><th></th><th></th></tr></thead><tbody>
+      ${ag.list.length ? `<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Client</th><th>Due</th><th class="num">Balance</th><th><span class="sr-only">Actions</span></th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
         ${ag.list.slice(0, 8).map(x => `<tr><td>${esc(x.inv.number)}</td><td>${esc(clientName(x.inv.clientId))}</td><td>${fmtDate(x.inv.dueDate)}</td><td class="num">${money(x.balance)}</td><td>${statusChip(x)}</td><td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-pay-inv="${esc(x.inv.id)}">Record payment</button>${x.status === 'overdue' ? `<button class="btn sm" data-remind="${esc(x.inv.id)}">Reminder</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Every invoice is paid.</p>'}
     </div>
     <div class="panel"><h3 style="margin-top:0">Hours per week</h3>${weekChart()}
@@ -322,7 +322,7 @@ function renderTime() {
   <div class="row" style="margin:4px 0 8px"><div class="seg" role="group" aria-label="Time view"><button class="btn sm ${ui.timeView !== 'week' ? 'primary' : ''}" data-act="time-view" data-v="list" aria-pressed="${ui.timeView !== 'week'}">List</button><button class="btn sm ${ui.timeView === 'week' ? 'primary' : ''}" data-act="time-view" data-v="week" aria-pressed="${ui.timeView === 'week'}">Week</button></div></div>
   ${ui.timeView === 'week' ? weekView() : `${heatMap()}${pickBar()}<p class="muted small">${list.length} entr${list.length === 1 ? 'y' : 'ies'} · ${hrs(total)} hours · ${money(value)} billable value</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Date</th><th>Client</th><th>Note</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Value</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>Date</th><th>Client</th><th>Note</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Value</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>${list.slice(0, ui.timeLimit).map(e => {
       const i = e.invoiceId ? inv.get(e.invoiceId) : null;
       const plat = state.clients.find(c => c.id === e.clientId)?.noInvoices;
@@ -448,7 +448,7 @@ function renderInvoices() {
   ${retainerPanel(t)}
   ${ub.length ? `<div class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">Time not invoiced yet</h3>${ub.map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${x.n} entr${x.n === 1 ? "y" : "ies"} · ${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}</div>` : ''}
   <div class="table-wrap"><table>
-    <thead><tr><th>Number</th><th>Client</th><th>Issued</th><th>Due</th><th class="num">Amount</th><th class="num">Balance</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>Number</th><th>Client</th><th>Issued</th><th>Due</th><th class="num">Amount</th><th class="num">Balance</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>${list.slice(0, ui.invLimit || 25).map(i => { const s = C.invoiceStatus(i, state.payments, t); return `<tr>
       <td><b>${esc(i.number)}</b></td><td>${esc(clientName(i.clientId))}</td><td>${fmtDate(i.issueDate)}</td><td>${fmtDate(i.dueDate)}</td>
       <td class="num">${money(s.amount)}</td><td class="num">${s.balance > 0 ? money(s.balance) : '<span class="muted">–</span>'}</td><td>${statusChip(s)}</td>
@@ -484,7 +484,7 @@ function invoiceDialog(inv, isNew, entryIds = []) {
       <label class="field">Status<select name="status" data-iv="status">${[['sent', 'Sent'], ['draft', 'Draft'], ['void', 'Void']].map(([v, l]) => `<option value="${v}" ${(inv.status || 'sent') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     </div>
     <h3>Items</h3>
-    <table><thead><tr><th>Description</th><th class="num">Qty / hours</th><th class="num">Rate</th><th class="num">Amount</th><th></th></tr></thead><tbody>
+    <table><thead><tr><th>Description</th><th class="num">Qty / hours</th><th class="num">Rate</th><th class="num">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
       ${inv.items.map((it, k) => `<tr><td><input type="text" data-it="${k}" data-f="desc" value="${esc(it.desc)}" aria-label="Description"></td>
         <td class="num"><input class="w-qty" type="number" step="any" data-it="${k}" data-f="qty" value="${n2(it.qty)}" aria-label="Quantity"></td>
         <td class="num"><input class="w-qty" type="number" step="0.01" data-it="${k}" data-f="rate" value="${n2(it.rate)}" aria-label="Rate"></td>
@@ -715,7 +715,7 @@ function renderPayments() {
     <button class="btn primary" type="submit">Add</button>
   </form>
   <p class="muted small">${pl(list.length, 'payment')} · ${money(gross)} received${fees ? ` · ${money(fees)} fees · ${money(gross - fees)} after fees` : ''}</p>
-  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Invoice</th><th class="num">Amount</th><th class="num">Fee</th><th class="num">After fees</th><th>Method</th><th></th></tr></thead>
+  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Invoice</th><th class="num">Amount</th><th class="num">Fee</th><th class="num">After fees</th><th>Method</th><th><span class="sr-only">Actions</span></th></tr></thead>
   <tbody>${list.slice(0, ui.payLimit).map(p => `<tr><td>${fmtDate(p.date)}</td><td>${esc(clientName(p.clientId))}</td><td>${p.invoiceId ? esc(inv.get(p.invoiceId)?.number || '') : '<span class="muted">–</span>'}</td>
     <td class="num">${money(+p.amount)}</td><td class="num">${+p.fee ? money(+p.fee) : ''}</td><td class="num">${money((+p.amount || 0) - (+p.fee || 0))}</td><td>${p.packageHours ? `<span class="chip paid">${hrs(+p.packageHours)} h package</span> ` : ''}${esc([p.method, p.note].filter(Boolean).join(' · '))}</td>
     <td><button class="btn sm" data-edit-pay="${esc(p.id)}">Edit</button></td></tr>`).join('') || '<tr><td colspan="8" class="empty">No payments in this period.</td></tr>'}</tbody></table></div>
@@ -807,7 +807,7 @@ function renderExpenses() {
     <span class="muted small" style="flex-basis:100%">Use the rate your tax authority allows for the year (in the US, the IRS standard mileage rate). Freelance Ledger remembers the last rate you used.</span>
   </form>
   <div class="two" style="margin-top:14px">
-    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
       ${list.slice(0, ui.expLimit).map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.category)}</td><td>${e.monthly ? '<span class="chip">monthly</span> ' : ''}${esc(e.note || '')}</td><td class="num">${money(+e.amount)}</td><td class="row" style="flex-wrap:nowrap;gap:4px">${e.monthly ? `<button class="btn sm" data-monthly-off="${esc(e.id)}" title="Stop offering this expense every month">Stop monthly</button>` : ''}<button class="btn sm" data-del-exp="${esc(e.id)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No expenses in this period.</td></tr>'}
     </tbody></table>${list.length > ui.expLimit ? `<p style="padding:0 10px"><button class="btn" data-act="more-exp">Show more</button></p>` : ''}</div>
     <div class="panel"><h3 style="margin-top:0">By category</h3>${[...byCat].sort((a, b) => b[1] - a[1]).map(([c, v], k) => `<div class="hbar"><span>${esc(c)}</span><div class="track"><div class="fill" style="width:${total ? v / total * 100 : 0}%;background:${COLORS[k % COLORS.length]}"></div></div><span class="small">${money(v, 0)}</span></div>`).join('') || '<p class="muted">None yet.</p>'}
@@ -827,7 +827,7 @@ function renderClients() {
   for (const e of state.time) if (!lastWork.has(e.clientId) || lastWork.get(e.clientId) < e.date) lastWork.set(e.clientId, e.date);
   return `
   <div class="row"><h2>Clients</h2><span class="spacer"></span><button class="btn primary" data-act="new-client">+ Client</button></div>
-  <div class="table-wrap"><table><thead><tr><th>Client</th><th class="num">Rate</th><th class="num">Terms</th><th class="num">Earned (all time)</th><th class="num">Hours</th><th class="num">Real rate</th><th class="num">Owed</th><th>Last work</th><th></th></tr></thead>
+  <div class="table-wrap"><table><thead><tr><th>Client</th><th class="num">Rate</th><th class="num">Terms</th><th class="num">Earned (all time)</th><th class="num">Hours</th><th class="num">Real rate</th><th class="num">Owed</th><th>Last work</th><th><span class="sr-only">Actions</span></th></tr></thead>
   <tbody>${state.clients.slice().sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || a.name.localeCompare(b.name)).map(c => { const x = stats.get(c.id); return `<tr ${c.archived ? 'style="opacity:.55"' : ''}>
     <td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${clientColor(c.id)};margin-right:6px"></span><b>${esc(c.name)}</b>${c.noInvoices ? ' <span class="chip draft">platform</span>' : ''}${c.prepaid ? ' <span class="chip draft">prepaid</span>' : ''}${+c.retainerAmount > 0 ? ` <span class="chip draft">${money(+c.retainerAmount, 0)} a month</span>` : ''}${c.archived ? ' <span class="chip draft">archived</span>' : ''}<div class="muted small">${esc(c.note || '')}</div></td>
     <td class="num">${money(+c.rate)}</td><td class="num">${c.noInvoices || c.prepaid ? '–' : (c.terms || state.settings.terms) + ' days'}</td>
@@ -943,7 +943,7 @@ function renderTaxes() {
     <div class="card kpi"><div class="label">Saved or paid</div><div class="value">${money(savedYtd, 0)}</div><div class="sub">${tax.total - savedYtd > 0 ? `${money(tax.total - savedYtd, 0)} still to put aside` : 'You are covered'}</div></div>
   </div>
   <h3>By estimated-payment period (US calendar)</h3>
-  <div class="table-wrap"><table><thead><tr><th>Income received</th><th class="num">Profit</th><th class="num">Set aside</th><th>Usually due</th><th class="num">Saved or paid</th><th></th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>Income received</th><th class="num">Profit</th><th class="num">Set aside</th><th>Usually due</th><th class="num">Saved or paid</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
     ${qs.map(q => `<tr${q.current ? ' style="font-weight:600"' : ''}><td>${q.label}</td><td class="num">${money(q.profit, 0)}</td><td class="num">${money(q.setAside, 0)}</td><td>${fmtDate(q.due)}${q.due.slice(0, 4) !== String(y) ? ' ' + q.due.slice(0, 4) : ''}</td><td class="num">${q.paid ? money(q.paid, 0) : ''}</td><td>${q.current ? '<span class="chip open">now</span>' : q.past ? '<span class="chip draft">past</span>' : ''}</td></tr>`).join('')}
   </tbody></table></div>
   <p class="muted small">The windows and due dates follow the IRS Form 1040-ES schedule; a due date that falls on a weekend or holiday moves to the next business day. Outside the US, use the flat share and your own country's dates.</p>

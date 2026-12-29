@@ -289,7 +289,7 @@ function renderRecipes() {
     ${costTrend(r, isMenu)}
     <h3>Ingredients ${isMenu && +r.yieldQty > 1 ? `<span class="muted small">(for ${n2(r.yieldQty)} portions)</span>` : ''}</h3>
     <div class="table-wrap"><table>
-      <thead><tr><th>Ingredient or prep recipe</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th class="num hide-sm">Share</th><th></th></tr></thead>
+      <thead><tr><th>Ingredient or prep recipe</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th class="num hide-sm">Share</th><th><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>${(r.lines || []).map((l, k) => {
         const lc = c.lines[k] || {};
         const val = (l.type === 'recipe' ? 'rec:' : 'ing:') + l.ref;
@@ -371,7 +371,7 @@ function renderIngredients() {
     <button class="btn primary" data-act="new-ing">+ Ingredient</button></div>
   <p class="muted small">Type the price you pay for a pack or case. Change a price and every dish that uses it updates. Yield is the share you can use after trimming, peeling or cooking loss.</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Ingredient</th><th class="hide-sm">Supplier</th><th class="num">Pack size</th><th>Unit</th><th class="num">Pack price</th><th class="num">Yield %</th><th class="num">Usable cost</th><th class="num hide-sm">Used in</th><th></th></tr></thead>
+    <thead><tr><th>Ingredient</th><th class="hide-sm">Supplier</th><th class="num">Pack size</th><th>Unit</th><th class="num">Pack price</th><th class="num">Yield %</th><th class="num">Usable cost</th><th class="num hide-sm">Used in</th><th><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>${list.map(i => `<tr>
       <td><b>${esc(i.name)}</b>${i.needsPrice ? ' <span class="chip bad">needs price</span>' : ''}${cheaper.has(i.id) ? ` <span class="chip good" title="${esc(cheaper.get(i.id).quote.supplier || 'Another supplier')} is cheaper. See Price changes.">${pct(-cheaper.get(i.id).diff)} cheaper elsewhere</span>` : ''}<div class="muted small">${esc(i.category || '')}</div></td>
       <td class="hide-sm">${esc(i.supplier || '')}</td>
@@ -529,7 +529,7 @@ function ingDialog(id, then) {
   const drawQuotes = () => {
     const c = C.compareQuotes({ ...i, quotes });
     box.innerHTML = `<h3>Other suppliers</h3>
-      ${quotes.length ? `<div class="table-wrap"><table class="small"><thead><tr><th>Supplier</th><th>Pack</th><th class="num">Price</th><th class="num">vs now</th><th></th></tr></thead><tbody>
+      ${quotes.length ? `<div class="table-wrap"><table class="small"><thead><tr><th>Supplier</th><th>Pack</th><th class="num">Price</th><th class="num">vs now</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
         ${c.quotes.map(x => `<tr><td>${esc(x.q.supplier || 'Unnamed')}${x.q.date ? `<div class="muted">${esc(x.q.date)}</div>` : ''}</td><td>${n2(x.q.packQty)} ${esc(C.UNITS[x.q.packUnit]?.label || '')}</td><td class="num">${money(+x.q.packPrice)}</td>
           <td class="num">${x.diff == null ? `<span class="muted" title="${esc(x.note || '')}">can't compare</span>` : `<span class="chip ${x.diff < 0 ? 'good' : 'bad'}">${x.diff < 0 ? '▼' : '▲'} ${pct(Math.abs(x.diff))}</span>`}</td>
           <td class="row" style="flex-wrap:nowrap;gap:4px">${isNew ? '' : `<button class="btn sm" value="use:${esc(x.q.id)}" formnovalidate title="Make this the price recipes use">Use</button>`}<button class="btn sm" type="button" data-q-del="${esc(x.q.id)}" aria-label="Remove quote from ${esc(x.q.supplier || 'supplier')}">✕</button></td></tr>`).join('')}</tbody></table></div>
@@ -627,7 +627,7 @@ function renderEngineering() {
     <div class="card kpi"><div class="label">Popular if over</div><div class="value">${pct(me.popThreshold)}</div><div class="sub">of plates sold (70% of an even share)</div></div>
   </div>
   <div class="panel chart">${scatter(me)}</div>
-  <div class="adv">${['Star', 'Plowhorse', 'Puzzle', 'Dog'].map(c => `<div class="card"><h4><span class="chip ${c}">${c}</span><span class="muted small">${by(c).length}</span></h4><p>${esc(C.CLASS_ADVICE[c])}</p>
+  <div class="adv">${['Star', 'Plowhorse', 'Puzzle', 'Dog'].map(c => `<div class="card"><h3 class="h4"><span class="chip ${c}">${c}</span><span class="muted small">${by(c).length}</span></h3><p>${esc(C.CLASS_ADVICE[c])}</p>
     <ul>${by(c).map(i => `<li><a href="#recipes/${esc(i.id)}">${esc(i.name)}</a> <span class="muted small">${money(i.margin)} × ${i.sold.toLocaleString()}</span></li>`).join('') || '<li class="muted">None</li>'}</ul></div>`).join('')}</div>
   <h3>Units sold</h3>
   ${missing.length ? `<p class="muted small">${missing.length} dish${missing.length > 1 ? 'es have' : ' has'} no sales entered and ${missing.length > 1 ? 'are' : 'is'} left out of the chart.</p>` : ''}
@@ -746,7 +746,7 @@ function savingsPanel() {
   const nq = state.ingredients.filter(i => i.quotes?.length).length;
   if (!nq) return `<div class="panel" style="margin-top:16px"><h3 style="margin-top:0">Other suppliers</h3><p class="muted small">Add another supplier's price to any ingredient (Ingredients tab, Edit) and this shows where switching would save money.</p></div>`;
   return `<div class="panel" style="margin-top:16px"><div class="row"><h3 style="margin:0">Cheaper elsewhere</h3><span class="spacer"></span><span class="muted small">${nq} ingredient${nq > 1 ? 's have' : ' has'} other quotes</span></div>
-    ${sv.rows.length ? `<div class="table-wrap"><table><thead><tr><th>Ingredient</th><th>Now</th><th>Cheaper quote</th><th class="num">Saving</th><th class="num">Per ${esc(state.settings.period)}</th><th></th></tr></thead><tbody>
+    ${sv.rows.length ? `<div class="table-wrap"><table><thead><tr><th>Ingredient</th><th>Now</th><th>Cheaper quote</th><th class="num">Saving</th><th class="num">Per ${esc(state.settings.period)}</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
       ${sv.rows.map(r => `<tr><td>${esc(r.ing.name)}</td><td>${esc(r.ing.supplier || '')}<div class="muted small">${money(+r.ing.packPrice)} / ${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit]?.label)}</div></td>
         <td>${esc(r.quote.supplier || '')}<div class="muted small">${money(+r.quote.packPrice)} / ${n2(r.quote.packQty)} ${esc(C.UNITS[r.quote.packUnit]?.label)}${r.quote.date ? ' · ' + esc(r.quote.date) : ''}</div></td>
         <td class="num"><span class="chip good">▼ ${pct(-r.diff)}</span></td><td class="num">${r.perPeriod != null ? money(r.perPeriod, 0) : '<span class="muted small">no sales yet</span>'}</td>
@@ -795,7 +795,7 @@ function renderActual() {
     <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Add count</button><span class="muted small">Theoretical cost uses your current recipes and sales mix: ${pct(me.foodCostPct)}${me.foodCostPct == null ? ' (enter units sold on Menu engineering)' : ''}.</span></div>
   </form>
   ${countChart(counts)}
-  ${counts.length ? `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Period</th><th class="num">Food used</th><th class="num">Sales</th><th class="num">Actual</th><th class="num">Theoretical</th><th class="num">Gap</th><th class="num">Gap in dollars</th><th class="num" title="Waste you logged in the same dates">Logged waste</th>${counts.some(c => +c.labor > 0) ? '<th class="num" title="Food used plus labor, as a share of the sales entered. Many restaurants aim for 60% or less.">Prime cost</th>' : ''}<th></th></tr></thead><tbody>
+  ${counts.length ? `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Period</th><th class="num">Food used</th><th class="num">Sales</th><th class="num">Actual</th><th class="num">Theoretical</th><th class="num">Gap</th><th class="num">Gap in dollars</th><th class="num" title="Waste you logged in the same dates">Logged waste</th>${counts.some(c => +c.labor > 0) ? '<th class="num" title="Food used plus labor, as a share of the sales entered. Many restaurants aim for 60% or less.">Prime cost</th>' : ''}<th><span class="sr-only">Actions</span></th></tr></thead><tbody>
     ${counts.slice(0, ui.countLimit).map(c => { const a = C.actualFoodCost(c, c.theoreticalPct); return `<tr><td>${esc(c.start)} to ${esc(c.end)}</td><td class="num">${money(a.used, 0)}${a.negative ? ' <span class="err" title="Closing inventory is higher than opening plus purchases. Check the numbers.">⚠</span>' : ''}</td><td class="num">${money(+c.sales, 0)}</td><td class="num">${pct(a.pct)}</td><td class="num">${pct(c.theoreticalPct)}</td>
       <td class="num">${a.gapPct == null ? '–' : `<span class="chip ${a.gapPct <= 0.01 ? 'good' : a.gapPct <= 0.02 ? 'warn' : 'bad'}">${a.gapPct > 0 ? '+' : ''}${(a.gapPct * 100).toFixed(1)} pts</span>`}</td>
       <td class="num">${a.gapDollars == null ? '–' : money(a.gapDollars, 0)}</td><td class="num">${(() => { const wt = C.wasteSummary(state, c.start, c.end).total; return wt ? `${money(wt, 0)}${a.gapDollars > 0 ? `<div class="muted small">${pct(Math.min(1, wt / a.gapDollars), 0)} of the gap</div>` : ''}` : '<span class="muted">–</span>'; })()}</td>${counts.some(c => +c.labor > 0) ? `<td class="num">${a.primePct == null ? '<span class="muted">–</span>' : `<span class="chip ${a.primePct <= 0.6 ? 'good' : a.primePct <= 0.65 ? 'warn' : 'bad'}">${pct(a.primePct)}</span><div class="muted small">labor ${pct(a.laborPct)}</div>`}</td>` : ''}<td><button class="btn sm" data-del-count="${esc(c.id)}" aria-label="Delete count">Delete</button></td></tr>`; }).join('')}
@@ -841,7 +841,7 @@ function wasteSection() {
     <label class="field" style="grid-column:span 2">Note<input type="text" name="note" placeholder="optional"></label>
   </div><div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Log waste</button>
     <span class="muted small">This month: <b>${money(month.total)}</b>${month.byReason.length ? ' · ' + month.byReason.slice(0, 3).map(([r, v]) => `${esc(r)} ${money(v, 0)}`).join(' · ') : ''}</span></div></form>
-  ${all.rows.length ? `<div class="table-wrap" style="margin-top:12px"><table class="small"><thead><tr><th>Date</th><th>What</th><th class="num">Amount</th><th>Reason</th><th class="num">Cost</th><th></th></tr></thead><tbody>
+  ${all.rows.length ? `<div class="table-wrap" style="margin-top:12px"><table class="small"><thead><tr><th>Date</th><th>What</th><th class="num">Amount</th><th>Reason</th><th class="num">Cost</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
     ${all.rows.slice(0, ui.wasteLimit || 30).map(({ w, cost }) => `<tr><td>${esc(w.date)}</td><td>${esc(name(w))}${w.note ? `<div class="muted">${esc(w.note)}</div>` : ''}</td><td class="num">${n2(w.qty)} ${esc(C.UNITS[w.unit]?.label || '')}</td><td>${esc(w.reason || '')}</td>
       <td class="num">${cost == null ? '<span class="err" title="Can\'t be costed: check the item and unit">⚠</span>' : money(cost)}</td><td><button class="btn sm" data-del-waste="${esc(w.id)}" aria-label="Delete waste entry">Delete</button></td></tr>`).join('')}</tbody></table></div>
     ${all.rows.length > (ui.wasteLimit || 30) ? '<p><button class="btn" data-act="more-waste">Show more</button></p>' : ''}` : ''}`;
@@ -868,7 +868,7 @@ function renderCatering() {
     <label class="field">Guests<input type="number" min="0" step="1" data-ev="guests" data-k="ev-guests" value="${n2(ev.guests)}"></label>
     <label class="field">Target food cost %<input type="number" min="1" max="99" step="any" data-ev="targetPct" data-k="ev-target" value="${n2(ev.targetPct ?? state.settings.targetPct)}"></label>
   </div>
-  <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Dish</th><th class="num">Portions per guest</th><th class="num">Portions</th><th class="num">Cost each</th><th class="num">Cost</th><th></th></tr></thead><tbody>
+  <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Dish</th><th class="num">Portions per guest</th><th class="num">Portions</th><th class="num">Cost each</th><th class="num">Cost</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
     ${(ev.items || []).map((it, k) => { const row = q.rows.find(r => r.recipe.id === it.ref && Math.abs(r.perGuest - (+it.perGuest || 0)) < 1e-9);
       return `<tr><td><select data-evi="ref" data-n="${k}" data-k="evi-ref-${k}" aria-label="Dish" style="min-width:150px;max-width:240px">${dishes.map(d => `<option value="${esc(d.id)}" ${d.id === it.ref ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select></td>
         <td class="num"><input type="number" min="0" step="any" data-evi="perGuest" data-n="${k}" data-k="evi-q-${k}" value="${n2(it.perGuest)}" style="width:80px" aria-label="Portions per guest"></td>
