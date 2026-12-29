@@ -870,9 +870,15 @@
       const units = [['Property', 'Unit', 'Occupied %', 'Rent due', 'Rent paid', 'Unpaid', 'Income', 'Expenses', 'Cash flow']].concat(rep.units.map(u => [u.propName, u.name, (u.T.occupancy == null ? '' : { v: Math.round(u.T.occupancy * 1000) / 10 }), { v: u.T.expected, money: true }, { v: u.T.collected, money: true }, { v: u.T.owed, money: true }, { v: u.T.income, money: true }, { v: u.T.expense, money: true }, { v: u.T.cashFlow, money: true }]));
       const entries = data.txns.filter(t => t.date.startsWith(String(ui.year)) && (!ui.prop || t.propId === ui.prop));
       const led = C.rowsToCells(R.ledgerRows(data, entries));
+      // rent paid per unit per month, with what was due beside the total
+      const M = rep.months;
+      const roll = [['Property', 'Unit'].concat(M.map(m => C.monthLabel(m)), ['Paid', 'Due', 'Unpaid'])].concat(rep.units.map(u => [u.propName, u.name]
+        .concat(M.map((m, i) => u.status[i] === 'vacant' && !u.collected[i] ? 'vacant' : { v: C.round2(u.collected[i]) }),
+          [{ v: C.round2(u.T.collected) }, { v: C.round2(u.T.expected) }, { v: C.round2(u.T.owed) }])));
       const bytes = C.toXLSX([
         { name: 'Year-end ' + ui.year, rows: ye, boldRows: bold, widths: [8, 38].concat(rep.props.map(() => 18), [16]) },
         { name: 'By unit', rows: units, widths: [24, 12, 11, 12, 12, 12, 12, 12, 12] },
+        { name: 'Rent by month', rows: roll, widths: [24, 12].concat(M.map(() => 10), [12, 12, 12]) },
         { name: 'Entries', rows: led, widths: [11, 24, 12, 34, 12, 40] }
       ]);
       C.download(`rental-year-end-${ui.year}.xlsx`, new Blob([bytes], { type: C.XLSX_TYPE }));
