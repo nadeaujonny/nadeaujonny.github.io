@@ -61,7 +61,24 @@
     if (Math.abs(ch) < 0.005) return ` · same as ${when}`;
     return ` · ${ch > 0 ? 'up' : 'down'} ${C.fmtPct(Math.abs(ch), 0)} on ${when}`;
   }
-  function rebuild() { compute(); renderAll(); save(); }
+  function rebuild() { compute(); trackUndo(); renderAll(); save(); }
+  /* ---------------- undo: the last 30 changes to properties, leases, entries and settings ---------------- */
+  let undoStack = [], lastSnap = null, undoing = false;
+  function trackUndo() {
+    const cur = JSON.stringify(data);
+    if (lastSnap !== null && cur !== lastSnap && !undoing) { undoStack.push(lastSnap); if (undoStack.length > 30) undoStack.shift(); }
+    lastSnap = cur;
+    const b = $('#btnUndo'); if (b) b.disabled = !undoStack.length;
+  }
+  function resetUndo() { undoStack = []; lastSnap = null; }
+  function undo() {
+    if (!undoStack.length) return;
+    data = JSON.parse(undoStack.pop());
+    undoing = true; try { rebuild(); } finally { undoing = false; }
+    lastSnap = JSON.stringify(data);
+    $('#btnUndo').disabled = !undoStack.length;
+    toast('Undid the last change.');
+  }
 
   /* ---------------- header ---------------- */
   function renderHeader() {
@@ -728,7 +745,7 @@
 
   function loadSample() {
     const s = S.build(2026);
-    data = fresh(); data.properties = s.properties; data.leases = s.leases; data.txns = s.txns;
+    data = fresh(); resetUndo(); data.properties = s.properties; data.leases = s.leases; data.txns = s.txns;
     ui.year = 2026; ui.prop = '';
     rebuild(); showTab('dash');
     toast('Loaded a made-up year for a duplex and a fourplex.');
@@ -736,6 +753,12 @@
 
   function wire() {
     $$('.tabs [role=tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+    $('#btnUndo').onclick = undo;
+    document.addEventListener('keydown', e => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z') return;
+      if ((e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) || document.querySelector('dialog[open]')) return;
+      e.preventDefault(); undo();
+    });
     $('.tabs').addEventListener('keydown', e => {
       const tabs = $$('.tabs [role=tab]'); const i = tabs.indexOf(document.activeElement);
       if (i < 0 || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
@@ -747,7 +770,7 @@
     $('#year').onchange = () => { ui.year = +$('#year').value; rebuild(); };
     $('#propFilter').onchange = () => { ui.prop = $('#propFilter').value; rebuild(); };
     $('#btnSample').onclick = () => { if (data.properties.length && !confirm('Replace your data with the sample? Back up first if you want to keep it.')) return; loadSample(); };
-    $('#btnClear').onclick = () => { if (!confirm('Delete all properties, leases and entries from this browser? Back up first if you want to keep them.')) return; data = fresh(); try { localStorage.removeItem(KEY); } catch (e) { } ui.prop = ''; rebuild(); showTab('dash'); };
+    $('#btnClear').onclick = () => { if (!confirm('Delete all properties, leases and entries from this browser? Back up first if you want to keep them.')) return; data = fresh(); resetUndo(); try { localStorage.removeItem(KEY); } catch (e) { } ui.prop = ''; rebuild(); showTab('dash'); };
     $('#btnBackup').onclick = () => C.download(`rental-tracker-backup-${TODAY}.json`, JSON.stringify({ app: 'rental-property-tracker', version: 1, data }, null, 1), 'application/json');
     $('#restoreFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -762,7 +785,7 @@
           settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent', ownerName: typeof (d.settings || {}).ownerName === 'string' ? d.settings.ownerName.slice(0, 80) : '' })
         };
         if (data.properties.length && !confirm(`Replace what's here with the backup (${clean.properties.length} properties, ${clean.txns.length} entries)?`)) return;
-        data = clean; ui.prop = ''; ui.year = null; rebuild(); toast('Backup restored.');
+        data = clean; resetUndo(); ui.prop = ''; ui.year = null; rebuild(); toast('Backup restored.');
       } catch (x) { toast("That isn't a backup file from this tool."); }
     };
     $('#aProp').onchange = () => { $('#aUnit').innerHTML = unitOptions($('#aProp').value, ''); };

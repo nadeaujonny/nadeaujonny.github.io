@@ -6,8 +6,8 @@
 <title>Rental Property Tracker: rent roll, cash flow per unit and year-end summary</title>
 <meta name="description" content="Track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent, and get a year-end summary grouped the way landlords report it. Runs in your browser; data stays on your device.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229ah">
-<link rel="stylesheet" href="rental.css?v=20261229ah">
+<link rel="stylesheet" href="app.css?v=20261229ai">
+<link rel="stylesheet" href="rental.css?v=20261229ai">
 </head>
 <body>
 <header class="top">
@@ -19,6 +19,7 @@
     </div>
     <div class="top-actions">
       <button id="btnSample" class="btn primary" type="button">Try sample data</button>
+      <button id="btnUndo" class="btn" type="button" disabled title="Undo the last change (Ctrl+Z)">Undo</button>
       <button id="btnBackup" class="btn" type="button">Back up</button>
       <label class="btn">Restore<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
       <button id="btnClear" class="btn" type="button">Clear</button>
@@ -165,9 +166,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229ah"></script>
-<script src="rental-core.js?v=20261229ah"></script>
-<script src="samples.js?v=20261229ah"></script>
-<script src="app.js?v=20261229ah"></script>
+<script src="common.js?v=20261229ai"></script>
+<script src="rental-core.js?v=20261229ai"></script>
+<script src="samples.js?v=20261229ai"></script>
+<script src="app.js?v=20261229ai"></script>
 </body>
 </html>
