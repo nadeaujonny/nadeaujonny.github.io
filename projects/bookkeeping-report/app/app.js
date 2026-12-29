@@ -106,7 +106,7 @@
       if (f.dateOrder) mapping.dateOrder = f.dateOrder; else f.dateOrder = det.dateOrder;
       if (f.headerRow != null) mapping.headerRow = f.headerRow;
       const res = B.normalize(rows, mapping, { source: f.name, account: f.account, categories: categories() });
-      f._info = { kind: det.kind, rows: rows.length, txns: res.txns.length, skipped: res.skipped, headers: mapping.headerRow >= 0 ? rows[mapping.headerRow] : det.headers, cols: mapping.cols, qb: det.qb };
+      f._info = { kind: det.kind, rows: rows.length, txns: res.txns.length, skipped: res.skipped, headers: mapping.headerRow >= 0 ? rows[mapping.headerRow] : det.headers, cols: mapping.cols, qb: det.qb, balance: det.qb ? null : B.balanceCheck(rows, mapping) };
       f._cache = { sig: JSON.stringify([f.account, f.cols || null, f.flip, f.dateOrder, f.headerRow, state.customCats.length]), txns: res.txns };
       const merged = B.mergeTxns(all, res.txns);
       f._info.dupes = merged.dupes;
@@ -215,6 +215,7 @@
           <label>Account name <input data-acct="${f.id}" value="${esc(f.account)}"></label>
           <span>${i.txns || 0} transactions${i.dupes ? `, ${i.dupes} duplicates of another file skipped` : ''}${i.skipped ? `, ${i.skipped} non-transaction rows ignored` : ''}</span>
         </div>
+        ${i.balance ? `<p class="small ${i.balance.breaks.length ? 'warn-text' : 'ok-text'}">${i.balance.breaks.length ? `The file's running balance doesn't follow the amounts in ${i.balance.breaks.length} place${i.balance.breaks.length > 1 ? 's' : ''}, first between ${i.balance.breaks[0].after} and ${i.balance.breaks[0].before} (off by ${money(Math.abs(i.balance.breaks[0].diff))}). A transaction may be missing or listed twice there.` : `Running balance checked: it follows the amounts every day from ${i.balance.first} to ${i.balance.last}, closing at ${money(i.balance.closing)}.`}</p>` : ''}
         ${i.fmt ? `<details><summary>Signs</summary><div class="file-cols"><label>Amount sign <select data-flip="${f.id}"><option value="0" ${!f.flip ? 'selected' : ''}>as in the file (usual)</option><option value="1" ${f.flip ? 'selected' : ''}>reversed</option></select></label></div></details>` : `<details><summary>Columns, signs and dates</summary>
           <div class="file-cols">
             ${colSel('date', 'Date')}${colSel('desc', 'Description')}${colSel('memo', 'Memo')}
@@ -576,9 +577,20 @@
     $('#cashTable').innerHTML = head + '<tbody>' + body + '</tbody>';
     wireCells($('#cashTable'));
     const checks = report.checks.slice();
-    if (!state.settings.opening) checks.unshift({ level: 'info', msg: 'Enter the opening balance above so the ending balance can be checked against your bank statement.' });
+    for (const f of state.files) {
+      const b = f._info && f._info.balance;
+      if (!b) continue;
+      if (b.breaks.length) checks.unshift({ level: 'warn', msg: `${f.account}: the bank's running balance jumps ${b.breaks.length === 1 ? 'once' : b.breaks.length + ' times'}, first between ${b.breaks[0].after} and ${b.breaks[0].before} (off by ${money(Math.abs(b.breaks[0].diff))}). A transaction may be missing or doubled.` });
+      else checks.push({ level: 'ok', msg: `${f.account}: every day's amounts match the bank's own running balance (${b.first} to ${b.last}).` });
+    }
+    const balFiles = state.files.filter(f => f._info && f._info.balance && !f._info.balance.breaks.length);
+    if (!state.settings.opening && balFiles.length === 1 && selectedAccounts().size === 1 && selectedAccounts().has(balFiles[0].account) && balFiles[0]._info.balance.first.slice(0, 7) === report.from) {
+      const ob = balFiles[0]._info.balance.opening;
+      checks.unshift({ level: 'info', msg: `The bank file says the balance before its first transaction was ${money(ob)}.`, use: ob });
+    } else if (!state.settings.opening) checks.unshift({ level: 'info', msg: 'Enter the opening balance above so the ending balance can be checked against your bank statement.' });
     checks.push({ level: 'info', msg: 'Ending balance should match your statement for the last month. If it doesn\'t, a file may be missing a date range or a transaction.' });
-    $('#checks').innerHTML = checks.map((c, i) => `<li class="${c.level}">${esc(c.msg)}${c.ids ? ` <a href="#" data-chk="${i}">Show</a>` : ''}</li>`).join('');
+    $('#checks').innerHTML = checks.map((c, i) => `<li class="${c.level}">${esc(c.msg)}${c.ids ? ` <a href="#" data-chk="${i}">Show</a>` : ''}${c.use != null ? ` <a href="#" data-useob="${c.use}">Use it as the opening balance</a>` : ''}</li>`).join('');
+    $('#checks').querySelectorAll('[data-useob]').forEach(a => a.onclick = e => { e.preventDefault(); state.settings.opening = String(+a.dataset.useob); save(); computeReport(); renderReports(); });
     $('#checks').querySelectorAll('[data-chk]').forEach(a => a.onclick = e => {
       e.preventDefault();
       const ids = new Set(checks[+a.dataset.chk].ids);

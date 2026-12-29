@@ -259,6 +259,51 @@
    * Turn parsed rows into transactions. amount > 0 = money in, < 0 = money out.
    * Returns { txns, skipped, issues[] }.
    */
+  /**
+   * Check a file's running-balance column against its amounts, one day at a time (banks order same-day rows in
+   * different ways, but the day's last balance is always the day's closing balance). A break means a transaction is
+   * missing or doubled between two dates. Works for oldest-first and newest-first files.
+   * Returns null when there's no usable balance column, else { days, breaks: [{ after, before, diff }], first, last, order }.
+   */
+  function balanceCheck(rows, mapping) {
+    const headers = mapping.headerRow >= 0 ? rows[mapping.headerRow] || [] : [];
+    const nh = headers.map(C.normHeader);
+    const bi = nh.findIndex(h => /^(running )?bal(ance)?\.?$|running bal|^balance\b|\bbalance$/.test(h) && !/beginning|opening|summary/.test(h));
+    if (bi < 0) return null;
+    const cols = mapping.cols, seq = [];
+    for (let i = mapping.headerRow + 1; i < rows.length; i++) {
+      const r = rows[i];
+      const date = C.parseDate(cols.date >= 0 ? r[cols.date] : '', mapping.dateOrder);
+      const bal = C.parseAmount(r[bi]);
+      let amount = null;
+      if (cols.amount >= 0) amount = C.parseAmount(r[cols.amount]);
+      else {
+        const d = cols.debit >= 0 ? C.parseAmount(r[cols.debit]) : null, c = cols.credit >= 0 ? C.parseAmount(r[cols.credit]) : null;
+        if (d != null || c != null) amount = (c ? Math.abs(c) : 0) - (d ? Math.abs(d) : 0);
+      }
+      if (!date || bal == null || amount == null) continue;
+      if (mapping.flip) amount = -amount;
+      seq.push({ date, amount, bal });
+    }
+    if (seq.length < 2) return null;
+    const desc = seq[0].date > seq[seq.length - 1].date;
+    const list = desc ? seq.slice().reverse() : seq; // oldest first
+    // per day: total amount, and closing balance (last row of the day in oldest-first order)
+    const days = [];
+    for (const x of list) {
+      const d = days[days.length - 1];
+      if (d && d.date === x.date) { d.sum += x.amount; d.close = x.bal; } else days.push({ date: x.date, sum: x.amount, close: x.bal, open: C.round2(x.bal - x.amount) });
+    }
+    const breaks = [];
+    for (let i = 1; i < days.length; i++) {
+      const expect = C.round2(days[i - 1].close + days[i].sum);
+      const diff = C.round2(days[i].close - expect);
+      if (Math.abs(diff) >= 0.01) breaks.push({ after: days[i - 1].date, before: days[i].date, diff });
+    }
+    // the first day can't be checked against an earlier balance; if the rows within it don't add up the order is unknown
+    return { days: days.length, breaks, first: days[0].date, last: days[days.length - 1].date, opening: days[0].open, closing: days[days.length - 1].close, order: desc ? 'newest first' : 'oldest first' };
+  }
+
   function normalize(rows, mapping, opts) {
     opts = opts || {};
     const cols = mapping.cols;
@@ -732,7 +777,7 @@
   return {
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
     detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
-    ruleMatches, categorize, categoryFromHint, suggestRuleText, applySplits, uncategorizedGroups, topPayees,
+    ruleMatches, categorize, categoryFromHint, suggestRuleText, balanceCheck, applySplits, uncategorizedGroups, topPayees,
     buildReport, priorReport, reportToRows, runChecks, scheduleC, SCHEDULE_C
   };
 });

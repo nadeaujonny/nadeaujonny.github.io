@@ -336,3 +336,19 @@ test('reads the first sheet of an .xlsx file, with dates, quotes and accents', a
   const back = await C.readXLSX(own);
   assert.deepEqual(back[1], ['2026-01-05', 'Coffee', '-4.5']);
 });
+
+test('running balance check finds a missing transaction, oldest-first or newest-first', () => {
+  const rows = [['Date', 'Description', 'Amount', 'Balance'],
+    ['01/02/2026', 'A', '-10.00', '990.00'], ['01/02/2026', 'B', '100.00', '1090.00'],
+    ['01/03/2026', 'C', '-40.00', '1050.00'], ['01/05/2026', 'D', '-25.00', '1025.00'], ['01/06/2026', 'E', '5.00', '1030.00']];
+  const m = B.detectMapping(rows, 'x.csv');
+  const ok = B.balanceCheck(rows, m);
+  assert.equal(ok.breaks.length, 0); assert.equal(ok.opening, 1000); assert.equal(ok.closing, 1030); assert.equal(ok.order, 'oldest first');
+  const missing = rows.filter((r, i) => i !== 3); // drop C
+  const b = B.balanceCheck(missing, B.detectMapping(missing, 'x.csv'));
+  assert.equal(b.breaks.length, 1); assert.equal(b.breaks[0].after, '2026-01-02'); assert.equal(b.breaks[0].diff, -40);
+  const newest = [rows[0]].concat(rows.slice(1).reverse());
+  const n = B.balanceCheck(newest, B.detectMapping(newest, 'x.csv'));
+  assert.equal(n.order, 'newest first'); assert.equal(n.breaks.length, 0); assert.equal(n.closing, 1030);
+  assert.equal(B.balanceCheck([['Date', 'Amount'], ['01/02/2026', '5']], B.detectMapping([['Date', 'Amount'], ['01/02/2026', '5']], 'y')), null);
+});
