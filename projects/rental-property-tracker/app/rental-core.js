@@ -190,7 +190,7 @@
     }
     // rent paid without a unit: count it as collected for the property but not a unit (shown as unassigned)
     const unassignedRent = z();
-    for (const t of txns) if (t.cat === 'rent' && !(t.unitId && U[t.unitId])) unassignedRent[idx.get(C.monthKey(t.date))] += Math.abs(Number(t.amount) || 0);
+    for (const t of txns) if (t.cat === 'rent' && !(t.unitId && U[t.unitId] && U[t.unitId].propId === t.propId)) unassignedRent[idx.get(C.monthKey(t.date))] += Math.abs(Number(t.amount) || 0);
 
     const r2 = a => a.map(C.round2);
     const sum = a => C.round2(a.reduce((s, x) => s + x, 0));
@@ -216,7 +216,7 @@
       });
       // months that haven't started yet (after opts.asOf) don't count toward rent due, occupancy or vacancy
       const past = (arr) => arr.filter((_, i) => !opts.asOf || months[i] + '-01' <= opts.asOf);
-      const E = sum(past(u.expected)), Co = sum(u.collected);
+      const E = sum(past(u.expected)), Co = sum(past(u.collected));
       u.T = {
         expected: E, collected: Co, owed: C.round2(Math.max(0, E - sum(past(u.collected)))), income: sum(u.income), expense: C.round2(sum(u.direct) + sum(u.allocated)),
         cashFlow: sum(u.cashFlow), occDays: past(u.occDays).reduce((s, x) => s + x, 0), totalDays: past(u.totalDays).reduce((s, x) => s + x, 0),
@@ -453,15 +453,28 @@
       const fee = Number(l.lateFee) || 0;
       if (!(fee > 0)) continue;
       const grace = Math.max(0, Math.min(27, Number(l.graceDays == null ? 5 : l.graceDays) || 0));
+      const ut = byUnit.get(l.unitId) || [];
+      // each rent payment goes to the oldest month still not fully paid, so a late payment for one month
+      // doesn't also count toward the next. Only this lease's payments (from 10 days before it starts).
+      const first = months.length ? C.addDays(months[0] + '-01', -10) : '';
+      const lo = l.start && C.addDays(l.start, -10) > first ? C.addDays(l.start, -10) : first;
+      const hi = l.end ? C.addDays(l.end, 31) : '9999-12-31';
+      const pool = ut.filter(t => t.cat === 'rent' && t.date >= lo && t.date <= hi)
+        .map(t => ({ date: t.date, left: Math.abs(Number(t.amount) || 0) })).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
       for (const mk of months) {
         const due = expectedRent([l], l.unitId, mk);
         if (!due) continue;
         const dueDate = l.start > mk + '-01' ? l.start : mk + '-' + C.pad(Math.min(Number(l.dueDay) || 1, C.daysInMonth(mk)));
         const deadline = C.addDays(dueDate, grace);
+        let need = due, paid = 0;
+        for (const p of pool) {
+          if (need <= 0.005) break;
+          if (p.left <= 0.005) continue;
+          const take = Math.min(p.left, need);
+          p.left -= take; need -= take;
+          if (p.date <= deadline) paid += take;
+        }
         if (deadline >= today) continue;
-        const from = C.addDays(mk + '-01', -10);
-        const ut = byUnit.get(l.unitId) || [];
-        const paid = ut.filter(t => t.cat === 'rent' && t.date >= from && t.date <= deadline).reduce((a, t) => a + Number(t.amount), 0);
         if (paid >= due - 0.5) continue;
         const nextMk = C.shiftMonth(mk, 1);
         if (ut.some(t => t.cat === 'late_fee' && (t.date.startsWith(mk) || t.date.startsWith(nextMk)))) continue;

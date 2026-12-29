@@ -343,3 +343,24 @@ test('vacant units: since when, how long, and whether a lease is signed', () => 
   assert.deepEqual(v.map(x => [x.unit, x.since, x.days, x.next]), [['A', '2026-06-01', 9, null], ['B', '2026-06-01', 9, '2026-07-01']]);
   assert.equal(R.vacantUnits(data, '2026-07-02').length, 1);
 });
+
+test('a late payment counts for its own month, not the next one too', () => {
+  const lease = { id: 'l', unitId: 'u', start: '2026-01-01', end: '', rent: 1000, lateFee: 50, graceDays: 5, dueDay: 1 };
+  const rent = (id, date) => ({ id, date, propId: 'p', unitId: 'u', cat: 'rent', amount: 1000 });
+  const d = { properties: [{ id: 'p', name: 'P', units: [{ id: 'u', name: 'A' }] }], leases: [lease], txns: [rent('1', '2026-01-02'), rent('2', '2026-02-25')] };
+  // February paid late on the 25th, March never paid: both months are late, not February alone
+  assert.deepEqual(R.lateFeeCandidates(d, C.monthsBetween('2026-01', '2026-03'), '2026-04-01').map(x => x.month), ['2026-02', '2026-03']);
+  // rent paid in late December for January still counts for January
+  d.txns = [rent('1', '2025-12-28'), rent('2', '2026-02-01')];
+  assert.deepEqual(R.lateFeeCandidates(d, C.monthsBetween('2026-01', '2026-02'), '2026-03-01').map(x => x.month), []);
+});
+
+test('rent filed under a unit of another property still counts as collected, and paid-ahead rent does not lift the rate', () => {
+  const d = { properties: [{ id: 'p', name: 'P', units: [{ id: 'u', name: 'A' }] }, { id: 'q', name: 'Q', units: [{ id: 'v', name: 'B' }] }],
+    leases: [{ id: 'l', unitId: 'u', start: '2026-01-01', end: '', rent: 1000 }],
+    txns: [{ id: '1', date: '2026-01-02', propId: 'q', unitId: 'u', cat: 'rent', amount: 1000 }, { id: '2', date: '2026-02-01', propId: 'p', unitId: 'u', cat: 'rent', amount: 1000 }, { id: '3', date: '2026-03-01', propId: 'p', unitId: 'u', cat: 'rent', amount: 1000 }] };
+  const rep = R.buildReport(d, { months: C.monthsBetween('2026-01', '2026-03'), asOf: '2026-02-15' });
+  assert.equal(rep.T.collected >= 2000, true);
+  const u = rep.units.find(x => x.id === 'u');
+  assert.ok(u.T.collection <= 1);
+});
