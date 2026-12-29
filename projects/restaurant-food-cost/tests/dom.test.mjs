@@ -1,0 +1,86 @@
+// Clicks through Plate Cost in a simulated browser. Run: npm install jsdom && node --test tests/dom.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { loadApp } from './dom-harness.mjs';
+
+const app = await loadApp(fileURLToPath(new URL('../app/', import.meta.url)));
+const { w, view, dlg, errors, tab, button, fire, submit, pickFile, sleep } = app;
+const cost = (id) => view.querySelector(`tr[data-open="${id}"]`).children[3].textContent;
+
+test('every screen renders without errors', async () => {
+  for (const t of ['menu', 'recipes', 'ingredients', 'engineering', 'prices', 'actual', 'data']) {
+    await tab(t);
+    assert.ok(view.textContent.length > 100, t);
+    assert.equal(app.suspicious(), null, t);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('changing a pack price updates the dishes that use it', async () => {
+  await tab('menu');
+  const before = cost('m_burger');
+  await tab('ingredients');
+  await fire(view.querySelector('[data-ing="beef"][data-if="packPrice"]'), '60');
+  await tab('menu');
+  assert.notEqual(cost('m_burger'), before);
+  assert.equal(cost('m_fish'), '$6.35');
+});
+
+test('editing a recipe: add a line, unit errors, suggested price', async () => {
+  view.querySelector('tr[data-open="m_caesar"]').click(); await sleep();
+  const n = view.querySelectorAll('[data-lf="qty"]').length;
+  button(b => b.dataset.act === 'add-line').click(); await sleep();
+  await fire(view.querySelector(`[data-k="l-ref-${n}"]`), 'ing:egg');
+  await fire(view.querySelector(`[data-k="l-unit-${n}"]`), 'cup');
+  assert.match(view.textContent, /weight of 1 cup/);
+  await fire(view.querySelector(`[data-k="l-unit-${n}"]`), 'ea');
+  await fire(view.querySelector('[data-rf="price"]'), '7');
+  button(b => b.dataset.act === 'use-suggested').click(); await sleep();
+  assert.equal(view.querySelector('[data-rf="price"]').value, '8.25');
+});
+
+test('recipe card scales and allergen chart lists every dish', async () => {
+  view.querySelector('[data-pick="m_burger"]').click(); await sleep();
+  button(b => b.dataset.act === 'recipe-card').click(); await sleep();
+  await fire(dlg.querySelector('#rc-to'), '20');
+  assert.match(dlg.textContent, /Makes 20 portions/);
+  dlg.close('cancel');
+  await tab('menu');
+  button(b => b.dataset.act === 'allergen-chart').click(); await sleep();
+  assert.equal(dlg.querySelectorAll('tbody tr').length, 8);
+  dlg.close('cancel');
+});
+
+test('what-if price change can be applied', async () => {
+  await tab('prices');
+  await fire(view.querySelector('[data-im="scope"]'), 'all');
+  await fire(view.querySelector('[data-im="value"]'), '5');
+  assert.ok(view.querySelectorAll('tbody tr').length >= 8);
+  button(b => b.dataset.act === 'apply-impact').click(); await sleep();
+  assert.match(w.document.querySelector('#toast').textContent, /Updated \d+ prices/);
+});
+
+test('inventory count gives an actual food cost', async () => {
+  await tab('actual');
+  const f = view.querySelector('form[data-form="count"]');
+  for (const [k, v] of Object.entries({ start: '2026-11-01', end: '2026-11-30', opening: '8000', purchases: '10500', closing: '7600', sales: '41675' })) f.querySelector(`[name="${k}"]`).value = v;
+  await submit(f);
+  assert.match(view.querySelector('tbody tr').textContent, /26\.2%/);
+});
+
+test('supplier price list import updates prices', async () => {
+  await tab('ingredients');
+  pickFile('prices.csv', 'Item Description,Vendor,Pack Size,Case Price\nGround beef 80/20,Valley Meats,10 lb,$70.00\nShallots,Harbor Produce,5 x 2 lb,18.40');
+  button(b => b.dataset.act === 'import-prices').click(); await sleep(60);
+  assert.match(dlg.textContent, /1 will update existing prices, 1 are new/);
+  dlg.close('import'); await sleep();
+  assert.match(w.document.querySelector('#toast').textContent, /1 added, 1 updated/);
+});
+
+test('saved data survives a reload', async () => {
+  await sleep(250);
+  const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
+  assert.equal(st.ingredients.find(i => i.id === 'beef').packPrice, 70);
+  assert.deepEqual(errors, []);
+});

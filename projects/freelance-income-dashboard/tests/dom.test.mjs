@@ -1,0 +1,82 @@
+// Clicks through Freelance Ledger in a simulated browser. Run: npm install jsdom && node --test tests/dom.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { loadApp } from './dom-harness.mjs';
+
+const app = await loadApp(fileURLToPath(new URL('../app/', import.meta.url)));
+const { w, view, dlg, errors, tab, button, fire, submit, pickFile, sleep } = app;
+const toast = () => w.document.querySelector('#toast').textContent;
+
+test('every screen and period renders without errors', async () => {
+  for (const t of ['dashboard', 'time', 'invoices', 'payments', 'expenses', 'clients', 'taxes', 'data']) {
+    await tab(t);
+    assert.ok(view.textContent.length > 100, t);
+    assert.equal(app.suspicious(), null, t);
+  }
+  await tab('dashboard');
+  for (const p of ['month', 'quarter', '12m', 'lastyear', 'all', 'ytd']) { await fire(view.querySelector('[data-set="period"]'), p); assert.equal(app.suspicious(), null, p); }
+  assert.deepEqual(errors, []);
+});
+
+test('log time, invoice it, get paid', async () => {
+  await tab('time');
+  const f = view.querySelector('form[data-form="time"]');
+  f.querySelector('[name="clientId"]').value = 'c_rivera';
+  f.querySelector('[name="hours"]').value = '1:45';
+  await submit(f);
+  assert.match(view.querySelector('tbody tr').textContent, /1\.75/);
+  await tab('invoices');
+  button(b => b.dataset.invoiceClient === 'c_rivera').click(); await sleep();
+  assert.ok(dlg.open);
+  dlg.close('save'); await sleep();
+  assert.ok(!button(b => b.dataset.invoiceClient === 'c_rivera'), 'no unbilled time left');
+  button(b => b.dataset.payInv).click(); await sleep();
+  dlg.close('save'); await sleep();
+  assert.match(toast(), /is paid/);
+});
+
+test('timer starts, persists and saves an entry', async () => {
+  await tab('time');
+  await submit(view.querySelector('form[data-form="timer"]'));
+  assert.match(view.textContent, /Timer running/);
+  button(b => b.dataset.act === 'timer-stop').click(); await sleep();
+  assert.match(toast(), /Saved/);
+});
+
+test('overdue invoice reminder text', async () => {
+  await tab('dashboard');
+  button(b => b.dataset.remind).click(); await sleep();
+  assert.match(dlg.querySelector('#rem-text').value, /friendly reminder that invoice INV-\d+/);
+  dlg.close('cancel');
+});
+
+test('clients with records cannot be deleted, and the rate planner reacts', async () => {
+  await tab('clients');
+  button(b => b.dataset.editClient === 'c_rivera').click(); await sleep();
+  dlg.close('delete'); await sleep();
+  assert.match(toast(), /Archive it instead/);
+  const before = view.querySelector('.summary .s').textContent;
+  await fire(view.querySelector('[data-plan="hoursPerWeek"]'), '30');
+  assert.notEqual(view.querySelector('.summary .s').textContent, before);
+});
+
+test('tax modes and year summary', async () => {
+  await tab('taxes');
+  await fire(view.querySelector('[data-set="taxMode"]'), 'us');
+  assert.match(view.textContent, /self-employment/);
+  button(b => b.dataset.act === 'summary-csv').click(); await sleep();
+  assert.ok(app.downloads.some(d => /income-summary-\d{4}\.csv/.test(d)));
+});
+
+test('CSV time import skips duplicates and bad rows', async () => {
+  await tab('time');
+  pickFile('clockify.csv', 'Project,Client,Description,Billable,Start Date,Duration (decimal)\nSite,New Co,Kickoff,Yes,12/20/2026,2\nSite,New Co,Kickoff,Yes,12/20/2026,2\nSite,X,Bad,Yes,never,1');
+  button(b => b.dataset.act === 'import-time').click(); await sleep(60);
+  assert.match(dlg.querySelector('#imp-prev').textContent, /1 new rows to add, 1 duplicates skipped/);
+  dlg.close('import'); await sleep();
+  assert.match(toast(), /Imported 1 rows/);
+  assert.deepEqual(errors, []);
+});
+
+test.after(() => setTimeout(() => process.exit(0), 50));
