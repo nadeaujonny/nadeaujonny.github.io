@@ -46,3 +46,7 @@ ul.plain { margin: 0; padding-left: 18px; }
   body.print-one .print-target, body.print-one .print-target * { visibility: visible; }
   body.print-one .print-target { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
 }
+
+.receipt { max-width: 520px; padding: 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.receipt h2 { margin: 0 0 4px; }
+.receipt .sig { margin-top: 36px; }

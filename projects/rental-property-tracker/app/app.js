@@ -296,6 +296,35 @@
       });
     } else showLedgerFor(unitId, mk);
   }
+  /** A one-page receipt for a payment a tenant made, printed on its own. */
+  function printReceipt(t) {
+    if (!t) return;
+    const r = unitOf(t.unitId); if (!r) return;
+    const go = () => {
+      const lease = data.leases.filter(l => l.unitId === t.unitId && l.start <= t.date && (!l.end || l.end >= C.addDays(t.date, -31))).sort((a, b) => a.start < b.start ? 1 : -1)[0];
+      const box = $('#receipt');
+      const no = 'R-' + t.date.replace(/-/g, '') + '-' + String(t.id).slice(-4).toUpperCase();
+      box.innerHTML = `<div class="receipt print-target"><h2>Receipt</h2>
+        <p class="muted">No. ${esc(no)} · ${t.date}</p>
+        <table class="sum-table"><tbody>
+          <tr><td>Received from</td><td>${esc(lease && lease.tenant ? lease.tenant : 'Tenant')}</td></tr>
+          <tr><td>Amount</td><td><strong>${money(t.amount)}</strong></td></tr>
+          <tr><td>For</td><td>${esc(R.CAT.get(t.cat).name)}${t.cat === 'rent' ? ', ' + C.monthLabel(t.date.slice(0, 7), true) : ''}${t.memo ? ` (${esc(t.memo)})` : ''}</td></tr>
+          <tr><td>Property</td><td>${esc(r.p.name)} · ${esc(r.u.name)}</td></tr>
+          <tr><td>Received by</td><td>${esc(data.settings.ownerName)}</td></tr>
+        </tbody></table>
+        <p class="sig">Signature ______________________________</p></div>`;
+      box.hidden = false;
+      document.body.classList.add('print-one');
+      const done = () => { document.body.classList.remove('print-one'); box.hidden = true; window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done); setTimeout(() => window.print(), 30); setTimeout(done, 60000);
+    };
+    if (data.settings.ownerName) return go();
+    dialog('Your name for receipts', [{ id: 'name', label: 'Landlord or company name', value: '' }], 'Printed on every receipt as the person who received the money. Saved in this browser.', 'Print receipt').then(v => {
+      if (!v || !v.name.trim()) return;
+      data.settings.ownerName = v.name.trim().slice(0, 80); save(); go();
+    });
+  }
   function showLedgerFor(unitId, mk) {
     $('#fSearch').value = ''; $('#fCat').value = '';
     showTab('ledger');
@@ -348,11 +377,12 @@
         const u = p && p.units.find(x => x.id === t.unitId);
         return `<tr><td class="nowrap">${t.date}</td><td>${esc(p ? p.name : '?')}<div class="muted tiny">${u ? esc(u.name) : 'whole property'}</div></td><td>${esc(c.name)}</td>
           <td class="num ${cash > 0 ? 'pos' : cash < 0 ? 'neg' : 'muted'}">${cash === 0 ? money(t.amount) : money(cash)}</td><td class="hide-sm small">${esc(t.memo || '')}${t.fromEscrow ? ' <span class="tag">from escrow</span>' : ''}</td>
-          <td class="nowrap"><button class="btn small" type="button" data-edit="${t.id}">Edit</button> <button class="btn small danger" type="button" data-del="${t.id}" aria-label="Delete">×</button></td></tr>`;
+          <td class="nowrap">${['rent', 'late_fee', 'other_income', 'deposit_in'].includes(t.cat) && t.unitId ? `<button class="btn small" type="button" data-receipt="${t.id}" title="Print a receipt for the tenant">Receipt</button> ` : ''}<button class="btn small" type="button" data-edit="${t.id}">Edit</button> <button class="btn small danger" type="button" data-del="${t.id}" aria-label="Delete">×</button></td></tr>`;
       }).join('') + '</tbody>';
     $('#btnMore').hidden = list.length <= limit;
     $('#ledgerTable').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { data.txns = data.txns.filter(t => t.id !== b.dataset.del); rebuild(); toast('Entry deleted.'); });
     $('#ledgerTable').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editTx(data.txns.find(t => t.id === b.dataset.edit)));
+    $('#ledgerTable').querySelectorAll('[data-receipt]').forEach(b => b.onclick = () => printReceipt(data.txns.find(t => t.id === b.dataset.receipt)));
   }
   function editTx(t) {
     dialog('Edit entry', [
@@ -695,7 +725,7 @@
           properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), value: Math.abs(+p.value) || 0, invested: Math.abs(+p.invested) || 0, loan: Math.abs(+p.loan) || 0, units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
           leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: +l.rent || 0, deposit: +l.deposit || 0, dueDay: +l.dueDay || 1, lateFee: Math.abs(+l.lateFee) || 0, graceDays: l.graceDays == null ? 5 : Math.min(27, Math.max(0, Math.round(+l.graceDays) || 0)) })),
           txns: d.txns.filter(okTx).map(t => ({ id: String(t.id || C.uid()), date: C.parseDate(t.date), propId: String(t.propId), unitId: t.unitId ? String(t.unitId) : '', cat: t.cat, amount: Math.abs(+t.amount), memo: String(t.memo || '').slice(0, 200), ...(t.fromEscrow ? { fromEscrow: true } : {}) })),
-          settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent' })
+          settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent', ownerName: typeof (d.settings || {}).ownerName === 'string' ? d.settings.ownerName.slice(0, 80) : '' })
         };
         if (data.properties.length && !confirm(`Replace what's here with the backup (${clean.properties.length} properties, ${clean.txns.length} entries)?`)) return;
         data = clean; ui.prop = ''; ui.year = null; rebuild(); toast('Backup restored.');
