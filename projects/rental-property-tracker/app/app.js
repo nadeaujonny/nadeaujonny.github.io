@@ -403,7 +403,7 @@
     $('#leaseProblems').innerHTML = probs.map(p => `<li class="warn">${esc(p)}</li>`).join('');
     $('#propList').innerHTML = data.properties.length ? data.properties.map(p => `
       <div class="card prop-card">
-        <div class="file-head"><h3>${esc(p.name)}${p.value ? ` <span class="muted small">value ${m0(p.value)}</span>` : ''}</h3><div><button class="btn small" type="button" data-rename="${p.id}">Edit</button> <button class="btn small danger" type="button" data-delprop="${p.id}">Delete</button></div></div>
+        <div class="file-head"><h3>${esc(p.name)}${p.value ? ` <span class="muted small">value ${m0(p.value)}${p.loan ? `, loan ${m0(p.loan)}, equity ${m0(p.value - p.loan)} (${C.fmtPct(p.loan / p.value, 0)} loan-to-value)` : ''}</span>` : ''}</h3><div><button class="btn small" type="button" data-rename="${p.id}">Edit</button> <button class="btn small danger" type="button" data-delprop="${p.id}">Delete</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>Unit</th><th class="num">Market rent</th><th>Leases</th><th></th></tr></thead><tbody>
         ${p.units.map(u => `<tr><td><button type="button" class="link-btn plain b" data-unit="${u.id}">${esc(u.name)}</button></td><td class="num">${m0(u.rent)}</td><td>${data.leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? -1 : 1).map(l => `<div class="lease"><span>${esc(l.tenant || 'Tenant')}</span> <span class="muted small">${l.start} → ${l.end || 'open-ended'} · ${m0(l.rent)}/mo${l.deposit ? ' · deposit ' + m0(l.deposit) : ''}</span> <button class="btn small" type="button" data-editlease="${l.id}">Edit</button> <button class="btn small danger" type="button" data-dellease="${l.id}" aria-label="Delete lease">×</button></div>`).join('') || '<span class="muted small">No lease (vacant)</span>'}
           <div><button class="btn small" type="button" data-addlease="${u.id}">Add lease</button></div></td>
@@ -417,10 +417,11 @@
       dialog('Edit property', [
         { id: 'name', label: 'Name or address', value: p.name },
         { id: 'value', label: 'Property value (optional, for cap rate)', type: 'number', value: p.value || '' },
-        { id: 'invested', label: 'Cash you put in: down payment, closing costs, upfront repairs (optional, for cash-on-cash return)', type: 'number', value: p.invested || '' }
-      ], 'Value and cash invested stay in this browser like everything else and are only used for the two ratios on the dashboard.').then(v => {
+        { id: 'invested', label: 'Cash you put in: down payment, closing costs, upfront repairs (optional, for cash-on-cash return)', type: 'number', value: p.invested || '' },
+        { id: 'loan', label: 'Loan balance today (optional, for equity)', type: 'number', value: p.loan || '' }
+      ], 'These stay in this browser like everything else and are only used for cap rate, cash-on-cash return and equity.').then(v => {
         if (!v || !v.name.trim()) return;
-        p.name = v.name.trim(); p.value = Math.abs(+v.value) || 0; p.invested = Math.abs(+v.invested) || 0; rebuild();
+        p.name = v.name.trim(); p.value = Math.abs(+v.value) || 0; p.invested = Math.abs(+v.invested) || 0; p.loan = Math.abs(+v.loan) || 0; rebuild();
       });
     });
     pl.querySelectorAll('[data-delprop]').forEach(b => b.onclick = () => {
@@ -643,7 +644,7 @@
         if (!Array.isArray(d.properties) || !Array.isArray(d.txns) || !Array.isArray(d.leases)) throw new Error('bad');
         const okTx = t => t && C.parseDate(t.date) && R.CAT.has(t.cat) && isFinite(+t.amount);
         const clean = {
-          properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), value: Math.abs(+p.value) || 0, invested: Math.abs(+p.invested) || 0, units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
+          properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), value: Math.abs(+p.value) || 0, invested: Math.abs(+p.invested) || 0, loan: Math.abs(+p.loan) || 0, units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
           leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: +l.rent || 0, deposit: +l.deposit || 0, dueDay: +l.dueDay || 1, lateFee: Math.abs(+l.lateFee) || 0, graceDays: l.graceDays == null ? 5 : Math.min(27, Math.max(0, Math.round(+l.graceDays) || 0)) })),
           txns: d.txns.filter(okTx).map(t => ({ id: String(t.id || C.uid()), date: C.parseDate(t.date), propId: String(t.propId), unitId: t.unitId ? String(t.unitId) : '', cat: t.cat, amount: Math.abs(+t.amount), memo: String(t.memo || '').slice(0, 200), ...(t.fromEscrow ? { fromEscrow: true } : {}) })),
           settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent' })
