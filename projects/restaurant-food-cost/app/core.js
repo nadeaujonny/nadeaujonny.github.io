@@ -408,6 +408,7 @@ export function normalizeState(s) {
     settings: { currency: 'USD', targetPct: 30, priceStep: 0.25, period: 'month', ...(s.settings || {}) },
     ingredients: Array.isArray(s.ingredients) ? s.ingredients : [],
     recipes: Array.isArray(s.recipes) ? s.recipes : [],
+    counts: Array.isArray(s.counts) ? s.counts : [],
   };
   for (const i of st.ingredients) {
     if (!i.id) throw new Error('Ingredient without id');
@@ -467,4 +468,14 @@ export function friendlyQty(qty, unit) {
   let best = ladder[0];
   for (const c of ladder) if (base / UNITS[c].f >= 1 - 1e-9) best = c;
   return { qty: base / UNITS[best].f, unit: best };
+}
+
+// ---------- actual vs theoretical ----------
+// Actual food cost from an inventory count: opening + purchases - closing = food used.
+export function actualFoodCost({ opening, purchases, closing, sales }, theoreticalPct = null) {
+  const used = num(opening) + num(purchases) - num(closing);
+  const s = num(sales);
+  const pct = s > 0 ? used / s : null;
+  const gapPct = pct != null && theoreticalPct != null ? pct - theoreticalPct : null;
+  return { used, pct, gapPct, gapDollars: gapPct != null ? gapPct * s : null, negative: used < 0 };
 }

@@ -419,3 +419,24 @@ export function normalizeState(s) {
   for (const i of st.invoices) i.items = Array.isArray(i.items) ? i.items : [];
   return st;
 }
+
+// ---------- rate planner ----------
+// Hourly rate needed to take home a yearly amount after tax set-aside, expenses and fees.
+export function requiredRate({ takeHome, taxPct, expenses, weeksOff, hoursPerWeek, feePct }) {
+  const t = Math.min(0.9, Math.max(0, num(taxPct) / 100));
+  const f = Math.min(0.9, Math.max(0, num(feePct) / 100));
+  const profitNeeded = num(takeHome) / (1 - t);
+  const netNeeded = profitNeeded + Math.max(0, num(expenses));
+  const grossNeeded = netNeeded / (1 - f);
+  const weeks = Math.max(0, 52 - num(weeksOff));
+  const hours = weeks * Math.max(0, num(hoursPerWeek));
+  return { profitNeeded: r2(profitNeeded), grossNeeded: r2(grossNeeded), hours, rate: hours > 0 ? r2(grossNeeded / hours) : null };
+}
+
+// Plain reminder message for an unpaid invoice.
+export function reminderText({ number, clientName, amount, dueDate, daysLate, businessName, money }) {
+  const greet = clientName ? `Hi ${clientName},` : 'Hi,';
+  const when = daysLate > 0 ? `was due on ${dueDate} (${daysLate} day${daysLate === 1 ? '' : 's'} ago)` : `is due on ${dueDate}`;
+  return `${greet}\n\nI hope you're well. This is a friendly reminder that invoice ${number} for ${money(amount)} ${when}. ` +
+    `If you've already sent it, thank you, and please ignore this note. If anything about the invoice needs a change, just let me know.\n\nThanks,\n${businessName || ''}`.trimEnd();
+}

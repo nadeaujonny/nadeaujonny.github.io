@@ -183,3 +183,18 @@ test('normalizeState rejects bad files', () => {
   assert.throws(() => C.normalizeState({ clients: [{ name: 'no id' }] }));
   assert.equal(C.normalizeState({}).settings.taxPct, 25);
 });
+
+test('required hourly rate', () => {
+  const r = C.requiredRate({ takeHome: 45000, taxPct: 25, expenses: 3000, weeksOff: 4, hoursPerWeek: 25, feePct: 0 });
+  close(r.profitNeeded, 60000); close(r.grossNeeded, 63000); assert.equal(r.hours, 1200); close(r.rate, 52.5);
+  const withFee = C.requiredRate({ takeHome: 45000, taxPct: 25, expenses: 3000, weeksOff: 4, hoursPerWeek: 25, feePct: 10 });
+  close(withFee.rate, 58.33);
+  assert.equal(C.requiredRate({ takeHome: 1, taxPct: 0, expenses: 0, weeksOff: 52, hoursPerWeek: 10, feePct: 0 }).rate, null);
+});
+
+test('reminder text', () => {
+  const t = C.reminderText({ number: 'INV-0007', clientName: 'Lakeside Bakery', amount: 120, dueDate: 'Dec 1', daysLate: 28, businessName: 'Sam', money: (v) => '$' + v.toFixed(2) });
+  assert.match(t, /^Hi Lakeside Bakery,/);
+  assert.match(t, /INV-0007 for \$120\.00 was due on Dec 1 \(28 days ago\)/);
+  assert.match(t, /Sam$/);
+});

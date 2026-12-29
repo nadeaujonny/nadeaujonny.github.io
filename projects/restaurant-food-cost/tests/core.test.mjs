@@ -217,3 +217,10 @@ test('recipe scaling and friendly units', () => {
   assert.equal(C.friendlyQty(0.5, 'tsp').unit, 'tsp');
   assert.equal(C.friendlyQty(3, 'floz').unit, 'floz');
 });
+
+test('actual food cost and gap to theoretical', () => {
+  const a = C.actualFoodCost({ opening: 8000, purchases: 12000, closing: 7500, sales: 45000 }, 0.25);
+  close(a.used, 12500); close(a.pct, 12500 / 45000); close(a.gapPct, 12500 / 45000 - 0.25); close(a.gapDollars, 12500 - 11250);
+  assert.equal(C.actualFoodCost({ opening: 0, purchases: 0, closing: 0, sales: 0 }).pct, null);
+  assert.equal(C.actualFoodCost({ opening: 100, purchases: 0, closing: 500, sales: 10 }).negative, true);
+});

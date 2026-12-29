@@ -113,7 +113,7 @@ function renderDashboard() {
     <div class="panel"><div class="row"><h3 style="margin:0">Waiting to be paid</h3><span class="spacer"></span>${dtp != null ? `<span class="muted small">Clients take ${Math.round(dtp)} days to pay on average</span>` : ''}</div>
       <div class="aging">${[['current', 'Not due'], ['d30', '1–30 late'], ['d60', '31–60'], ['d90', '61–90'], ['d90p', '90+']].map(([k, l]) => `<div class="${k !== 'current' && ag.buckets[k] > 0 ? 'hot' : ''}">${l}<b>${money(ag.buckets[k], 0)}</b></div>`).join('')}</div>
       ${ag.list.length ? `<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Client</th><th>Due</th><th class="num">Balance</th><th></th><th></th></tr></thead><tbody>
-        ${ag.list.slice(0, 8).map(x => `<tr><td>${esc(x.inv.number)}</td><td>${esc(clientName(x.inv.clientId))}</td><td>${fmtDate(x.inv.dueDate)}</td><td class="num">${money(x.balance)}</td><td>${statusChip(x)}</td><td><button class="btn sm" data-pay-inv="${esc(x.inv.id)}">Record payment</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Every invoice is paid.</p>'}
+        ${ag.list.slice(0, 8).map(x => `<tr><td>${esc(x.inv.number)}</td><td>${esc(clientName(x.inv.clientId))}</td><td>${fmtDate(x.inv.dueDate)}</td><td class="num">${money(x.balance)}</td><td>${statusChip(x)}</td><td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-pay-inv="${esc(x.inv.id)}">Record payment</button>${x.status === 'overdue' ? `<button class="btn sm" data-remind="${esc(x.inv.id)}">Reminder</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Every invoice is paid.</p>'}
     </div>
     <div class="panel"><h3 style="margin-top:0">Hours per week</h3>${weekChart()}
       ${ub.length ? `<h3>Ready to invoice</h3>${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
@@ -376,6 +376,21 @@ function printInvoice(id) {
   setTimeout(done, 1500);
 }
 
+function reminderDialog(id) {
+  const inv = state.invoices.find(i => i.id === id); if (!inv) return;
+  const s = C.invoiceStatus(inv, state.payments, todayIso());
+  const text = C.reminderText({ number: inv.number, clientName: clientName(inv.clientId), amount: s.balance, dueDate: fmtDate(inv.dueDate), daysLate: s.daysLate, businessName: state.settings.businessName, money });
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Reminder for ${esc(inv.number)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><p class="muted small">A polite note you can copy into your own email or text app. Nothing is sent from here.</p><textarea id="rem-text" rows="9" style="width:100%">${esc(text)}</textarea></div>
+    <div class="df"><button class="btn" value="cancel">Close</button><button class="btn primary" type="button" id="rem-copy">Copy text</button></div></form>`;
+  $('#rem-copy', dlg).addEventListener('click', async () => {
+    const v = $('#rem-text', dlg).value;
+    try { await navigator.clipboard.writeText(v); toast('Copied'); } catch { $('#rem-text', dlg).select(); toast('Press Ctrl+C or Cmd+C to copy'); }
+  });
+  dlg.onclose = null;
+  dlg.showModal();
+}
+
 // ---------- Payments ----------
 function renderPayments() {
   const r = range();
@@ -501,7 +516,45 @@ function renderClients() {
     <td class="num">${x ? money(x.net, 0) : '–'}</td><td class="num">${x ? hrs(x.hours) : '–'}</td><td class="num">${x?.rate != null ? money(x.rate) : '–'}</td>
     <td class="num">${owed.get(c.id) ? `<b>${money(owed.get(c.id))}</b>` : ''}</td><td>${lastWork.get(c.id) ? fmtDate(lastWork.get(c.id)) : ''}</td>
     <td><button class="btn sm" data-edit-client="${esc(c.id)}">Edit</button></td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">No clients yet.</td></tr>'}</tbody></table></div>
-  <p class="muted small">Real rate is money received after fees divided by hours logged for that client. When it is far below the rate you charge, look for unbilled time, long calls or slow payers.</p>`;
+  <p class="muted small">Real rate is money received after fees divided by hours logged for that client. When it is far below the rate you charge, look for unbilled time, long calls or slow payers.</p>
+  ${ratePlanner()}`;
+}
+
+function planDefaults() {
+  const t = todayIso();
+  const r12 = C.periodRange('12m', t);
+  const s = C.incomeSummary(state, r12);
+  const weeks = Math.max(1, C.daysBetween(r12.from, t) / 7);
+  const taxPct = state.settings.taxMode === 'us' ? Math.round(C.taxSetAside(Math.max(s.profit, 1), state.settings).rate * 100) : +state.settings.taxPct || 25;
+  return {
+    takeHome: Math.round(Math.max(s.profit * (1 - taxPct / 100), 0) / 1000) * 1000 || 40000,
+    taxPct, expenses: Math.round(s.expenses), weeksOff: 4,
+    hoursPerWeek: Math.round(s.billableHours / weeks) || 20,
+    feePct: s.gross > 0 ? Math.round(s.fees / s.gross * 1000) / 10 : 0,
+  };
+}
+function ratePlanner() {
+  const p = { ...planDefaults(), ...(state.settings.plan || {}) };
+  const res = C.requiredRate(p);
+  const t = todayIso();
+  const s = C.incomeSummary(state, C.periodRange('12m', t));
+  const billed = s.billableHours > 0 ? s.invoiced / Math.max(1, state.time.filter(e => C.inRange(e.date, C.periodRange('12m', t)) && e.billable !== false && !state.clients.find(c => c.id === e.clientId)?.noInvoices).reduce((a, e) => a + (+e.hours || 0), 0)) : null;
+  const f = (k, label, step, title = '') => `<label class="field" title="${esc(title)}">${label}<input type="number" min="0" step="${step}" data-plan="${k}" data-k="plan-${k}" value="${n2(p[k])}"></label>`;
+  return `<h3>What should I charge?</h3>
+  <div class="panel"><p class="small muted" style="margin-top:0">Work back from the money you want to keep. Starting values come from your last 12 months; change any of them.</p>
+  <div class="grid-form">
+    ${f('takeHome', 'Take home per year, after tax', 500)}
+    ${f('taxPct', 'Tax set-aside %', 1)}
+    ${f('expenses', 'Business expenses per year', 100)}
+    ${f('feePct', 'Platform and card fees %', 0.5, 'Share of what clients pay that a platform or card processor keeps')}
+    ${f('weeksOff', 'Weeks off per year', 1)}
+    ${f('hoursPerWeek', 'Billable hours per week', 1, 'Hours you can actually bill, not hours worked')}
+  </div>
+  <div class="summary"><div class="s"><div class="l">Rate you need</div><div class="v">${money(res.rate)}<span class="muted small"> /hour</span></div></div>
+    <div class="s"><div class="l">Clients pay you per year</div><div class="v">${money(res.grossNeeded, 0)}</div></div>
+    <div class="s"><div class="l">Billable hours per year</div><div class="v">${hrs(res.hours)}</div></div>
+    ${billed ? `<div class="s"><div class="l">You billed lately</div><div class="v">${money(billed)}<span class="muted small"> /hour</span></div></div>` : ''}</div>
+  ${state.settings.plan ? '<button class="btn sm" data-act="plan-reset">Reset to my numbers</button>' : ''}</div>`;
 }
 
 function clientDialog(id) {
@@ -712,6 +765,7 @@ view.addEventListener('click', (e) => {
   if (b.dataset.editInv) { const inv = state.invoices.find(i => i.id === b.dataset.editInv); if (inv) invoiceDialog(JSON.parse(JSON.stringify(inv)), false); return; }
   if (b.dataset.printInv) return printInvoice(b.dataset.printInv);
   if (b.dataset.payInv) return payDialog(b.dataset.payInv);
+  if (b.dataset.remind) return reminderDialog(b.dataset.remind);
   if (b.dataset.invoiceClient != null) return newInvoice(b.dataset.invoiceClient);
   if (b.dataset.editClient) return clientDialog(b.dataset.editClient);
   if (b.dataset.editPay) return editPayDialog(b.dataset.editPay);
@@ -720,6 +774,7 @@ view.addEventListener('click', (e) => {
   if (b.dataset.delTax) { state.taxPayments = state.taxPayments.filter(p => p.id !== b.dataset.delTax); commit(); return; }
   switch (b.dataset.act) {
     case 'new-client': clientDialog(null); break;
+    case 'plan-reset': delete state.settings.plan; commit(); break;
     case 'new-invoice': newInvoice(null); break;
     case 'import-time': importCSV('time'); break;
     case 'import-pay': importCSV('pay'); break;
@@ -778,6 +833,7 @@ view.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.act === 'client-filter') { ui.clientFilter = t.value; render(); return; }
   if (t.dataset.k === 'p-client') { ui.payClient = t.value; later(render); return; }
+  if (t.dataset.plan) { state.settings.plan = { ...(state.settings.plan || {}), [t.dataset.plan]: Math.max(0, +t.value || 0) }; save(); later(render); return; }
   if (t.dataset.set) {
     const k = t.dataset.set;
     const numeric = ['taxPct', 'incomeTaxPct', 'stateTaxPct', 'terms', 'weeklyGoal'];

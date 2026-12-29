@@ -8,7 +8,7 @@ const dlg = $('#dlg');
 
 // ---------- state ----------
 let state = load();
-const ui = { tab: 'menu', recipeId: null, recipeSearch: '', ingSearch: '', ingCat: '', menuCat: '', sort: { key: 'name', dir: 1 }, impact: { scope: 'ingredient', id: '', category: '', mode: 'pct', value: 10 } };
+const ui = { tab: 'menu', countLimit: 12, recipeId: null, recipeSearch: '', ingSearch: '', ingCat: '', menuCat: '', sort: { key: 'name', dir: 1 }, impact: { scope: 'ingredient', id: '', category: '', mode: 'pct', value: 10 } };
 
 function load() {
   try {
@@ -65,7 +65,7 @@ function go(tab, opts = {}) {
 }
 function fromHash() {
   const [t, id] = location.hash.slice(1).split('/');
-  if (['menu', 'recipes', 'ingredients', 'engineering', 'prices', 'data'].includes(t)) { ui.tab = t; if (id) ui.recipeId = id; }
+  if (['menu', 'recipes', 'ingredients', 'engineering', 'prices', 'actual', 'data'].includes(t)) { ui.tab = t; if (id) ui.recipeId = id; }
 }
 window.addEventListener('hashchange', () => { fromHash(); render(); });
 
@@ -75,7 +75,7 @@ function render() {
   const key = a && a.dataset ? a.dataset.k : null;
   const sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === ui.tab)));
-  const fn = { menu: renderMenu, recipes: renderRecipes, ingredients: renderIngredients, engineering: renderEngineering, prices: renderPrices, data: renderData }[ui.tab];
+  const fn = { menu: renderMenu, recipes: renderRecipes, ingredients: renderIngredients, engineering: renderEngineering, prices: renderPrices, actual: renderActual, data: renderData }[ui.tab];
   view.innerHTML = fn();
   if (key) {
     const el = view.querySelector(`[data-k="${CSS.escape(key)}"]`);
@@ -514,6 +514,33 @@ function applyImpact() {
   toast(touched.length ? `Updated ${touched.length} price${touched.length > 1 ? 's' : ''}` : 'Nothing to change');
 }
 
+// ---------- Actual vs theoretical ----------
+function renderActual() {
+  const me = C.menuEngineering(C.menuMetrics(state));
+  const counts = (state.counts || []).slice().sort((a, b) => (b.end || '').localeCompare(a.end || ''));
+  const last = counts[0];
+  return `
+  <h2>Actual vs theoretical food cost</h2>
+  <p class="small">Plate costs show what food <i>should</i> cost. An inventory count shows what it <i>did</i> cost. The gap is usually waste, over-portioning, comps, theft or prices that changed without being updated here. Most kitchens aim to keep it under one or two points.</p>
+  <form class="panel" data-form="count" autocomplete="off">
+    <div class="grid-form">
+      <label class="field">Period from<input type="date" name="start" value="${esc(last?.end ? addDaysIso(last.end, 1) : '')}" required></label>
+      <label class="field">to<input type="date" name="end" value="${new Date().toISOString().slice(0, 10)}" required></label>
+      <label class="field">Opening inventory value<input type="number" name="opening" step="0.01" min="0" value="${last ? n2(last.closing) : ''}" required></label>
+      <label class="field">Food purchases in the period<input type="number" name="purchases" step="0.01" min="0" required></label>
+      <label class="field">Closing inventory value<input type="number" name="closing" step="0.01" min="0" required></label>
+      <label class="field">Food sales in the period<input type="number" name="sales" step="0.01" min="0.01" required></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Add count</button><span class="muted small">Theoretical cost uses your current recipes and sales mix: ${pct(me.foodCostPct)}${me.foodCostPct == null ? ' (enter units sold on Menu engineering)' : ''}.</span></div>
+  </form>
+  ${counts.length ? `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Period</th><th class="num">Food used</th><th class="num">Sales</th><th class="num">Actual</th><th class="num">Theoretical</th><th class="num">Gap</th><th class="num">Gap in dollars</th><th></th></tr></thead><tbody>
+    ${counts.slice(0, ui.countLimit).map(c => { const a = C.actualFoodCost(c, c.theoreticalPct); return `<tr><td>${esc(c.start)} to ${esc(c.end)}</td><td class="num">${money(a.used, 0)}${a.negative ? ' <span class="err" title="Closing inventory is higher than opening plus purchases. Check the numbers.">⚠</span>' : ''}</td><td class="num">${money(+c.sales, 0)}</td><td class="num">${pct(a.pct)}</td><td class="num">${pct(c.theoreticalPct)}</td>
+      <td class="num">${a.gapPct == null ? '–' : `<span class="chip ${a.gapPct <= 0.01 ? 'good' : a.gapPct <= 0.02 ? 'warn' : 'bad'}">${a.gapPct > 0 ? '+' : ''}${(a.gapPct * 100).toFixed(1)} pts</span>`}</td>
+      <td class="num">${a.gapDollars == null ? '–' : money(a.gapDollars, 0)}</td><td><button class="btn sm" data-del-count="${esc(c.id)}" aria-label="Delete count">Delete</button></td></tr>`; }).join('')}
+  </tbody></table></div>` : '<p class="muted" style="margin-top:12px">No counts yet. Count your stock at the end of a week or month, value it at what you paid, and enter it here.</p>'}`;
+}
+function addDaysIso(s, n) { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+
 // ---------- Settings & data ----------
 function renderData() {
   const s = state.settings;
@@ -697,6 +724,7 @@ view.addEventListener('click', (e) => {
   if (t.matches('tr[data-open]')) { go('recipes', { recipeId: t.dataset.open }); return; }
   if (t.dataset.pick) { ui.recipeId = t.dataset.pick; history.replaceState(null, '', `#recipes/${ui.recipeId}`); render(); return; }
   if (t.dataset.editIng) { ingDialog(t.dataset.editIng); return; }
+  if (t.dataset.delCount) { state.counts = (state.counts || []).filter(c => c.id !== t.dataset.delCount); commit(); return; }
   if (t.dataset.delLine != null) { const r = cur(); r.lines.splice(+t.dataset.delLine, 1); commit(); return; }
   const act = t.dataset.act;
   if (!act) return;
@@ -736,6 +764,16 @@ view.addEventListener('click', (e) => {
     case 'recipe-card': recipeCard(r); break;
     case 'allergen-chart': allergenChart(); break;
   }
+});
+view.addEventListener('submit', (e) => {
+  const form = e.target.closest('form[data-form="count"]'); if (!form) return;
+  e.preventDefault();
+  const f = new FormData(form);
+  const v = (k) => { const x = C.parseNumber(f.get(k)); return Number.isNaN(x) ? 0 : x; };
+  const me = C.menuEngineering(C.menuMetrics(state));
+  state.counts = state.counts || [];
+  state.counts.push({ id: uid('k'), start: f.get('start'), end: f.get('end'), opening: v('opening'), purchases: v('purchases'), closing: v('closing'), sales: v('sales'), theoreticalPct: me.foodCostPct });
+  commit(); toast('Count added');
 });
 view.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.matches('tr[data-open]')) go('recipes', { recipeId: e.target.dataset.open });
