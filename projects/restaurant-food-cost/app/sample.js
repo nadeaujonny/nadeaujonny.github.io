@@ -93,6 +93,11 @@ export function sampleState() {
       { id: 'm_sundae', kind: 'menu', name: 'Brownie sundae', category: 'Desserts', price: 8.5, yieldQty: 1, sold: 210,
         lines: [L('brownie', 1, 'ea'), L('icecream', 0.75, 'cup'), L('chocsauce', 1.5, 'floz')] },
     ],
+    // Two made-up inventory counts, so the Actual cost tab has something to show. Theoretical % is close to the sample menu's.
+    counts: [
+      { id: 'k_s1', start: d(63), end: d(35), opening: 6200, purchases: 21800, closing: 6450, sales: 94000, labor: 28900, theoreticalPct: 0.218 },
+      { id: 'k_s2', start: d(34), end: d(1), opening: 6450, purchases: 20900, closing: 6600, sales: 88500, labor: 27600, theoreticalPct: 0.218 },
+    ],
     events: [
       { id: 'ev_lunch', name: 'Office lunch, 40 people', date: d(-12), guests: 40, targetPct: 28, items: [{ ref: 'm_tacos', perGuest: 1 }, { ref: 'm_caesar', perGuest: 0.5 }, { ref: 'm_fries', perGuest: 0.5 }, { ref: 'm_sundae', perGuest: 0.5 }] },
     ],
