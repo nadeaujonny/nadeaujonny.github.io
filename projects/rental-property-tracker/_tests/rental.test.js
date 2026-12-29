@@ -44,6 +44,8 @@ test('sample year: totals, occupancy, collection and arrears', () => {
   const ub = rep.units.find(u => u.id === 'u2');
   assert.strictEqual(ub.T.totalDays - ub.T.occDays, 45);
   assert.strictEqual(ub.status[6], 'vacant');
+  // 31 days of July at the $2,195 market rent plus 14 of August
+  assert.ok(Math.abs(ub.T.vacancyLoss - (2195 + 2195 * 14 / 31)) < 0.02, String(ub.T.vacancyLoss));
   assert.strictEqual(ub.status[7], 'paid');
   // #3: October partial, December unpaid, owes 1650 at year end
   const u5 = rep.units.find(u => u.id === 'u5');

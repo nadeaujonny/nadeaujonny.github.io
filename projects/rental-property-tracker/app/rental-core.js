@@ -144,7 +144,7 @@
       P[p.id] = { id: p.id, name: p.name, income: z(), expense: z(), noncash: z(), interest: z(), principal: z(), capital: z(), deposits: z(), escrow: z(), escrowPaid: z(), byCat: {}, unitCount: p.units.length };
       for (const u of p.units) U[u.id] = {
         id: u.id, name: u.name, propId: p.id, propName: p.name, rent: Number(u.rent) || 0,
-        expected: z(), collected: z(), occDays: z(), totalDays: z(),
+        expected: z(), collected: z(), occDays: z(), totalDays: z(), vacancyLoss: z(),
         income: z(), direct: z(), allocated: z(), debtAlloc: z(), capitalAlloc: z(), deposits: 0
       };
     }
@@ -155,6 +155,7 @@
         R.expected[i] = expectedRent(leases, u.id, m, opts.prorate);
         R.occDays[i] = occupiedDays(leases, u.id, m);
         R.totalDays[i] = C.daysInMonth(m);
+        R.vacancyLoss[i] = C.round2(R.rent * (R.totalDays[i] - R.occDays[i]) / R.totalDays[i]);
       });
     }
     const weights = {};
@@ -216,7 +217,8 @@
       const E = sum(u.expected), Co = sum(u.collected);
       u.T = {
         expected: E, collected: Co, owed: C.round2(Math.max(0, E - Co)), income: sum(u.income), expense: C.round2(sum(u.direct) + sum(u.allocated)),
-        cashFlow: sum(u.cashFlow), occDays: u.occDays.reduce((s, x) => s + x, 0), totalDays: u.totalDays.reduce((s, x) => s + x, 0)
+        cashFlow: sum(u.cashFlow), occDays: u.occDays.reduce((s, x) => s + x, 0), totalDays: u.totalDays.reduce((s, x) => s + x, 0),
+        vacancyLoss: sum(u.vacancyLoss)
       };
       u.T.occupancy = u.T.totalDays ? u.T.occDays / u.T.totalDays : 0;
       u.T.collection = E > 0 ? Co / E : null;
@@ -236,7 +238,7 @@
       escrow: C.round2(plist.reduce((s, p) => s + p.T.escrow, 0)), escrowPaid: C.round2(plist.reduce((s, p) => s + p.T.escrowPaid, 0)),
       expected: sum(tot.expected), collected: sum(tot.collected), owed: C.round2(ulist.reduce((s, u) => s + u.T.owed, 0)),
       occupancy: totD ? occD / totD : 0, deposits: C.round2(plist.reduce((s, p) => s + p.T.deposits, 0)), taxable: C.round2(plist.reduce((s, p) => s + p.T.taxable, 0)),
-      units: ulist.length, unassignedRent: sum(unassignedRent)
+      units: ulist.length, unassignedRent: sum(unassignedRent), vacancyLoss: C.round2(ulist.reduce((s, u) => s + u.T.vacancyLoss, 0))
     };
     T.collection = T.expected > 0 ? Math.min(1, T.collected / T.expected) : null;
     T.dscr = T.debtService > 0 ? T.noi / T.debtService : null;

@@ -120,6 +120,11 @@
     <div class="card"><h3>Profit and loss by month <span class="muted small">(click an amount to see its transactions)</span></h3>
       <div class="table-wrap"><table class="pl" id="plTable"></table></div>
     </div>
+    <details class="card budgets" id="budgetCard">
+      <summary><strong>Monthly budget</strong> <span class="muted small">Set a monthly amount for any line and the table adds Budget and Difference columns for the period.</span></summary>
+      <div id="budgetList" class="budget-list"></div>
+      <p><button class="btn small" type="button" id="btnBudgetAvg">Fill blanks with this period's monthly average</button> <button class="btn small" type="button" id="btnBudgetClear">Clear budget</button></p>
+    </details>
   </section>
 
   <!-- CASH -->

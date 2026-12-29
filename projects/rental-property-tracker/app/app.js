@@ -66,7 +66,7 @@
       kpi('Operating expenses', m0(opEx), T.income ? C.fmtPct(opEx / T.income, 0) + ' of income' : '') +
       kpi('NOI', m0(T.noi), T.dscr != null ? `covers the mortgage ${T.dscr.toFixed(2)}×` : '') +
       kpi('Cash flow', m0(T.cashFlow), `after ${m0(T.debtService + T.escrow - T.escrowPaid)} mortgage${T.capital ? ' and ' + m0(T.capital) + ' improvements' : ''}`, T.cashFlow >= 0 ? 'good' : 'bad') +
-      kpi('Occupancy', C.fmtPct(T.occupancy), 'of unit-days leased') +
+      kpi('Occupancy', C.fmtPct(T.occupancy), T.vacancyLoss >= 1 ? `about ${m0(T.vacancyLoss)} of rent lost to vacancy` : 'of unit-days leased') +
       kpi('Rent collected', T.collection == null ? '–' : C.fmtPct(T.collection), T.owed ? `${m0(T.owed)} unpaid` : 'nothing unpaid', T.owed ? 'warn' : '');
     // alerts
     const alerts = [];
@@ -149,7 +149,7 @@
     const share = data.settings.allocation !== 'none';
     const leases = data.leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? -1 : 1);
     box.innerHTML = `<div class="file-head"><h3>${esc(u.propName)} · ${esc(u.name)}, ${ui.year}</h3><button class="btn small" type="button" id="closeUnit">Close</button></div>
-      <div class="kpis">${kpi('Occupied', C.fmtPct(u.T.occupancy, 0), `${u.T.totalDays - u.T.occDays} vacant days`)}${kpi('Rent collected', money(u.T.collected, { decimals: 0 }), u.T.owed ? m0(u.T.owed) + ' unpaid' : 'nothing unpaid', u.T.owed ? 'warn' : '')}${kpi('Expenses', m0(u.T.expense), share ? 'incl. its share of building costs' : 'this unit only')}${kpi('Cash flow', m0(u.T.cashFlow), share ? 'after its share of the mortgage' : '', u.T.cashFlow >= 0 ? 'good' : 'bad')}</div>
+      <div class="kpis">${kpi('Occupied', C.fmtPct(u.T.occupancy, 0), `${u.T.totalDays - u.T.occDays} vacant days${u.T.vacancyLoss >= 1 ? `, about ${m0(u.T.vacancyLoss)} of rent lost` : ''}`)}${kpi('Rent collected', money(u.T.collected, { decimals: 0 }), u.T.owed ? m0(u.T.owed) + ' unpaid' : 'nothing unpaid', u.T.owed ? 'warn' : '')}${kpi('Expenses', m0(u.T.expense), share ? 'incl. its share of building costs' : 'this unit only')}${kpi('Cash flow', m0(u.T.cashFlow), share ? 'after its share of the mortgage' : '', u.T.cashFlow >= 0 ? 'good' : 'bad')}</div>
       <div class="table-wrap"><table class="pl"><thead><tr><th class="sticky"></th>${M.map(m => `<th class="num">${C.monthLabel(m)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
         ${line('Rent due', u.expected)}${line('Rent paid', u.collected, 'tot')}${otherInc.some(v => Math.abs(v) > 0.005) ? line('Other income' + (share ? ' (incl. share)' : ''), otherInc) : ''}
         ${line('Expenses for this unit', u.direct.map(v => -v))}${share ? line('Share of building costs', u.allocated.map(v => -v)) : ''}

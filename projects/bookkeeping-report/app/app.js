@@ -23,6 +23,7 @@
       customCats: [],       // {name, group}
       overrides: {},        // txn id -> category
       splits: {},           // txn id -> [{category, amount}]
+      budgets: {},          // category -> monthly amount (positive)
       settings: { opening: '', from: '', to: '', accounts: null, bizName: '', remember: true }
     };
   }
@@ -42,7 +43,7 @@
   }
   function restore() {
     const s = C.load(KEY);
-    if (s && s.files) { state = Object.assign(freshState(), s); state.settings = Object.assign(freshState().settings, s.settings || {}); }
+    if (s && s.files) { state = Object.assign(freshState(), s); state.budgets = state.budgets || {}; state.splits = state.splits || {}; state.settings = Object.assign(freshState().settings, s.settings || {}); }
   }
 
   /* ---------------- Pipeline ---------------- */
@@ -399,17 +400,27 @@
     // table
     const M = report.months;
     const PR = prior;
-    const head = `<thead><tr><th class="sticky">Line</th>${M.map(m => `<th class="num">${C.monthLabel(m, true)}</th>`).join('')}<th class="num">Total</th><th class="num">% of income</th>${PR ? `<th class="num" title="${C.monthLabel(PR.from, true)} to ${C.monthLabel(PR.to, true)}">Prior ${PR.months.length === 12 ? 'year' : 'period'}${PR.partial ? '*' : ''}</th><th class="num">Change</th>` : ''}</tr></thead>`;
+    const BU = state.budgets || {};
+    const hasBudget = Object.keys(BU).some(k => +BU[k] > 0);
+    const nM = M.length;
+    const budCells = (name, tot, isIncome) => {
+      if (!hasBudget) return '';
+      const b = +BU[name] > 0 ? C.round2(+BU[name] * nM) : null;
+      if (b == null) return '<td class="num muted">–</td><td class="num muted">–</td>';
+      const diff = C.round2(tot - b); const good = isIncome ? diff >= 0 : diff <= 0;
+      return `<td class="num">${money(b, { decimals: 0 })}</td><td class="num ${good ? 'pos' : 'neg'}">${diff >= 0 ? '+' : ''}${money(diff, { decimals: 0 })}</td>`;
+    };
+    const head = `<thead><tr><th class="sticky">Line</th>${M.map(m => `<th class="num">${C.monthLabel(m, true)}</th>`).join('')}<th class="num">Total</th><th class="num">% of income</th>${PR ? `<th class="num" title="${C.monthLabel(PR.from, true)} to ${C.monthLabel(PR.to, true)}">Prior ${PR.months.length === 12 ? 'year' : 'period'}${PR.partial ? '*' : ''}</th><th class="num">Change</th>` : ''}${hasBudget ? '<th class="num">Budget</th><th class="num">Difference</th>' : ''}</tr></thead>`;
     const inc = T.income || 0;
     const prCells = (cur, prev) => PR ? `<td class="num muted">${prev != null ? money(prev, { decimals: 0, parens: true }) : '–'}</td><td class="num muted">${prev != null && Math.abs(prev) >= 0.5 ? (cur >= prev ? '+' : '') + C.fmtPct((cur - prev) / Math.abs(prev), 0) : '–'}</td>` : '';
     const pct = v => inc ? C.fmtPct(v / inc) : '–';
     let body = '';
-    const sec = (title) => { body += `<tr class="sec"><td class="sticky" colspan="${M.length + 3 + (PR ? 2 : 0)}">${title}</td></tr>`; };
+    const sec = (title) => { body += `<tr class="sec"><td class="sticky" colspan="${M.length + 3 + (PR ? 2 : 0) + (hasBudget ? 2 : 0)}">${title}</td></tr>`; };
     const row = (r, flip) => {
       const vals = flip ? r.values.map(v => -v) : r.values; const tot = flip ? -r.total : r.total;
-      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${M[i]}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td>${prCells(tot, PR ? (PR.byName[r.name] != null ? (flip ? -PR.byName[r.name] : PR.byName[r.name]) : 0) : null)}</tr>`;
+      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${M[i]}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td>${prCells(tot, PR ? (PR.byName[r.name] != null ? (flip ? -PR.byName[r.name] : PR.byName[r.name]) : 0) : null)}${budCells(r.name, tot, !flip && ['income', 'other_income', 'uncat_in'].includes(r.group))}</tr>`;
     };
-    const total = (label, vals, cls, pkey) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || 'tot'}"><td class="sticky">${label}</td>${vals.map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td><td class="num">${pct(t)}</td>${prCells(t, PR && pkey ? PR.totals[pkey] : null)}</tr>`; };
+    const total = (label, vals, cls, pkey) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || 'tot'}"><td class="sticky">${label}</td>${vals.map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td><td class="num">${pct(t)}</td>${prCells(t, PR && pkey ? PR.totals[pkey] : null)}${hasBudget ? '<td></td><td></td>' : ''}</tr>`; };
     const L = report.lines;
     sec('Income'); S.income.concat(S.uncatIn).forEach(r => row(r)); total('Total income', L.totalIncome, null, 'income');
     if (S.cogs.length) { sec('Cost of sales'); S.cogs.forEach(r => row(r, true)); total('Total cost of sales', L.totalCogs, null, 'cogs'); total('Gross profit', L.grossProfit, 'key', 'gross'); }
@@ -425,6 +436,18 @@
       td.tabIndex = 0; td.setAttribute('role', 'button');
       td.onclick = () => drill(td.dataset.c, td.dataset.m);
       td.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drill(td.dataset.c, td.dataset.m); } };
+    });
+  }
+  function renderBudgets() {
+    if (!report) { $('#budgetCard').hidden = true; return; }
+    $('#budgetCard').hidden = false;
+    const S = report.sections;
+    const lines = S.income.concat(S.cogs, S.expense, S.otherIn, S.otherOut);
+    const n = report.months.length;
+    $('#budgetList').innerHTML = lines.map(r => `<label><span>${esc(r.name)}</span><input type="number" min="0" step="1" inputmode="decimal" data-bud="${esc(r.name)}" value="${state.budgets[r.name] || ''}" placeholder="${Math.round(Math.abs(r.total) / n)}"></label>`).join('');
+    $('#budgetList').querySelectorAll('[data-bud]').forEach(inp => inp.onchange = () => {
+      const v = Math.abs(parseFloat(inp.value)); if (v > 0) state.budgets[inp.dataset.bud] = Math.round(v * 100) / 100; else delete state.budgets[inp.dataset.bud];
+      save(); renderPL();
     });
   }
   function drill(cat, month) {
@@ -539,7 +562,7 @@
     renderFiles(); renderTxFilters(); renderTxns(); renderRules(); renderReports();
     $('#btnClear').disabled = !state.files.length;
   }
-  function renderReports() { renderPeriod(); renderPL(); renderCash(); renderSummary(); }
+  function renderReports() { renderPeriod(); renderPL(); renderBudgets(); renderCash(); renderSummary(); }
   let current = 'import';
   function showTab(name) {
     current = name;
@@ -573,6 +596,12 @@
       const list = filteredTxns();
       C.download('transactions-categorized.csv', C.toCSV([['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group', 'Source file']].concat(list.map(t => [t.date, t.desc, t.memo, t.account, t.amount.toFixed(2), t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '', t.source]))), 'text/csv');
     };
+    $('#btnBudgetAvg').onclick = () => {
+      if (!report) return; const n = report.months.length; const S = report.sections;
+      for (const r of S.income.concat(S.cogs, S.expense, S.otherIn, S.otherOut)) if (!(state.budgets[r.name] > 0) && Math.abs(r.total) >= 1) state.budgets[r.name] = Math.round(Math.abs(r.total) / n);
+      save(); renderPL(); renderBudgets(); toast('Budget filled with monthly averages. Change any line you like.');
+    };
+    $('#btnBudgetClear').onclick = () => { state.budgets = {}; save(); renderPL(); renderBudgets(); };
     $('#btnExportXL').onclick = () => {
       if (!report) return;
       const plRows = C.rowsToCells(B.reportToRows(report));
