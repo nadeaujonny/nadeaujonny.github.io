@@ -221,11 +221,13 @@ function recipeList() {
     } catch { v = '⚠'; }
     return `<button class="item" data-pick="${esc(r.id)}" aria-current="${r.id === ui.recipeId}"><span class="n">${esc(r.name || 'Untitled')}</span><span class="v">${v}</span></button>`;
   };
-  const f = state.recipes.filter(r => !q || (r.name || '').toLowerCase().includes(q) || (r.category || '').toLowerCase().includes(q));
+  // A search also finds dishes by what goes in them, directly or through a sauce ("cilantro" finds the tacos).
+  const usesMatch = (r, seen = new Set()) => { if (seen.has(r.id)) return false; seen.add(r.id); return (r.lines || []).some(l => { const x = l.type === 'recipe' ? idx.rec.get(l.ref) : idx.ing.get(l.ref); return x && ((x.name || '').toLowerCase().includes(q) || (l.type === 'recipe' && usesMatch(x, seen))); }); };
+  const f = state.recipes.filter(r => !q || (r.name || '').toLowerCase().includes(q) || (r.category || '').toLowerCase().includes(q) || usesMatch(r));
   const menus = f.filter(r => r.kind === 'menu').sort((a, b) => a.name.localeCompare(b.name));
   const preps = f.filter(r => r.kind === 'prep').sort((a, b) => a.name.localeCompare(b.name));
   return `<div class="list">
-    <div class="search"><input type="search" placeholder="Search recipes" value="${esc(ui.recipeSearch)}" data-k="rsearch" data-act="rsearch" aria-label="Search recipes"></div>
+    <div class="search"><input type="search" placeholder="Search recipes or ingredients" value="${esc(ui.recipeSearch)}" data-k="rsearch" data-act="rsearch" aria-label="Search recipes"></div>
     <div class="scroll">
     <div class="group">Menu items</div>${menus.map(item).join('') || '<div class="muted small" style="padding:4px 12px">None</div>'}
     <div class="group">Prep recipes (sauces, doughs, batches)</div>${preps.map(item).join('') || '<div class="muted small" style="padding:4px 12px">None</div>'}

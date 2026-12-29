@@ -290,6 +290,16 @@ test('all recipe cards print in one go', async () => {
   assert.equal(area.querySelectorAll('.sheet').length, JSON.parse(w.localStorage.getItem('platecost.v1')).recipes.length);
 });
 
+test('recipe search finds dishes by ingredient, through sauces', async () => {
+  await tab('recipes');
+  const box = view.querySelector('[data-act="rsearch"]');
+  box.value = 'cilantro'; box.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(30);
+  const names = [...view.querySelectorAll('.list button, [data-recipe]')].map(b => b.textContent).join(' | ');
+  assert.match(names, /Chicken tacos/);
+  assert.ok(!/Classic burger/.test(names));
+  const b2 = view.querySelector('[data-act="rsearch"]'); b2.value = ''; b2.dispatchEvent(new w.Event('input', { bubbles: true })); await sleep(30);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
