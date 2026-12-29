@@ -25,6 +25,8 @@ function load() {
         if (i.allergens === undefined) i.allergens = s0.allergens || [];
         if (noQuotes.has(i.id) && s0.quotes) i.quotes = s0.quotes.map(q => ({ ...q }));
       }
+      // ...and the sample waste log, for sample menus saved before it existed.
+      if (parsed.waste === undefined && st.recipes.some(r => r.id === 'm_burger' && r.name === 'Classic burger')) st.waste = sampleState().waste;
       return st;
     }
   } catch (e) { console.warn('Could not read saved data', e); }
@@ -689,11 +691,40 @@ function renderActual() {
     </div>
     <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Add count</button><span class="muted small">Theoretical cost uses your current recipes and sales mix: ${pct(me.foodCostPct)}${me.foodCostPct == null ? ' (enter units sold on Menu engineering)' : ''}.</span></div>
   </form>
-  ${counts.length ? `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Period</th><th class="num">Food used</th><th class="num">Sales</th><th class="num">Actual</th><th class="num">Theoretical</th><th class="num">Gap</th><th class="num">Gap in dollars</th><th></th></tr></thead><tbody>
+  ${counts.length ? `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Period</th><th class="num">Food used</th><th class="num">Sales</th><th class="num">Actual</th><th class="num">Theoretical</th><th class="num">Gap</th><th class="num">Gap in dollars</th><th class="num" title="Waste you logged in the same dates">Logged waste</th><th></th></tr></thead><tbody>
     ${counts.slice(0, ui.countLimit).map(c => { const a = C.actualFoodCost(c, c.theoreticalPct); return `<tr><td>${esc(c.start)} to ${esc(c.end)}</td><td class="num">${money(a.used, 0)}${a.negative ? ' <span class="err" title="Closing inventory is higher than opening plus purchases. Check the numbers.">⚠</span>' : ''}</td><td class="num">${money(+c.sales, 0)}</td><td class="num">${pct(a.pct)}</td><td class="num">${pct(c.theoreticalPct)}</td>
       <td class="num">${a.gapPct == null ? '–' : `<span class="chip ${a.gapPct <= 0.01 ? 'good' : a.gapPct <= 0.02 ? 'warn' : 'bad'}">${a.gapPct > 0 ? '+' : ''}${(a.gapPct * 100).toFixed(1)} pts</span>`}</td>
-      <td class="num">${a.gapDollars == null ? '–' : money(a.gapDollars, 0)}</td><td><button class="btn sm" data-del-count="${esc(c.id)}" aria-label="Delete count">Delete</button></td></tr>`; }).join('')}
-  </tbody></table></div>` : '<p class="muted" style="margin-top:12px">No counts yet. Count your stock at the end of a week or month, value it at what you paid, and enter it here.</p>'}`;
+      <td class="num">${a.gapDollars == null ? '–' : money(a.gapDollars, 0)}</td><td class="num">${(() => { const wt = C.wasteSummary(state, c.start, c.end).total; return wt ? `${money(wt, 0)}${a.gapDollars > 0 ? `<div class="muted small">${pct(Math.min(1, wt / a.gapDollars), 0)} of the gap</div>` : ''}` : '<span class="muted">–</span>'; })()}</td><td><button class="btn sm" data-del-count="${esc(c.id)}" aria-label="Delete count">Delete</button></td></tr>`; }).join('')}
+  </tbody></table></div>` : '<p class="muted" style="margin-top:12px">No counts yet. Count your stock at the end of a week or month, value it at what you paid, and enter it here.</p>'}
+  ${wasteSection()}`;
+}
+function wasteSection() {
+  const t = new Date().toISOString().slice(0, 10);
+  const monthStart = t.slice(0, 8) + '01';
+  const month = C.wasteSummary(state, monthStart, t);
+  const all = C.wasteSummary(state);
+  const ings = [...state.ingredients].sort((a, b) => a.name.localeCompare(b.name));
+  const preps = state.recipes.filter(r => r.kind === 'prep').sort((a, b) => a.name.localeCompare(b.name));
+  const dishes = state.recipes.filter(r => r.kind === 'menu').sort((a, b) => a.name.localeCompare(b.name));
+  const name = (w) => (w.type === 'ing' ? state.ingredients.find(i => i.id === w.ref) : state.recipes.find(r => r.id === w.ref))?.name || 'Deleted item';
+  return `<h3 style="margin-top:24px">Waste log</h3>
+  <p class="small">Write down what gets thrown out. Each entry is valued at today's prices, and waste logged inside a count's dates shows next to its gap, so you can see how much of the gap is waste you know about.</p>
+  <form class="panel quick-waste" data-form="waste" autocomplete="off"><div class="grid-form">
+    <label class="field">Date<input type="date" name="date" value="${t}" required></label>
+    <label class="field" style="grid-column:span 2">What<select name="ref" data-waste-ref required>
+      <optgroup label="Ingredients">${ings.map(i => `<option value="ing:${esc(i.id)}" data-unit="${defaultUnitFor(i)}">${esc(i.name)}</option>`).join('')}</optgroup>
+      ${preps.length ? `<optgroup label="Prep recipes">${preps.map(r => `<option value="rec:${esc(r.id)}" data-unit="${defaultUnitFor(r)}">${esc(r.name)}</option>`).join('')}</optgroup>` : ''}
+      ${dishes.length ? `<optgroup label="Dishes (portions)">${dishes.map(r => `<option value="rec:${esc(r.id)}" data-unit="ea">${esc(r.name)}</option>`).join('')}</optgroup>` : ''}</select></label>
+    <label class="field">Amount<input type="text" name="qty" inputmode="decimal" required placeholder="2 or 1 1/2"></label>
+    <label class="field">Unit<select name="unit">${C.UNIT_ORDER.map(u => `<option value="${u}" ${u === defaultUnitFor(ings[0]) ? 'selected' : ''}>${C.UNITS[u].label}</option>`).join('')}</select></label>
+    <label class="field">Reason<select name="reason">${C.WASTE_REASONS.map(r => `<option>${esc(r)}</option>`).join('')}</select></label>
+    <label class="field" style="grid-column:span 2">Note<input type="text" name="note" placeholder="optional"></label>
+  </div><div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Log waste</button>
+    <span class="muted small">This month: <b>${money(month.total)}</b>${month.byReason.length ? ' · ' + month.byReason.slice(0, 3).map(([r, v]) => `${esc(r)} ${money(v, 0)}`).join(' · ') : ''}</span></div></form>
+  ${all.rows.length ? `<div class="table-wrap" style="margin-top:12px"><table class="small"><thead><tr><th>Date</th><th>What</th><th class="num">Amount</th><th>Reason</th><th class="num">Cost</th><th></th></tr></thead><tbody>
+    ${all.rows.slice(0, ui.wasteLimit || 30).map(({ w, cost }) => `<tr><td>${esc(w.date)}</td><td>${esc(name(w))}${w.note ? `<div class="muted">${esc(w.note)}</div>` : ''}</td><td class="num">${n2(w.qty)} ${esc(C.UNITS[w.unit]?.label || '')}</td><td>${esc(w.reason || '')}</td>
+      <td class="num">${cost == null ? '<span class="err" title="Can\'t be costed: check the item and unit">⚠</span>' : money(cost)}</td><td><button class="btn sm" data-del-waste="${esc(w.id)}" aria-label="Delete waste entry">Delete</button></td></tr>`).join('')}</tbody></table></div>
+    ${all.rows.length > (ui.wasteLimit || 30) ? '<p><button class="btn" data-act="more-waste">Show more</button></p>' : ''}` : ''}`;
 }
 function addDaysIso(s, n) { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 
@@ -963,6 +994,7 @@ view.addEventListener('click', (e) => {
     Object.assign(i, C.switchToQuote(i, t.dataset.switchQ, today()));
     commit(); toast(`${i.name} now from ${i.supplier || 'the new supplier'}. Undo to go back.`); return;
   }
+  if (t.dataset.delWaste) { state.waste = (state.waste || []).filter(w => w.id !== t.dataset.delWaste); commit(); toast('Entry deleted. Undo brings it back.'); return; }
   if (t.dataset.delCount) { state.counts = (state.counts || []).filter(c => c.id !== t.dataset.delCount); commit(); return; }
   if (t.dataset.delLine != null) { const r = cur(); r.lines.splice(+t.dataset.delLine, 1); commit(); return; }
   const act = t.dataset.act;
@@ -1001,6 +1033,7 @@ view.addEventListener('click', (e) => {
       for (const gr of g.groups) for (const r of gr.rows) rows.push([gr.supplier, r.ing.name, r.ing.sku || '', r.ing.packQty, C.UNITS[r.ing.packUnit]?.label || r.ing.packUnit, Math.round(r.need * 100) / 100, r.have, r.order, r.ing.packPrice, Math.round(r.cost * 100) / 100]);
       download(`order-guide-${today()}.csv`, C.toCSV(rows), 'text/csv'); break;
     }
+    case 'more-waste': ui.wasteLimit = (ui.wasteLimit || 30) + 100; render(); break;
     case 'order-clear': state.onHand = {}; commit(); toast('On hand cleared'); break;
     case 'order-print': {
       const o = orderOpts(); const g = C.orderGuide(state, o);
@@ -1028,6 +1061,18 @@ view.addEventListener('click', (e) => {
   }
 });
 view.addEventListener('submit', (e) => {
+  const wf = e.target.closest('form[data-form="waste"]');
+  if (wf) {
+    e.preventDefault();
+    const f = new FormData(wf);
+    const qty = C.parseNumber(f.get('qty'));
+    if (!(qty > 0)) { toast('Amount not understood'); return; }
+    const [type, ...rest] = String(f.get('ref')).split(':');
+    const entry = { id: uid('w'), date: f.get('date'), type: type === 'rec' ? 'recipe' : 'ing', ref: rest.join(':'), qty, unit: f.get('unit'), reason: f.get('reason'), note: String(f.get('note') || '').trim() };
+    try { C.wasteCost(entry, state); } catch (err) { toast(err.message); return; }
+    state.waste = [...(state.waste || []), entry];
+    commit(); toast('Waste logged'); return;
+  }
   const form = e.target.closest('form[data-form="count"]'); if (!form) return;
   e.preventDefault();
   const f = new FormData(form);
@@ -1051,6 +1096,7 @@ view.addEventListener('input', (e) => {
 
 view.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.matches('[data-waste-ref]')) { const u = t.selectedOptions[0]?.dataset.unit; const sel = t.form?.querySelector('[name="unit"]'); if (u && sel) sel.value = u; return; }
   const numv = () => { const v = C.parseNumber(t.value); return Number.isNaN(v) ? 0 : v; };
   if (t.dataset.act === 'menu-cat') { ui.menuCat = t.value; render(); return; }
   if (t.dataset.act === 'ing-cat') { ui.ingCat = t.value; render(); return; }

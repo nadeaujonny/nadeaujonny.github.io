@@ -149,6 +149,25 @@ test('order guide rounds up to packs and takes stock on hand off', async () => {
   assert.equal(+row(), before);
 });
 
+test('waste log: log an item, see it costed, delete it', async () => {
+  await tab('actual');
+  assert.match(view.textContent, /Waste log/);
+  const n = view.querySelectorAll('[data-del-waste]').length;
+  assert.ok(n >= 5, 'sample waste shows');
+  const f = view.querySelector('form[data-form="waste"]');
+  const sel = f.querySelector('[data-waste-ref]');
+  sel.value = 'ing:beef'; sel.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(f.querySelector('[name="unit"]').value, 'oz');
+  f.querySelector('[name="unit"]').value = 'lb';
+  f.querySelector('[name="qty"]').value = '2';
+  await submit(f);
+  assert.equal(view.querySelectorAll('[data-del-waste]').length, n + 1);
+  assert.match(view.textContent, /Ground beef 80\/20/);
+  button(b => b.dataset.delWaste && b.closest('tr').textContent.includes('Ground beef')).click(); await sleep();
+  assert.equal(view.querySelectorAll('[data-del-waste]').length, n);
+  assert.equal(app.suspicious(), null);
+});
+
 test('undo brings back a cleared menu', async () => {
   await sleep(200);
   await tab('data');

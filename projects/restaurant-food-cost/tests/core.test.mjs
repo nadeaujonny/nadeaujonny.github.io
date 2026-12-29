@@ -352,3 +352,24 @@ test('order guide covers the days asked, minus what is on hand, in whole packs',
   assert.equal(g.total, 50);
   assert.equal(g.packsToOrder, 1);
 });
+
+test('waste log values raw food at purchase price, prep at batch cost, dishes at plate cost', () => {
+  const st = C.normalizeState({ ingredients: [{ id: 'p', name: 'Potatoes', packQty: 50, packUnit: 'lb', packPrice: 25, yieldPct: 80 }],
+    recipes: [
+      { id: 'f', name: 'Fries prep', kind: 'prep', yieldQty: 10, yieldUnit: 'lb', lines: [{ type: 'ing', ref: 'p', qty: 10, unit: 'lb' }] },
+      { id: 'd', name: 'Fries', kind: 'menu', price: 5, yieldQty: 1, lines: [{ type: 'recipe', ref: 'f', qty: 8, unit: 'oz' }] },
+    ],
+    waste: [
+      { id: 'w1', date: '2026-12-01', type: 'ing', ref: 'p', qty: 10, unit: 'lb', reason: 'Spoiled' },
+      { id: 'w2', date: '2026-12-02', type: 'recipe', ref: 'f', qty: 2, unit: 'lb', reason: 'Over-prepped' },
+      { id: 'w3', date: '2026-12-03', type: 'recipe', ref: 'd', qty: 4, unit: 'ea', reason: 'Dropped or burned' },
+      { id: 'w4', date: '2026-11-03', type: 'ing', ref: 'p', qty: 1, unit: 'lb', reason: 'Spoiled' },
+      { id: 'w5', date: '2026-12-04', type: 'ing', ref: 'gone', qty: 1, unit: 'lb' },
+    ] });
+  // raw: 10 lb at $0.50 = $5 (no yield); prep: usable $0.625/lb -> 10 lb costs $6.25, so 2 lb = $1.25; dish: 0.5 lb = $0.3125 x 4 = $1.25
+  const s = C.wasteSummary(st, '2026-12-01', '2026-12-31');
+  assert.ok(Math.abs(s.total - 7.5) < 1e-9);
+  assert.equal(s.byReason[0][0], 'Spoiled');
+  assert.equal(s.rows.length, 4);
+  assert.equal(s.problems.length, 1);
+});

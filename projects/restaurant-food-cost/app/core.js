@@ -409,6 +409,7 @@ export function normalizeState(s) {
     ingredients: Array.isArray(s.ingredients) ? s.ingredients : [],
     recipes: Array.isArray(s.recipes) ? s.recipes : [],
     counts: Array.isArray(s.counts) ? s.counts : [],
+    waste: Array.isArray(s.waste) ? s.waste.filter(w => w && w.id) : [],
     onHand: s.onHand && typeof s.onHand === 'object' && !Array.isArray(s.onHand) ? s.onHand : {},
   };
   for (const i of st.ingredients) {
@@ -714,4 +715,37 @@ export function orderGuide(state, { days = 7, safetyPct = 10, onHand = state.onH
   const list = [...groups.values()].sort((a, b) => a.supplier.localeCompare(b.supplier));
   for (const g of list) g.rows.sort((a, b) => a.ing.name.localeCompare(b.ing.name));
   return { groups: list, total: list.reduce((t, g) => t + g.total, 0), packsToOrder: list.reduce((t, g) => t + g.rows.reduce((a, r) => a + r.order, 0), 0) };
+}
+
+// ---------- waste log ----------
+export const WASTE_REASONS = ['Spoiled', 'Over-prepped', 'Dropped or burned', 'Returned by guest', 'Staff meal', 'Comped', 'Other'];
+
+// Cost of a waste entry at today's prices. Raw ingredients are valued at what you paid (before yield),
+// prep recipes at their cost per unit, and menu dishes at their plate cost per portion.
+export function wasteCost(w, state, idx = indexState(state)) {
+  const qty = num(w.qty);
+  if (!(qty > 0)) return 0;
+  if (w.type === 'ing') {
+    const ing = idx.ing.get(w.ref); if (!ing) throw new CostError('Missing ingredient');
+    const u = UNITS[ing.packUnit]; const packBase = num(ing.packQty) * (u?.f || 0);
+    if (!(packBase > 0)) throw new CostError(`"${ing.name}" needs a pack size above zero`);
+    return toBase(qty, w.unit, u.dim, ing) * num(ing.packPrice) / packBase;
+  }
+  const r = idx.rec.get(w.ref); if (!r) throw new CostError('Missing recipe');
+  if (r.kind === 'menu') return qty * costRecipe(r, state, idx).perPortion;
+  return costLine({ type: 'recipe', ref: w.ref, qty, unit: w.unit }, state, idx);
+}
+
+export function wasteSummary(state, from = '', to = '9999-12-31') {
+  const idx = indexState(state);
+  const rows = [], byReason = new Map(), problems = [];
+  for (const w of state.waste || []) {
+    if (w.date < from || w.date > to) continue;
+    let cost = null;
+    try { cost = wasteCost(w, state, idx); } catch (e) { if (e instanceof CostError) problems.push(e.message); else throw e; }
+    rows.push({ w, cost });
+    if (cost != null) byReason.set(w.reason || 'Other', (byReason.get(w.reason || 'Other') || 0) + cost);
+  }
+  rows.sort((a, b) => b.w.date.localeCompare(a.w.date));
+  return { rows, total: rows.reduce((t, r) => t + (r.cost || 0), 0), byReason: [...byReason].sort((a, b) => b[1] - a[1]), problems };
 }

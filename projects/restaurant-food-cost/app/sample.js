@@ -93,5 +93,12 @@ export function sampleState() {
       { id: 'm_sundae', kind: 'menu', name: 'Brownie sundae', category: 'Desserts', price: 8.5, yieldQty: 1, sold: 210,
         lines: [L('brownie', 1, 'ea'), L('icecream', 0.75, 'cup'), L('chocsauce', 1.5, 'floz')] },
     ],
+    waste: [
+      { id: 'w_s1', date: d(1), type: 'recipe', ref: 'm_burger', qty: 2, unit: 'ea', reason: 'Dropped or burned', note: '' },
+      { id: 'w_s2', date: d(2), type: 'ing', ref: 'romaine', qty: 6, unit: 'ea', reason: 'Spoiled', note: 'Brown at the edges' },
+      { id: 'w_s3', date: d(4), type: 'recipe', ref: 'p_fries', qty: 9, unit: 'ea', reason: 'Over-prepped', note: 'Slow Tuesday lunch' },
+      { id: 'w_s4', date: d(6), type: 'ing', ref: 'cod', qty: 1.5, unit: 'lb', reason: 'Spoiled', note: '' },
+      { id: 'w_s5', date: d(9), type: 'recipe', ref: 'm_fish', qty: 1, unit: 'ea', reason: 'Returned by guest', note: 'Undercooked' },
+    ],
   };
 }
