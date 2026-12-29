@@ -417,3 +417,23 @@ test('ledger CSV keeps "paid from escrow" through export and import', () => {
   const back = R.parseLedger(C.parseCSV(C.toCSV(R.ledgerRows(d, d.txns))), { properties: [], leases: [], txns: [] });
   assert.deepEqual(back.txns.map(t => !!t.fromEscrow), [true, false]);
 });
+
+test('turnovers skip same-tenant renewals and count only days so far; refunds after move-out stay with the old tenant; bad roll dates skipped', () => {
+  const units = [{ id: 'u', name: 'A', rent: 0 }];
+  const tx = (id, date, cat, amount) => ({ id, date, propId: 'p', unitId: 'u', cat, amount });
+  let d = { properties: [{ id: 'p', name: 'P', units }], leases: [{ id: '1', unitId: 'u', tenant: 'Kim', start: '2025-07-01', end: '2026-06-30', rent: 1800 }, { id: '2', unitId: 'u', tenant: 'Kim', start: '2026-07-01', end: '', rent: 1850 }], txns: [] };
+  assert.equal(R.turnovers(d, C.monthsBetween('2026-01', '2026-12'), '2026-12-29').length, 0);
+  d.leases = [{ id: '1', unitId: 'u', tenant: 'Old', start: '2025-01-01', end: '2026-11-30', rent: 1800 }, { id: '2', unitId: 'u', tenant: 'New', start: '2027-02-01', end: '', rent: 1900, deposit: 1900 }];
+  const to = R.turnovers(d, C.monthsBetween('2026-01', '2026-12'), '2026-12-29');
+  assert.equal(to[0].days, 29);
+  // vacancy loss priced at the lease rent when the unit has no market rent
+  const rep = R.buildReport(d, { months: ['2026-12'], asOf: '2026-12-29' });
+  assert.ok(rep.T.vacancyLoss > 1700);
+  // deposit refunded two weeks after the old lease ended
+  const oldL = { id: 'o', unitId: 'u', tenant: 'Old', start: '2025-07-01', end: '2026-06-30', rent: 1500 }, newL = { id: 'n', unitId: 'u', tenant: 'New', start: '2026-07-01', end: '', rent: 1500 };
+  d = { properties: [{ id: 'p', name: 'P', units }], leases: [oldL, newL], txns: [tx('a', '2025-06-25', 'deposit_in', 1500), tx('b', '2026-06-28', 'deposit_in', 1500), tx('c', '2026-07-15', 'deposit_out', 1500)] };
+  assert.equal(R.tenantLedger(d, oldL, '2026-12-29').deposit, 0);
+  assert.equal(R.tenantLedger(d, newL, '2026-12-29').deposit, 1500);
+  const st = R.parseRoll(C.parseCSV('Property,Unit,Tenant,Lease start,Lease end,Lease rent\nElm,1,Ann,2026-03-01,2025-02-28,1500\n'), { properties: [], leases: [], txns: [] });
+  assert.equal(st.leases, 0); assert.equal(st.badDates, 1);
+});

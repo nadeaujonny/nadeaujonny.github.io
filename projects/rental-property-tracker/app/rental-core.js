@@ -151,11 +151,14 @@
     // rent roll basics
     for (const p of props) for (const u of p.units) {
       const R = U[u.id];
+      // no market rent set: price empty days at the latest lease rent, as turnovers does
+      const lastLease = leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? 1 : -1)[0];
+      const dayRent = Number(R.rent) || (lastLease ? Number(lastLease.rent) || 0 : 0);
       months.forEach((m, i) => {
         R.expected[i] = expectedRent(leases, u.id, m, opts.prorate);
         R.occDays[i] = occupiedDays(leases, u.id, m);
         R.totalDays[i] = C.daysInMonth(m);
-        R.vacancyLoss[i] = C.round2(R.rent * (R.totalDays[i] - R.occDays[i]) / R.totalDays[i]);
+        R.vacancyLoss[i] = C.round2(dayRent * (R.totalDays[i] - R.occDays[i]) / R.totalDays[i]);
       });
     }
     const weights = {};
@@ -238,7 +241,7 @@
       income: sum(tot.income), expense: sum(tot.expense), noi: sum(tot.noi), cashFlow: sum(tot.cashFlow), principal: sum(tot.principal), capital: sum(tot.capital),
       interest: sum(tot.interest), debtService: C.round2(sum(tot.interest) + sum(tot.principal)),
       escrow: C.round2(plist.reduce((s, p) => s + p.T.escrow, 0)), escrowPaid: C.round2(plist.reduce((s, p) => s + p.T.escrowPaid, 0)),
-      expected: C.round2(ulist.reduce((s, u) => s + u.T.expected, 0)), collected: sum(tot.collected.filter((_, i) => !opts.asOf || months[i] + '-01' <= opts.asOf)), owed: C.round2(ulist.reduce((s, u) => s + u.T.owed, 0)),
+      expected: C.round2(ulist.reduce((s, u) => s + u.T.expected, 0)), collected: sum(tot.collected.filter((_, i) => !opts.asOf || months[i] + '-01' <= opts.asOf)), owed: C.round2(Math.max(0, ulist.reduce((s, u) => s + u.T.owed, 0) - sum(unassignedRent.filter((_, i) => !opts.asOf || months[i] + '-01' <= opts.asOf)))), // rent received without a unit offsets what's unpaid
       occupancy: totD ? occD / totD : null, deposits: C.round2(plist.reduce((s, p) => s + p.T.deposits, 0)), taxable: C.round2(plist.reduce((s, p) => s + p.T.taxable, 0)),
       units: ulist.length, unassignedRent: sum(unassignedRent), vacancyLoss: C.round2(ulist.reduce((s, u) => s + u.T.vacancyLoss, 0))
     };
@@ -387,6 +390,8 @@
       if (!start) continue;
       const end = ci.end >= 0 ? C.parseDate(r[ci.end], order) || '' : '';
       if (data.leases.some(l => l.unitId === u.id && l.start === start)) { stats.skipped++; continue; }
+      // an end before the start is a typo or a day/month mix-up: leave the row out rather than make an endless lease
+      if (end && end < start) { stats.skipped++; stats.badDates = (stats.badDates || 0) + 1; continue; }
       data.leases.push({ id: C.uid(), unitId: u.id, tenant: ci.tenant >= 0 ? String(r[ci.tenant] || '').slice(0, 80) : '', start, end: end && end >= start ? end : '', rent: Math.abs(leaseRent || market || 0), deposit: Math.abs(ci.dep >= 0 ? C.parseAmount(r[ci.dep]) || 0 : 0),
         dueDay: Math.min(28, Math.max(1, ci.due >= 0 ? Math.round(+r[ci.due]) || 1 : 1)), lateFee: Math.abs(ci.fee >= 0 ? C.parseAmount(r[ci.fee]) || 0 : 0),
         graceDays: Math.min(27, Math.max(0, ci.grace >= 0 && r[ci.grace] !== '' && r[ci.grace] != null ? Math.round(+r[ci.grace]) || 0 : 5)) });
@@ -526,11 +531,23 @@
     // but not into the previous tenant's lease
     const prevEnd = (data.leases || []).filter(l => l.unitId === lease.unitId && l.start < lease.start).map(l => l.end || C.addDays(lease.start, -1)).sort().pop();
     let payFrom = C.addDays(from, -30);
-    if (prevEnd && prevEnd >= payFrom) payFrom = C.addDays(prevEnd, 1);
     if (payFrom > from) payFrom = from;
     let deposit = 0;
+    // a deposit is usually returned a few weeks after move-out: refunds up to 45 days after this lease ends are this
+    // tenant's, and the next tenant's ledger leaves them out
+    const refundTo = lease.end ? C.addDays(lease.end, 45) : stop;
+    const prevRefundTo = prevEnd ? C.addDays(prevEnd, 45) : '';
     for (const t of data.txns || []) {
-      if (t.unitId !== lease.unitId || t.date < payFrom || t.date > stop) continue;
+      if (t.unitId !== lease.unitId) continue;
+      if (t.cat === 'deposit_out') {
+        if (t.date < payFrom || t.date > (refundTo > stop ? refundTo : stop) || (prevRefundTo && t.date <= prevRefundTo)) continue;
+      } else if (t.date < payFrom || t.date > stop) continue;
+      // money paid shortly before the next lease starts is the next tenant's: a deposit in the month before, rent in
+      // the 10 days before (the same split the late fee check uses)
+      if (t.cat === 'deposit_in' && later && t.date >= C.addDays(later, -30)) continue;
+      if (t.cat === 'deposit_in' && prevEnd && t.date <= prevEnd && t.date < C.addDays(lease.start, -30)) continue;
+      if ((t.cat === 'rent' || t.cat === 'late_fee') && later && t.date >= C.addDays(later, -10)) continue;
+      if ((t.cat === 'rent' || t.cat === 'late_fee') && prevEnd && t.date <= prevEnd && t.date < C.addDays(lease.start, -10)) continue;
       if (t.cat === 'rent') rows.push({ date: t.date, kind: 'payment', text: 'Rent received' + (t.memo ? ' (' + t.memo + ')' : ''), charge: 0, paid: Number(t.amount) });
       else if (t.cat === 'late_fee') rows.push({ date: t.date, kind: 'fee', text: 'Late fee received', charge: Number(t.amount), paid: Number(t.amount) });
       else if (t.cat === 'deposit_in') deposit += Number(t.amount);
@@ -557,7 +574,11 @@
     for (const l of data.leases || []) {
       if (!l.end || l.end < first || l.end > last || l.end >= today) continue;
       const next = (data.leases || []).filter(x => x.unitId === l.unitId && x.start > l.end).sort((a, b) => a.start < b.start ? -1 : 1)[0];
-      const gapEnd = next ? C.addDays(next.start, -1) : (today < last ? today : last);
+      // the same tenant renewing the next day isn't a turnover
+      if (next && next.start === C.addDays(l.end, 1) && (next.tenant || '').trim().toLowerCase() === (l.tenant || '').trim().toLowerCase()) continue;
+      // count only empty days that have already happened, inside the period
+      const cap = today < last ? today : last;
+      const gapEnd = next && C.addDays(next.start, -1) < cap ? C.addDays(next.start, -1) : cap;
       const days = Math.max(0, C.dayDiff(l.end, gapEnd));
       const u = units.get(l.unitId) || {};
       // same measure as vacancy loss on the dashboard: each empty day costs that month's rent divided by its days
