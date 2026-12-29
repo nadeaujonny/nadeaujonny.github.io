@@ -610,3 +610,12 @@ test('amounts: currency signs anywhere, Swiss group marks, and decimal comma dec
   C.setCurrency('JPY'); assert.equal(C.fmtMoney(-0.4).includes('-'), false); C.setCurrency('USD');
   assert.equal(C.fmtMoney(-0.3, { decimals: 0 }).includes('-'), false);
 });
+
+test('merge: next statement of the same bank, imported under a new name, overlaps without double counting', () => {
+  const mk = (d, a, desc, acct) => ({ id: Math.random() + '', key: [d, a.toFixed(2), desc].join('|'), date: d, amount: a, desc, account: acct });
+  const q1 = [], q2 = [];
+  for (const [m, list, acct] of [['01', q1, 'Checking'], ['02', q1, 'Checking'], ['03', q1, 'Checking'], ['03', q2, 'Checking 2'], ['04', q2, 'Checking 2'], ['05', q2, 'Checking 2']])
+    for (const dd of ['03', '12', '20']) list.push(mk(`2026-${m}-${dd}`, -Number(m + dd) / 10, 'vendor ' + dd, acct));
+  const r = B.mergeTxns(q1, q2);
+  assert.equal(r.dupes, 3); assert.equal(r.txns.length, 15);
+});

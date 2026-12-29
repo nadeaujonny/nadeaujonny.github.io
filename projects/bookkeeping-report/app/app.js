@@ -116,8 +116,8 @@
     }
     for (const t of all) if (state.overrides[t.id]) { t.category = state.overrides[t.id]; t.manual = true; }
     B.categorize(all, allRules(), categories());
-    const ids = new Set(all.map(t => t.id));
-    for (const k of Object.keys(state.splits || {})) if (!ids.has(k)) delete state.splits[k];
+    // splits, like hand-picked categories and notes, are kept even when a file setting changes the ids for a while:
+    // switching the setting back brings them back
     txns = B.applySplits(all, state.splits);
     computeReport();
     trackUndo();
@@ -134,7 +134,7 @@
     lastLight = cur;
     const b = $('#btnUndo'); if (b) b.disabled = !undoStack.length;
   }
-  function resetUndo() { undoStack = []; lastLight = null; }
+  function resetUndo() { undoStack = []; lastLight = null; onlyIds = null; drillNote = false; }
   function undo() {
     if (!undoStack.length) return;
     const prev = JSON.parse(undoStack.pop());
@@ -261,8 +261,10 @@
     });
     box.querySelectorAll('[data-acct]').forEach(inp => inp.onchange = () => {
       const f = state.files.find(x => x.id === inp.dataset.acct);
-      const old = f.account; f.account = inp.value.trim() || old;
+      const old = f.account, want = inp.value.trim() || old;
+      f.account = want;
       if (state.settings.accounts) state.settings.accounts = state.settings.accounts.map(a => a === old ? f.account : a);
+      for (const r of state.rules) if (r.account === old) r.account = f.account; // rules limited to this account follow the new name
       rebuild();
     });
     box.querySelectorAll('[data-col]').forEach(sel => sel.onchange = () => {
@@ -284,6 +286,7 @@
     return h;
   }
   let onlyIds = null; // set when a check's Show link narrows the list to its transactions
+  let drillNote = false; // ...or when a figure on the P&L was clicked
   function filteredTxns() {
     const q = $('#fSearch').value.trim().toLowerCase();
     const cat = $('#fCat').value, acct = $('#fAcct').value, mon = $('#fMonth').value, unc = $('#fUncat').checked;
@@ -306,7 +309,7 @@
     const list = filteredTxns();
     const shown = list.slice(0, txLimit);
     const sum = list.reduce((s, t) => s + t.amount, 0);
-    $('#txSummary').innerHTML = txns.length ? `${list.length} of ${txns.length} transactions · net ${esc(money(sum))}${onlyIds ? ' · only the ones a check pointed to · <a href="#" id="clearOnly">show all</a>' : ''}` : 'No transactions yet. Import a file or try the sample data.';
+    $('#txSummary').innerHTML = txns.length ? `${list.length} of ${txns.length} transactions · net ${esc(money(sum))}${onlyIds ? ` · ${drillNote ? 'only the ones behind the figure you clicked' : 'only the ones a check pointed to'} · <a href="#" id="clearOnly">show all</a>` : ''}` : 'No transactions yet. Import a file or try the sample data.';
     const co = $('#clearOnly'); if (co) co.onclick = e => { e.preventDefault(); onlyIds = null; renderTxns(); };
     const unc = txns.filter(t => /^Uncategorized/.test(t.category)).length;
     const pill = $('#pillUncat'); pill.hidden = !unc; pill.textContent = unc + ' to sort';
@@ -560,7 +563,7 @@
     const sec = (title) => { body += `<tr class="sec"><td class="sticky" colspan="${G.length + 3 + (SP ? 1 : 0) + (PR ? 2 : 0) + (hasBudget ? 2 : 0)}">${title}</td></tr>`; };
     const row = (r, flip) => {
       const vals = agg(flip ? r.values.map(v => -v) : r.values); const tot = flip ? -r.total : r.total;
-      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${G[i].m}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td>${spark(flip ? r.values.map(v => -v) : r.values)}${prCells(tot, PR ? (PR.byName[r.name] != null ? (flip ? -PR.byName[r.name] : PR.byName[r.name]) : 0) : null)}${budCells(r.name, r.group === 'other_expense' ? -tot : tot, !flip && ['income', 'other_income', 'uncat_in'].includes(r.group))}</tr>`;
+      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${G[i].m}" data-ms="${G[i].idx.map(k => M[k]).join(',')}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}" data-ms="${M.join(',')}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td>${spark(flip ? r.values.map(v => -v) : r.values)}${prCells(tot, PR ? (PR.byName[r.name] != null ? (flip ? -PR.byName[r.name] : PR.byName[r.name]) : 0) : null)}${budCells(r.name, r.group === 'other_expense' ? -tot : tot, !flip && ['income', 'other_income', 'uncat_in'].includes(r.group))}</tr>`;
     };
     const total = (label, vals, cls, pkey) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || 'tot'}"><td class="sticky">${label}</td>${agg(vals).map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td><td class="num">${pct(t)}</td>${spark(vals)}${prCells(t, PR && pkey ? PR.totals[pkey] : null)}${hasBudget ? '<td></td><td></td>' : ''}</tr>`; };
     const L = report.lines;
@@ -576,8 +579,8 @@
   function wireCells(table) {
     table.querySelectorAll('.cell').forEach(td => {
       td.tabIndex = 0; td.setAttribute('role', 'button');
-      td.onclick = () => drill(td.dataset.c, td.dataset.m);
-      td.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drill(td.dataset.c, td.dataset.m); } };
+      td.onclick = () => drill(td.dataset.c, td.dataset.m, td.dataset.ms);
+      td.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drill(td.dataset.c, td.dataset.m, td.dataset.ms); } };
     });
   }
   function renderBudgets() {
@@ -589,14 +592,21 @@
     $('#budgetList').innerHTML = lines.map(r => `<label><span>${esc(r.name)}</span><input type="number" min="0" step="1" inputmode="decimal" data-bud="${esc(r.name)}" value="${state.budgets[r.name] || ''}" placeholder="${Math.round(Math.abs(r.total) / n)}"></label>`).join('');
     $('#budgetList').querySelectorAll('[data-bud]').forEach(inp => inp.onchange = () => {
       const v = Math.abs(parseFloat(inp.value)); if (v > 0) state.budgets[inp.dataset.bud] = Math.round(v * 100) / 100; else delete state.budgets[inp.dataset.bud];
-      save(); renderPL();
+      save(); trackUndo(); renderPL();
     });
   }
-  function drill(cat, month) {
-    onlyIds = null;
+  function drill(cat, month, months) {
+    onlyIds = null; drillNote = false;
     $('#fSearch').value = ''; $('#fUncat').checked = false;
     renderTxFilters();
     $('#fCat').value = cat; $('#fMonth').value = month || ''; $('#fAcct').value = '';
+    // a quarter, year or Total cell, or a report with some accounts unticked: list exactly what the clicked figure adds up
+    const ms = months ? new Set(months.split(',').filter(Boolean)) : null, accts = selectedAccounts();
+    if (cat && ms && (ms.size > 1 || accts)) {
+      $('#fMonth').value = '';
+      onlyIds = new Set(txns.filter(t => t.category === cat && ms.has(C.monthKey(t.date)) && (!accts || accts.has(t.account))).map(t => t.id));
+      drillNote = true;
+    }
     txLimit = 200; showTab('txns');
   }
   function emptyMsg() { return '<p class="empty">Import a file or press <strong>Try sample data</strong> to see a report.</p>'; }
@@ -823,9 +833,9 @@
     $('#btnBudgetAvg').onclick = () => {
       if (!report) return; const n = report.months.length; const S = report.sections;
       for (const r of S.income.concat(S.cogs, S.expense, S.otherIn, S.otherOut)) if (!(state.budgets[r.name] > 0) && Math.abs(r.total) >= 1) state.budgets[r.name] = Math.round(Math.abs(r.total) / n);
-      save(); renderPL(); renderBudgets(); toast('Budget filled with monthly averages. Change any line you like.');
+      save(); trackUndo(); renderPL(); renderBudgets(); toast('Budget filled with monthly averages. Change any line you like.');
     };
-    $('#btnBudgetClear').onclick = () => { state.budgets = {}; save(); renderPL(); renderBudgets(); };
+    $('#btnBudgetClear').onclick = () => { state.budgets = {}; save(); trackUndo(); renderPL(); renderBudgets(); };
     $('#btnExportXL').onclick = () => {
       if (!report) return;
       const plRows = C.rowsToCells(B.reportToRows(report, state.settings.plCols));
@@ -895,6 +905,7 @@
       try { const j = JSON.parse(await C.readFileText(f)); s = sanitizeBackup(j); } catch (x) { s = null; }
       if (!s) { toast("That file isn't a backup from this tool."); return; }
       if (state.files.length && !confirm(`Replace what's here with the backup (${s.files.length} file${s.files.length === 1 ? '' : 's'})?`)) return;
+      s.settings.remember = state.settings.remember; // "Stop saving" stays as the person set it
       state = s; resetUndo(); selected.clear(); rebuild(); renderAll(); showTab(state.files.length ? 'pl' : 'import');
       toast(`Restored ${s.files.length} file${s.files.length === 1 ? '' : 's'} and ${s.rules.length} rule${s.rules.length === 1 ? '' : 's'}.`);
     };
@@ -905,7 +916,9 @@
         const j = JSON.parse(await C.readFileText(f));
         const ok = r => r && typeof r.value === 'string' && typeof r.category === 'string';
         if (Array.isArray(j.customCats)) for (const c of j.customCats) if (c && c.name && B.GROUP_LABELS[c.group] && !categories().some(x => x.name === c.name)) state.customCats.push({ name: String(c.name).slice(0, 60), group: c.group });
-        const rules = (j.rules || []).filter(ok).map(r => ({ id: 'u' + C.uid(), op: ['contains', 'starts', 'equals', 'regex'].includes(r.op) ? r.op : 'contains', value: r.value.slice(0, 200), sign: ['in', 'out'].includes(r.sign) ? r.sign : 'any', category: r.category }));
+        const names = new Set(categories().map(c => c.name));
+        const rules = (j.rules || []).filter(r => ok(r) && names.has(r.category)).map(r => ({ id: 'u' + C.uid(), op: ['contains', 'starts', 'equals', 'regex'].includes(r.op) ? r.op : 'contains', value: r.value.slice(0, 200), sign: ['in', 'out'].includes(r.sign) ? r.sign : 'any', category: r.category,
+          ...(Number.isFinite(+r.min) && r.min !== '' && r.min != null ? { min: Math.abs(+r.min) } : {}), ...(Number.isFinite(+r.max) && r.max !== '' && r.max != null ? { max: Math.abs(+r.max) } : {}), ...(typeof r.account === 'string' && r.account ? { account: r.account.slice(0, 60) } : {}) }));
         state.rules = rules.concat(state.rules);
         if (Array.isArray(j.disabledBuiltIns)) state.disabledBuiltIns = j.disabledBuiltIns.filter(x => typeof x === 'string');
         rebuild(); toast(`Loaded ${rules.length} rules.`);

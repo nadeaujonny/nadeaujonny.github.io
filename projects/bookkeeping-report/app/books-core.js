@@ -492,14 +492,21 @@
     let alias = null;
     if (incoming.length && inAccts.size === 1) {
       const mine = [...inAccts][0];
-      let best = 0;
+      // where the dates overlap, a statement of the same account matches row for row; another account barely does
+      const range = new Map();
+      for (const t of existing) { const r = range.get(t.account || '') || [t.date, t.date]; if (t.date < r[0]) r[0] = t.date; if (t.date > r[1]) r[1] = t.date; range.set(t.account || '', r); }
+      let best = -1;
       for (const [acct, m] of byAcct) {
         if (acct === mine) continue;
+        const [lo, hi] = range.get(acct);
+        const inWin = incoming.filter(t => t.date >= lo && t.date <= hi);
+        if (!inWin.length) continue;
         const left = new Map(m); let hit = 0;
-        for (const t of incoming) { const n = left.get(t.key) || 0; if (n > 0) { hit++; left.set(t.key, n - 1); } }
-        if (hit > best) { best = hit; alias = acct; }
+        for (const t of inWin) { const n = left.get(t.key) || 0; if (n > 0) { hit++; left.set(t.key, n - 1); } }
+        const share = hit / inWin.length;
+        const enough = hit >= Math.min(2, incoming.length) && share >= 0.6;
+        if (enough && share > best) { best = share; alias = acct; }
       }
-      if (!(best >= Math.max(1, Math.ceil(incoming.length * 0.6)))) alias = null;
     }
     const out = existing.slice();
     let dupes = 0;
