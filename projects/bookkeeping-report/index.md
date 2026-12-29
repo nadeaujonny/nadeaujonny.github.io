@@ -2,6 +2,7 @@
 layout: default
 title: Bookkeeping Report – Bank or QuickBooks CSV to Monthly P&L
 description: "A browser tool for small business owners: drop in bank, credit card or QuickBooks CSV exports, sort transactions with editable rules, and get a monthly profit and loss, a cash flow view, charts and a printable summary. Files never leave the computer."
+image: /projects/bookkeeping-report/screenshot.jpg
 stack:
   - JavaScript
   - HTML/CSS
@@ -22,6 +23,11 @@ stack:
 {% include tech-badges.html %}
 {% include project-callout.html label="Use it" text="<a href='/projects/bookkeeping-report/app/'>Open Bookkeeping Report</a> · or <a href='/projects/bookkeeping-report/app/#sample'>start with a sample year</a> · works on phone and PC, no sign-up" %}
 {% include project-callout.html label="Private" text="Everything runs in your browser tab. Files are read on your own computer and are never uploaded. If you allow it, your rules and files are saved in this browser only." %}
+</div>
+
+<div>
+<img src="/projects/bookkeeping-report/screenshot.jpg" alt="The profit and loss tab with a made-up year of sample data: income, gross profit, expenses and net income, a monthly income and expenses chart, and a breakdown of where the money went" width="1230" height="555" loading="lazy" style="width:100%;height:auto;border-radius:8px;margin:0 0 1em;display:block">
+<p><small>Sample data, all made up. Screenshots from the live tool.</small></p>
 </div>
 
 <details open>

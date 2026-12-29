@@ -2,6 +2,7 @@
 layout: default
 title: Rental Property Tracker – Rent Roll, Cash Flow per Unit and Year-End Summary
 description: "A browser tool for small landlords: track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent month by month, and get a year-end summary grouped under Schedule E line names. Data stays on the device."
+image: /projects/rental-property-tracker/screenshot.jpg
 stack:
   - JavaScript
   - HTML/CSS
@@ -22,6 +23,12 @@ stack:
 {% include tech-badges.html %}
 {% include project-callout.html label="Use it" text="<a href='/projects/rental-property-tracker/app/'>Open Rental Property Tracker</a> · or <a href='/projects/rental-property-tracker/app/#sample'>start with a sample duplex and fourplex</a> · works on phone and PC, no sign-up" %}
 {% include project-callout.html label="Private" text="Everything stays in your browser on your device. Nothing is uploaded; a backup file you download is the only copy outside the browser." %}
+</div>
+
+<div>
+<img src="/projects/rental-property-tracker/screenshot.jpg" alt="The dashboard with a made-up duplex and fourplex: income, NOI, cash flow, occupancy and rent collected, unpaid-rent alerts, and monthly cash flow by property" width="1230" height="582" loading="lazy" style="width:100%;height:auto;border-radius:8px;margin:0 0 1em;display:block">
+<img src="/projects/rental-property-tracker/screenshot-rent-roll.jpg" alt="The rent roll: each unit with tenant, rent, lease end, occupancy, rent due and collected, and a month-by-month grid of paid, partly paid, unpaid and vacant months" width="1230" height="582" loading="lazy" style="width:100%;height:auto;border-radius:8px;margin:0 0 1em;display:block">
+<p><small>Sample data, all made up. Screenshots from the live tool.</small></p>
 </div>
 
 <details open>
