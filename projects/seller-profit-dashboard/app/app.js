@@ -492,6 +492,15 @@ function renderReorder(r) {
   $('#reorderNote').textContent = withStock
     ? `Based on sales in the ${ro.velocityDays} days up to ${dateLabel(ro.asOf)}, the newest order in your files. “Order” is how many to buy so you don't run out before the next delivery and have ${state.settings.coverDays} days of stock after it arrives.`
     : 'Add stock on hand in the product table to get reorder alerts.';
+  // money sitting on the shelf: stock times unit cost, and the part with no recent sales
+  let tied = 0, idle = 0, idleN = 0;
+  for (const x of ro.rows) {
+    const c = state.costs.find(k => (k.sku ? 'sku:' + k.sku.trim().toLowerCase() : 'name:' + normName(k.product)) === x.key);
+    if (!c || c.unitCost == null || !(x.stock > 0)) continue;
+    tied += x.stock * c.unitCost;
+    if (x.status === 'idle') { idle += x.stock * c.unitCost; idleN++; }
+  }
+  if (tied > 0) $('#reorderNote').textContent += ` The stock you have on hand cost about ${m0(tied)}${idleN ? `, and ${m0(idle)} of it is ${idleN} product${idleN > 1 ? 's' : ''} with no sales in that time` : ''}.`;
   $('#reorderTable tbody').innerHTML = ro.rows.map(x => `<tr><td><span class="status ${ST[x.status][1]}">${ST[x.status][0]}</span></td><td class="name">${esc(x.product)}<span class="skutag">${esc(x.sku)}</span></td>
     <td class="num">${int(x.stock)}</td><td class="num">${x.perWeek ? x.perWeek.toFixed(1) : '0'}</td><td class="num">${isFinite(x.daysLeft) ? Math.max(0, Math.floor(x.daysLeft)) : '–'}</td><td class="num">${int(x.leadDays)}</td><td class="num"><strong>${x.suggested && ['out', 'now', 'soon'].includes(x.status) ? int(x.suggested) : '–'}</strong></td></tr>`).join('');
 }
