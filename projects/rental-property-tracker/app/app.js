@@ -547,6 +547,13 @@
 
   function wire() {
     $$('.tabs [role=tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+    $('.tabs').addEventListener('keydown', e => {
+      const tabs = $$('.tabs [role=tab]'); const i = tabs.indexOf(document.activeElement);
+      if (i < 0 || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const j = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[j].focus(); showTab(tabs[j].dataset.tab);
+    });
     wireLinks($('#welcome'));
     $('#year').onchange = () => { ui.year = +$('#year').value; rebuild(); };
     $('#propFilter').onchange = () => { ui.prop = $('#propFilter').value; rebuild(); };

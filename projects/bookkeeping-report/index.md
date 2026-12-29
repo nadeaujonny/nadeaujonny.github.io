@@ -52,7 +52,7 @@ stack:
   <div>
   <ol>
     <li><strong>Reading the file.</strong> A small CSV parser handles quoted fields, commas inside names, semicolon or tab separators and byte-order marks. The tool looks through the first rows for the header (so a QuickBooks title block is skipped), matches column names against the wording banks actually use ("Posting Date", "Withdrawals", "Money out"), and if a file has no header at all, picks the columns by what's in them.</li>
-    <li><strong>Getting the sign right.</strong> "Money in" is positive everywhere inside the tool. Credit card exports often list charges as positive, so if most amounts are positive and the payment rows are negative, the file is flipped. Every guess can be changed per file.</li>
+    <li><strong>Getting the sign right.</strong> "Money in" is positive everywhere inside the tool. Credit card exports often list charges as positive, so if most amounts are positive and the payment rows are negative, the file is flipped. Every guess can be changed per file, and the tool remembers the settings for that bank's file layout, so next month's download comes in right the first time.</li>
     <li><strong>Sorting.</strong> In order: a category picked by hand, then your rules top to bottom, then the category or account column in the file, then the built-in rules. Built-in rules only match at the start of a word, so "aws" doesn't catch "Lawson".</li>
     <li><strong>Reporting.</strong> Each category belongs to a group (income, cost of sales, operating expense, other, investing, financing or transfer). The report adds each group up by month on a cash basis; transfers are left out; the cash flow adds investing and financing back so the ending balance can be checked against the bank statement.</li>
   </ol>

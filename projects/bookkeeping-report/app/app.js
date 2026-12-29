@@ -24,6 +24,7 @@
       overrides: {},        // txn id -> category
       splits: {},           // txn id -> [{category, amount}]
       budgets: {},          // category -> monthly amount (positive)
+      formats: {},          // header signature -> {cols, flip, dateOrder} the user set, reused for next month's file
       settings: { opening: '', from: '', to: '', accounts: null, bizName: '', remember: true }
     };
   }
@@ -43,7 +44,7 @@
   }
   function restore() {
     const s = C.load(KEY);
-    if (s && s.files) { state = Object.assign(freshState(), s); state.budgets = state.budgets || {}; state.splits = state.splits || {}; state.settings = Object.assign(freshState().settings, s.settings || {}); }
+    if (s && s.files) { state = Object.assign(freshState(), s); state.budgets = state.budgets || {}; state.splits = state.splits || {}; state.formats = state.formats || {}; state.settings = Object.assign(freshState().settings, s.settings || {}); }
   }
 
   /* ---------------- Pipeline ---------------- */
@@ -120,10 +121,23 @@
       if (fmt === 'csv' && !C.parseCSV(text).length) { toast(file.name + " doesn't look like a CSV."); continue; }
       if (fmt === 'csv' && /\.(xlsx?|pdf)$/i.test(file.name)) { toast(file.name + ' is not a CSV. Save it as CSV first, or download the CSV version from your bank.'); continue; }
       const base = file.name.replace(/\.(csv|txt|tsv|ofx|qfx|qbo|qif)$/i, '').replace(/[_\-]+/g, ' ').trim();
-      state.files.push({ id: C.uid(), name: file.name, account: uniqueAccount(base || 'Account'), text });
+      const nf = { id: C.uid(), name: file.name, account: uniqueAccount(base || 'Account'), text };
+      const known = state.formats[headerSig(text)];
+      if (known) { if (known.cols) nf.cols = Object.assign({}, known.cols); nf.flip = known.flip; nf.dateOrder = known.dateOrder; nf.reused = true; }
+      state.files.push(nf);
       added++;
     }
     if (added) { rebuild(); toast(`Added ${added} file${added > 1 ? 's' : ''}.`); if (txns.length) showTab(state.files.length === added ? 'pl' : 'import'); }
+  }
+  function headerSig(text) {
+    if (B.sniffFormat(text) !== 'csv') return null;
+    const rows = C.parseCSV(text.slice(0, 4000));
+    const h = B.findHeaderRow(rows);
+    return h >= 0 && rows[h] ? rows[h].map(C.normHeader).join('|') : null;
+  }
+  function rememberFormat(f) {
+    const sig = headerSig(f.text); if (!sig) return;
+    state.formats[sig] = { cols: f.cols || null, flip: f.flip, dateOrder: f.dateOrder };
   }
   function uniqueAccount(name) {
     let n = name, i = 2;
@@ -153,7 +167,7 @@
       };
       return `<div class="file-card" data-id="${f.id}">
         <div class="file-head">
-          <div><strong>${esc(f.name)}</strong> <span class="muted small">${esc(i.kind || '')}</span></div>
+          <div><strong>${esc(f.name)}</strong> <span class="muted small">${esc(i.kind || '')}${f.reused ? ' · using the column settings you chose for this bank last time' : ''}</span></div>
           <button class="btn small danger" data-remove="${f.id}" type="button">Remove</button>
         </div>
         <div class="file-meta">
@@ -186,10 +200,10 @@
       const f = state.files.find(x => x.id === sel.dataset.f);
       f.cols = Object.assign({}, f.cols || {}, { [sel.dataset.col]: Number(sel.value) });
       if (sel.dataset.col === 'amount' && Number(sel.value) >= 0) { f.cols.debit = -1; f.cols.credit = -1; }
-      rebuild();
+      rememberFormat(f); rebuild();
     });
-    box.querySelectorAll('[data-flip]').forEach(sel => sel.onchange = () => { state.files.find(x => x.id === sel.dataset.flip).flip = sel.value === '1'; rebuild(); });
-    box.querySelectorAll('[data-order]').forEach(sel => sel.onchange = () => { state.files.find(x => x.id === sel.dataset.order).dateOrder = sel.value; rebuild(); });
+    box.querySelectorAll('[data-flip]').forEach(sel => sel.onchange = () => { const f = state.files.find(x => x.id === sel.dataset.flip); f.flip = sel.value === '1'; rememberFormat(f); rebuild(); });
+    box.querySelectorAll('[data-order]').forEach(sel => sel.onchange = () => { const f = state.files.find(x => x.id === sel.dataset.order); f.dateOrder = sel.value; rememberFormat(f); rebuild(); });
   }
 
   /* ---------------- Transactions ---------------- */
@@ -578,6 +592,13 @@
 
   function wire() {
     $$('.tabs [role=tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+    $('.tabs').addEventListener('keydown', e => {
+      const tabs = $$('.tabs [role=tab]'); const i = tabs.indexOf(document.activeElement);
+      if (i < 0 || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const j = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[j].focus(); showTab(tabs[j].dataset.tab);
+    });
     $('#btnSample').onclick = () => { if (state.files.length && !confirm('Replace your files with the sample data?')) return; loadSample(); };
     $('#btnClear').onclick = () => { if (!confirm('Remove all files, rules and settings from this browser?')) return; state = freshState(); try { localStorage.removeItem(KEY); } catch (e) { } rebuild(); showTab('import'); };
     const drop = $('#drop');
