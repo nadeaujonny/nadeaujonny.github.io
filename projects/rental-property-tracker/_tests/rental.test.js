@@ -285,3 +285,15 @@ test('move-out statement nets the deposit against unpaid rent and deductions', (
   const ahead = R.moveOut({ balance: -100, deposit: 1000 }, 'Paint, 300');
   assert.equal(ahead.refund, 800);
 });
+
+test('turnovers: empty days, rent lost and make-ready costs between leases', () => {
+  const S = require('../app/samples.js');
+  const d = S.build(2026);
+  const months = C.monthsBetween('2026-01', '2026-12');
+  const t = R.turnovers(d, months, '2026-12-29');
+  assert.deepEqual(t.map(x => [x.unitId, x.days]), [['u2', 45], ['u4', 0]]);
+  assert.equal(t[0].cost, 450 + 920 + 59);
+  const rep = R.buildReport(d, { months });
+  const u2 = rep.units.find(u => u.id === 'u2');
+  assert.ok(Math.abs(t[0].rentLost - u2.T.vacancyLoss) < 0.05); // same measure as the dashboard
+});

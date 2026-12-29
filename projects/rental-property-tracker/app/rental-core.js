@@ -502,6 +502,35 @@
   }
 
   /**
+   * Turnovers: each lease that ended in the period, the gap until the next lease on that unit, the rent that gap cost at
+   * the unit's market rent, and what was spent on the unit around it (cleaning, repairs, ads, supplies, commissions,
+   * from two weeks before the move-out to a week after the next move-in). Returns [{ unitId, tenant, next, end,
+   * nextStart, days, rentLost, cost, items }].
+   */
+  function turnovers(data, months, today) {
+    const first = months[0] + '-01', last = months[months.length - 1] + '-' + C.pad(C.daysInMonth(months[months.length - 1]));
+    const units = new Map(); for (const p of data.properties || []) for (const u of p.units) units.set(u.id, u);
+    const kinds = new Set(['cleaning', 'repairs', 'advertising', 'supplies', 'commissions', 'other_expense']);
+    const out = [];
+    for (const l of data.leases || []) {
+      if (!l.end || l.end < first || l.end > last || l.end >= today) continue;
+      const next = (data.leases || []).filter(x => x.unitId === l.unitId && x.start > l.end).sort((a, b) => a.start < b.start ? -1 : 1)[0];
+      const gapEnd = next ? C.addDays(next.start, -1) : (today < last ? today : last);
+      const days = Math.max(0, C.dayDiff(l.end, gapEnd));
+      const u = units.get(l.unitId) || {};
+      // same measure as vacancy loss on the dashboard: each empty day costs that month's rent divided by its days
+      const mrent = Number(u.rent) || Number(l.rent) || 0;
+      let rentLost = 0;
+      for (let k = 1, d = C.addDays(l.end, 1); k <= days; k++, d = C.addDays(d, 1)) rentLost += mrent / C.daysInMonth(d.slice(0, 7));
+      rentLost = C.round2(rentLost);
+      const from = C.addDays(l.end, -14), to = C.addDays(next ? next.start : gapEnd, 7);
+      const items = (data.txns || []).filter(t => t.unitId === l.unitId && kinds.has(t.cat) && t.date >= from && t.date <= to);
+      out.push({ unitId: l.unitId, tenant: l.tenant || '', next: next ? next.tenant || '' : null, end: l.end, nextStart: next ? next.start : null, days, rentLost, cost: C.round2(items.reduce((a, t) => a + Number(t.amount), 0)), items });
+    }
+    return out.sort((a, b) => a.end < b.end ? -1 : 1);
+  }
+
+  /**
    * Move-out statement from a tenant ledger: deposit held, less unpaid rent and itemized deductions.
    * deductionsText: one item per line, "description, amount" (the last number on the line is the amount).
    */
@@ -557,6 +586,6 @@
     addMonths, paymentFor, amortize,
     CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
     leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
-    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar, tenantLedger, lateFeeCandidates, moveOut
+    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar, tenantLedger, lateFeeCandidates, moveOut, turnovers
   };
 });

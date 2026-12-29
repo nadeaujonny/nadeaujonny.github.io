@@ -157,7 +157,7 @@
     return ls.find(l => R.leaseActiveOn(l, ref)) || null;
   }
   function renderRoll() {
-    if (!rep || !rep.units.length) { $('#rollTable').innerHTML = '<tbody><tr><td class="muted">No units yet. Add a property and its units on Properties &amp; leases.</td></tr></tbody>'; $('#gridTable').innerHTML = ''; return; }
+    if (!rep || !rep.units.length) { $('#rollTable').innerHTML = '<tbody><tr><td class="muted">No units yet. Add a property and its units on Properties &amp; leases.</td></tr></tbody>'; $('#gridTable').innerHTML = ''; $('#turnovers').hidden = true; return; }
     $('#rollTable').innerHTML = `<thead><tr><th>Property</th><th>Unit</th><th>Tenant</th><th class="num">Rent</th><th>Lease ends</th><th class="num">Occupied</th><th class="num">Rent due</th><th class="num">Collected</th><th class="num">Unpaid</th><th class="num">Deposit (lease)</th></tr></thead><tbody>` +
       rep.units.map(u => {
         const l = currentLease(u.id);
@@ -168,6 +168,10 @@
         for (const u of rep.units) { const l = currentLease(u.id); if (l && +u.rent > 0 && +l.rent < +u.rent * 0.97) { gap += +u.rent - +l.rent; n++; } }
         return n ? `<tfoot><tr><td colspan="10" class="muted small">${n} ${n === 1 ? 'unit is' : 'units are'} leased ${m0(gap)} a month below the market rent you set (${m0(gap * 12)} a year). Worth a look at renewal time.</td></tr></tfoot>` : '';
       })();
+    // turnovers this year
+    const tos = R.turnovers(data, rep.months, TODAY).filter(t => rep.units.some(u => u.id === t.unitId));
+    $('#turnovers').hidden = !tos.length;
+    $('#turnovers').innerHTML = tos.length ? `<h3>Turnovers in ${ui.year}</h3><ul class="plain">${tos.map(t => `<li><strong>${esc(unitLabel(t.unitId))}</strong>: ${esc(t.tenant || 'tenant')} moved out ${t.end}; ${t.nextStart ? `${esc(t.next || 'next tenant')} moved in ${t.nextStart}` : 'no new lease yet'}. ${t.days ? `${t.days} day${t.days === 1 ? '' : 's'} empty, about ${m0(t.rentLost)} of rent` : 'No empty days'}${t.cost ? `, plus ${m0(t.cost)} spent getting it ready (${t.items.map(x => esc(R.CAT.get(x.cat).name.toLowerCase())).filter((v, i, a) => a.indexOf(v) === i).join(', ')})` : ''}. Total cost ${m0(t.rentLost + t.cost)}.</li>`).join('')}</ul>` : '';
     const M = rep.months;
     $('#gridTable').innerHTML = `<thead><tr><th class="sticky">Unit</th>${M.map(m => `<th>${C.monthLabel(m)}</th>`).join('')}</tr></thead><tbody>` +
       rep.units.map(u => `<tr><td class="sticky"><span class="muted tiny">${esc(u.propName)}</span><br>${esc(u.name)}</td>${M.map((m, i) => {
