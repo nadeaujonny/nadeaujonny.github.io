@@ -850,7 +850,7 @@
         const okTx = t => t && C.parseDate(t.date) && R.CAT.has(t.cat) && isFinite(+t.amount);
         const clean = {
           properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), value: Math.abs(+p.value) || 0, invested: Math.abs(+p.invested) || 0, loan: Math.abs(+p.loan) || 0, units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
-          leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: +l.rent || 0, deposit: +l.deposit || 0, dueDay: +l.dueDay || 1, lateFee: Math.abs(+l.lateFee) || 0, graceDays: l.graceDays == null ? 5 : Math.min(27, Math.max(0, Math.round(+l.graceDays) || 0)) })),
+          leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: Math.abs(+l.rent) || 0, deposit: Math.abs(+l.deposit) || 0, dueDay: Math.min(28, Math.max(1, Math.round(+l.dueDay) || 1)), lateFee: Math.abs(+l.lateFee) || 0, graceDays: l.graceDays == null ? 5 : Math.min(27, Math.max(0, Math.round(+l.graceDays) || 0)) })),
           txns: d.txns.filter(okTx).map(t => ({ id: String(t.id || C.uid()), date: C.parseDate(t.date), propId: String(t.propId), unitId: t.unitId ? String(t.unitId) : '', cat: t.cat, amount: Math.abs(+t.amount), memo: String(t.memo || '').slice(0, 200), ...(t.fromEscrow ? { fromEscrow: true } : {}) })),
           settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent', ownerName: typeof (d.settings || {}).ownerName === 'string' ? d.settings.ownerName.slice(0, 80) : '', currency: C.CURRENCIES.includes((d.settings || {}).currency) ? d.settings.currency : 'USD' })
         };
@@ -893,7 +893,7 @@
       ], 'The rest is recorded as principal. Escrow goes in as a Mortgage escrow deposit, which counts in cash flow but not as an expense; when the lender pays your taxes or insurance from escrow, record that bill and tick "Paid by the lender from escrow".', 'Add').then(v => {
         if (!v) return;
         const total = +v.total, interest = +v.interest, escrow = +v.escrow || 0;
-        if (!(total > 0) || !(interest >= 0) || interest + escrow > total) { toast('Check the amounts: interest and escrow can\'t be more than the payment.'); return; }
+        if (!(total > 0) || !(interest >= 0) || escrow < 0 || interest + escrow > total) { toast('Check the amounts: interest and escrow can\'t be more than the payment.'); return; }
         const base = { date: v.date, propId: v.propId, unitId: '' };
         data.txns.push(Object.assign({ id: C.uid(), cat: 'mortgage_interest', amount: C.round2(interest), memo: 'Mortgage - interest part' }, base));
         data.txns.push(Object.assign({ id: C.uid(), cat: 'mortgage_principal', amount: C.round2(total - interest - escrow), memo: 'Mortgage - principal part' }, base));
@@ -921,7 +921,7 @@
         if (!(pay > 0)) { if (!(+v.years > 0)) { toast('Enter the monthly payment or the years left.'); return; } pay = R.paymentFor(bal, rate, Math.round(+v.years * 12)); }
         const res = R.amortize({ balance: bal, rate, payment: pay, first: v.first, count });
         if (res.error) { toast(res.error); return; }
-        const esc2 = +v.escrow || 0;
+        const esc2 = Math.max(0, +v.escrow || 0);
         for (const r of res.rows) {
           const base = { date: r.date, propId: v.propId, unitId: '' };
           data.txns.push(Object.assign({ id: C.uid(), cat: 'mortgage_interest', amount: r.interest, memo: 'Mortgage - interest part' }, base));
