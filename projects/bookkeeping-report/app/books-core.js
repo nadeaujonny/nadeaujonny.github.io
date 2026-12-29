@@ -132,7 +132,7 @@
       if (filled < 2) continue;
       const nh = r.map(C.normHeader);
       const hasDate = nh.some(h => H.date.map(C.normHeader).includes(h) || /\bdate\b|^created\b/.test(h));
-      const hasMoney = nh.some(h => /amount|debit|credit|withdraw|deposit|spent|received|charge|value|inflow|outflow/.test(h));
+      const hasMoney = nh.some(h => /amount|debit|credit|withdraw|deposit|spent|received|charge|value|inflow|outflow|^gross\b|^net\b/.test(h));
       if (hasDate && hasMoney) return i;
     }
     // headerless file: look for first row whose first cell is a date

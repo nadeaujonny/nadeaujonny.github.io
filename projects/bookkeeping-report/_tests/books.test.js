@@ -448,3 +448,12 @@ test('checks warn when processor payouts in the bank are counted as income too',
   const c = out.find(x => /counted twice/.test(x.msg));
   assert.ok(c); assert.deepEqual(c.ids, ['3']);
 });
+
+test('a processor file whose only money columns are Gross, Fee and Net is still found', () => {
+  const text = 'Date,Name,Type,Status,Currency,Gross,Fee,Net,Balance\n01/02/2026,Customer 1,Payment,Completed,USD,18.00,-1.12,16.88,16.88\n01/03/2026,,General Withdrawal,Completed,USD,-16.88,0.00,-16.88,0.00\n';
+  const rows = C.parseCSV(text), m = B.detectMapping(rows, 'activity.csv');
+  assert.equal(m.headerRow, 0); assert.equal(m.kind, 'Payment processor CSV');
+  const r = B.normalize(rows, m, {});
+  assert.deepEqual(r.txns.map(t => t.amount), [18, -1.12, -16.88]); assert.equal(r.txns[1].desc, 'Processing fee · Customer 1');
+  assert.equal(B.balanceCheck(rows, m).breaks.length, 0);
+});
