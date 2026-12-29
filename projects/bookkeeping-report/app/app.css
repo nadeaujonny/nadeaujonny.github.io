@@ -283,3 +283,20 @@ tr.tot .spark polyline, tr.key .spark polyline, tr.grand .spark polyline { strok
   #txTable tr.unc { background: color-mix(in srgb, var(--warn) 8%, transparent); }
   #txTable tr.unc td { background: none; }
 }
+
+/* phones: your rules as small cards */
+@media (max-width: 600px) {
+  #rulesTable thead { display: none; }
+  #rulesTable, #rulesTable tbody { display: block; }
+  #rulesTable tr { display: grid; grid-template-columns: 24px 1fr auto; grid-template-areas: "n when cnt" "n money money" "n cat cat" "n act act"; gap: 2px 8px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+  #rulesTable td { display: block; padding: 0; border: 0; }
+  #rulesTable td:nth-child(1) { grid-area: n; color: var(--muted); }
+  #rulesTable td:nth-child(2) { grid-area: when; }
+  #rulesTable td:nth-child(3) { grid-area: money; color: var(--muted); font-size: .86em; }
+  #rulesTable td:nth-child(4) { grid-area: cat; font-weight: 600; }
+  #rulesTable td:nth-child(4)::before { content: "→ "; color: var(--muted); font-weight: 400; }
+  #rulesTable td:nth-child(5) { grid-area: cnt; color: var(--muted); font-size: .86em; }
+  #rulesTable td:nth-child(5)::after { content: " found"; }
+  #rulesTable td:nth-child(6) { grid-area: act; margin-top: 4px; }
+  #rulesTable td[colspan], #rulesTable tr:only-child td:only-child { grid-column: 1 / -1; }
+}
