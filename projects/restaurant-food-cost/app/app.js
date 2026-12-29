@@ -441,8 +441,18 @@ function printPrep() {
     <table><thead><tr><th>Prep recipe</th><th class="num">Make</th><th class="num">Batches</th><th>Done</th></tr></thead><tbody>
     ${p.rows.filter(r => r.make > 0).map(r => `<tr><td>${esc(r.recipe.name)}</td><td class="num">${q(r.make, r.unit)}</td><td class="num">${r.batches.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td><td>☐</td></tr>`).join('') || '<tr><td colspan="4">Nothing to make.</td></tr>'}</tbody></table></div>`);
 }
+function copyOrShow(txt, title, ok) {
+  (navigator.clipboard?.writeText(txt) || Promise.reject()).then(() => toast(ok), () => {
+    dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>${esc(title)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div><div class="db"><textarea rows="10" style="width:100%" aria-label="${esc(title)} text">${esc(txt)}</textarea></div><div class="df"><button class="btn" value="cancel">Close</button></div></form>`;
+    dlg.onclose = null; dlg.showModal(); dlg.querySelector('textarea').select();
+  });
+}
+function orderText(gr) {
+  const lines = gr.rows.filter(r => r.order > 0).map(r => `${r.order} x ${r.ing.name}${r.ing.sku ? ` (#${r.ing.sku})` : ''}, ${n2(r.ing.packQty)} ${C.UNITS[r.ing.packUnit]?.label || r.ing.packUnit} pack`);
+  return lines.length ? `Order for ${gr.supplier}:\n${lines.join('\n')}` : '';
+}
 function orderTables(g, editable) {
-  return g.groups.map(gr => `<div class="table-wrap" style="margin-bottom:10px"><table class="small"><thead><tr><th>${esc(gr.supplier)}</th><th>Pack</th><th class="num">Need</th><th class="num">On hand</th><th class="num">Order</th><th class="num">Cost</th></tr></thead><tbody>
+  return g.groups.map((gr, gi) => `<div class="table-wrap" style="margin-bottom:10px"><table class="small"><thead><tr><th>${esc(gr.supplier)}${editable && gr.rows.some(r => r.order > 0) ? ` <button class="btn sm" data-copy-order="${gi}" title="Copy this order as text to paste into an email or message">Copy</button>` : ''}</th><th>Pack</th><th class="num">Need</th><th class="num">On hand</th><th class="num">Order</th><th class="num">Cost</th></tr></thead><tbody>
     ${gr.rows.map(r => `<tr${r.order ? '' : ' class="muted"'}><td>${esc(r.ing.name)}${r.ing.sku ? ` <span class="muted">#${esc(r.ing.sku)}</span>` : ''}</td><td>${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit]?.label)}</td><td class="num">${r.need.toLocaleString(undefined, { maximumFractionDigits: 1 })}</td>
       <td class="num">${editable ? `<input type="number" min="0" step="any" data-onhand="${esc(r.ing.id)}" data-k="oh-${esc(r.ing.id)}" value="${r.have ? n2(r.have) : ''}" placeholder="0" style="width:64px" aria-label="${esc(r.ing.name)} on hand, packs">` : (r.have ? n2(r.have) : '')}</td>
       <td class="num"><b>${r.order || ''}</b></td><td class="num">${r.order ? money(r.cost, 0) : ''}</td></tr>`).join('')}</tbody>
@@ -1167,6 +1177,7 @@ view.addEventListener('click', (e) => {
   if (t.matches('th[data-sort]')) { const k = t.dataset.sort; ui.sort = { key: k, dir: ui.sort.key === k ? -ui.sort.dir : (k === 'name' || k === 'category' ? 1 : -1) }; render(); return; }
   if (t.matches('tr[data-open]')) { go('recipes', { recipeId: t.dataset.open }); return; }
   if (t.dataset.pick) { ui.recipeId = t.dataset.pick; history.replaceState(null, '', `#recipes/${ui.recipeId}`); render(); return; }
+  if (t.dataset.copyOrder) { const gr = C.orderGuide(state, orderOpts()).groups[+t.dataset.copyOrder]; const txt = gr && orderText(gr); if (txt) copyOrShow(txt, 'Order', `Order for ${gr.supplier} copied`); return; }
   if (t.dataset.editIng) { ingDialog(t.dataset.editIng); return; }
   if (t.dataset.switchIng) {
     const i = state.ingredients.find(x => x.id === t.dataset.switchIng); if (!i) return;

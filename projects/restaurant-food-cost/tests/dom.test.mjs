@@ -352,6 +352,16 @@ test('what-if by supplier', async () => {
   const sc2 = view.querySelector('[data-im="scope"]'); sc2.value = 'ingredient'; sc2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
 });
 
+test('an order can be copied as text for each supplier', async () => {
+  await tab('ingredients');
+  const b = button(x => !!x.dataset.copyOrder);
+  assert.ok(b, 'copy button on the order guide');
+  b.click(); await sleep(50);
+  assert.ok(dlg.open, 'falls back to a text box without a clipboard');
+  assert.match(dlg.querySelector('textarea').value, /^Order for .+:\n\d+ x /);
+  dlg.close();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
