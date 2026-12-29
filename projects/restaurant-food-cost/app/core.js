@@ -422,3 +422,49 @@ export function normalizeState(s) {
   }
   return st;
 }
+
+// ---------- allergens ----------
+// The nine major food allergens named by US law (FALCPA 2004, plus sesame from the FASTER Act, 2023).
+export const ALLERGENS = [
+  ['milk', 'Milk'], ['eggs', 'Eggs'], ['fish', 'Fish'], ['shellfish', 'Shellfish'], ['treenuts', 'Tree nuts'],
+  ['peanuts', 'Peanuts'], ['wheat', 'Wheat'], ['soy', 'Soy'], ['sesame', 'Sesame'],
+];
+export const ALLERGEN_LABEL = Object.fromEntries(ALLERGENS);
+
+// All allergens in a recipe, following prep recipes. Returns a sorted array of codes.
+export function recipeAllergens(recipe, state, idx = indexState(state), seen = new Set()) {
+  const out = new Set();
+  if (seen.has(recipe.id)) return [];
+  seen.add(recipe.id);
+  for (const l of recipe.lines || []) {
+    if (l.type === 'recipe') {
+      const sub = idx.rec.get(l.ref);
+      if (sub) for (const a of recipeAllergens(sub, state, idx, seen)) out.add(a);
+    } else {
+      const ing = idx.ing.get(l.ref);
+      for (const a of (ing && ing.allergens) || []) out.add(a);
+    }
+  }
+  const order = ALLERGENS.map(a => a[0]);
+  return [...out].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+}
+
+// Scale a recipe's lines by a factor, for a printable batch sheet.
+export function scaleLines(recipe, factor) {
+  return (recipe.lines || []).map(l => ({ ...l, qty: num(l.qty) * factor }));
+}
+
+// Friendlier quantity for a recipe card: 48 tsp -> 1 cup, 40 oz -> 2.5 lb. Stays in the same system (US or metric).
+export function friendlyQty(qty, unit) {
+  const u = UNITS[unit];
+  if (!u || !(qty > 0)) return { qty, unit };
+  const metric = ['g', 'kg', 'ml', 'l'].includes(unit);
+  const ladder = u.dim === 'mass' ? (metric ? ['g', 'kg'] : ['oz', 'lb'])
+    : u.dim === 'vol' ? (metric ? ['ml', 'l'] : ['tsp', 'tbsp', 'cup', 'qt', 'gal'])
+      : ['ea'];
+  if (!ladder.includes(unit)) return { qty, unit };
+  const base = qty * u.f;
+  let best = ladder[0];
+  for (const c of ladder) if (base / UNITS[c].f >= 1 - 1e-9) best = c;
+  return { qty: base / UNITS[best].f, unit: best };
+}

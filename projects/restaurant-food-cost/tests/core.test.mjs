@@ -191,3 +191,29 @@ test('roundUp to price step', () => {
   close(C.roundUp(7.0, 0.25), 7.0);
   close(C.roundUp(7.3, 0), 7.3);
 });
+
+test('allergens roll up through prep recipes', () => {
+  const st = sampleState();
+  const idx = C.indexState(st);
+  const get = (id) => C.recipeAllergens(st.recipes.find(r => r.id === id), st, idx);
+  assert.deepEqual(get('m_burger'), ['milk', 'eggs', 'wheat', 'soy', 'sesame']);
+  assert.deepEqual(get('m_caesar'), ['milk', 'eggs', 'fish', 'wheat', 'soy']);
+  assert.deepEqual(get('m_fries'), []);
+  // a cycle doesn't hang
+  const cyc = { ingredients: [{ id: 'a', allergens: ['soy'] }], recipes: [
+    { id: 'x', kind: 'prep', lines: [{ type: 'recipe', ref: 'y' }, { type: 'ing', ref: 'a' }] },
+    { id: 'y', kind: 'prep', lines: [{ type: 'recipe', ref: 'x' }] }] };
+  assert.deepEqual(C.recipeAllergens(cyc.recipes[1], cyc), ['soy']);
+});
+
+test('recipe scaling and friendly units', () => {
+  const r = { lines: [{ type: 'ing', ref: 'a', qty: 2, unit: 'tbsp' }] };
+  assert.equal(C.scaleLines(r, 8)[0].qty, 16);
+  const f = C.friendlyQty(16, 'tbsp');
+  assert.equal(f.unit, 'cup'); close(f.qty, 1);
+  assert.deepEqual(C.friendlyQty(40, 'oz').unit, 'lb');
+  close(C.friendlyQty(40, 'oz').qty, 2.5);
+  assert.equal(C.friendlyQty(1500, 'g').unit, 'kg');
+  assert.equal(C.friendlyQty(0.5, 'tsp').unit, 'tsp');
+  assert.equal(C.friendlyQty(3, 'floz').unit, 'floz');
+});

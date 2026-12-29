@@ -113,6 +113,7 @@ function renderMenu() {
   <div class="row"><h2>Menu</h2><span class="spacer"></span>
     <select data-act="menu-cat" aria-label="Filter by category"><option value="">All categories</option>${cats.map(c => `<option ${c === ui.menuCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
     <button class="btn" data-act="export-report">Export CSV</button>
+    <button class="btn" data-act="allergen-chart">Allergen chart</button>
     <button class="btn" data-act="print">Print</button>
     <button class="btn primary" data-act="new-menu">+ Menu item</button></div>
   <div class="cards">
@@ -180,7 +181,7 @@ function renderRecipes() {
   return `<div class="split">${recipeList()}
   <div class="panel">
     <div class="row"><h2 style="margin:0">${esc(r.name || 'Untitled')}</h2><span class="chip ${isMenu ? 'good' : 'warn'}">${isMenu ? 'Menu item' : 'Prep recipe'}</span><span class="spacer"></span>
-      <button class="btn sm" data-act="dup-recipe">Duplicate</button><button class="btn sm danger" data-act="del-recipe">Delete</button></div>
+      <button class="btn sm" data-act="recipe-card">Recipe card</button><button class="btn sm" data-act="dup-recipe">Duplicate</button><button class="btn sm danger" data-act="del-recipe">Delete</button></div>
     <div class="grid-form" style="margin-top:12px">
       <label class="field">Name<input type="text" data-k="r-name" data-rf="name" value="${esc(r.name)}"></label>
       <label class="field">Category<input type="text" data-k="r-cat" data-rf="category" value="${esc(r.category)}" list="catlist"></label>
@@ -205,6 +206,7 @@ function renderRecipes() {
     </div>
     ${shown.length ? `<div class="bar" role="img" aria-label="Cost breakdown">${shown.map((x, k) => `<span style="width:${share(x.cost) * 100}%;background:${PALETTE[k]}" title="${esc(x.name)} ${pct(share(x.cost), 0)}"></span>`).join('')}${rest > 0 ? `<span style="width:${share(rest) * 100}%;background:${PALETTE[7]}"></span>` : ''}</div>
     <div class="legend">${shown.map((x, k) => `<span><i style="background:${PALETTE[k]}"></i>${esc(x.name)} ${pct(share(x.cost), 0)}</span>`).join('')}${rest > 0 ? `<span><i style="background:${PALETTE[7]}"></i>Other ${pct(share(rest), 0)}</span>` : ''}</div>` : ''}
+    <p class="small" style="margin:10px 0 0">${(() => { const al = C.recipeAllergens(r, state, idx); return al.length ? `<b>Contains:</b> ${al.map(a => `<span class="chip warn">${esc(C.ALLERGEN_LABEL[a])}</span>`).join(' ')}` : '<span class="muted">No major allergens marked on its ingredients.</span>'; })()}</p>
     <h3>Ingredients ${isMenu && +r.yieldQty > 1 ? `<span class="muted small">(for ${n2(r.yieldQty)} portions)</span>` : ''}</h3>
     <div class="table-wrap"><table>
       <thead><tr><th>Ingredient or prep recipe</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th class="num hide-sm">Share</th><th></th></tr></thead>
@@ -321,6 +323,8 @@ function ingDialog(id, then) {
       </div>
       <datalist id="icats">${[...new Set(state.ingredients.map(x => x.category).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <datalist id="isups">${[...new Set(state.ingredients.map(x => x.supplier).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <fieldset style="border:1px solid var(--line);border-radius:8px;margin:12px 0 0;padding:8px 10px"><legend class="small muted" style="font-weight:600">Contains (major allergens)</legend>
+        <div class="row" style="gap:4px 14px">${C.ALLERGENS.map(([k, l]) => `<label class="small"><input type="checkbox" name="al_${k}" ${(i.allergens || []).includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</div></fieldset>
       <p class="muted small">The two weights are only needed when a recipe measures an ingredient differently from how you buy it. For example, flour bought by the pound and measured in cups is about 125 g per cup.</p>
       ${users.length ? `<p class="small"><b>Used in:</b> ${users.map(u => esc(u.name)).join(', ')}</p>` : ''}
       ${hist.length ? `<h3>Price history</h3><table><thead><tr><th>Until</th><th class="num">Pack price</th><th>Pack</th></tr></thead><tbody>
@@ -344,7 +348,8 @@ function ingDialog(id, then) {
     const num = (k) => { const v = C.parseNumber(f.get(k)); return Number.isNaN(v) ? 0 : v; };
     const next = { ...i, name: String(f.get('name')).trim() || 'Unnamed', category: String(f.get('category')).trim(), supplier: String(f.get('supplier')).trim(), sku: String(f.get('sku')).trim(),
       packQty: num('packQty'), packUnit: String(f.get('packUnit')), packPrice: num('packPrice'), yieldPct: num('yieldPct') || 100,
-      gramsPerCup: num('gramsPerCup') || undefined, gramsEach: num('gramsEach') || undefined };
+      gramsPerCup: num('gramsPerCup') || undefined, gramsEach: num('gramsEach') || undefined,
+      allergens: C.ALLERGENS.map(a => a[0]).filter(k => f.get('al_' + k) === 'on') };
     if (!isNew) recordPriceChange(i, next);
     if (isNew) state.ingredients.push(next);
     else Object.assign(i, next);
@@ -541,13 +546,14 @@ function exportReport() {
   const items = C.menuMetrics(state);
   const me = C.menuEngineering(items);
   const cls = new Map(me.items.map(i => [i.id, i.cls]));
-  const rows = [['Dish', 'Category', 'Price', 'Plate cost', 'Food cost %', 'Margin', `Price at ${state.settings.targetPct}%`, 'Units sold', 'Class']];
-  for (const i of items) rows.push([i.name, i.category, i.price.toFixed(2), i.cost.toFixed(2), i.foodCostPct == null ? '' : (i.foodCostPct * 100).toFixed(1), i.margin.toFixed(2), i.suggestedPrice.toFixed(2), i.sold || 0, cls.get(i.id) || '']);
+  const idx = C.indexState(state);
+  const rows = [['Dish', 'Category', 'Price', 'Plate cost', 'Food cost %', 'Margin', `Price at ${state.settings.targetPct}%`, 'Units sold', 'Class', 'Allergens']];
+  for (const i of items) rows.push([i.name, i.category, i.price.toFixed(2), i.cost.toFixed(2), i.foodCostPct == null ? '' : (i.foodCostPct * 100).toFixed(1), i.margin.toFixed(2), i.suggestedPrice.toFixed(2), i.sold || 0, cls.get(i.id) || '', C.recipeAllergens(state.recipes.find(r => r.id === i.id), state, idx).map(a => C.ALLERGEN_LABEL[a]).join('; ')]);
   download(`menu-report-${today()}.csv`, C.toCSV(rows), 'text/csv');
 }
 function exportIngs() {
-  const rows = [['Name', 'Category', 'Supplier', 'SKU', 'Pack qty', 'Pack unit', 'Pack price', 'Yield %', 'Grams per cup', 'Grams each']];
-  for (const i of state.ingredients) rows.push([i.name, i.category, i.supplier, i.sku || '', i.packQty, i.packUnit, i.packPrice, i.yieldPct ?? 100, i.gramsPerCup || '', i.gramsEach || '']);
+  const rows = [['Name', 'Category', 'Supplier', 'SKU', 'Pack qty', 'Pack unit', 'Pack price', 'Yield %', 'Grams per cup', 'Grams each', 'Allergens']];
+  for (const i of state.ingredients) rows.push([i.name, i.category, i.supplier, i.sku || '', i.packQty, i.packUnit, i.packPrice, i.yieldPct ?? 100, i.gramsPerCup || '', i.gramsEach || '', (i.allergens || []).map(a => C.ALLERGEN_LABEL[a]).join('; ')]);
   download(`ingredients-${today()}.csv`, C.toCSV(rows), 'text/csv');
 }
 
@@ -613,6 +619,64 @@ function newRecipe(kind) {
   later(() => { const el = view.querySelector('[data-k="r-name"]'); if (el) { el.focus(); el.select(); } });
 }
 
+// ---------- printable sheets ----------
+function printHTML(html) {
+  const area = $('#print-area');
+  area.innerHTML = html;
+  document.body.classList.add('printing-sheet');
+  const done = () => { document.body.classList.remove('printing-sheet'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(done, 1500);
+}
+
+function recipeCardHTML(r, factor) {
+  const idx = C.indexState(state);
+  const isMenu = r.kind === 'menu';
+  const lines = C.scaleLines(r, factor);
+  const c = C.costRecipe({ ...r, lines }, state, idx);
+  const al = C.recipeAllergens(r, state, idx);
+  const makes = isMenu ? `${n2((+r.yieldQty || 1) * factor)} portion${(+r.yieldQty || 1) * factor === 1 ? '' : 's'}` : `${n2((+r.yieldQty || 0) * factor)} ${esc(C.UNITS[r.yieldUnit]?.label || '')}`;
+  return `<div class="sheet"><h1>${esc(r.name)}</h1><p>Makes ${makes}${factor !== 1 ? ` (${n2(factor)}× the base recipe)` : ''} · ingredient cost ${money(c.total)}${al.length ? ` · <b>Contains:</b> ${al.map(a => esc(C.ALLERGEN_LABEL[a])).join(', ')}` : ''}</p>
+    <table><thead><tr><th>Ingredient</th><th class="num">Amount</th><th class="num">Cost</th></tr></thead><tbody>
+    ${lines.map((l, k) => { const fq = C.friendlyQty(l.qty, l.unit); return `<tr><td>${esc(lineName(l, idx))}</td><td class="num">${n2(Math.round(fq.qty * 100) / 100)} ${esc(C.UNITS[fq.unit]?.label || fq.unit)}</td><td class="num">${c.lines[k]?.error ? '–' : money(c.lines[k]?.cost || 0)}</td></tr>`; }).join('')}
+    </tbody></table>${r.notes ? `<h3>Method and notes</h3><p style="white-space:pre-line">${esc(r.notes)}</p>` : ''}</div>`;
+}
+
+function recipeCard(r) {
+  if (!r) return;
+  const isMenu = r.kind === 'menu';
+  let factor = 1;
+  const draw = () => {
+    dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Recipe card</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+      <div class="db"><div class="row"><label class="small muted">Scale to <input type="number" min="0.01" step="any" id="rc-to" value="${n2((isMenu ? (+r.yieldQty || 1) : (+r.yieldQty || 1)) * factor)}" style="width:90px"> ${isMenu ? 'portions' : esc(C.UNITS[r.yieldUnit]?.label || '')}</label></div>
+      <div id="rc-body" style="margin-top:10px">${recipeCardHTML(r, factor)}</div></div>
+      <div class="df"><button class="btn" value="cancel">Close</button><button class="btn primary" type="button" id="rc-print">Print</button></div></form>`;
+    $('#rc-to', dlg).addEventListener('change', (e) => { const v = C.parseNumber(e.target.value); const base = +r.yieldQty || 1; if (v > 0) { factor = v / base; $('#rc-body', dlg).innerHTML = recipeCardHTML(r, factor); } });
+    $('#rc-print', dlg).addEventListener('click', () => { const html = recipeCardHTML(r, factor); dlg.close(); printHTML(html); });
+  };
+  draw();
+  dlg.onclose = null;
+  dlg.showModal();
+}
+
+function allergenChartHTML() {
+  const idx = C.indexState(state);
+  const items = state.recipes.filter(r => r.kind === 'menu').sort((a, b) => (a.category || '').localeCompare(b.category || '') || a.name.localeCompare(b.name));
+  return `<div class="sheet"><h1>Allergen chart</h1><p class="small">Based on the allergens marked on each ingredient, including those inside sauces and other prep recipes. Check supplier labels for changes and cross-contact.</p>
+    <table><thead><tr><th>Dish</th>${C.ALLERGENS.map(([, l]) => `<th style="text-align:center">${l}</th>`).join('')}</tr></thead><tbody>
+    ${items.map(r => { const al = new Set(C.recipeAllergens(r, state, idx)); return `<tr><td>${esc(r.name)}</td>${C.ALLERGENS.map(([k]) => `<td style="text-align:center">${al.has(k) ? '●' : ''}</td>`).join('')}</tr>`; }).join('')}
+    </tbody></table></div>`;
+}
+function allergenChart() {
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Allergen chart</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><div class="table-wrap">${allergenChartHTML()}</div></div>
+    <div class="df"><button class="btn" value="cancel">Close</button><button class="btn primary" type="button" id="ac-print">Print</button></div></form>`;
+  $('#ac-print', dlg).addEventListener('click', () => { const html = allergenChartHTML(); dlg.close(); printHTML(html); });
+  dlg.onclose = null;
+  dlg.showModal();
+}
+
 // ---------- events ----------
 view.addEventListener('click', (e) => {
   const t = e.target.closest('button, tr[data-open], th[data-sort], a');
@@ -657,6 +721,8 @@ view.addEventListener('click', (e) => {
       if (!confirmInline('Delete every ingredient and recipe in this browser? This cannot be undone unless you have a backup.')) return;
       state = C.normalizeState({ settings: state.settings, ingredients: [], recipes: [] }); ui.recipeId = null; commit(); toast('Started an empty menu'); break;
     case 'apply-impact': applyImpact(); break;
+    case 'recipe-card': recipeCard(r); break;
+    case 'allergen-chart': allergenChart(); break;
   }
 });
 view.addEventListener('keydown', (e) => {

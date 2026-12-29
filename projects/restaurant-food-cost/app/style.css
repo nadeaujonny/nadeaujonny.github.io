@@ -150,7 +150,13 @@ footer.foot { color: var(--muted); font-size: 12.5px; padding: 20px 0 40px; bord
   .kpi .value { font-size: 22px; }
   .hide-sm { display: none; }
 }
+#print-area { display: none; }
+.sheet { color: #111; background: #fff; font-size: 14px; }
+.sheet h1 { font-size: 24px; margin: 0 0 6px; }
+.sheet table th { background: #f2f2f2; color: #333; }
 @media print {
+  body.printing-sheet > *:not(#print-area) { display: none !important; }
+  body.printing-sheet #print-area { display: block; }
   nav.tabs, header.top .actions, .no-print, footer.foot { display: none !important; }
   body { background: #fff; color: #000; }
   .table-wrap, .card, .panel { box-shadow: none; border-color: #ccc; }
