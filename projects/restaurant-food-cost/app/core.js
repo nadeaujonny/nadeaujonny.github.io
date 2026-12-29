@@ -330,6 +330,7 @@ const ING_FIELDS = {
   packPrice: ['price', 'pack price', 'case price', 'cost', 'unit price', 'amount', 'price per case'],
   yieldPct: ['yield', 'yield %', 'yield pct', 'usable %', 'usable'],
   sku: ['sku', 'item #', 'item number', 'code', 'product code'],
+  par: ['par', 'par (packs)', 'par level', 'keep at least'],
 };
 
 export function guessMapping(header, fields = ING_FIELDS) {
@@ -368,6 +369,7 @@ export function ingredientsFromCSV(rows, mapping) {
       packQty: Number.isNaN(qty) ? 0 : qty, packUnit: unit || 'ea',
       packPrice: Number.isNaN(price) ? 0 : price,
       yieldPct: Number.isNaN(y) || !(y > 0) ? 100 : Math.min(100, y),
+      ...(() => { const p = parseNumber(get('par')); return p > 0 ? { par: p } : {}; })(),
     });
   });
   return { items, problems };
@@ -390,6 +392,7 @@ export function mergeIngredients(existing, incoming, makeId, today) {
       Object.assign(cur, { packQty: inc.packQty, packUnit: inc.packUnit, packPrice: inc.packPrice,
         supplier: inc.supplier || cur.supplier, category: inc.category || cur.category, sku: inc.sku || cur.sku });
       if (inc.yieldPct !== 100) cur.yieldPct = inc.yieldPct;
+      if (inc.par > 0) cur.par = inc.par;
       updated++;
     } else {
       const n = { id: makeId(), ...inc, history: [] };

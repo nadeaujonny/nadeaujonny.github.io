@@ -523,3 +523,14 @@ test('order guide tops up to the par level', async () => {
   const after = C.orderGuide(st, { days: 7, safetyPct: 0, onHand: { [ing.id]: 1 } });
   assert.equal(row(after).order, 3);
 });
+
+test('par levels come in from a price list', () => {
+  const header = ['Item', 'Pack size', 'Price', 'Par level'];
+  const map = C.guessMapping(header);
+  const { items } = C.ingredientsFromCSV([['Yeast', '2 lb', '9.80', '3'], ['Flour', '50 lb', '24', '']], map);
+  assert.equal(items[0].par, 3);
+  assert.equal(items[1].par, undefined);
+  const merged = C.mergeIngredients([{ id: 'a', name: 'Yeast', packQty: 2, packUnit: 'lb', packPrice: 9.8 }], items, () => 'n', '2026-01-01');
+  const y = merged.ingredients.find(i => i.name === 'Yeast');
+  assert.equal(y.par, 3);
+});

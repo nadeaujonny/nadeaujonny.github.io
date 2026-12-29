@@ -967,8 +967,8 @@ function exportReport() {
   download(`menu-report-${today()}.csv`, C.toCSV(rows), 'text/csv');
 }
 function exportIngs() {
-  const rows = [['Name', 'Category', 'Supplier', 'SKU', 'Pack qty', 'Pack unit', 'Pack price', 'Yield %', 'Grams per cup', 'Grams each', 'Allergens']];
-  for (const i of state.ingredients) rows.push([i.name, i.category, i.supplier, i.sku || '', i.packQty, i.packUnit, i.packPrice, i.yieldPct ?? 100, i.gramsPerCup || '', i.gramsEach || '', (i.allergens || []).map(a => C.ALLERGEN_LABEL[a]).join('; ')]);
+  const rows = [['Name', 'Category', 'Supplier', 'SKU', 'Pack qty', 'Pack unit', 'Pack price', 'Yield %', 'Grams per cup', 'Grams each', 'Allergens', 'Par (packs)']];
+  for (const i of state.ingredients) rows.push([i.name, i.category, i.supplier, i.sku || '', i.packQty, i.packUnit, i.packPrice, i.yieldPct ?? 100, i.gramsPerCup || '', i.gramsEach || '', (i.allergens || []).map(a => C.ALLERGEN_LABEL[a]).join('; '), i.par || '']);
   download(`ingredients-${today()}.csv`, C.toCSV(rows), 'text/csv');
 }
 
