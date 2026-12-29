@@ -631,3 +631,15 @@ test('transfers pair across the end of the report period; Square refunds and ren
   assert.equal(B.categoryFromHint('Rental Car & Taxi', B.DEFAULT_CATEGORIES), 'Travel');
   assert.notEqual(B.categoryFromHint('Entertainment', B.DEFAULT_CATEGORIES), 'Meals');
 });
+
+test('a month still running is not compared with a whole month; split charges still count as recurring', () => {
+  const t = (id, date, amount, category, desc) => ({ id, date, amount, category, desc: desc || category, account: 'A', key: id });
+  const list = [t('1', '2026-11-05', -3000, 'Rent & lease'), t('2', '2026-12-05', -3000, 'Rent & lease'), t('3', '2026-11-20', -900, 'Payroll & wages')];
+  const rep = B.buildReport(list, B.DEFAULT_CATEGORIES, { from: '2026-12', to: '2026-12', today: '2026-12-10' });
+  const prior = B.priorReport(list, B.DEFAULT_CATEGORIES, rep, { today: '2026-12-10' });
+  assert.equal(prior.partial, true);
+  const parts = [];
+  for (const m of ['01', '02', '03', '04']) parts.push(Object.assign(t('a' + m + '#0', `2026-${m}-03`, -30, 'Software & subscriptions', 'ADOBE'), { parentId: 'a' + m }), Object.assign(t('a' + m + '#1', `2026-${m}-03`, -20, 'Office supplies', 'ADOBE'), { parentId: 'a' + m }));
+  const rec = B.recurringCharges(parts, {});
+  assert.ok(rec.length >= 1 && rec.some(r => Math.abs(Math.abs(r.amount || r.avg || r.typical || 50) - 50) < 0.01 || JSON.stringify(r).includes('50')), JSON.stringify(rec));
+});

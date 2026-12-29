@@ -754,9 +754,17 @@
    */
   function recurringCharges(txns, opts) {
     opts = opts || {};
+    // a split charge counts once, as the whole charge, under the category of its biggest part
+    const whole = new Map();
+    for (const t of txns) if (t.parentId) {
+      const w = whole.get(t.parentId);
+      if (!w) whole.set(t.parentId, Object.assign({}, t, { id: t.parentId, parentId: null, big: Math.abs(t.amount) }));
+      else { w.amount = C.round2(w.amount + t.amount); if (Math.abs(t.amount) > w.big) { w.big = Math.abs(t.amount); w.category = t.category; } }
+    }
+    txns = txns.filter(t => !t.parentId).concat([...whole.values()]);
     const g = new Map();
     for (const t of txns) {
-      if (t.amount >= 0 || t.parentId || /^(Transfer|Credit card payment|Owner draw|Owner contribution)/.test(t.category)) continue;
+      if (t.amount >= 0 || /^(Transfer|Credit card payment|Owner draw|Owner contribution)/.test(t.category)) continue;
       if (opts.accounts && !opts.accounts.has(t.account)) continue;
       if (opts.exclude && opts.exclude.has(t.category)) continue;
       const k = C.monthKey(t.date);
@@ -919,7 +927,10 @@
     p.byName = byName;
     // only trust a comparison if the prior period is fully covered by data
     const first = txns.filter(t => !opts.accounts || opts.accounts.has(t.account)).reduce((m, t) => t.date < m ? t.date : m, '9999');
-    p.partial = first.slice(0, 7) > from;
+    // data that starts more than a week into the prior period's first month doesn't cover it
+    p.partial = first > C.addDays(from + '-01', 7);
+    // a period that ends with the month still running compares part of a month with a whole one
+    if (opts.today && n <= 3 && rep.to >= opts.today.slice(0, 7) && +opts.today.slice(8) < C.daysInMonth(opts.today.slice(0, 7)) - 2) p.partial = true;
     return p;
   }
 
@@ -939,7 +950,8 @@
     const names = new Set(Object.keys(nowBy).concat([...priorPL]));
     for (const name of names) {
       if (/^Uncategorized/.test(name)) continue;
-      const isIncome = income.has(name) || (nowBy[name] == null && prior.byName[name] > 0);
+      const priorIncome = prior.sections && (prior.sections.income || []).concat(prior.sections.otherIn || []).some(r => r.name === name);
+      const isIncome = income.has(name) || (nowBy[name] == null && priorIncome);
       const sz = v => C.round2(isIncome ? (v || 0) : -(v || 0));
       const now = sz(nowBy[name]), before = sz(prior.byName[name]);
       const change = C.round2(now - before);
