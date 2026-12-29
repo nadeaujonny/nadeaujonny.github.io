@@ -123,7 +123,7 @@
       rep.units.map(u => {
         const l = currentLease(u.id);
         const held = l ? Number(l.deposit) || 0 : 0;
-        return `<tr><td>${esc(u.propName)}</td><td><strong>${esc(u.name)}</strong></td><td>${l ? esc(l.tenant || '–') : '<span class="muted">vacant</span>'}</td><td class="num">${l ? m0(l.rent) : m0(u.rent)}</td><td>${l ? (l.end || 'month to month') : ''}${l && l.end && l.end <= C.addDays(TODAY, 90) && !data.leases.some(x => x.unitId === u.id && x.start > l.end) ? ` <button class="btn small" type="button" data-renew="${l.id}">Renew</button>` : ''}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${m0(u.T.expected)}</td><td class="num">${m0(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg b' : ''}">${u.T.owed ? m0(u.T.owed) : '–'}</td><td class="num">${held ? m0(held) : '–'}</td></tr>`;
+        return `<tr><td>${esc(u.propName)}</td><td><button type="button" class="link-btn plain b" data-unit="${u.id}">${esc(u.name)}</button></td><td>${l ? esc(l.tenant || '–') : '<span class="muted">vacant</span>'}</td><td class="num">${l ? m0(l.rent) : m0(u.rent)}</td><td>${l ? (l.end || 'month to month') : ''}${l && l.end && l.end <= C.addDays(TODAY, 90) && !data.leases.some(x => x.unitId === u.id && x.start > l.end) ? ` <button class="btn small" type="button" data-renew="${l.id}">Renew</button>` : ''}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${m0(u.T.expected)}</td><td class="num">${m0(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg b' : ''}">${u.T.owed ? m0(u.T.owed) : '–'}</td><td class="num">${held ? m0(held) : '–'}</td></tr>`;
       }).join('') + '</tbody>';
     const M = rep.months;
     $('#gridTable').innerHTML = `<thead><tr><th class="sticky">Unit</th>${M.map(m => `<th>${C.monthLabel(m)}</th>`).join('')}</tr></thead><tbody>` +
@@ -134,7 +134,33 @@
         return `<td><button type="button" class="st ${s}" data-cell="${u.id}|${m}" title="${esc(t)}" aria-label="${esc(u.name + ' ' + t)}">${s === 'vacant' ? '' : s === 'paid' ? '✓' : s === 'partial' ? '½' : s === 'future' ? '' : '!'}</button></td>`;
       }).join('')}</tr>`).join('') + '</tbody>';
     wireLinks($('#gridTable'));
+    $('#rollTable').querySelectorAll('[data-unit]').forEach(b => b.onclick = () => { ui.unit = b.dataset.unit; renderUnitDetail(); $('#unitDetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    renderUnitDetail();
     $('#rollTable').querySelectorAll('[data-renew]').forEach(b => b.onclick = () => renewLease(data.leases.find(l => l.id === b.dataset.renew)));
+  }
+  function renderUnitDetail() {
+    const box = $('#unitDetail');
+    const u = rep && rep.units.find(x => x.id === ui.unit);
+    if (!u) { box.hidden = true; return; }
+    box.hidden = false;
+    const M = rep.months;
+    const line = (label, vals, cls) => `<tr class="${cls || ''}"><td class="sticky">${label}</td>${vals.map(v => `<td class="num">${Math.abs(v) < 0.005 ? '<span class="muted">–</span>' : money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num b">${money(vals.reduce((s, x) => s + x, 0), { decimals: 0, parens: true })}</td></tr>`;
+    const otherInc = M.map((_, i) => C.round2(u.income[i] - u.collected[i]));
+    const share = data.settings.allocation !== 'none';
+    const leases = data.leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? -1 : 1);
+    box.innerHTML = `<div class="file-head"><h3>${esc(u.propName)} · ${esc(u.name)}, ${ui.year}</h3><button class="btn small" type="button" id="closeUnit">Close</button></div>
+      <div class="kpis">${kpi('Occupied', C.fmtPct(u.T.occupancy, 0), `${u.T.totalDays - u.T.occDays} vacant days`)}${kpi('Rent collected', money(u.T.collected, { decimals: 0 }), u.T.owed ? m0(u.T.owed) + ' unpaid' : 'nothing unpaid', u.T.owed ? 'warn' : '')}${kpi('Expenses', m0(u.T.expense), share ? 'incl. its share of building costs' : 'this unit only')}${kpi('Cash flow', m0(u.T.cashFlow), share ? 'after its share of the mortgage' : '', u.T.cashFlow >= 0 ? 'good' : 'bad')}</div>
+      <div class="table-wrap"><table class="pl"><thead><tr><th class="sticky"></th>${M.map(m => `<th class="num">${C.monthLabel(m)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>
+        ${line('Rent due', u.expected)}${line('Rent paid', u.collected, 'tot')}${otherInc.some(v => Math.abs(v) > 0.005) ? line('Other income' + (share ? ' (incl. share)' : ''), otherInc) : ''}
+        ${line('Expenses for this unit', u.direct.map(v => -v))}${share ? line('Share of building costs', u.allocated.map(v => -v)) : ''}
+        ${share ? line('Share of mortgage principal, escrow and improvements', M.map((_, i) => -(u.debtAlloc[i] + u.capitalAlloc[i]))) : ''}
+        ${line('Cash flow', u.cashFlow, 'grand')}
+      </tbody></table></div>
+      <h3 style="margin-top:12px">Leases</h3>
+      <ul class="plain">${leases.map(l => `<li>${esc(l.tenant || 'Tenant')}: ${l.start} → ${l.end || 'open-ended'}, ${money(l.rent)} a month${l.deposit ? `, deposit ${money(l.deposit)}` : ''}</li>`).join('') || '<li class="muted">No leases.</li>'}</ul>
+      <p><button class="btn small" type="button" id="unitLedger">See this unit's entries</button></p>`;
+    $('#closeUnit').onclick = () => { ui.unit = null; box.hidden = true; };
+    $('#unitLedger').onclick = () => showLedgerFor(u.id, '');
   }
   function renewLease(l) {
     const start = C.addDays(l.end, 1);
@@ -315,7 +341,7 @@
       <div class="card prop-card">
         <div class="file-head"><h3>${esc(p.name)}</h3><div><button class="btn small" type="button" data-rename="${p.id}">Rename</button> <button class="btn small danger" type="button" data-delprop="${p.id}">Delete</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>Unit</th><th class="num">Market rent</th><th>Leases</th><th></th></tr></thead><tbody>
-        ${p.units.map(u => `<tr><td><strong>${esc(u.name)}</strong></td><td class="num">${m0(u.rent)}</td><td>${data.leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? -1 : 1).map(l => `<div class="lease"><span>${esc(l.tenant || 'Tenant')}</span> <span class="muted small">${l.start} → ${l.end || 'open-ended'} · ${m0(l.rent)}/mo${l.deposit ? ' · deposit ' + m0(l.deposit) : ''}</span> <button class="btn small" type="button" data-editlease="${l.id}">Edit</button> <button class="btn small danger" type="button" data-dellease="${l.id}" aria-label="Delete lease">×</button></div>`).join('') || '<span class="muted small">No lease (vacant)</span>'}
+        ${p.units.map(u => `<tr><td><button type="button" class="link-btn plain b" data-unit="${u.id}">${esc(u.name)}</button></td><td class="num">${m0(u.rent)}</td><td>${data.leases.filter(l => l.unitId === u.id).sort((a, b) => a.start < b.start ? -1 : 1).map(l => `<div class="lease"><span>${esc(l.tenant || 'Tenant')}</span> <span class="muted small">${l.start} → ${l.end || 'open-ended'} · ${m0(l.rent)}/mo${l.deposit ? ' · deposit ' + m0(l.deposit) : ''}</span> <button class="btn small" type="button" data-editlease="${l.id}">Edit</button> <button class="btn small danger" type="button" data-dellease="${l.id}" aria-label="Delete lease">×</button></div>`).join('') || '<span class="muted small">No lease (vacant)</span>'}
           <div><button class="btn small" type="button" data-addlease="${u.id}">Add lease</button></div></td>
           <td class="nowrap"><button class="btn small" type="button" data-editunit="${u.id}">Edit</button> <button class="btn small danger" type="button" data-delunit="${u.id}" aria-label="Delete unit">×</button></td></tr>`).join('')}
         </tbody></table></div>

@@ -35,3 +35,5 @@ dialog input[type=month] { width: 100%; }
 @media print { .periodbar { display: none !important; } .summary.wide { overflow: visible; } }
 .form-row.opts { margin-top: 8px; gap: 16px; }
 .tag { display: inline-block; font-size: .7rem; padding: 0 6px; border-radius: 8px; background: var(--surface3); color: var(--muted); }
+ul.plain { margin: 0; padding-left: 18px; }
+.link-btn.plain.b { font-weight: 700; color: var(--link); text-decoration: underline; cursor: pointer; }
