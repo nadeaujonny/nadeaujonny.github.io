@@ -25,6 +25,7 @@ stack:
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0 0 1.5em">
   <img src="/projects/restaurant-food-cost/assets/menu.jpg" alt="Plate Cost menu view: plate cost, food cost percentage, margin and suggested price for eight sample dishes, with one dish flagged over target" width="1280" height="657" loading="lazy" style="width:100%;height:auto;border-radius:6px">
   <img src="/projects/restaurant-food-cost/assets/menu-engineering.jpg" alt="Menu engineering chart placing each dish as a star, plowhorse, puzzle or dog by popularity and margin" width="1280" height="900" loading="lazy" style="width:100%;height:auto;border-radius:6px">
+  <img src="/projects/restaurant-food-cost/assets/catering.jpg" alt="Catering quote for an office lunch of 40: four dishes with portions per guest, food cost per guest, price per guest at a 28% target, and the start of the shopping list" width="1280" height="900" loading="lazy" style="width:100%;height:auto;border-radius:6px">
 </div>
 
 <details open>

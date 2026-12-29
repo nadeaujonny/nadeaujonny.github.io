@@ -742,7 +742,7 @@ function renderCatering() {
   if (!ev) return `<h2>Catering and events</h2><div class="empty"><p>Cost a party, office lunch or wedding: pick dishes and portions per guest, and get the food cost per guest, a price at your target, and the shopping list.</p><button class="btn primary" data-act="ev-new">New event quote</button></div>`;
   const q = C.eventQuote(state, ev);
   const metric = state.settings.units === 'metric';
-  const amt = (r) => { const unit = r.dim === 'mass' ? (metric ? 'kg' : 'lb') : r.dim === 'vol' ? (metric ? 'l' : 'qt') : 'ea'; return `${(r.base / (r.ing.yieldPct ? Math.min(100, +r.ing.yieldPct || 100) / 100 : 1) / C.UNITS[unit].f).toLocaleString(undefined, { maximumFractionDigits: unit === 'ea' ? 0 : 1 })} ${C.UNITS[unit].label}`; };
+  const amt = (r) => { const unit = r.dim === 'mass' ? (metric ? 'kg' : 'lb') : r.dim === 'vol' ? (metric ? 'l' : 'qt') : 'ea'; const v = r.base / (r.ing.yieldPct ? Math.min(100, +r.ing.yieldPct || 100) / 100 : 1) / C.UNITS[unit].f; return `${v > 0 && v < (unit === 'ea' ? 1 : 0.1) ? 'under ' + (unit === 'ea' ? '1' : '0.1') : v.toLocaleString(undefined, { maximumFractionDigits: unit === 'ea' ? 0 : 1 })} ${C.UNITS[unit].label}`; };
   return `
   <div class="row"><h2>Catering and events</h2><span class="spacer"></span>
     <select data-act="ev-pick" aria-label="Event">${state.events.map(e => `<option value="${esc(e.id)}" ${e.id === ev.id ? 'selected' : ''}>${esc(e.name || 'Untitled event')}${e.date ? ' · ' + esc(e.date) : ''}</option>`).join('')}</select>
@@ -769,7 +769,7 @@ function renderCatering() {
   <p class="muted small">The price covers food at your target percentage. Add staff, rentals, delivery and service charges on top.</p>
   ${q.problems.length ? `<div class="notice small">Some lines can't be costed: ${q.problems.slice(0, 3).map(esc).join('; ')}</div>` : ''}
   ${q.shopping.length ? `<div class="row" style="margin-top:16px"><h3 style="margin:0">Shopping list</h3><span class="spacer"></span><button class="btn sm" data-act="ev-print">Print prep and shopping list</button></div>
-  <div class="table-wrap" style="margin-top:8px"><table class="small"><thead><tr><th>Ingredient</th><th class="hide-sm">Supplier</th><th class="num">To buy</th><th class="num">Packs</th><th class="num">Cost</th></tr></thead><tbody>
+  <div class="table-wrap" style="margin-top:8px"><table class="small"><thead><tr><th>Ingredient</th><th class="hide-sm">Supplier</th><th class="num">To buy</th><th class="num">Packs</th><th class="num" title="What the food used costs, not the full packs">Food cost</th></tr></thead><tbody>
     ${q.shopping.slice().sort((a, b) => (a.ing.supplier || '').localeCompare(b.ing.supplier || '') || a.ing.name.localeCompare(b.ing.name)).map(r => `<tr><td>${esc(r.ing.name)}</td><td class="hide-sm">${esc(r.ing.supplier || '')}</td><td class="num">${amt(r)}</td><td class="num">${r.packs != null ? `${Math.ceil(r.packs - 1e-9)} <span class="muted">× ${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit].label)}</span>` : '–'}</td><td class="num">${money(r.cost, 0)}</td></tr>`).join('')}</tbody></table></div>
   <p class="muted small">Amounts include trim and cooking loss. Packs are rounded up; check what you already have on the shelf.</p>` : ''}`;
 }
