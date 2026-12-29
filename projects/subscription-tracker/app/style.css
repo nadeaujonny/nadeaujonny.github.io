@@ -191,3 +191,5 @@ tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white
 .row input[type=search] { width: 220px; max-width: 100%; }
 #moreLooks { grid-column: 1 / -1; justify-self: start; }
 .history text.axis { fill: var(--ink3); font-size: 11px; }
+.catsel { width: auto; min-height: 24px; padding: 0 4px; font-size: .78rem; color: var(--ink3); border-color: transparent; background: transparent; margin-left: -4px; }
+.catsel:hover, .catsel:focus { border-color: var(--line); color: var(--ink); }

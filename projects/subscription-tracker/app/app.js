@@ -81,8 +81,10 @@ $('#fileList').addEventListener('click', e => {
 function show() {
   $('#start').hidden = true; $('#app').hidden = false;
   const txns = state.files.flatMap(f => f.txns);
+  const catOf = (s) => state.decisions['cat:' + s.id];
   const force = new Set(Object.keys(state.decisions).filter(k => k.startsWith('force:') && state.decisions[k]).map(k => k.slice(6)));
   state.result = findRecurring(txns, { force });
+  for (const s of state.result.series) if (catOf(s) && CATEGORIES[catOf(s)]) s.category = catOf(s);
   render();
 }
 function decisionOf(s) { return state.decisions[s.id] || ''; }
@@ -143,7 +145,7 @@ function renderTable(series) {
   rows.sort((a, b) => { const x = val(a), y = val(b); return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y); });
   $('#subsTable thead').innerHTML = '<tr>' + COLS.map(([k, l, num]) => ['flags', 'decide'].includes(k) ? `<th>${l}</th>` : `<th class="sortable ${num ? 'num' : ''}" tabindex="0" data-sort="${k}">${l}${key === k ? ` <span class="arrow">${dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
   $('#subsTable tbody').innerHTML = rows.map(s => `<tr class="${decisionOf(s) === 'cancel' ? 'cancelled' : ''}">
-    <td class="name"><button class="expand" data-x="${esc(s.id)}" aria-expanded="${state.expanded.has(s.id)}" aria-label="Show charges for ${esc(s.name)}">${state.expanded.has(s.id) ? '▾' : '▸'}</button>${esc(s.name)}<span class="cat">${esc(CATEGORIES[s.category])}${s.confidence === 'medium' ? ' · likely' : ''} · “${esc(s.sample.slice(0, 40))}”</span></td>
+    <td class="name"><button class="expand" data-x="${esc(s.id)}" aria-expanded="${state.expanded.has(s.id)}" aria-label="Show charges for ${esc(s.name)}">${state.expanded.has(s.id) ? '▾' : '▸'}</button>${esc(s.name)}<span class="cat"><select class="catsel" data-cat="${esc(s.id)}" aria-label="Category for ${esc(s.name)}">${Object.entries(CATEGORIES).filter(([k]) => !['phone', 'utilities', 'insurance'].includes(k)).map(([k, v]) => `<option value="${k}" ${k === s.category ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>${s.confidence === 'medium' ? ' · likely' : ''} · “${esc(s.sample.slice(0, 40))}”</span></td>
     <td>${esc(s.cadence.label)}</td><td class="num">${m2(s.lastAmount)}<span class="cat">${shortDate(s.last)}</span></td><td class="num">${shortDate(s.nextDate)}</td>
     <td class="num">${m2(s.monthly)}</td><td class="num"><strong>${m2(s.yearly)}</strong></td>
     <td><span class="badges">${[...new Set(s.flags.map(f => f.type))].filter(t => BADGE[t]).map(t => `<span class="badge b-${t}">${BADGE[t]}</span>`).join('')}</span></td>
@@ -160,6 +162,7 @@ $('#subsTable').addEventListener('click', e => {
   render();
 });
 $('#unhide').addEventListener('click', () => { for (const k of Object.keys(state.decisions)) if (state.decisions[k] === 'hide') delete state.decisions[k]; saveDecisions(); render(); });
+$('#subsTable').addEventListener('change', e => { const id = e.target.dataset.cat; if (!id) return; state.decisions['cat:' + id] = e.target.value; saveDecisions(); show(); });
 $('#subsTable').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('th[data-sort]')) { e.preventDefault(); e.target.click(); } });
 $('#print').addEventListener('click', () => window.print());
 $('#search').addEventListener('input', e => { state.search = e.target.value; render(); });
