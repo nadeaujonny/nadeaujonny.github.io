@@ -137,8 +137,11 @@
     report = B.buildReport(txns, categories(), opts);
     prior = report ? B.priorReport(txns, categories(), report, opts) : null;
     payees = report ? B.topPayees(txns, categories(), { from: report.from, to: report.to, accounts: opts.accounts }, 10) : [];
+    // payroll and loan or tax payments repeat too, but they're not the charges an owner reviews for savings
+    const skip = new Set(categories().filter(c => c.group === 'financing' || c.group === 'investing' || /^(Payroll|Interest expense)/.test(c.name)).map(c => c.name));
+    recurring = report ? B.recurringCharges(txns, { from: report.from, to: report.to, accounts: opts.accounts, exclude: skip }) : [];
   }
-  let payees = [];
+  let payees = [], recurring = [];
   const titleCase = s => s.replace(/\b[a-z]/g, ch => ch.toUpperCase());
   let prior = null;
   function vsPrior(cur, prev, betterUp) {
@@ -633,6 +636,7 @@
       <h3>Profit and loss</h3>${pl}
       <h3>Notes</h3><ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
       ${payees.length ? `<h3>Who you paid most</h3><table class="sum-table"><thead><tr><th>Payee</th><th>Usual category</th><th class="num">Payments</th><th class="num">Total</th><th class="num">% of costs</th></tr></thead><tbody>${payees.map(p => `<tr><td title="${esc(p.example)}">${esc(titleCase(p.name))}</td><td>${esc(p.category)}</td><td class="num">${p.count}</td><td class="num">${money(p.total, { decimals: 0 })}</td><td class="num muted">${C.fmtPct(p.share)}</td></tr>`).join('')}</tbody></table><p class="muted tiny">Grouped by the first words of each description, so one vendor's card and bank payments land together.</p>` : ''}
+      ${recurring.length ? `<h3>Recurring monthly charges</h3><p class="small">${recurring.length} charge${recurring.length === 1 ? '' : 's'} came back most months at a steady amount, about ${money(recurring.reduce((a, r) => a + r.perMonth, 0), { decimals: 0 })} a month together. Worth a look for anything no longer used.</p><table class="sum-table"><thead><tr><th>Charge</th><th>Category</th><th class="num">Months</th><th class="num">Usual amount</th></tr></thead><tbody>${recurring.slice(0, 12).map(r => `<tr><td>${esc(titleCase(r.name))}</td><td>${esc(r.category)}</td><td class="num">${r.months}</td><td class="num">${money(r.perMonth)}</td></tr>`).join('')}</tbody></table>${recurring.length > 12 ? `<p class="muted tiny">and ${recurring.length - 12} more in the Excel export.</p>` : ''}` : ''}
       ${scheduleCHtml()}
       <p class="muted tiny">Prepared with Bookkeeping Report from the owner's bank and card exports, on a cash basis. Not reviewed by an accountant and not tax advice.</p>`;
     C.barChart($('#sumChart'), {
@@ -717,6 +721,7 @@
         { name: 'Profit and loss', rows: plRows, boldRows: bold, widths: [34].concat(plRows[0].slice(1).map(() => 12)) },
         { name: 'Transactions', rows: tx, widths: [11, 40, 24, 20, 12, 26, 20, 40] },
         { name: 'Schedule C lines', rows: scRows, widths: [8, 40, 14, 60] },
+        { name: 'Recurring charges', rows: [['Charge', 'Category', 'Months', 'Usual amount', 'Last seen']].concat(recurring.map(r => [titleCase(r.name), r.category, r.months, { v: r.perMonth, money: true }, r.last])), widths: [30, 26, 10, 14, 12] },
         { name: 'Top payees', rows: [['Payee', 'Usual category', 'Payments', 'Total', 'Share of costs']].concat(payees.map(p => [titleCase(p.name), p.category, p.count, { v: p.total, money: true }, C.round2(p.share * 100) + '%'])), widths: [30, 26, 10, 14, 14] }
       ]);
       C.download(`bookkeeping-report-${report.from}-to-${report.to}.xlsx`, new Blob([bytes], { type: C.XLSX_TYPE }));

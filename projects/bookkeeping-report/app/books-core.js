@@ -596,6 +596,41 @@
     })).sort((a, b) => b.total - a.total).slice(0, limit || 10);
   }
 
+  /**
+   * Charges that repeat about monthly at a steady amount (software, insurance, rent and the like): same merchant text,
+   * money out, in at least 3 different months, amounts within 10% of their median. Returns
+   * [{ name, category, months, typical, perMonth, last }], largest first.
+   */
+  function recurringCharges(txns, opts) {
+    opts = opts || {};
+    const g = new Map();
+    for (const t of txns) {
+      if (t.amount >= 0 || t.parentId || /^(Transfer|Credit card payment|Owner draw|Owner contribution)/.test(t.category)) continue;
+      if (opts.accounts && !opts.accounts.has(t.account)) continue;
+      if (opts.exclude && opts.exclude.has(t.category)) continue;
+      const k = C.monthKey(t.date);
+      if ((opts.from && k < opts.from) || (opts.to && k > opts.to)) continue;
+      const key = suggestRuleText(t.desc);
+      if (!g.has(key)) g.set(key, []);
+      g.get(key).push(t);
+    }
+    const out = [];
+    for (const [name, list] of g) {
+      const byMonth = new Map();
+      for (const t of list) { const k = C.monthKey(t.date); byMonth.set(k, (byMonth.get(k) || 0) + -t.amount); }
+      if (byMonth.size < 3) continue;
+      const vals = [...byMonth.values()].sort((a, b) => a - b), med = vals[Math.floor(vals.length / 2)];
+      const steady = vals.filter(v => Math.abs(v - med) <= med * 0.1).length;
+      if (steady < Math.max(3, Math.ceil(byMonth.size * 0.75))) continue;
+      const months = [...byMonth.keys()].sort();
+      const span = C.monthsBetween(months[0], months[months.length - 1]).length;
+      if (byMonth.size < span * 0.6) continue; // not about monthly
+      const cats = new Map(); for (const t of list) cats.set(t.category, (cats.get(t.category) || 0) + 1);
+      out.push({ name, category: [...cats.entries()].sort((a, b) => b[1] - a[1])[0][0], months: byMonth.size, typical: C.round2(med), perMonth: C.round2(med), last: list.map(t => t.date).sort().pop() });
+    }
+    return out.sort((a, b) => b.perMonth - a.perMonth);
+  }
+
   /* ---------------- Reports ---------------- */
 
   /**
@@ -790,7 +825,7 @@
   return {
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
     detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
-    ruleMatches, categorize, categoryFromHint, suggestRuleText, balanceCheck, applySplits, uncategorizedGroups, topPayees,
+    ruleMatches, categorize, categoryFromHint, suggestRuleText, balanceCheck, applySplits, uncategorizedGroups, topPayees, recurringCharges,
     buildReport, priorReport, reportToRows, columnGroups, runChecks, scheduleC, SCHEDULE_C
   };
 });

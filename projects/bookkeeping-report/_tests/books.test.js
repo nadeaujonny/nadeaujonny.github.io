@@ -385,3 +385,17 @@ test('profit and loss rows by quarter and year add up to the monthly ones', () =
   const endQ = q.find(r => r[0] === 'Ending balance'), endM = mon.find(r => r[0] === 'Ending balance');
   assert.equal(endQ[4], endM[12]);
 });
+
+test('recurring charges: steady monthly amounts only', () => {
+  const tx = [];
+  for (let m = 1; m <= 6; m++) {
+    tx.push({ id: 'a' + m, date: `2026-0${m}-03`, amount: -59.99, desc: 'ADOBE *CREATIVE CLD ' + m, account: 'Card', category: 'Software & subscriptions' });
+    tx.push({ id: 'b' + m, date: `2026-0${m}-10`, amount: -(20 + m * 37), desc: 'AMAZON MKTPL ' + m, account: 'Card', category: 'Office supplies' });
+    if (m % 3 === 0) tx.push({ id: 'c' + m, date: `2026-0${m}-15`, amount: -300, desc: 'QUARTERLY TAX', account: 'Bank', category: 'Taxes & licenses' });
+  }
+  tx.push({ id: 'x', date: '2026-02-01', amount: 500, desc: 'ADOBE REFUND', account: 'Card', category: 'Refunds given' });
+  const r = B.recurringCharges(tx, {});
+  assert.deepEqual(r.map(x => x.name), ['adobe creative']);
+  assert.equal(r[0].perMonth, 59.99); assert.equal(r[0].months, 6);
+  assert.deepEqual(B.recurringCharges(tx, { exclude: new Set(['Software & subscriptions']) }), []);
+});
