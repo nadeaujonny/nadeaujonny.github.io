@@ -678,6 +678,20 @@
     $('#stProp').onchange = () => { st.prop = $('#stProp').value; renderStatement(); };
     $('#stFrom').onchange = () => { st.from = $('#stFrom').value; if (st.to < st.from) st.to = st.from; renderStatement(); };
     $('#stTo').onchange = () => { st.to = $('#stTo').value; if (st.from > st.to) st.from = st.to; renderStatement(); };
+    $('#btnExportYEX').onclick = () => {
+      if (!rep || !rep.props.length) return;
+      const ye = C.rowsToCells(yearEndRows());
+      const bold = new Set([0]); ye.forEach((r, i) => { if (r[0] === '20' || r[0] === '21' || r[0] === '3') bold.add(i); });
+      const units = [['Property', 'Unit', 'Occupied %', 'Rent due', 'Rent paid', 'Unpaid', 'Income', 'Expenses', 'Cash flow']].concat(rep.units.map(u => [u.propName, u.name, { v: Math.round(u.T.occupancy * 1000) / 10 }, { v: u.T.expected, money: true }, { v: u.T.collected, money: true }, { v: u.T.owed, money: true }, { v: u.T.income, money: true }, { v: u.T.expense, money: true }, { v: u.T.cashFlow, money: true }]));
+      const entries = data.txns.filter(t => t.date.startsWith(String(ui.year)) && (!ui.prop || t.propId === ui.prop));
+      const led = C.rowsToCells(R.ledgerRows(data, entries));
+      const bytes = C.toXLSX([
+        { name: 'Year-end ' + ui.year, rows: ye, boldRows: bold, widths: [8, 38].concat(rep.props.map(() => 18), [16]) },
+        { name: 'By unit', rows: units, widths: [24, 12, 11, 12, 12, 12, 12, 12, 12] },
+        { name: 'Entries', rows: led, widths: [11, 24, 12, 34, 12, 40] }
+      ]);
+      C.download(`rental-year-end-${ui.year}.xlsx`, new Blob([bytes], { type: C.XLSX_TYPE }));
+    };
     $('#btnExportYE').onclick = () => { if (rep && rep.props.length) C.download(`rental-year-end-${ui.year}.csv`, C.toCSV(yearEndRows()), 'text/csv'); };
     let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (ui.tab === 'dash') renderDash(); }, 200); });
   }

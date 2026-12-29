@@ -252,3 +252,13 @@ test('Schedule C grouping covers every built-in P&L category once', () => {
   const exp = sc.lines.filter(l => !['1', '2', '6'].includes(l.no)).reduce((a, l) => a + l.amount, 0);
   assert.ok(Math.abs(inc - exp - rep.totals.net) < 0.05, (inc - exp) + ' vs ' + rep.totals.net);
 });
+
+test('xlsx writer produces a valid workbook', () => {
+  assert.strictEqual(C.crc32(new TextEncoder().encode('123456789')), 0xCBF43926);
+  const bytes = C.toXLSX([{ name: 'P&L 2026', rows: C.rowsToCells([['Line', 'Jan', 'Total'], ['Sales <net>', '1200.50', '1200.50'], ['Ünïcode & "quotes"', '-3.00', '-3.00']]), widths: [30, 12, 12] }, { name: 'Two', rows: [['a'], [1]] }]);
+  const out = require('path').join(require('os').tmpdir(), 'bk-test.xlsx');
+  require('fs').writeFileSync(out, bytes);
+  const r = require('child_process').spawnSync('python3', ['-c', `import openpyxl,sys;wb=openpyxl.load_workbook(sys.argv[1]);ws=wb.worksheets[0];print(wb.sheetnames, ws['A2'].value, ws['B2'].value, ws['A3'].value, ws['C3'].value, ws['A1'].font.b)`, out], { encoding: 'utf8' });
+  if (r.error || r.status !== 0) { if (/No module named/.test(r.stderr || '') || r.error) return; assert.fail(r.stderr); }
+  assert.strictEqual(r.stdout.trim(), "['P&L 2026', 'Two'] Sales <net> 1200.5 Ünïcode & \"quotes\" -3 True");
+});

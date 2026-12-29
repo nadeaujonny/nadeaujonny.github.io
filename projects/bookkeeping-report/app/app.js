@@ -573,6 +573,21 @@
       const list = filteredTxns();
       C.download('transactions-categorized.csv', C.toCSV([['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group', 'Source file']].concat(list.map(t => [t.date, t.desc, t.memo, t.account, t.amount.toFixed(2), t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '', t.source]))), 'text/csv');
     };
+    $('#btnExportXL').onclick = () => {
+      if (!report) return;
+      const plRows = C.rowsToCells(B.reportToRows(report));
+      const bold = new Set(); plRows.forEach((r, i) => { const l = String(r[0] && r[0].v != null ? r[0].v : r[0] || ''); if (/^(Total|Gross profit|Operating income|Net |Ending|Income$|Cost of sales$|Operating expenses$|Cash flow$|Investing$|Financing$|Other income)/.test(l)) bold.add(i); });
+      const inRange = txns.filter(t => { const k = C.monthKey(t.date); return k >= report.from && k <= report.to && selectedAccounts().has(t.account); });
+      const tx = [['Date', 'Description', 'Memo', 'Account', 'Amount', 'Category', 'Group']].concat(inRange.map(t => [t.date, t.desc, t.memo, t.account, { v: t.amount, money: true }, t.category, B.GROUP_LABELS[B.groupOf(t.category, categories())] || '']));
+      const sc = B.scheduleC(report);
+      const scRows = [['Schedule C line', 'Name', 'Amount', 'From categories']].concat(sc.lines.map(l => [l.no, l.name, { v: l.amount, money: true }, l.cats.join(', ')]));
+      const bytes = C.toXLSX([
+        { name: 'Profit and loss', rows: plRows, boldRows: bold, widths: [34].concat(report.months.map(() => 12), [14]) },
+        { name: 'Transactions', rows: tx, widths: [11, 40, 24, 20, 12, 26, 20] },
+        { name: 'Schedule C lines', rows: scRows, widths: [8, 40, 14, 60] }
+      ]);
+      C.download(`bookkeeping-report-${report.from}-to-${report.to}.xlsx`, new Blob([bytes], { type: C.XLSX_TYPE }));
+    };
     $('#btnExportPL').onclick = () => { if (report) C.download(`profit-and-loss-${report.from}-to-${report.to}.csv`, C.toCSV(B.reportToRows(report)), 'text/csv'); };
     $('#pFrom').onchange = () => { state.settings.from = $('#pFrom').value; if (state.settings.to && state.settings.to < state.settings.from) state.settings.to = state.settings.from; computeReport(); renderReports(); save(); };
     $('#pTo').onchange = () => { state.settings.to = $('#pTo').value; if (state.settings.from && state.settings.from > state.settings.to) state.settings.from = state.settings.to; computeReport(); renderReports(); save(); };

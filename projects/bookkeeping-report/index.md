@@ -41,7 +41,7 @@ stack:
     <li><strong>Split transactions.</strong> One card charge that was part supplies and part inventory can be split across categories; the parts always add back up to the charge.</li>
     <li><strong>Cash flow.</strong> Starting from an opening balance, it splits each month's change in cash into operating, investing (equipment) and financing (owner draws, loan payments, sales tax), so an owner can see why the bank balance moved even in a profitable month.</li>
     <li><strong>Checks.</strong> It flags uncategorized transactions, transfers with no other side, and unusually large one-off items.</li>
-    <li><strong>Printable summary and exports.</strong> A one-page summary by quarter with written notes (best and weakest month, largest costs, why cash moved), plus CSV exports of the categorized transactions and the full P&amp;L. For sole proprietors, the summary can also total the year under Schedule C line names to hand to a tax preparer.</li>
+    <li><strong>Printable summary and exports.</strong> A one-page summary by quarter with written notes (best and weakest month, largest costs, why cash moved), plus exports of the full P&amp;L and the categorized transactions as CSV or as a formatted Excel workbook. For sole proprietors, the summary can also total the year under Schedule C line names to hand to a tax preparer.</li>
   </ul>
   </div>
 </details>
@@ -75,6 +75,7 @@ stack:
   <ul>
     <li>Plain JavaScript, HTML and CSS with no libraries and no build step, so it loads fast and works offline once opened.</li>
     <li>Charts are drawn as SVG by a small charting module written for this tool, with tooltips and light and dark themes.</li>
+    <li>Excel files are written in the browser by a small .xlsx writer (a store-only ZIP plus the SpreadsheetML parts), checked by opening the output with openpyxl in the tests.</li>
     <li>The import and report logic sits in its own module with no page code in it, so the same code runs in the browser and in Node's built-in test runner.</li>
     <li>Built with Claude Code. <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/bookkeeping-report">Source on GitHub</a>.</li>
   </ul>
