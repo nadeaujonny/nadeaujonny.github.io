@@ -66,7 +66,9 @@
   let undoStack = [], lastSnap = null, undoing = false;
   function trackUndo() {
     const cur = JSON.stringify(data);
-    if (lastSnap !== null && cur !== lastSnap && !undoing) { undoStack.push(lastSnap); if (undoStack.length > 30) undoStack.shift(); }
+    // big data sets keep fewer steps, so undo never holds more than about 60 MB of copies
+    const max = Math.max(3, Math.min(30, Math.floor(60e6 / Math.max(1, cur.length))));
+    if (lastSnap !== null && cur !== lastSnap && !undoing) { undoStack.push(lastSnap); while (undoStack.length > max) undoStack.shift(); }
     lastSnap = cur;
     const b = $('#btnUndo'); if (b) b.disabled = !undoStack.length;
   }
