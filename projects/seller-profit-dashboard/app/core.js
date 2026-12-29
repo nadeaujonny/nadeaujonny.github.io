@@ -120,6 +120,7 @@ export function normName(s) {
 const has = (headers, ...names) => names.every(n => headers.some(h => h.toLowerCase() === n.toLowerCase()));
 export function detectOrderFormat(headers) {
   if (has(headers, 'Name', 'Lineitem quantity', 'Lineitem price')) return 'shopify';
+  if (has(headers, 'Order ID', 'Lineitem quantity', 'Lineitem price')) return 'squarespace';
   if (has(headers, 'Sale Date', 'Item Name', 'Quantity', 'Price')) return 'etsy';
   if (has(headers, 'Sale Date', 'Order ID', 'Number of Items')) return 'etsy-orders';
   return 'generic';
@@ -155,21 +156,22 @@ export function guessColumns(headers) {
 // Output: { orders: [{id, date, platform, itemsGross, discount, shipping, tax, refund, total, lines:[{sku, product, qty, gross}]}], warnings: [] }
 export function normalizeOrders(records, format, columnMap) {
   if (format === 'shopify') return normShopify(records);
+  if (format === 'squarespace') return normShopify(records, 'squarespace');
   if (format === 'etsy') return normEtsy(records);
   if (format === 'etsy-orders') return normEtsyOrders(records);
   return normGeneric(records, columnMap || {});
 }
 
-function normShopify(records) {
+function normShopify(records, platform = 'shopify') {
   const byId = new Map();
   const warnings = [];
   let skippedCancelled = 0;
   for (const r of records) {
-    const id = r['Name'];
+    const id = r['Name'] || r['Order ID'];
     if (!id) continue;
     let o = byId.get(id);
     if (!o) {
-      o = { id, date: null, platform: 'shopify', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [], status: '', cancelled: false, gateway: '' };
+      o = { id, date: null, platform, itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [], status: '', cancelled: false, gateway: '' };
       byId.set(id, o);
     }
     // order-level fields are filled on the first row only
@@ -181,8 +183,9 @@ function normShopify(records) {
       if (r['Taxes'] !== '') o.tax = parseMoney(r['Taxes']);
       if (r['Total'] !== '') o.total = parseMoney(r['Total']);
       if (r['Discount Amount'] !== '') o.discount = Math.abs(parseMoney(r['Discount Amount']));
-      if (r['Refunded Amount']) o.refund = Math.abs(parseMoney(r['Refunded Amount']));
-      if (r['Cancelled at']) o.cancelled = true;
+      const ref = r['Refunded Amount'] || r['Amount Refunded'];
+      if (ref) o.refund = Math.abs(parseMoney(ref));
+      if (r['Cancelled at'] || r['Canceled at']) o.cancelled = true;
       if (r['Payment Method'] || r['Payment Gateway']) o.gateway = r['Payment Method'] || r['Payment Gateway'];
       if (r['Discount Code']) o.code = r['Discount Code'].trim().toUpperCase();
     }

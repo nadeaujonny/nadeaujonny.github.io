@@ -190,3 +190,11 @@ test('discount codes are totalled with their orders and profit', () => {
   assert.equal(save.orders, 2); near(save.discount, 20); near(save.profitPerOrder, 50); near(none.profitPerOrder, 60);
   assert.equal(r.codes[r.codes.length - 1].code, '(no code)');
 });
+
+test('Squarespace orders export (Shopify-like Lineitem columns, Order ID) is read', () => {
+  const csv = 'Order ID,Financial Status,Created at,Subtotal,Shipping,Taxes,Total,Discount Amount,Amount Refunded,Canceled at,Lineitem quantity,Lineitem name,Lineitem price,Lineitem sku\n1001,PAID,2026-03-01 10:00,40.00,5.00,0,45.00,0,,,2,Soap,20.00,SOAP\n1002,PAID,2026-03-02 10:00,20.00,5.00,0,25.00,0,,2026-03-02,1,Soap,20.00,SOAP\n';
+  const { headers, records } = C.toObjects(C.parseCSV(csv));
+  assert.equal(C.detectOrderFormat(headers), 'squarespace');
+  const { orders } = C.normalizeOrders(records, 'squarespace');
+  assert.equal(orders.length, 1); assert.equal(orders[0].platform, 'squarespace'); assert.equal(orders[0].itemsGross, 40);
+});

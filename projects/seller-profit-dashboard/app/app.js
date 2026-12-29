@@ -52,7 +52,7 @@ function handleOrderText(name, text) {
 }
 function addFile(name, format, records, map) {
   const { orders, warnings, extras } = normalizeOrders(records, format, map);
-  if (format === 'shopify') {
+  if (format === 'shopify' || format === 'squarespace') {
     const cur = records.find(r => r['Currency'])?.['Currency'];
     if (cur && /^[A-Z]{3}$/.test(cur)) CUR = cur;
   } else if (format === 'etsy') {
