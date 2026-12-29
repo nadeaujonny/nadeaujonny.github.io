@@ -1,0 +1,185 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as C from '../app/core.js';
+import { sampleState } from '../app/sample.js';
+
+const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
+
+test('dates in many formats', () => {
+  assert.equal(C.parseDate('2026-03-07'), '2026-03-07');
+  assert.equal(C.parseDate('2026-03-07 14:22:01'), '2026-03-07');
+  assert.equal(C.parseDate('3/7/2026'), '2026-03-07');
+  assert.equal(C.parseDate('3/7/2026', 'dmy'), '2026-07-03');
+  assert.equal(C.parseDate('03/07/26'), '2026-03-07');
+  assert.equal(C.parseDate('Mar 7, 2026'), '2026-03-07');
+  assert.equal(C.parseDate('7 March 2026'), '2026-03-07');
+  assert.equal(C.parseDate('2026-02-30'), null);
+  assert.equal(C.parseDate('soon'), null);
+  assert.equal(C.guessDateOrder(['01/02/2026', '25/02/2026']), 'dmy');
+  assert.equal(C.guessDateOrder(['01/02/2026', '02/25/2026']), 'mdy');
+});
+
+test('durations', () => {
+  close(C.parseDuration('1:30:00'), 1.5);
+  close(C.parseDuration('0:45'), 0.75);
+  close(C.parseDuration('1.25'), 1.25);
+  close(C.parseDuration('90m'), 1.5);
+  close(C.parseDuration('1h 30m'), 1.5);
+  close(C.parseDuration('2 hours'), 2);
+  assert.ok(Number.isNaN(C.parseDuration('lots')));
+});
+
+test('money parsing including European and negatives', () => {
+  close(C.parseNumber('$1,234.56'), 1234.56);
+  close(C.parseNumber('1.234,56'), 1234.56);
+  close(C.parseNumber('12,50'), 12.5);
+  close(C.parseNumber('(40.00)'), -40);
+  close(C.parseNumber('-3.10 USD'), -3.1);
+  assert.ok(Number.isNaN(C.parseNumber('n/a')));
+});
+
+test('invoice amount with discount and sales tax', () => {
+  const inv = { items: [{ qty: 2, rate: 50 }, { qty: 1.5, rate: 40 }], discount: 10, salesTaxPct: 10 };
+  close(C.invoiceAmount(inv), 165); // (100 + 60 - 10) * 1.1
+});
+
+test('invoice status: open, partial, overdue, paid, draft, void', () => {
+  const inv = { id: 'a', items: [{ qty: 1, rate: 100 }], issueDate: '2026-01-01', dueDate: '2026-01-15', status: 'sent' };
+  assert.equal(C.invoiceStatus(inv, [], '2026-01-10').status, 'open');
+  assert.equal(C.invoiceStatus(inv, [{ invoiceId: 'a', amount: 40, date: '2026-01-05' }], '2026-01-10').status, 'partial');
+  const late = C.invoiceStatus(inv, [{ invoiceId: 'a', amount: 40, date: '2026-01-05' }], '2026-02-01');
+  assert.equal(late.status, 'overdue');
+  assert.equal(late.daysLate, 17);
+  close(late.balance, 60);
+  const paid = C.invoiceStatus(inv, [{ invoiceId: 'a', amount: 40, date: '2026-01-05' }, { invoiceId: 'a', amount: 60, date: '2026-01-20' }], '2026-02-01');
+  assert.equal(paid.status, 'paid');
+  assert.equal(paid.paidDate, '2026-01-20');
+  assert.equal(C.invoiceStatus({ ...inv, status: 'draft' }, [], '2026-03-01').status, 'draft');
+  assert.equal(C.invoiceStatus({ ...inv, status: 'void' }, [], '2026-03-01').balance, 0);
+});
+
+test('aging buckets and days to pay', () => {
+  const mk = (id, due) => ({ id, items: [{ qty: 1, rate: 100 }], issueDate: '2026-01-01', dueDate: due, status: 'sent' });
+  const invs = [mk('a', '2026-03-10'), mk('b', '2026-02-20'), mk('c', '2026-01-15'), mk('d', '2025-11-01'), mk('e', '2026-01-10')];
+  const pays = [{ invoiceId: 'e', amount: 100, date: '2026-01-11' }];
+  const ag = C.aging(invs, pays, '2026-03-01');
+  assert.deepEqual(ag.buckets, { current: 100, d30: 100, d60: 100, d90: 0, d90p: 100 });
+  close(ag.total, 400);
+  close(ag.overdue, 300);
+  assert.equal(ag.list[0].inv.id, 'd');
+  close(C.daysToPay(invs, pays, '2026-03-01'), 10);
+});
+
+test('next invoice number', () => {
+  assert.equal(C.nextInvoiceNumber([]), 'INV-0001');
+  assert.equal(C.nextInvoiceNumber([{ number: 'INV-0009' }, { number: '2026-14' }]), 'INV-0015');
+});
+
+test('invoice from unbilled time skips non-billable, invoiced and platform clients', () => {
+  const st = C.normalizeState({
+    settings: { terms: 10 },
+    clients: [{ id: 'c', name: 'C', rate: 50 }, { id: 'p', name: 'P', rate: 40, noInvoices: true }],
+    time: [
+      { id: '1', date: '2026-01-02', clientId: 'c', hours: 2 },
+      { id: '2', date: '2026-01-03', clientId: 'c', hours: 1, rate: 80 },
+      { id: '3', date: '2026-01-04', clientId: 'c', hours: 1, billable: false },
+      { id: '4', date: '2026-01-05', clientId: 'c', hours: 1, invoiceId: 'old' },
+      { id: '5', date: '2026-01-05', clientId: 'p', hours: 3 },
+    ],
+  });
+  assert.equal(C.unbilled(st).length, 2);
+  const { invoice, entryIds } = C.invoiceFromTime(st, 'c', { id: 'x', today: '2026-01-31' });
+  assert.deepEqual(entryIds, ['1', '2']);
+  close(C.invoiceAmount(invoice), 180);
+  assert.equal(invoice.dueDate, '2026-02-10');
+  const grouped = C.invoiceFromTime(st, 'c', { id: 'y', today: '2026-01-31', group: 'rate' }).invoice;
+  assert.equal(grouped.items.length, 2);
+  close(C.invoiceAmount(grouped), 180);
+});
+
+test('income summary, monthly and by client', () => {
+  const st = C.normalizeState({
+    clients: [{ id: 'a', name: 'A', rate: 50 }, { id: 'b', name: 'B', rate: 40 }],
+    time: [{ id: 't1', date: '2026-01-05', clientId: 'a', hours: 10 }, { id: 't2', date: '2026-02-05', clientId: 'b', hours: 5 }, { id: 't3', date: '2026-02-06', clientId: '', hours: 5, billable: false }],
+    payments: [{ id: 'p1', date: '2026-01-20', clientId: 'a', amount: 500, fee: 0 }, { id: 'p2', date: '2026-02-20', clientId: 'b', amount: 200, fee: 50 }],
+    expenses: [{ id: 'e1', date: '2026-02-01', amount: 30 }],
+  });
+  const r = C.periodRange('year', '2026-03-01', 2026);
+  const s = C.incomeSummary(st, r);
+  close(s.net, 650); close(s.profit, 620); close(s.hours, 20); close(s.effectiveRate, 32.5); close(s.billableShare, 0.75);
+  const m = C.monthly(st, C.periodRange('ytd', '2026-03-01'), '2026-03-01');
+  assert.deepEqual(m.map(x => x.month), ['2026-01', '2026-02', '2026-03']);
+  close(m[1].net, 150);
+  const bc = C.byClient(st, r);
+  assert.equal(bc[0].client.id, 'a');
+  close(bc[0].rate, 50);
+  close(bc[1].rate, 30);
+  close(bc[0].share + bc[1].share, 1);
+});
+
+test('tax set-aside flat and US-style', () => {
+  close(C.taxSetAside(10000, { taxMode: 'flat', taxPct: 25 }).total, 2500);
+  const us = C.taxSetAside(10000, { taxMode: 'us', incomeTaxPct: 12, stateTaxPct: 0 });
+  close(us.se, 1412.96, 0.01); // 10000 * 0.9235 * 0.153
+  close(us.income, (10000 - 1412.9550 / 2) * 0.12, 0.01);
+  assert.equal(C.taxSetAside(-500, { taxMode: 'flat', taxPct: 25 }).total, 0);
+});
+
+test('US estimated tax windows', () => {
+  const q = C.usQuarters(2026);
+  assert.deepEqual(q.map(x => x.due), ['2026-04-15', '2026-06-15', '2026-09-15', '2027-01-15']);
+  assert.equal(q[1].to, '2026-05-31');
+});
+
+test('time and payment CSV import (Toggl, Clockify, PayPal style)', () => {
+  const toggl = C.parseCSV('User,Email,Client,Project,Description,Billable,Start date,Start time,Duration\nme,x,Rivera,Tutoring,Algebra,Yes,2026-03-02,15:00:00,01:30:00\nme,x,,Admin,Email,No,2026-03-03,09:00:00,00:20:00\nme,x,Rivera,Tutoring,Bad,Yes,someday,15:00:00,01:00:00');
+  const tm = C.guessMapping(toggl[0], C.TIME_FIELDS);
+  assert.equal(tm.date, 6); assert.equal(tm.hours, 8); assert.equal(tm.client, 2);
+  const t = C.timeFromCSV(toggl.slice(1), tm);
+  assert.equal(t.records.length, 2);
+  close(t.records[0].hours, 1.5);
+  assert.equal(t.records[1].billable, false);
+  assert.equal(t.records[1].clientName, 'Admin');
+  assert.equal(t.problems.length, 1);
+  const clock = C.parseCSV('Project,Client,Description,Billable,Start Date,Duration (h),Duration (decimal),Billable Rate (USD)\nSite,Bakery,Menu,Yes,03/14/2026,02:15:00,2.25,85.00');
+  const cm = C.guessMapping(clock[0], C.TIME_FIELDS);
+  const c = C.timeFromCSV(clock.slice(1), cm);
+  close(c.records[0].hours, 2.25); close(c.records[0].rate, 85); assert.equal(c.records[0].date, '2026-03-14');
+  const pp = C.parseCSV('"Date","Time","Name","Type","Status","Currency","Gross","Fee","Net"\n"03/01/2026","10:00","Okafor","Payment","Completed","USD","150.00","-4.65","145.35"\n"03/02/2026","10:00","Bank","Withdrawal","Completed","USD","-100.00","0.00","-100.00"');
+  const pm = C.guessMapping(pp[0], C.PAY_FIELDS);
+  const p = C.paymentsFromCSV(pp.slice(1), pm);
+  assert.equal(p.records.length, 1);
+  close(p.records[0].fee, 4.65);
+  assert.equal(p.records[0].clientName, 'Okafor');
+  assert.equal(p.problems.length, 1);
+});
+
+test('dedupe on import', () => {
+  const key = (r) => `${r.date}|${r.amount}`;
+  const d = C.dedupe([{ date: '2026-01-01', amount: 5 }], [{ date: '2026-01-01', amount: 5 }, { date: '2026-01-02', amount: 5 }, { date: '2026-01-02', amount: 5 }], key);
+  assert.equal(d.records.length, 1); assert.equal(d.dupes, 2);
+});
+
+test('sample data is consistent and has every kind of invoice', () => {
+  const today = '2026-12-29';
+  const st = C.normalizeState(sampleState(today));
+  const st2 = sampleState(today);
+  assert.equal(JSON.stringify(st2.payments), JSON.stringify(sampleState(today).payments), 'deterministic');
+  const statuses = new Set(st.invoices.map(i => C.invoiceStatus(i, st.payments, today).status));
+  for (const s of ['paid', 'overdue']) assert.ok(statuses.has(s), s);
+  for (const p of st.payments) if (p.invoiceId) assert.ok(st.invoices.some(i => i.id === p.invoiceId));
+  const ids = new Set([...st.time, ...st.invoices, ...st.payments, ...st.expenses].map(x => x.id));
+  assert.equal(ids.size, st.time.length + st.invoices.length + st.payments.length + st.expenses.length, 'unique ids');
+  const s = C.incomeSummary(st, C.periodRange('ytd', today));
+  assert.ok(s.net > 20000 && s.net < 80000, String(s.net));
+  assert.ok(s.effectiveRate > 30 && s.effectiveRate < 80, String(s.effectiveRate));
+  assert.ok(C.unbilled(st).length > 0);
+  // works for other dates too (leap day, January)
+  for (const d of ['2028-02-29', '2027-01-03', '2026-07-15']) C.normalizeState(sampleState(d));
+});
+
+test('normalizeState rejects bad files', () => {
+  assert.throws(() => C.normalizeState('x'));
+  assert.throws(() => C.normalizeState({ clients: [{ name: 'no id' }] }));
+  assert.equal(C.normalizeState({}).settings.taxPct, 25);
+});

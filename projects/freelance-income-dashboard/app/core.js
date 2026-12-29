@@ -1,0 +1,421 @@
+// Freelance Ledger core: dates, durations, invoices, income, rates, tax set-aside, CSV.
+// Pure functions only (no DOM), so they can be tested in Node.
+
+const DAY = 86400000;
+
+// ---------- dates ----------
+export function iso(d) {
+  const y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
+  return `${y}-${String(m).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+}
+export function fromIso(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+export function addDays(s, n) { const d = fromIso(s); d.setDate(d.getDate() + n); return iso(d); }
+export function daysBetween(a, b) { return Math.round((fromIso(b) - fromIso(a)) / DAY); }
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+// Parse many date formats to YYYY-MM-DD. order: 'mdy' | 'dmy' for slash dates.
+export function parseDate(s, order = 'mdy') {
+  if (s == null) return null;
+  const t = String(s).trim();
+  if (!t) return null;
+  let m = t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (m) return valid(+m[1], +m[2], +m[3]);
+  m = t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+  if (m) {
+    let a = +m[1], b = +m[2], y = +m[3];
+    if (y < 100) y += 2000;
+    if (order === 'dmy') [a, b] = [b, a];
+    return valid(y, a, b);
+  }
+  m = t.match(/^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/);
+  if (m && MONTHS.includes(m[1].toLowerCase())) return valid(+m[3], MONTHS.indexOf(m[1].toLowerCase()) + 1, +m[2]);
+  m = t.match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?,?\s+(\d{4})/);
+  if (m && MONTHS.includes(m[2].toLowerCase())) return valid(+m[3], MONTHS.indexOf(m[2].toLowerCase()) + 1, +m[1]);
+  return null;
+}
+function valid(y, mo, d) {
+  if (!(y > 1900 && y < 3000 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return null;
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getMonth() !== mo - 1) return null;
+  return iso(dt);
+}
+
+// Look at a column of slash dates and decide month/day order.
+export function guessDateOrder(values) {
+  let dmy = 0, mdy = 0;
+  for (const v of values) {
+    const m = String(v || '').trim().match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/);
+    if (!m) continue;
+    if (+m[1] > 12) dmy++;
+    if (+m[2] > 12) mdy++;
+  }
+  return dmy > mdy ? 'dmy' : 'mdy';
+}
+
+// "1:30:00", "1:30", "1.5", "90m", "1h 30m", "1h30" -> hours
+export function parseDuration(s) {
+  if (typeof s === 'number') return Number.isFinite(s) ? s : NaN;
+  if (s == null) return NaN;
+  const t = String(s).trim().toLowerCase();
+  if (!t) return NaN;
+  let m = t.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+  if (m) return +m[1] + (+m[2]) / 60 + (m[3] ? +m[3] / 3600 : 0);
+  m = t.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+(?:\.\d+)?)\s*m(?:in(?:utes?)?)?)?$/);
+  if (m && (m[1] || m[2])) return (+(m[1] || 0)) + (+(m[2] || 0)) / 60;
+  const v = parseNumber(t);
+  return v;
+}
+
+export function parseNumber(s) {
+  if (typeof s === 'number') return Number.isFinite(s) ? s : NaN;
+  if (s == null) return NaN;
+  let t = String(s).trim().replace(/[$€£¥\s]|USD|EUR|GBP|CAD|AUD/gi, '');
+  if (t === '') return NaN;
+  let neg = false;
+  if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+  if (t.startsWith('-')) { neg = !neg; t = t.slice(1); }
+  if (t.endsWith('-')) { neg = !neg; t = t.slice(0, -1); }
+  // 1.234,56 (European) vs 1,234.56
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t) || /^\d+,\d{1,2}$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+  else t = t.replace(/,/g, '');
+  if (!/^\d*\.?\d+$/.test(t) && !/^\d+\.$/.test(t)) return NaN;
+  const v = parseFloat(t);
+  return neg ? -v : v;
+}
+
+// ---------- periods ----------
+export function periodRange(kind, today, year) {
+  const t = fromIso(today);
+  if (kind === 'ytd') return { from: `${t.getFullYear()}-01-01`, to: today, label: `${t.getFullYear()} so far` };
+  if (kind === 'year') return { from: `${year}-01-01`, to: `${year}-12-31`, label: String(year) };
+  if (kind === '12m') { const f = new Date(t.getFullYear(), t.getMonth() - 11, 1); return { from: iso(f), to: today, label: 'Last 12 months' }; }
+  if (kind === 'quarter') { const q = Math.floor(t.getMonth() / 3); return { from: iso(new Date(t.getFullYear(), q * 3, 1)), to: today, label: `Q${q + 1} ${t.getFullYear()}` }; }
+  if (kind === 'month') return { from: iso(new Date(t.getFullYear(), t.getMonth(), 1)), to: today, label: 'This month' };
+  return { from: '0000-01-01', to: '9999-12-31', label: 'All time' };
+}
+export const inRange = (d, r) => d >= r.from && d <= r.to;
+
+export function monthsBetween(from, to) {
+  const out = [];
+  let d = new Date(+from.slice(0, 4), +from.slice(5, 7) - 1, 1);
+  const e = new Date(+to.slice(0, 4), +to.slice(5, 7) - 1, 1);
+  while (d <= e && out.length < 240) { out.push(iso(d).slice(0, 7)); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); }
+  return out;
+}
+
+// ---------- invoices ----------
+const num = (x) => { const v = Number(x); return Number.isFinite(v) ? v : 0; };
+const r2 = (x) => Math.round(x * 100) / 100;
+
+export function invoiceAmount(inv) {
+  const sub = (inv.items || []).reduce((s, it) => s + num(it.qty) * num(it.rate), 0);
+  const disc = num(inv.discount);
+  const taxPct = num(inv.salesTaxPct);
+  const afterDisc = Math.max(0, sub - disc);
+  return r2(afterDisc + afterDisc * taxPct / 100);
+}
+
+export function paidOn(invId, payments) {
+  return payments.filter(p => p.invoiceId === invId).reduce((s, p) => s + num(p.amount), 0);
+}
+
+export function invoiceStatus(inv, payments, today) {
+  const amount = invoiceAmount(inv);
+  const paid = r2(paidOn(inv.id, payments));
+  const balance = r2(amount - paid);
+  let status;
+  if (inv.status === 'void') status = 'void';
+  else if (inv.status === 'draft') status = 'draft';
+  else if (amount > 0 && balance <= 0.005) status = 'paid';
+  else if (inv.dueDate && inv.dueDate < today) status = 'overdue';
+  else if (paid > 0) status = 'partial';
+  else status = 'open';
+  const daysLate = status === 'overdue' ? daysBetween(inv.dueDate, today) : 0;
+  const lastPay = payments.filter(p => p.invoiceId === inv.id).map(p => p.date).sort().at(-1) || null;
+  return { amount, paid, balance: status === 'void' ? 0 : balance, status, daysLate, paidDate: status === 'paid' ? lastPay : null };
+}
+
+export function aging(invoices, payments, today) {
+  const b = { current: 0, d30: 0, d60: 0, d90: 0, d90p: 0 };
+  const list = [];
+  for (const inv of invoices) {
+    const s = invoiceStatus(inv, payments, today);
+    if (!['open', 'partial', 'overdue'].includes(s.status) || s.balance <= 0) continue;
+    const late = inv.dueDate ? daysBetween(inv.dueDate, today) : 0;
+    const k = late <= 0 ? 'current' : late <= 30 ? 'd30' : late <= 60 ? 'd60' : late <= 90 ? 'd90' : 'd90p';
+    b[k] += s.balance;
+    list.push({ inv, ...s, late, bucket: k });
+  }
+  list.sort((a, c) => c.late - a.late);
+  const total = Object.values(b).reduce((s, v) => s + v, 0);
+  return { buckets: b, total: r2(total), overdue: r2(total - b.current), list };
+}
+
+// Average days from issue to full payment, for paid invoices.
+export function daysToPay(invoices, payments, today) {
+  const ds = [];
+  for (const inv of invoices) {
+    const s = invoiceStatus(inv, payments, today);
+    if (s.status === 'paid' && s.paidDate && inv.issueDate) ds.push(daysBetween(inv.issueDate, s.paidDate));
+  }
+  return ds.length ? ds.reduce((a, b) => a + b, 0) / ds.length : null;
+}
+
+export function nextInvoiceNumber(invoices, prefix = 'INV-') {
+  let max = 0;
+  for (const i of invoices) {
+    const m = String(i.number || '').match(/(\d+)\s*$/);
+    if (m) max = Math.max(max, +m[1]);
+  }
+  return `${prefix}${String(max + 1).padStart(4, '0')}`;
+}
+
+// ---------- time ----------
+export function entryRate(e, clients) {
+  if (e.rate != null && e.rate !== '') return num(e.rate);
+  const c = clients.find(c => c.id === e.clientId);
+  return c ? num(c.rate) : 0;
+}
+export function entryValue(e, clients) { return e.billable === false ? 0 : r2(num(e.hours) * entryRate(e, clients)); }
+
+export function unbilled(state, clientId) {
+  const noInv = new Set(state.clients.filter(c => c.noInvoices).map(c => c.id));
+  return state.time.filter(e => e.billable !== false && !e.invoiceId && e.clientId && !noInv.has(e.clientId) && (!clientId || e.clientId === clientId));
+}
+
+// Build an invoice from unbilled time for one client. Returns {invoice, entryIds}.
+export function invoiceFromTime(state, clientId, opts) {
+  const entries = unbilled(state, clientId).filter(e => (!opts.from || e.date >= opts.from) && (!opts.to || e.date <= opts.to))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const client = state.clients.find(c => c.id === clientId);
+  let items;
+  if (opts.group === 'rate') {
+    const byRate = new Map();
+    for (const e of entries) { const r = entryRate(e, state.clients); byRate.set(r, (byRate.get(r) || 0) + num(e.hours)); }
+    items = [...byRate].map(([rate, hours]) => ({ desc: `Hours ${entries[0]?.date || ''} to ${entries.at(-1)?.date || ''}`, qty: Math.round(hours * 100) / 100, rate }));
+  } else {
+    items = entries.map(e => ({ desc: `${e.date}${e.note ? ' – ' + e.note : ''}`, qty: num(e.hours), rate: entryRate(e, state.clients) }));
+  }
+  const terms = num(client?.terms) || num(state.settings.terms) || 14;
+  const invoice = {
+    id: opts.id, number: opts.number || nextInvoiceNumber(state.invoices), clientId,
+    issueDate: opts.today, dueDate: addDays(opts.today, terms), items, status: 'sent', note: '',
+  };
+  return { invoice, entryIds: entries.map(e => e.id) };
+}
+
+// ---------- income & rates ----------
+export function incomeSummary(state, range) {
+  const pay = state.payments.filter(p => inRange(p.date, range));
+  const gross = pay.reduce((s, p) => s + num(p.amount), 0);
+  const fees = pay.reduce((s, p) => s + num(p.fee), 0);
+  const exp = state.expenses.filter(e => inRange(e.date, range)).reduce((s, e) => s + num(e.amount), 0);
+  const time = state.time.filter(e => inRange(e.date, range));
+  const hours = time.reduce((s, e) => s + num(e.hours), 0);
+  const billableHours = time.filter(e => e.billable !== false).reduce((s, e) => s + num(e.hours), 0);
+  const invoiced = state.invoices.filter(i => i.status !== 'void' && i.status !== 'draft' && inRange(i.issueDate, range)).reduce((s, i) => s + invoiceAmount(i), 0);
+  const net = gross - fees;
+  return {
+    gross: r2(gross), fees: r2(fees), net: r2(net), expenses: r2(exp), profit: r2(net - exp),
+    hours, billableHours, invoiced: r2(invoiced),
+    effectiveRate: hours > 0 ? net / hours : null,
+    billableShare: hours > 0 ? billableHours / hours : null,
+  };
+}
+
+export function monthly(state, range, today) {
+  const to = range.to > today ? today : range.to;
+  let from = range.from;
+  if (from === '0000-01-01') {
+    const dates = [...state.payments.map(p => p.date), ...state.time.map(t => t.date), ...state.expenses.map(e => e.date)].sort();
+    from = dates[0] || today;
+  }
+  const keys = monthsBetween(from, to);
+  const rows = new Map(keys.map(k => [k, { month: k, gross: 0, fees: 0, net: 0, expenses: 0, hours: 0 }]));
+  for (const p of state.payments) { const r = rows.get(p.date.slice(0, 7)); if (r && inRange(p.date, range)) { r.gross += num(p.amount); r.fees += num(p.fee); r.net += num(p.amount) - num(p.fee); } }
+  for (const e of state.expenses) { const r = rows.get(e.date.slice(0, 7)); if (r && inRange(e.date, range)) r.expenses += num(e.amount); }
+  for (const t of state.time) { const r = rows.get(t.date.slice(0, 7)); if (r && inRange(t.date, range)) r.hours += num(t.hours); }
+  return [...rows.values()];
+}
+
+export function byClient(state, range) {
+  const m = new Map(state.clients.map(c => [c.id, { client: c, gross: 0, fees: 0, net: 0, hours: 0, billable: 0, unpaid: 0 }]));
+  const get = (id) => { if (!m.has(id)) m.set(id, { client: { id, name: 'No client' }, gross: 0, fees: 0, net: 0, hours: 0, billable: 0, unpaid: 0 }); return m.get(id); };
+  for (const p of state.payments) if (inRange(p.date, range)) { const r = get(p.clientId || ''); r.gross += num(p.amount); r.fees += num(p.fee); r.net += num(p.amount) - num(p.fee); }
+  for (const t of state.time) if (inRange(t.date, range)) { const r = get(t.clientId || ''); r.hours += num(t.hours); if (t.billable !== false) r.billable += num(t.hours); }
+  const out = [...m.values()].filter(r => r.gross || r.hours).map(r => ({ ...r, rate: r.hours > 0 ? r.net / r.hours : null }));
+  const total = out.reduce((s, r) => s + r.net, 0);
+  for (const r of out) r.share = total > 0 ? r.net / total : 0;
+  return out.sort((a, b) => b.net - a.net);
+}
+
+// ---------- tax set-aside ----------
+// US estimated-tax periods for a calendar year (IRS Form 1040-ES): income received in each window, and the usual due date.
+export function usQuarters(year) {
+  return [
+    { label: 'Jan 1 – Mar 31', from: `${year}-01-01`, to: `${year}-03-31`, due: `${year}-04-15` },
+    { label: 'Apr 1 – May 31', from: `${year}-04-01`, to: `${year}-05-31`, due: `${year}-06-15` },
+    { label: 'Jun 1 – Aug 31', from: `${year}-06-01`, to: `${year}-08-31`, due: `${year}-09-15` },
+    { label: 'Sep 1 – Dec 31', from: `${year}-09-01`, to: `${year}-12-31`, due: `${year + 1}-01-15` },
+  ];
+}
+
+// Rough set-aside. mode 'flat': profit × pct. mode 'us': self-employment tax (15.3% on 92.35% of profit) plus
+// income tax at the user's chosen rate on profit less half the SE tax. Ignores the Social Security wage cap,
+// deductions, credits and state rules on purpose: it is a savings guide, not a tax calculation.
+export function taxSetAside(profit, settings) {
+  const p = Math.max(0, num(profit));
+  if (settings.taxMode === 'us') {
+    const se = p * 0.9235 * 0.153;
+    const income = Math.max(0, p - se / 2) * num(settings.incomeTaxPct) / 100;
+    const state = p * num(settings.stateTaxPct) / 100;
+    const total = se + income + state;
+    return { total: r2(total), se: r2(se), income: r2(income), state: r2(state), rate: p > 0 ? total / p : 0 };
+  }
+  const total = p * num(settings.taxPct) / 100;
+  return { total: r2(total), rate: num(settings.taxPct) / 100 };
+}
+
+export function taxByQuarter(state, year, today) {
+  return usQuarters(year).map(q => {
+    const s = incomeSummary(state, q);
+    const t = taxSetAside(s.profit, state.settings);
+    const paid = (state.taxPayments || []).filter(x => inRange(x.date, { from: q.from, to: q.due })).reduce((a, x) => a + num(x.amount), 0);
+    return { ...q, profit: s.profit, setAside: t.total, paid: r2(paid), past: q.due < today, current: today >= q.from && today <= q.to };
+  });
+}
+
+// ---------- CSV ----------
+export function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  const sample = text.slice(0, 2000);
+  const delim = [',', ';', '\t'].map(d => [d, sample.split(d).length - 1]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = [];
+  let row = [], field = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += ch;
+    } else if (ch === '"' && field === '') q = true;
+    else if (ch === delim) { row.push(field); field = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some(f => f.trim() !== '')) rows.push(row);
+      row = [];
+    } else field += ch;
+  }
+  row.push(field);
+  if (row.some(f => f.trim() !== '')) rows.push(row);
+  return rows;
+}
+
+export function toCSV(rows) {
+  return rows.map(r => r.map(v => {
+    let s = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s)) s = "'" + s;
+    return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }).join(',')).join('\r\n');
+}
+
+export const TIME_FIELDS = {
+  date: ['date', 'start date', 'startdate', 'day', 'spent date', 'start'],
+  client: ['client', 'customer', 'client name', 'student', 'company'],
+  project: ['project', 'project name', 'job'],
+  hours: ['hours', 'duration (decimal)', 'duration (h)', 'time (decimal)', 'decimal duration', 'duration', 'time', 'quantity'],
+  rate: ['billable rate', 'rate', 'hourly rate', 'billable rate (usd)'],
+  note: ['description', 'notes', 'note', 'task', 'details', 'memo'],
+  billable: ['billable', 'billable?'],
+};
+export const PAY_FIELDS = {
+  date: ['date', 'created (utc)', 'created', 'payment date', 'paid date', 'transaction date', 'date paid'],
+  client: ['client', 'customer', 'name', 'from', 'payer', 'customer description', 'customer name', 'description'],
+  amount: ['gross', 'amount', 'total', 'payment', 'amount paid', 'gross amount'],
+  fee: ['fee', 'fees', 'processing fee', 'platform fee', 'service fee'],
+  invoice: ['invoice', 'invoice #', 'invoice number', 'reference'],
+  note: ['note', 'memo', 'notes', 'subject', 'item title', 'type'],
+};
+
+export function guessMapping(header, fields) {
+  const h = header.map(x => String(x).trim().toLowerCase());
+  const map = {};
+  const used = new Set();
+  for (const [key, names] of Object.entries(fields)) {
+    let idx = -1;
+    for (const n of names) { idx = h.findIndex((x, i) => !used.has(i) && x === n); if (idx >= 0) break; }
+    if (idx < 0) for (const n of names) { idx = h.findIndex((x, i) => !used.has(i) && x.includes(n)); if (idx >= 0) break; }
+    if (idx >= 0) { map[key] = idx; used.add(idx); }
+  }
+  return map;
+}
+
+function truthy(v) {
+  const t = String(v ?? '').trim().toLowerCase();
+  if (t === '') return null;
+  return ['yes', 'y', 'true', '1', 'billable'].includes(t) ? true : ['no', 'n', 'false', '0', 'non-billable', 'nonbillable'].includes(t) ? false : null;
+}
+
+// Rows -> records with clientName; caller resolves clients. Returns {records, problems}
+export function timeFromCSV(rows, map) {
+  const order = guessDateOrder(rows.map(r => r[map.date]));
+  const records = [], problems = [];
+  rows.forEach((r, k) => {
+    const g = (f) => map[f] != null ? String(r[map[f]] ?? '').trim() : '';
+    const date = parseDate(g('date'), order);
+    const hours = parseDuration(g('hours'));
+    if (!date) { problems.push(`Row ${k + 2}: date "${g('date')}" not understood`); return; }
+    if (!(hours > 0)) { problems.push(`Row ${k + 2}: hours "${g('hours')}" not understood`); return; }
+    const rate = parseNumber(g('rate'));
+    const b = truthy(g('billable'));
+    const note = [g('project'), g('note')].filter(Boolean).join(' – ');
+    records.push({ date, hours: Math.round(hours * 1000) / 1000, clientName: g('client') || g('project') || '', rate: Number.isNaN(rate) ? null : rate, note, billable: b == null ? true : b });
+  });
+  return { records, problems };
+}
+
+export function paymentsFromCSV(rows, map) {
+  const order = guessDateOrder(rows.map(r => r[map.date]));
+  const records = [], problems = [];
+  rows.forEach((r, k) => {
+    const g = (f) => map[f] != null ? String(r[map[f]] ?? '').trim() : '';
+    const date = parseDate(g('date'), order);
+    const amount = parseNumber(g('amount'));
+    let fee = parseNumber(g('fee'));
+    if (!date) { problems.push(`Row ${k + 2}: date "${g('date')}" not understood`); return; }
+    if (Number.isNaN(amount)) { problems.push(`Row ${k + 2}: amount "${g('amount')}" not understood`); return; }
+    if (amount <= 0) { problems.push(`Row ${k + 2}: skipped ${amount < 0 ? 'refund or payout' : 'zero amount'}`); return; }
+    if (Number.isNaN(fee)) fee = 0;
+    records.push({ date, amount, fee: Math.abs(fee), clientName: g('client'), invoiceNumber: g('invoice'), note: g('note') });
+  });
+  return { records, problems };
+}
+
+// Skip rows that look identical to existing ones (same date, client, amount/hours, note).
+export function dedupe(existing, incoming, keyFn) {
+  const seen = new Set(existing.map(keyFn));
+  const out = [];
+  let dupes = 0;
+  for (const r of incoming) { const k = keyFn(r); if (seen.has(k)) dupes++; else { seen.add(k); out.push(r); } }
+  return { records: out, dupes };
+}
+
+export function normalizeState(s) {
+  if (!s || typeof s !== 'object') throw new Error('Not a Freelance Ledger file');
+  const st = {
+    version: 1,
+    settings: { currency: 'USD', taxMode: 'flat', taxPct: 25, incomeTaxPct: 12, stateTaxPct: 0, terms: 14, period: 'ytd', businessName: '', businessDetails: '', invoicePrefix: 'INV-', weeklyGoal: 0, ...(s.settings || {}) },
+    clients: Array.isArray(s.clients) ? s.clients : [],
+    time: Array.isArray(s.time) ? s.time : [],
+    invoices: Array.isArray(s.invoices) ? s.invoices : [],
+    payments: Array.isArray(s.payments) ? s.payments : [],
+    expenses: Array.isArray(s.expenses) ? s.expenses : [],
+    taxPayments: Array.isArray(s.taxPayments) ? s.taxPayments : [],
+  };
+  for (const k of ['clients', 'time', 'invoices', 'payments', 'expenses', 'taxPayments']) {
+    for (const x of st[k]) if (!x || !x.id) throw new Error(`A ${k} record has no id`);
+  }
+  for (const i of st.invoices) i.items = Array.isArray(i.items) ? i.items : [];
+  return st;
+}

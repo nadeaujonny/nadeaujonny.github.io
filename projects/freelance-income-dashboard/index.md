@@ -1,0 +1,71 @@
+---
+layout: default
+title: Freelance Ledger – Income Dashboard for Freelancers and Tutors
+description: "Freelance Ledger: a free browser dashboard for freelancers and tutors. Log hours, invoices, payments and expenses, and see income by client and month, unpaid invoices, your real hourly rate and a tax set-aside estimate. Data stays on the user's device."
+stack:
+  - JavaScript
+  - SVG charts
+  - Node test runner
+  - Claude
+---
+
+<a href="/projects/" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
+
+<h1>Freelance Ledger – Income Dashboard for Freelancers and Tutors</h1>
+
+<blockquote>
+  <p>One place for the hours you work, the invoices you send and the money that comes in. It shows what you really earn per hour after platform fees and unpaid admin time, who still owes you and for how long, which client your income leans on, and how much to put aside for taxes.</p>
+</blockquote>
+
+<div>
+{% include tech-badges.html %}
+{% include project-callout.html label="Try it" text="<a href='/projects/freelance-income-dashboard/app/'>Open Freelance Ledger</a> · runs in your browser with a year of sample data, nothing to install, no sign-up" %}
+</div>
+
+<details open>
+  <summary><strong>The problem</strong></summary>
+  <div>
+  <p>Freelancers and private tutors usually have income coming from several places at once: families who pay by Zelle, a business that pays invoices a month late, a tutoring platform that pays weekly and keeps a quarter of every session. Each source has its own app or none, so simple questions are hard to answer. What did I actually make per hour this year? Who owes me money? How much of this should I not spend because of taxes? Most people end up with a spreadsheet they stop updating in March.</p>
+  </div>
+</details>
+
+<details open>
+  <summary><strong>What it does</strong></summary>
+  <div>
+  <ul>
+    <li><strong>Dashboard:</strong> income after fees, hours, real hourly rate, unpaid and overdue invoices, time not invoiced yet and a tax set-aside, for this month, quarter, year, the last 12 months or all time. Charts show income and hours by month, income by client and hours per week against a goal.</li>
+    <li><strong>Real hourly rate:</strong> money received after fees divided by every hour logged, including unbilled admin time, overall and per client. A warning appears when one client is half or more of your income.</li>
+    <li><strong>Time:</strong> quick entry that understands <code>1.5</code>, <code>1:30</code> or <code>90m</code>, billable or not, with a per-entry rate or the client's default.</li>
+    <li><strong>Invoices:</strong> turn a client's unbilled hours into an invoice in one click, edit items, discount and sales tax, print or save as PDF, and record full or part payments. Status (open, part paid, overdue, paid) and an aging view (1–30, 31–60, 61–90, 90+ days late) come from the payments, so they can't drift out of date. It also shows how many days clients take to pay on average.</li>
+    <li><strong>Platform work:</strong> clients paid through a platform are marked as such, so their hours count toward your real rate without showing up as unbilled.</li>
+    <li><strong>Tax set-aside:</strong> a flat share of profit, or a rough US self-employed estimate (self-employment tax plus your chosen income and state rates), split into the four estimated-payment windows with their usual due dates, and a log of money already saved or paid. It is labeled throughout as a savings guide, not tax advice.</li>
+    <li><strong>Imports:</strong> time from Toggl Track, Clockify or Harvest exports, payments from PayPal or Stripe activity exports, and expenses from a bank CSV. Columns are matched automatically and can be changed, refunds and payouts are skipped, and rows that are already there are not added twice.</li>
+    <li><strong>Your data stays on your device:</strong> everything is saved in the browser, with backup and restore as a file and CSV exports of every table.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>How it works</strong></summary>
+  <div>
+  <ul>
+    <li><strong>Cash basis:</strong> income counts on the day it is received, and fees are taken off before any rate is worked out. Invoices are amounts owed, not income, until a payment is recorded against them.</li>
+    <li><strong>Invoice status</strong> is never stored; it is worked out from the invoice total, the payments linked to it and today's date every time the page draws.</li>
+    <li><strong>Dates in imports:</strong> it reads ISO dates, US and European slash dates (deciding which from the values in the file, such as a 25 in the first position), and written dates like "Mar 7, 2026". Money in either <code>1,234.56</code> or <code>1.234,56</code> form is read correctly, and amounts in brackets count as negative.</li>
+    <li><strong>US estimate:</strong> self-employment tax is 15.3% of 92.35% of profit; income tax is your chosen rate on profit less half of that; state tax is your chosen rate on profit. It leaves out deductions, credits and the Social Security wage cap on purpose, so it tends to err on the high side.</li>
+  </ul>
+  </div>
+</details>
+
+<details>
+  <summary><strong>How it's built</strong></summary>
+  <div>
+  <ul>
+    <li><strong>Plain JavaScript modules</strong> with no framework, no build step and no server. The money logic (<code>core.js</code>) has no browser code in it, so it runs under Node's built-in test runner.</li>
+    <li><strong>Tests:</strong> 15 automated tests cover date and duration parsing, European number formats, invoice totals with discount and tax, every invoice status, aging buckets, days to pay, invoicing from unbilled time, income and rate summaries, both tax modes, the estimated-tax windows, Toggl, Clockify and PayPal style imports, duplicate skipping, and checks that the generated sample year is consistent on several different dates. Browser-level checks then click through every screen: adding time, invoicing it, recording a payment, printing, importing a file and switching tax modes.</li>
+    <li><strong>Sample data</strong> is generated from a fixed seed relative to today, so the demo always shows a current year with a late-paying client, a part payment and a platform that keeps a fee.</li>
+    <li><strong>Built with Claude</strong> from a written spec.</li>
+  </ul>
+  <p><a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/freelance-income-dashboard">Source code on GitHub</a></p>
+  </div>
+</details>

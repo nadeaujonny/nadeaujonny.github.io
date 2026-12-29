@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance Ledger – income dashboard for freelancers and tutors</title>
+<meta name="description" content="Free browser dashboard for freelancers and tutors: log hours, invoices and payments, see income by client and month, unpaid invoices, your real hourly rate and a tax set-aside estimate. Your data stays on your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 22V10h10M9 16h8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">F</div>
+      <div><h1>Freelance Ledger</h1><small>Hours, invoices and income for freelancers and tutors</small></div>
+    </div>
+    <div class="privacy" title="Everything you enter is saved in this browser only. Nothing is sent to a server.">Your data stays on this device</div>
+    <div class="actions row"><a class="btn sm" href="../">About this tool</a></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" data-tab="dashboard">Dashboard</button>
+    <button role="tab" data-tab="time">Time</button>
+    <button role="tab" data-tab="invoices">Invoices</button>
+    <button role="tab" data-tab="payments">Payments</button>
+    <button role="tab" data-tab="expenses">Expenses</button>
+    <button role="tab" data-tab="clients">Clients</button>
+    <button role="tab" data-tab="taxes">Tax set-aside</button>
+    <button role="tab" data-tab="data">Settings &amp; data</button>
+  </div>
+</nav>
+<main class="wrap" id="view" tabindex="-1"><noscript>Freelance Ledger needs JavaScript turned on.</noscript></main>
+<footer class="foot wrap">
+  Freelance Ledger saves everything in this browser's local storage. Clearing your browser data removes it, so use <b>Settings &amp; data → Download backup</b> now and then.
+  Tax figures are rough savings guides, not tax advice. The sample data is made up. Built by Jonathan Nadeau.
+</footer>
+<dialog id="dlg"></dialog>
+<div id="print-area"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filepick" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
