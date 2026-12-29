@@ -758,6 +758,12 @@ export function switchToQuote(ing, quoteId, date) {
 }
 
 // ---------- order guide ----------
+// What plates going out heavier than the recipe cost: extra food per period and per year.
+export function overPortionCost(plateCost, sold, pctHeavy, period) {
+  const perPeriod = Math.max(0, num(plateCost)) * Math.max(0, num(pctHeavy)) / 100 * Math.max(0, num(sold));
+  const days = { week: 7, month: 30.44, quarter: 91.31, year: 365.25 }[period] || 30.44;
+  return { perPlate: Math.max(0, num(plateCost)) * Math.max(0, num(pctHeavy)) / 100, perPeriod, perYear: perPeriod * 365.25 / days };
+}
 export const PERIOD_DAYS = { week: 7, month: 30.44, quarter: 91.31, year: 365.25 };
 
 // What to order to cover `days` of sales at the current mix, after what is on hand (in packs),

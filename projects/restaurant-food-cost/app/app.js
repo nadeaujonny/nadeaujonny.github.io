@@ -278,6 +278,7 @@ function renderRecipes() {
     ${shown.length ? `<div class="bar" role="img" aria-label="Cost breakdown">${shown.map((x, k) => `<span style="width:${share(x.cost) * 100}%;background:${PALETTE[k]}" title="${esc(x.name)} ${pct(share(x.cost), 0)}"></span>`).join('')}${rest > 0 ? `<span style="width:${share(rest) * 100}%;background:${PALETTE[7]}"></span>` : ''}</div>
     <div class="legend">${shown.map((x, k) => `<span><i style="background:${PALETTE[k]}"></i>${esc(x.name)} ${pct(share(x.cost), 0)}</span>`).join('')}${rest > 0 ? `<span><i style="background:${PALETTE[7]}"></i>Other ${pct(share(rest), 0)}</span>` : ''}</div>` : ''}
     <p class="small" style="margin:10px 0 0">${(() => { const al = C.recipeAllergens(r, state, idx); return al.length ? `<b>Contains:</b> ${al.map(a => `<span class="chip warn">${esc(C.ALLERGEN_LABEL[a])}</span>`).join(' ')}` : '<span class="muted">No major allergens marked on its ingredients.</span>'; })()}</p>
+    ${isMenu && +r.sold > 0 && m.cost > 0 ? (() => { const op = C.overPortionCost(m.cost, +r.sold, state.settings.overPct ?? 10, state.settings.period); return `<p class="small muted" style="margin:6px 0 0">If each plate goes out <input type="number" min="0" max="100" step="any" data-set="overPct" data-k="r-over" value="${n2(state.settings.overPct ?? 10)}" style="width:52px" aria-label="Percent heavier than the recipe">% heavier than the recipe, that is ${money(op.perPlate)} a plate, ${money(op.perPeriod, 0)} a ${esc(state.settings.period)} and about <b>${money(op.perYear, 0)} a year</b> at current sales.</p>`; })() : ''}
     <h3>Ingredients ${isMenu && +r.yieldQty > 1 ? `<span class="muted small">(for ${n2(r.yieldQty)} portions)</span>` : ''}</h3>
     <div class="table-wrap"><table>
       <thead><tr><th>Ingredient or prep recipe</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th class="num hide-sm">Share</th><th></th></tr></thead>
@@ -1286,7 +1287,7 @@ view.addEventListener('change', (e) => {
   if (t.dataset.sold) { const r = state.recipes.find(x => x.id === t.dataset.sold); if (r) { r.sold = Math.max(0, Math.round(numv())); save(); later(render); } return; }
   if (t.dataset.set) {
     const k = t.dataset.set;
-    state.settings[k] = ['targetPct', 'priceStep', 'orderDays', 'orderSafety', 'prepDays'].includes(k) ? Math.max(0, numv()) : t.value;
+    state.settings[k] = ['targetPct', 'priceStep', 'orderDays', 'orderSafety', 'prepDays', 'overPct'].includes(k) ? Math.max(0, numv()) : t.value;
     if (k === 'targetPct' && !(state.settings.targetPct > 0 && state.settings.targetPct < 100)) state.settings.targetPct = 30;
     save(); later(render); return;
   }

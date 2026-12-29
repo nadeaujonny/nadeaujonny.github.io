@@ -272,6 +272,16 @@ test('prep list shows sauces to make and prints', async () => {
   button(b => b.dataset.act === 'prep-clear').click(); await sleep();
 });
 
+test('recipe shows what heavy portions cost a year', async () => {
+  location.hash = '#recipes/m_burger'; await sleep(30);
+  await tab('recipes');
+  assert.match(view.textContent, /heavier than the recipe/);
+  const inp = view.querySelector('[data-set="overPct"]'); const before = view.textContent.match(/about \$([\d,]+) a year/)[1];
+  inp.value = '20'; inp.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(60);
+  const after = view.textContent.match(/about \$([\d,]+) a year/)[1];
+  assert.ok(+after.replace(/,/g, '') > +before.replace(/,/g, ''));
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

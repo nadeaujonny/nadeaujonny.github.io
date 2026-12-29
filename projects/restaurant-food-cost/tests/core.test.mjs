@@ -452,3 +452,10 @@ test('prep list follows sauces inside sauces and subtracts what is made', () => 
   assert.equal(q.rows.find(r => r.recipe.id === 'sauce').make, 0);
   assert.equal(q.rows.find(r => r.recipe.id === 'base'), undefined, 'nothing to make, so no base needed');
 });
+
+test('over-portioning cost scales with sales and period', () => {
+  const o = C.overPortionCost(3.6, 820, 10, 'month');
+  assert.ok(Math.abs(o.perPlate - 0.36) < 1e-9);
+  assert.ok(Math.abs(o.perPeriod - 295.2) < 1e-9);
+  assert.ok(Math.abs(o.perYear - 295.2 * 12) < 1);
+});
