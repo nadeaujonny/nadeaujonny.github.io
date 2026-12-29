@@ -393,3 +393,12 @@ test('event quote: cost per guest, price at target, shopping list from portions'
   assert.equal(q.shopping.find(r => r.ing.id === 'n').packs.toFixed(3), (80 / 12).toFixed(3));
   assert.equal(C.eventQuote(st, { guests: 0, items: [] }).pricePerGuest, 0);
 });
+
+test('prime cost adds labor to food used when labor is given', () => {
+  const a = C.actualFoodCost({ opening: 1000, purchases: 3000, closing: 1200, sales: 10000, labor: 3200 }, 0.27);
+  assert.equal(a.used, 2800);
+  assert.ok(Math.abs(a.laborPct - 0.32) < 1e-9);
+  assert.ok(Math.abs(a.primePct - 0.6) < 1e-9);
+  const b = C.actualFoodCost({ opening: 1000, purchases: 3000, closing: 1200, sales: 10000 });
+  assert.equal(b.primePct, null);
+});

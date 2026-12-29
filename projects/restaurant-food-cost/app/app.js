@@ -708,13 +708,14 @@ function renderActual() {
       <label class="field">Food purchases in the period<input type="number" name="purchases" step="0.01" min="0" required></label>
       <label class="field">Closing inventory value<input type="number" name="closing" step="0.01" min="0" required></label>
       <label class="field">Food sales in the period<input type="number" name="sales" step="0.01" min="0.01" required></label>
+      <label class="field">Labor cost, optional<input type="number" name="labor" step="0.01" min="0" placeholder="Wages, payroll tax, benefits"></label>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn primary" type="submit">Add count</button><span class="muted small">Theoretical cost uses your current recipes and sales mix: ${pct(me.foodCostPct)}${me.foodCostPct == null ? ' (enter units sold on Menu engineering)' : ''}.</span></div>
   </form>
-  ${counts.length ? `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Period</th><th class="num">Food used</th><th class="num">Sales</th><th class="num">Actual</th><th class="num">Theoretical</th><th class="num">Gap</th><th class="num">Gap in dollars</th><th class="num" title="Waste you logged in the same dates">Logged waste</th><th></th></tr></thead><tbody>
+  ${counts.length ? `<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Period</th><th class="num">Food used</th><th class="num">Sales</th><th class="num">Actual</th><th class="num">Theoretical</th><th class="num">Gap</th><th class="num">Gap in dollars</th><th class="num" title="Waste you logged in the same dates">Logged waste</th>${counts.some(c => +c.labor > 0) ? '<th class="num" title="Food used plus labor, as a share of the sales entered. Many restaurants aim for 60% or less.">Prime cost</th>' : ''}<th></th></tr></thead><tbody>
     ${counts.slice(0, ui.countLimit).map(c => { const a = C.actualFoodCost(c, c.theoreticalPct); return `<tr><td>${esc(c.start)} to ${esc(c.end)}</td><td class="num">${money(a.used, 0)}${a.negative ? ' <span class="err" title="Closing inventory is higher than opening plus purchases. Check the numbers.">⚠</span>' : ''}</td><td class="num">${money(+c.sales, 0)}</td><td class="num">${pct(a.pct)}</td><td class="num">${pct(c.theoreticalPct)}</td>
       <td class="num">${a.gapPct == null ? '–' : `<span class="chip ${a.gapPct <= 0.01 ? 'good' : a.gapPct <= 0.02 ? 'warn' : 'bad'}">${a.gapPct > 0 ? '+' : ''}${(a.gapPct * 100).toFixed(1)} pts</span>`}</td>
-      <td class="num">${a.gapDollars == null ? '–' : money(a.gapDollars, 0)}</td><td class="num">${(() => { const wt = C.wasteSummary(state, c.start, c.end).total; return wt ? `${money(wt, 0)}${a.gapDollars > 0 ? `<div class="muted small">${pct(Math.min(1, wt / a.gapDollars), 0)} of the gap</div>` : ''}` : '<span class="muted">–</span>'; })()}</td><td><button class="btn sm" data-del-count="${esc(c.id)}" aria-label="Delete count">Delete</button></td></tr>`; }).join('')}
+      <td class="num">${a.gapDollars == null ? '–' : money(a.gapDollars, 0)}</td><td class="num">${(() => { const wt = C.wasteSummary(state, c.start, c.end).total; return wt ? `${money(wt, 0)}${a.gapDollars > 0 ? `<div class="muted small">${pct(Math.min(1, wt / a.gapDollars), 0)} of the gap</div>` : ''}` : '<span class="muted">–</span>'; })()}</td>${counts.some(c => +c.labor > 0) ? `<td class="num">${a.primePct == null ? '<span class="muted">–</span>' : `<span class="chip ${a.primePct <= 0.6 ? 'good' : a.primePct <= 0.65 ? 'warn' : 'bad'}">${pct(a.primePct)}</span><div class="muted small">labor ${pct(a.laborPct)}</div>`}</td>` : ''}<td><button class="btn sm" data-del-count="${esc(c.id)}" aria-label="Delete count">Delete</button></td></tr>`; }).join('')}
   </tbody></table></div>` : '<p class="muted" style="margin-top:12px">No counts yet. Count your stock at the end of a week or month, value it at what you paid, and enter it here.</p>'}
   ${wasteSection()}`;
 }
@@ -1168,7 +1169,7 @@ view.addEventListener('submit', (e) => {
   const v = (k) => { const x = C.parseNumber(f.get(k)); return Number.isNaN(x) ? 0 : x; };
   const me = C.menuEngineering(C.menuMetrics(state));
   state.counts = state.counts || [];
-  state.counts.push({ id: uid('k'), start: f.get('start'), end: f.get('end'), opening: v('opening'), purchases: v('purchases'), closing: v('closing'), sales: v('sales'), theoreticalPct: me.foodCostPct });
+  state.counts.push({ id: uid('k'), start: f.get('start'), end: f.get('end'), opening: v('opening'), purchases: v('purchases'), closing: v('closing'), sales: v('sales'), ...(v('labor') > 0 ? { labor: v('labor') } : {}), theoreticalPct: me.foodCostPct });
   commit(); toast('Count added');
 });
 view.addEventListener('keydown', (e) => {

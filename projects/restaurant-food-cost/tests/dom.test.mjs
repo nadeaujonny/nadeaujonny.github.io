@@ -67,6 +67,13 @@ test('inventory count gives an actual food cost', async () => {
   for (const [k, v] of Object.entries({ start: '2026-11-01', end: '2026-11-30', opening: '8000', purchases: '10500', closing: '7600', sales: '41675' })) f.querySelector(`[name="${k}"]`).value = v;
   await submit(f);
   assert.match(view.querySelector('tbody tr').textContent, /26\.2%/);
+  assert.ok(![...view.querySelectorAll('th')].some(th => th.textContent === 'Prime cost'), 'no prime cost column without labor');
+  const g = view.querySelector('form[data-form="count"]');
+  for (const [k, v] of Object.entries({ start: '2026-12-01', end: '2026-12-31', opening: '7600', purchases: '10000', closing: '7600', sales: '40000', labor: '13000' })) g.querySelector(`[name="${k}"]`).value = v;
+  await submit(g);
+  assert.ok([...view.querySelectorAll('th')].some(th => th.textContent === 'Prime cost'));
+  assert.match(view.querySelector('tbody tr').textContent, /57\.5%/);
+  assert.match(view.querySelector('tbody tr').textContent, /labor 32\.5%/);
 });
 
 test('supplier price list import updates prices', async () => {

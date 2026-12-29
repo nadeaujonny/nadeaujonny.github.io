@@ -477,12 +477,16 @@ export function friendlyQty(qty, unit) {
 
 // ---------- actual vs theoretical ----------
 // Actual food cost from an inventory count: opening + purchases - closing = food used.
-export function actualFoodCost({ opening, purchases, closing, sales }, theoreticalPct = null) {
+// Labor is optional. When it is given, prime cost is food used plus labor as a share of the same sales.
+export function actualFoodCost({ opening, purchases, closing, sales, labor }, theoreticalPct = null) {
   const used = num(opening) + num(purchases) - num(closing);
   const s = num(sales);
   const pct = s > 0 ? used / s : null;
   const gapPct = pct != null && theoreticalPct != null ? pct - theoreticalPct : null;
-  return { used, pct, gapPct, gapDollars: gapPct != null ? gapPct * s : null, negative: used < 0 };
+  const hasLabor = labor !== undefined && labor !== null && labor !== '' && num(labor) > 0;
+  const laborPct = hasLabor && s > 0 ? num(labor) / s : null;
+  const primePct = laborPct != null && pct != null ? pct + laborPct : null;
+  return { used, pct, gapPct, gapDollars: gapPct != null ? gapPct * s : null, negative: used < 0, laborPct, primePct };
 }
 
 // ---------- theoretical usage ----------
