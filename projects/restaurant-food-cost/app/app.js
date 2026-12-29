@@ -85,6 +85,7 @@ function money(v, digits = 2) {
   catch { return v.toFixed(digits); }
 }
 const pct = (v, d = 1) => v == null || !Number.isFinite(v) ? '–' : (v * 100).toFixed(d) + '%';
+const pl = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const n2 = (v) => v === '' || v == null || !Number.isFinite(+v) ? '' : String(Math.round(+v * 1000) / 1000);
 const target = () => (+state.settings.targetPct || 30) / 100;
 
@@ -350,7 +351,7 @@ function renderIngredients() {
   const useCount = new Map(state.ingredients.map(i => [i.id, 0]));
   for (const r of state.recipes) for (const l of r.lines || []) if (l.type !== 'recipe' && useCount.has(l.ref)) useCount.set(l.ref, useCount.get(l.ref) + 1);
   return `
-  <div class="row"><h2>Ingredients</h2><span class="muted small">${state.ingredients.length} items</span><span class="spacer"></span>
+  <div class="row"><h2>Ingredients</h2><span class="muted small">${pl(state.ingredients.length, 'item', 'items')}</span><span class="spacer"></span>
     <input type="search" placeholder="Search name, supplier, SKU" data-k="isearch" data-act="isearch" value="${esc(ui.ingSearch)}" aria-label="Search ingredients">
     <select data-act="ing-cat" aria-label="Filter by category"><option value="">All categories</option>${cats.map(c => `<option ${c === ui.ingCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
     <button class="btn" data-act="import-prices">Import price list (CSV)</button>
@@ -855,7 +856,7 @@ async function restore() {
   if (!file) return;
   try {
     const st = C.normalizeState(JSON.parse(await file.text()));
-    state = st; ui.recipeId = null; commit(); toast(`Opened ${st.recipes.length} recipes and ${st.ingredients.length} ingredients`);
+    state = st; ui.recipeId = null; commit(); toast(`Opened ${pl(st.recipes.length, 'recipe', 'recipes')} and ${pl(st.ingredients.length, 'ingredient', 'ingredients')}`);
   } catch (e) { toast('That file is not a Plate Cost backup.'); }
 }
 
@@ -870,7 +871,7 @@ async function importPrices() {
   const preview = () => {
     const { items, problems } = C.ingredientsFromCSV(rows.slice(1), map);
     const existing = new Set(state.ingredients.map(i => i.name.trim().toLowerCase()));
-    return `<p class="small">${items.length} items found: ${items.filter(i => existing.has(i.name.toLowerCase())).length} will update existing prices, ${items.filter(i => !existing.has(i.name.toLowerCase())).length} are new.</p>
+    return `<p class="small">${pl(items.length, 'item', 'items')} found: ${items.filter(i => existing.has(i.name.toLowerCase())).length} will update existing prices, ${items.filter(i => !existing.has(i.name.toLowerCase())).length} are new.</p>
       ${problems.length ? `<div class="notice small">${problems.slice(0, 6).map(esc).join('<br>')}${problems.length > 6 ? `<br>…and ${problems.length - 6} more` : ''}</div>` : ''}
       <div class="table-wrap"><table><thead><tr><th>Name</th><th class="num">Pack</th><th class="num">Price</th><th class="num">Yield</th></tr></thead><tbody>
       ${items.slice(0, 8).map(i => `<tr><td>${esc(i.name)}</td><td class="num">${n2(i.packQty)} ${esc(C.UNITS[i.packUnit]?.label)}</td><td class="num">${money(i.packPrice)}</td><td class="num">${n2(i.yieldPct)}%</td></tr>`).join('')}</tbody></table></div>`;
@@ -904,7 +905,7 @@ async function importSales() {
   const preview = () => {
     if (map.item == null || map.qty == null) return '<p class="small">Choose the item and quantity columns.</p>';
     const res = C.salesFromCSV(rows.slice(1), map, state.recipes);
-    return `<p class="small">${res.matched.length} dishes matched. ${res.unmatched.length ? `Not on your menu here (left out): ${res.unmatched.slice(0, 8).map(u => `${esc(u.name)} (${u.sold})`).join(', ')}${res.unmatched.length > 8 ? '…' : ''}.` : ''}</p>
+    return `<p class="small">${pl(res.matched.length, 'dish', 'dishes')} matched. ${res.unmatched.length ? `Not on your menu here (left out): ${res.unmatched.slice(0, 8).map(u => `${esc(u.name)} (${u.sold})`).join(', ')}${res.unmatched.length > 8 ? '…' : ''}.` : ''}</p>
       <div class="table-wrap"><table class="small"><thead><tr><th>Dish</th><th class="num">Sold now</th><th class="num">From file</th></tr></thead><tbody>${res.matched.map(m => `<tr><td>${esc(m.name)}</td><td class="num">${(+state.recipes.find(r => r.id === m.id)?.sold || 0).toLocaleString()}</td><td class="num">${m.sold.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`;
   };
   dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import sales</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
@@ -920,7 +921,7 @@ async function importSales() {
     if (dlg.returnValue !== 'import' || map.item == null || map.qty == null) return;
     const res = C.salesFromCSV(rows.slice(1), map, state.recipes);
     for (const m of res.matched) { const r = state.recipes.find(x => x.id === m.id); if (r) r.sold = m.sold; }
-    commit(); toast(`Updated units sold for ${res.matched.length} dishes`);
+    commit(); toast(`Updated units sold for ${pl(res.matched.length, 'dish', 'dishes')}`);
   };
   dlg.showModal();
 }
@@ -937,7 +938,7 @@ async function importRecipes() {
   const preview = () => {
     const res = run();
     const repl = res.recipes.filter(r => r.replaced).length;
-    return `<p class="small">${res.recipes.length} recipes found: ${res.recipes.length - repl} new, ${repl} will replace recipes with the same name. ${res.newIngredients.length ? `${res.newIngredients.length} ingredients aren't in your list yet and will be added without a price: ${res.newIngredients.slice(0, 6).map(i => esc(i.name)).join(', ')}${res.newIngredients.length > 6 ? '…' : ''}.` : 'Every ingredient matched your list.'}</p>
+    return `<p class="small">${pl(res.recipes.length, 'recipe', 'recipes')} found: ${res.recipes.length - repl} new, ${repl} will replace recipes with the same name. ${res.newIngredients.length ? `${pl(res.newIngredients.length, 'ingredient', 'ingredients')} ${res.newIngredients.length === 1 ? "isn't" : "aren't"} in your list yet and will be added without a price: ${res.newIngredients.slice(0, 6).map(i => esc(i.name)).join(', ')}${res.newIngredients.length > 6 ? '…' : ''}.` : 'Every ingredient matched your list.'}</p>
       ${res.problems.length ? `<div class="notice small">${res.problems.slice(0, 6).map(esc).join('<br>')}${res.problems.length > 6 ? `<br>…and ${res.problems.length - 6} more` : ''}</div>` : ''}
       <div class="table-wrap"><table class="small"><thead><tr><th>Recipe</th><th>Type</th><th class="num">Lines</th></tr></thead><tbody>${res.recipes.slice(0, 8).map(r => `<tr><td>${esc(r.name)}</td><td>${r.kind}</td><td class="num">${r.lines.length}</td></tr>`).join('')}</tbody></table></div>`;
   };
@@ -961,7 +962,7 @@ async function importRecipes() {
       if (k >= 0) state.recipes[k] = rec; else state.recipes.push(rec);
     }
     commit();
-    toast(`${res.recipes.length} recipes imported${res.newIngredients.length ? `, ${res.newIngredients.length} ingredients need prices` : ''}`);
+    toast(`${pl(res.recipes.length, 'recipe', 'recipes')} imported${res.newIngredients.length ? `, ${pl(res.newIngredients.length, 'ingredient', 'ingredients')} need prices` : ''}`);
   };
   dlg.showModal();
 }

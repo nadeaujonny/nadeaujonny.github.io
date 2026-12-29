@@ -82,7 +82,7 @@ test('recipe CSV import adds recipes and flags unpriced ingredients', async () =
   await tab('recipes');
   pickFile('recipes.csv', 'Recipe,Type,Price,Portions,Ingredient,Qty,Unit\nSteak frites,menu,26,1,Hanger steak,8,oz\nSteak frites,menu,26,1,"Fries, one portion",1,ea');
   button(b => b.dataset.act === 'import-recipes').click(); await sleep(60);
-  assert.match(dlg.textContent, /1 recipes found: 1 new/);
+  assert.match(dlg.textContent, /1 recipe found: 1 new/);
   dlg.close('import'); await sleep();
   await tab('menu');
   assert.ok(view.querySelector('tr[data-open]') && /Steak frites/.test(view.textContent));
@@ -93,7 +93,7 @@ test('POS sales import updates units sold', async () => {
   await tab('engineering');
   pickFile('mix.csv', 'Item Name,Qty Sold\nMac and Cheese,500\nSoda,90');
   button(b => b.dataset.act === 'import-sales').click(); await sleep(60);
-  assert.match(dlg.textContent, /1 dishes matched/);
+  assert.match(dlg.textContent, /1 dish matched/);
   dlg.close('import'); await sleep();
   assert.equal(view.querySelector('[data-sold="m_mac"]').value, '500');
 });
