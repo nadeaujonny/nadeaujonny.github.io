@@ -353,8 +353,9 @@
   }
   function filteredTx() {
     const q = $('#fSearch').value.trim().toLowerCase(), cat = $('#fCat').value, unit = $('#fUnit').value, mon = $('#fMonth').value;
+    const amt = C.amountQuery(q);
     return data.txns.filter(t => t.date.startsWith(String(ui.year)) && (!ui.prop || t.propId === ui.prop)
-      && (!q || (t.memo || '').toLowerCase().includes(q) || unitLabel(t.unitId).toLowerCase().includes(q))
+      && (!q || (amt ? amt(t.amount) : (t.memo || '').toLowerCase().includes(q) || unitLabel(t.unitId).toLowerCase().includes(q)))
       && (!cat || t.cat === cat) && (!unit || (unit.startsWith('p:') ? t.propId === unit.slice(2) && !t.unitId : t.unitId === unit)) && (!mon || t.date.startsWith(mon)));
   }
   function renderLedgerFilters() {

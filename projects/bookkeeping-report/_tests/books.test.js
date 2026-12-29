@@ -406,3 +406,12 @@ test('checks flag the same charge twice on one day in one account', () => {
   const c = out.find(x => /twice/.test(x.msg));
   assert.ok(c); assert.deepEqual(c.ids.sort(), ['1', '2']);
 });
+
+test('amount searches', () => {
+  const q = C.amountQuery;
+  assert.equal(q('coffee'), null); assert.equal(q('2026'), null);
+  assert.ok(q('>500')(-600) && !q('>500')(500)); assert.ok(q('>=500')(500));
+  assert.ok(q('12.99')(-12.99) && !q('12.99')(12.98));
+  assert.ok(q('100-250')(-100) && q('250-100')(250) && !q('100-250')(250.02));
+  assert.ok(q('$1,650.00')(1650));
+});

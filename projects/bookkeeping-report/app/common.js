@@ -494,6 +494,18 @@
     return rows.map(r => r.map(c => (typeof c === 'string' && /^-?\d+\.\d+$/.test(c.trim())) ? { v: Number(c), money: /\.\d{2}$/.test(c) } : c));
   }
 
+  /**
+   * An amount search typed in a search box: ">500", "<20", ">=100", "=12.99", "100-250", or a plain number with cents
+   * like "12.99". Returns a test on the size of an amount (sign ignored), or null when the text isn't an amount search.
+   */
+  function amountQuery(q) {
+    const m = String(q || '').replace(/[$,\s]/g, '').match(/^(?:([<>]=?|=)(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)|(\d+\.\d{2}))$/);
+    if (!m) return null;
+    if (m[1]) { const v = +m[2], op = m[1]; return a => { a = Math.abs(a); return op === '>' ? a > v : op === '>=' ? a >= v : op === '<' ? a < v : op === '<=' ? a <= v : Math.abs(a - v) < 0.005; }; }
+    if (m[3]) { const lo = Math.min(+m[3], +m[4]), hi = Math.max(+m[3], +m[4]); return a => { a = Math.abs(a); return a >= lo - 0.005 && a <= hi + 0.005; }; }
+    const v = +m[5]; return a => Math.abs(Math.abs(a) - v) < 0.005;
+  }
+
   /* ---------------- Bank statement files (OFX/QFX/QBO and QIF) ---------------- */
   /** 'ofx', 'qif' or 'csv' from the start of a file's text. */
   function statementKind(text) {
@@ -653,7 +665,7 @@
     parseAmount, round2, fmtMoney, fmtPct, fmtShort,
     hashStr, uid, rng, escapeHTML, normHeader,
     barChart, hbarChart, lineChart, niceTicks, toXLSX, rowsToCells, XLSX_TYPE, crc32,
-    statementKind, readStatement, readXLSX, rowsToPlainCSV, unzip,
+    amountQuery, statementKind, readStatement, readXLSX, rowsToPlainCSV, unzip,
     download, readFileText, readFileBuffer, store, load
   };
 });
