@@ -1,4 +1,4 @@
-import { setMoneyFormat, parseCSV, toObjects, toCSV, readBankFile, findRecurring, summarize, monthlyTrend, upcoming, toICS, CATEGORIES, shortDate, DAY, detectBankColumns } from './core.js';
+import { setMoneyFormat, parseCSV, toObjects, toCSV, readBankFile, findRecurring, summarize, monthlyTrend, upcoming, toICS, CATEGORIES, shortDate, DAY, detectBankColumns, mergeFiles } from './core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -84,7 +84,9 @@ $('#fileList').addEventListener('click', e => {
 // ---------- render ----------
 function show() {
   $('#start').hidden = true; $('#app').hidden = false;
-  const txns = state.files.flatMap(f => f.txns);
+  const merged = mergeFiles(state.files);
+  const txns = merged.txns;
+  state.skipped = merged.skipped;
   const catOf = (s) => state.decisions['cat:' + s.id];
   const force = new Set(Object.keys(state.decisions).filter(k => k.startsWith('force:') && state.decisions[k]).map(k => k.slice(6)));
   state.result = findRecurring(txns, { force });
@@ -99,6 +101,7 @@ function render() {
   const S = summarize(series, state.decisions);
   const spanDays = r.asOf && r.from ? Math.round((r.asOf - r.from) / DAY) : 0;
   const warn = state.files.flatMap(f => f.warnings);
+  for (const k of state.skipped || []) warn.push(`Skipped ${k.count} rows in ${k.name} that were already in another file (the dates overlap), so nothing is counted twice.`);
   if (!r.series.length && state.files.some(f => f.cols.amount && !f.cols.debit)) warn.push('Nothing repeating was found. If your bank writes money going out as a positive number, switch “money out is” above.');
   if (spanDays && spanDays < 330) warn.push(`Your file covers ${spanDays} days. Yearly charges only show up once they've charged twice, so a file of 13 months or more finds more.`);
   $('#warnings').innerHTML = warn.map(w => `<li>${esc(w)}</li>`).join('');

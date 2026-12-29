@@ -297,6 +297,25 @@ export function readBankFile(text, fileName, override = {}) {
 }
 
 // ---------- recurring detection ----------
+// Combine several files. Rows in a later file that exactly match a row already loaded
+// (same date, amount and description) are treated as overlap between two exports
+// of the same account and dropped. Repeats inside one file are kept.
+export function mergeFiles(files) {
+  const seen = new Map(), out = [], skipped = [];
+  for (const f of files) {
+    const key = t => `${ymd(t.date)}|${t.amount.toFixed(2)}|${String(t.desc).trim().toLowerCase()}`;
+    const mine = new Map(); let skip = 0;
+    for (const t of f.txns) {
+      const k = key(t);
+      if ((seen.get(k) || 0) > 0) { seen.set(k, seen.get(k) - 1); skip++; continue; }
+      out.push(t); mine.set(k, (mine.get(k) || 0) + 1);
+    }
+    for (const [k, n] of mine) seen.set(k, (seen.get(k) || 0) + n);
+    if (skip) skipped.push({ name: f.name, count: skip });
+  }
+  return { txns: out, skipped };
+}
+
 export const CADENCES = [
   { key: 'weekly', label: 'Weekly', days: 7, tol: 1.5 },
   { key: 'biweekly', label: 'Every 2 weeks', days: 14, tol: 2.5 },
