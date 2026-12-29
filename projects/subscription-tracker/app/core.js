@@ -546,7 +546,11 @@ function addFlags(series, all, asOf, from) {
     const lastChange = s.changes[s.changes.length - 1];
     if (lastChange && lastChange.to > lastChange.from && s.kind === 'subscription' && (asOf - lastChange.date) / DAY <= 400) {
       const extra = (lastChange.to - lastChange.from) * 365.25 / s.cadence.days;
-      f.push({ type: 'increase', text: `Price went up ${fmtPlain(lastChange.from)} → ${fmtPlain(lastChange.to)} on ${shortDate(lastChange.date)}, about ${fmtPlain(extra)} more a year.`, extraYearly: extra, pct: (lastChange.to - lastChange.from) / lastChange.from });
+      // a big jump after only the first few charges is usually an intro offer ending, not a price rise
+      const before = s.charges.filter(c => c.date < lastChange.date).length;
+      if (s.changes.length === 1 && before <= 3 && lastChange.to >= lastChange.from * 1.5) {
+        f.push({ type: 'intro', text: `Intro price ended: ${fmtPlain(lastChange.from)} for the first ${before > 1 ? before + ' charges' : 'charge'}, ${fmtPlain(lastChange.to)} since ${shortDate(lastChange.date)}.` });
+      } else f.push({ type: 'increase', text: `Price went up ${fmtPlain(lastChange.from)} → ${fmtPlain(lastChange.to)} on ${shortDate(lastChange.date)}, about ${fmtPlain(extra)} more a year.`, extraYearly: extra, pct: (lastChange.to - lastChange.from) / lastChange.from });
     }
     for (const c of s.charges) if (c.doubleCharged || c.dupes > 1) f.push({ type: 'double', text: `Charged twice around ${shortDate(c.date)} (${fmtPlain(c.amount)} each). Worth asking for a refund.` });
     if (s.related && spanDays >= 45) {
@@ -573,7 +577,7 @@ export function summarize(series, decisions = {}) {
   const bills = act.filter(s => s.kind === 'bill');
   const sum = (a, k) => a.reduce((x, s) => x + s[k], 0);
   const cancel = act.filter(s => decisions[s.id] === 'cancel');
-  const flagged = act.filter(s => s.flags.some(f => ['increase', 'unused', 'double', 'overlap', 'new'].includes(f.type)));
+  const flagged = act.filter(s => s.flags.some(f => ['increase', 'intro', 'unused', 'double', 'overlap', 'new'].includes(f.type)));
   return {
     subsCount: subs.length, billsCount: bills.length,
     subsMonthly: sum(subs, 'monthly'), subsYearly: sum(subs, 'yearly'),

@@ -243,3 +243,15 @@ test('an Excel .xlsx download is read: summary lines skipped, dates and amounts 
   assert.equal(s.length, 1);
   assert.equal(s[0].charges.length, 8);
 });
+
+test('an intro price that ends is not called a price rise', () => {
+  const t = (d, a, n) => ({ date: new Date(d + 'T00:00:00Z'), desc: n, merchantRaw: n, amount: a });
+  const tx = [t('2026-01-05', 0.99, 'HULU')];
+  for (let m = 2; m <= 8; m++) tx.push(t(`2026-0${m}-05`, 18.99, 'HULU'));
+  for (let m = 1; m <= 9; m++) tx.push(t(`2026-0${m}-12`, m <= 6 ? 9.99 : 11.99, 'NETFLIX'));
+  const r = C.findRecurring(tx);
+  const hulu = r.series.find(s => s.name === 'Hulu'), nf = r.series.find(s => s.name === 'Netflix');
+  assert.ok(hulu.flags.some(f => f.type === 'intro'));
+  assert.ok(!hulu.flags.some(f => f.type === 'increase'));
+  assert.ok(nf.flags.some(f => f.type === 'increase'));
+});

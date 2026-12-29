@@ -164,7 +164,7 @@ td .skutag { display: block; color: var(--ink3); font-size: .78rem; }
 .badge { font-size: .72rem; font-weight: 700; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
 .b-increase { background: var(--bad-soft); color: var(--bad); }
 .b-unused, .b-double { background: var(--warn-soft); color: var(--warn); }
-.b-overlap, .b-new, .b-renewal { background: var(--accent-soft); color: var(--accent); }
+.b-overlap, .b-new, .b-renewal, .b-intro { background: var(--accent-soft); color: var(--accent); }
 tr.cancelled td { text-decoration: line-through; color: var(--ink3); }
 tr.cancelled td:last-child { text-decoration: none; }
 .cat { color: var(--ink3); font-size: .78rem; display: block; }
