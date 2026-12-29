@@ -186,7 +186,8 @@ function renderDashboard() {
     </div>
     <div class="panel"><h3 style="margin-top:0">Hours per week</h3>${weekChart()}
       ${prepaidPanel()}
-      ${ub.length ? `<h3>Ready to invoice</h3>${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
+      ${(() => { const due = C.dueRetainers(state, t); return ub.length || due.length ? `<h3>Ready to invoice</h3>${due.map(d => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(d.client.name)} <span class="muted small">retainer · ${esc(C.monthName(d.month))}</span></span><b>${money(d.amount)}</b><button class="btn sm" data-retainer="${esc(d.client.id)}|${esc(d.month)}">Create invoice</button></div>`).join('')}` : ''; })()}
+      ${ub.length ? `${unbilledByClient().map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}` : ''}
     </div>
   </div>`;
 }
