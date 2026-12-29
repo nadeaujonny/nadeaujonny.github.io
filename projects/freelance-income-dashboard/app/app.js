@@ -299,7 +299,7 @@ function renderTime() {
     <button class="btn primary" type="submit">Add</button>
   </form>
   <div class="row" style="margin:4px 0 8px"><div class="seg" role="group" aria-label="Time view"><button class="btn sm ${ui.timeView !== 'week' ? 'primary' : ''}" data-act="time-view" data-v="list" aria-pressed="${ui.timeView !== 'week'}">List</button><button class="btn sm ${ui.timeView === 'week' ? 'primary' : ''}" data-act="time-view" data-v="week" aria-pressed="${ui.timeView === 'week'}">Week</button></div></div>
-  ${ui.timeView === 'week' ? weekView() : `<p class="muted small">${list.length} entries · ${hrs(total)} hours · ${money(value)} billable value</p>
+  ${ui.timeView === 'week' ? weekView() : `<p class="muted small">${list.length} entr${list.length === 1 ? 'y' : 'ies'} · ${hrs(total)} hours · ${money(value)} billable value</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Client</th><th>Note</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Value</th><th>Status</th><th></th></tr></thead>
     <tbody>${list.slice(0, ui.timeLimit).map(e => {
@@ -400,7 +400,7 @@ function renderInvoices() {
   <div class="row"><h2>Invoices</h2><span class="spacer"></span>${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
     <button class="btn primary" data-act="new-invoice">+ New invoice</button></div>
   ${retainerPanel(t)}
-  ${ub.length ? `<div class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">Time not invoiced yet</h3>${ub.map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${x.n} entries · ${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}</div>` : ''}
+  ${ub.length ? `<div class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">Time not invoiced yet</h3>${ub.map(x => `<div class="row" style="margin:6px 0"><span style="flex:1">${esc(clientName(x.clientId))} <span class="muted small">${x.n} entr${x.n === 1 ? "y" : "ies"} · ${hrs(x.hours)} h</span></span><b>${money(x.value)}</b><button class="btn sm" data-invoice-client="${esc(x.clientId)}">Create invoice</button></div>`).join('')}</div>` : ''}
   <div class="table-wrap"><table>
     <thead><tr><th>Number</th><th>Client</th><th>Issued</th><th>Due</th><th class="num">Amount</th><th class="num">Balance</th><th>Status</th><th></th></tr></thead>
     <tbody>${list.map(i => { const s = C.invoiceStatus(i, state.payments, t); return `<tr>
@@ -448,7 +448,7 @@ function invoiceDialog(inv, isNew, entryIds = []) {
       <label class="small muted">Sales tax % <input class="w-qty" style="width:64px" type="number" step="0.01" min="0" data-iv="salesTaxPct" value="${n2(inv.salesTaxPct)}"></label>
       <b>Total ${money(amount)}</b></div>
     <label class="field" style="margin-top:10px">Note on invoice (payment details, thanks)<textarea rows="2" data-iv="note">${esc(inv.note || '')}</textarea></label>
-    ${entryIds.length ? `<p class="muted small">${entryIds.length} time entries will be marked as invoiced.</p>` : ''}
+    ${entryIds.length ? `<p class="muted small">${entryIds.length} time entr${entryIds.length === 1 ? 'y' : 'ies'} will be marked as invoiced.</p>` : ''}
     </div>
     <div class="df">${!isNew ? '<button class="btn danger" value="delete" formnovalidate>Delete</button><button class="btn" value="duplicate" formnovalidate title="Copy this invoice with a new number and today\'s date, for monthly retainers">Duplicate</button><span class="spacer"></span>' : ''}<button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save invoice</button></div></form>`;
   };
