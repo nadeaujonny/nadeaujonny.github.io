@@ -249,7 +249,7 @@ function renderTrend(series) {
     svg += `<rect x="${x}" y="${y(m.subs)}" width="${w}" height="${y(0) - y(m.subs)}" fill="var(--accent)" rx="2" data-tip="${tip}"/><rect x="${x}" y="${y(m.subs + m.bills)}" width="${w}" height="${y(m.subs) - y(m.subs + m.bills)}" fill="color-mix(in srgb, var(--c-cogs) 45%, transparent)" rx="2" data-tip="${tip}"/>`;
     if (ms.length <= 14 || i % Math.ceil(ms.length / 12) === 0) svg += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${MON[+m.month.slice(5) - 1]}${m.month.slice(5) === '01' ? " '" + m.month.slice(2, 4) : ''}</text>`;
   });
-  $('#trend').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Recurring charges by month">${svg}</svg><div class="legend"><span><i style="background:var(--accent)"></i>Subscriptions</span><span><i style="background:color-mix(in srgb, var(--c-cogs) 45%, transparent)"></i>Bills</span></div>`;
+  $('#trend').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Recurring charges by month: ' + ms.map(m => `${MON[+m.month.slice(5) - 1]} ${m.month.slice(0, 4)} subscriptions ${m0(m.subs)}, bills ${m0(m.bills)}`).join('; '))}">${svg}</svg><div class="legend"><span><i style="background:var(--accent)"></i>Subscriptions</span><span><i style="background:color-mix(in srgb, var(--c-cogs) 45%, transparent)"></i>Bills</span></div>`;
 }
 function renderCats(series) {
   const by = new Map();
@@ -258,7 +258,7 @@ function renderCats(series) {
   if (!list.length) { $('#cats').innerHTML = ''; return; }
   const W = chartWidth('#cats', 600), rowH = 24, L = Math.min(170, W * 0.42), R = 64, H = list.length * rowH + 4;
   const max = list[0][1];
-  $('#cats').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Yearly subscription cost by category">${list.map(([c, v], i) => `<text x="${L - 8}" y="${i * rowH + 17}" text-anchor="end" style="fill:var(--ink2)">${esc(CATEGORIES[c])}</text><rect x="${L}" y="${i * rowH + 5}" width="${Math.max(2, v / max * (W - L - R))}" height="${rowH - 9}" rx="3" fill="var(--accent)" data-tip="${esc(CATEGORIES[c])}: ${m0(v)} a year"/><text x="${L + v / max * (W - L - R) + 6}" y="${i * rowH + 17}">${m0(v)}</text>`).join('')}</svg>`;
+  $('#cats').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Yearly subscription cost by category: ' + list.map(([c, v]) => `${CATEGORIES[c] || c} ${m0(v)}`).join('; '))}">${list.map(([c, v], i) => `<text x="${L - 8}" y="${i * rowH + 17}" text-anchor="end" style="fill:var(--ink2)">${esc(CATEGORIES[c])}</text><rect x="${L}" y="${i * rowH + 5}" width="${Math.max(2, v / max * (W - L - R))}" height="${rowH - 9}" rx="3" fill="var(--accent)" data-tip="${esc(CATEGORIES[c])}: ${m0(v)} a year"/><text x="${L + v / max * (W - L - R) + 6}" y="${i * rowH + 17}">${m0(v)}</text>`).join('')}</svg>`;
 }
 function renderBills(series) {
   const bills = series.filter(s => s.active && s.kind === 'bill');

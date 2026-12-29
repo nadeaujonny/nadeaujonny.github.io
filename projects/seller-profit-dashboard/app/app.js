@@ -401,7 +401,7 @@ function renderMonths(r) {
   const pts = ms.map((m, i) => `${L + i * bw + bw / 2},${y(m.profit)}`).join(' ');
   svg += `<polyline points="${pts}" fill="none" stroke="var(--c-profit)" stroke-width="2.5" stroke-linejoin="round"/>`;
   svg += ms.map((m, i) => `<circle cx="${L + i * bw + bw / 2}" cy="${y(m.profit)}" r="3.5" fill="var(--c-profit)" pointer-events="none"/>`).join('');
-  $('#monthChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly revenue bars with profit line">${svg}</svg><div class="legend"><span><i style="background:color-mix(in srgb, var(--c-cogs) 35%, transparent)"></i>Revenue</span><span><i style="background:var(--c-profit)"></i>Profit</span></div>`;
+  $('#monthChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Revenue and profit by month: ' + ms.map(m => `${monLabel(m.month)} revenue ${m0(m.revenue)}, profit ${m0(m.profit)}`).join('; '))}">${svg}</svg><div class="legend"><span><i style="background:color-mix(in srgb, var(--c-cogs) 35%, transparent)"></i>Revenue</span><span><i style="background:var(--c-profit)"></i>Profit</span></div>`;
 }
 function chartWidth(sel, fallback) { const w = $(sel)?.clientWidth || 0; return w > 200 ? Math.round(w) : fallback; }
 let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (state.lastResult) render(); }, 200); });
@@ -469,7 +469,7 @@ function renderProductBars(rows) {
     const color = p.profit < 0 ? 'var(--bad)' : (p.margin != null && p.margin < 0.15 ? 'var(--warn)' : 'var(--c-profit)');
     return `<text x="${L - 8}" y="${y + 15}" text-anchor="end" style="fill:var(--ink2)">${esc(name)}</text><rect x="${x}" y="${y + 3}" width="${Math.max(1, w)}" height="${rowH - 8}" rx="3" fill="${color}" data-tip="${esc(p.product)}: profit ${m0(p.profit)} on ${m0(p.revenue)} revenue (${pct(p.margin)} margin), ${int(p.units)} units"></rect><text x="${p.profit >= 0 ? x + w + 6 : zero + 6}" y="${y + 15}">${pct(p.margin)}</text>`;
   }).join('') + `<line x1="${zero}" x2="${zero}" y1="0" y2="${H}" stroke="var(--line)"/>`;
-  $('#productBars').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profit by product, with margin">${svg}</svg><div class="legend"><span><i style="background:var(--c-profit)"></i>Margin 15% or more</span><span><i style="background:var(--warn)"></i>Under 15%</span><span><i style="background:var(--bad)"></i>Losing money</span></div>`;
+  $('#productBars').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Profit by product: ' + list.map(p => `${p.product} ${m0(p.profit)}${p.margin != null ? `, ${pct(p.margin, 0)} margin` : ''}`).join('; '))}">${svg}</svg><div class="legend"><span><i style="background:var(--c-profit)"></i>Margin 15% or more</span><span><i style="background:var(--warn)"></i>Under 15%</span><span><i style="background:var(--bad)"></i>Losing money</span></div>`;
 }
 // What one unit earns: average price in, each cost out, and the price where profit would be zero.
 function unitHTML(p) {
