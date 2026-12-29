@@ -229,6 +229,15 @@
     const dateOrder = C.guessDateOrder(body.slice(0, 300).map(r => r[cols.date]));
     return { headerRow, headers, cols, kind, flip, dateOrder, qb, feeFlip, mainCur };
   }
+  /** An explicit type column (Debit/Credit words) decides the sign of a single amount column. */
+  function typeSign(r, mapping, amount) {
+    const cols = mapping.cols;
+    if (!(cols.type >= 0 && cols.amount >= 0 && !mapping.qb)) return amount;
+    const t = (r[cols.type] || '').toLowerCase().trim();
+    if (/^(debit|dr|withdrawal|sale|purchase)$/.test(t) && amount > 0) return -amount;
+    if (/^(credit|cr|deposit)$/.test(t) && amount < 0) return -amount;
+    return amount;
+  }
   /** The fee on a processor row as money in (+) or out (-), or 0. */
   function feeOf(r, mapping, decimalComma) {
     if (!(mapping.cols.fee >= 0)) return 0;
@@ -263,7 +272,6 @@
     [/office (supplies|expense)|supplies/i, 'Office supplies'],
     [/payroll tax|employer tax/i, 'Payroll taxes'],
     [/payroll|wages|salar/i, 'Payroll & wages'],
-    [/legal|accounting|professional|bookkeep/i, 'Professional fees'],
     [/rent|lease/i, 'Rent & lease'],
     [/repair|maintenance/i, 'Repairs & maintenance'],
     [/software|subscription|dues|saas|computer|internet service/i, 'Software & subscriptions'],
@@ -275,7 +283,7 @@
     [/other income/i, 'Other income'],
     [/interest (expense|paid)/i, 'Interest expense'],
     [/equipment|fixed asset|furniture/i, 'Equipment purchase'],
-    [/owner'?s? (draw|distribution)|draw|distribution/i, 'Owner draw'],
+    [/owner'?s? (draw|distribution)|^draws?$|shareholder distribution|member distribution/i, 'Owner draw'],
     [/owner'?s? (contribution|investment|equity)|capital contribution/i, 'Owner contribution'],
     [/loan|line of credit|note payable/i, 'Loan principal'],
     [/sales tax/i, 'Sales tax paid'],
@@ -327,6 +335,7 @@
         if (d != null || c != null) amount = (c ? Math.abs(c) : 0) - (d ? Math.abs(d) : 0);
       }
       if (!date || bal == null || amount == null || deadRow(r, mapping)) continue;
+      amount = typeSign(r, mapping, amount);
       if (mapping.flip) amount = -amount;
       amount += feeOf(r, mapping);
       seq.push({ date, amount, bal });
@@ -386,12 +395,7 @@
       if (amount == null) { skipped++; issues.push({ row: i + 1, msg: 'No amount' }); continue; }
       const dead = deadRow(r, mapping);
       if (dead) { skipped++; issues.push({ row: i + 1, msg: 'Left out: ' + dead }); continue; }
-      // explicit type column: debit/credit words
-      if (cols.type >= 0 && cols.amount >= 0 && !mapping.qb) {
-        const t = (r[cols.type] || '').toLowerCase();
-        if (/^(debit|dr|withdrawal|sale|purchase)$/.test(t) && amount > 0) amount = -amount;
-        else if (/^(credit|cr|deposit)$/.test(t) && amount < 0) amount = -amount;
-      }
+      amount = typeSign(r, mapping, amount);
       if (mapping.flip) amount = -amount;
       let desc = cols.desc >= 0 ? r[cols.desc] : '';
       const memo = cols.memo >= 0 ? r[cols.memo] : '';
@@ -563,7 +567,12 @@
       case 'equals': return (t.desc || '').toLowerCase() === v;
       case 'regex': try { return new RegExp(rule.value, 'i').test(text); } catch (e) { return false; }
       default:
-        if (rule.builtIn) { const i = text.indexOf(v); if (i < 0) return false; return i === 0 || !/[a-z0-9]/.test(text[i - 1]) || /^[^a-z0-9]/.test(v); }
+        if (rule.builtIn) {
+          // built-in words match at the start of a word, so "rent" finds "RENT PMT" but not "current"; look at every place it appears
+          if (/^[^a-z0-9]/.test(v)) return text.includes(v);
+          for (let i = text.indexOf(v); i >= 0; i = text.indexOf(v, i + 1)) if (i === 0 || !/[a-z0-9]/.test(text[i - 1])) return true;
+          return false;
+        }
         return text.includes(v);
     }
   }

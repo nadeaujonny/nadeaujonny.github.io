@@ -520,3 +520,20 @@ test('fuzz: payment processor files with random rows keep every amount a number 
     if (bc) assert.ok(Array.isArray(bc.breaks));
   }
 });
+
+test('built-in rules match whole words, anywhere in the description', () => {
+  const rules = B.defaultRules();
+  const cat = desc => { const t = [{ id: '1', date: '2026-01-02', amount: -100, desc, account: 'A', hint: '' }]; B.categorize(t, rules, B.DEFAULT_CATEGORIES); return t[0].category; };
+  assert.equal(cat('CURRENT RENT PAYMENT JAN'), 'Rent & lease');
+  assert.notEqual(cat('CONCURRENT SOFTWARE LLC'), 'Rent & lease');
+  assert.notEqual(cat('OWNER DRAWS ACCOUNT FEE'), 'Software & subscriptions');
+  assert.equal(B.categoryFromHint('Distribution costs', B.DEFAULT_CATEGORIES), null);
+  assert.equal(B.categoryFromHint("Owner's Draw", B.DEFAULT_CATEGORIES), 'Owner draw');
+});
+
+test('a type column fixes the sign for the running-balance check too', () => {
+  const text = 'Date,Description,Type,Amount,Balance\n01/02/2026,Deposit,Credit,100.00,100.00\n01/03/2026,Supplies,Debit,40.00,60.00\n';
+  const rows = C.parseCSV(text), m = B.detectMapping(rows, 'x.csv');
+  assert.equal(B.balanceCheck(rows, m).breaks.length, 0);
+  assert.deepEqual(B.normalize(rows, m, {}).txns.map(t => t.amount), [100, -40]);
+});
