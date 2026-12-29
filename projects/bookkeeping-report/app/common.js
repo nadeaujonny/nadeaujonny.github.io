@@ -129,7 +129,7 @@
   }
 
   /** Look at many date strings and decide whether slashed dates are MDY or DMY. */
-  function guessDateOrder(values) {
+  function guessDateOrder(values, opts) {
     let mdy = 0, dmy = 0;
     for (const v of values) {
       const m = String(v || '').trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
@@ -137,7 +137,24 @@
       if (+m[1] > 12 && +m[2] <= 12) dmy++;
       else if (+m[2] > 12 && +m[1] <= 12) mdy++;
     }
-    return dmy > mdy ? 'DMY' : 'MDY';
+    if (dmy !== mdy) return dmy > mdy ? 'DMY' : 'MDY';
+    // nothing decides it (every day so far is 12 or under): dots are a European habit, and otherwise the reading that
+    // packs the dates closer together wins, since a statement covers a run of nearby days (01/02, 01/03, 01/05 is
+    // early January, not February to May)
+    const ds = values.map(v => String(v || '').trim().match(/^(\d{1,2})([-\/.])(\d{1,2})[-\/.](\d{2,4})/)).filter(Boolean);
+    if (!ds.length) return 'MDY';
+    if (ds.filter(m => m[2] === '.').length * 2 > ds.length) return 'DMY';
+    // lease starts mostly fall on the 1st: in a rent roll the part that keeps reading 1 is the day
+    const ones1 = ds.filter(m => +m[1] === 1).length, ones2 = ds.filter(m => +m[3] === 1).length;
+    if (opts && opts.firstOfMonth && ds.length >= 3 && ones1 >= ds.length * 0.6 && ones2 < ds.length * 0.3) return 'DMY';
+    if (opts && opts.firstOfMonth && ds.length >= 3 && ones2 >= ds.length * 0.6 && ones1 < ds.length * 0.3) return 'MDY';
+    const spread = order => {
+      const days = ds.map(m => { const iso = parseDate(m[0], order); return iso ? Date.parse(iso) / 864e5 : null; }).filter(x => x != null);
+      if (days.length < 2) return Infinity;
+      let gaps = 0; for (let i = 1; i < days.length; i++) gaps += Math.abs(days[i] - days[i - 1]);
+      return gaps;
+    };
+    return spread('DMY') < spread('MDY') ? 'DMY' : 'MDY';
   }
 
   function monthKey(iso) { return iso.slice(0, 7); }

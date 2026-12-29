@@ -650,3 +650,12 @@ test('QuickBooks general ledger: a transaction listed under the bank account and
   const r = B.normalize(rows, m, {});
   assert.deepEqual(r.txns.map(t => t.amount), [-500, 900]);
 });
+
+test('date order: undecided slashed dates use the reading that packs them together, dots mean day first, the 1st marks the day', () => {
+  assert.equal(C.guessDateOrder(['01/02/2026', '01/03/2026', '01/05/2026', '01/09/2026']), 'MDY');
+  assert.equal(C.guessDateOrder(['02/01/2026', '03/01/2026', '05/01/2026', '09/01/2026']), 'DMY');
+  assert.equal(C.guessDateOrder(['1.12.2026', '2.12.2026']), 'DMY');
+  assert.equal(C.guessDateOrder(['06/01/2025', '09/01/2024', '03/01/2026', '11/01/2025'], { firstOfMonth: true }), 'MDY');
+  assert.equal(C.guessDateOrder(['01/06/2025', '01/09/2024', '01/03/2026', '01/11/2025'], { firstOfMonth: true }), 'DMY');
+  assert.equal(C.guessDateOrder(['12/05/2026', '12/20/2026']), 'MDY');
+});

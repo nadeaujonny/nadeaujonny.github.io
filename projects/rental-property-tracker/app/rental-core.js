@@ -390,7 +390,7 @@
       due: find('due day', 'rent due day'), fee: find('late fee'), grace: find('grace days', 'grace') };
     if (ci.rent === ci.fee) ci.rent = find('lease rent');
     if (ci.prop < 0 || ci.unit < 0) return null;
-    const order = C.guessDateOrder(rows.slice(1).map(r => r[ci.start]));
+    const order = C.guessDateOrder(rows.slice(1).map(r => r[ci.start]), { firstOfMonth: true });
     const stats = { props: 0, units: 0, leases: 0, skipped: 0 };
     for (const r of rows.slice(1)) {
       const pname = (r[ci.prop] || '').trim(), uname = (r[ci.unit] || '').trim();
