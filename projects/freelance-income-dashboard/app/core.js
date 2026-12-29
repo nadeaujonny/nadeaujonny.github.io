@@ -521,6 +521,27 @@ export function weekGrid(time, clients, start, clientFilter = '') {
   return { days, rows, dayTotals, total: dayTotals.reduce((a, b) => a + b, 0), billable: rows.reduce((a, r) => a + r.billable, 0), value: rows.reduce((a, r) => a + r.value, 0) };
 }
 
+// Entries to add when copying one week onto another (a tutor with the same sessions every week).
+// Each copy keeps client, hours, rate, note and billable, moves to the same weekday, and is never marked invoiced.
+// An entry is skipped when the target day already has one for that client with the same hours and note.
+export function copyWeekEntries(time, fromStart, toStart, clientFilter = '') {
+  const shift = daysBetween(fromStart, toStart);
+  const fromEnd = addDays(fromStart, 6);
+  const key = (e, date) => [date, e.clientId || '', num(e.hours), String(e.note || '').trim().toLowerCase()].join('|');
+  const have = new Set(time.map(e => key(e, e.date)));
+  const out = [];
+  for (const e of time) {
+    if (e.date < fromStart || e.date > fromEnd) continue;
+    if (clientFilter && e.clientId !== clientFilter) continue;
+    const date = addDays(e.date, shift);
+    const k = key(e, date);
+    if (have.has(k)) continue;
+    have.add(k);
+    out.push({ date, clientId: e.clientId, hours: num(e.hours), rate: e.rate ?? null, note: e.note || '', billable: e.billable !== false });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
 // ---------- monthly retainers ----------
 // A client can have a fixed monthly fee: retainerAmount, retainerLabel, retainerDay (1-28), retainerStart ('YYYY-MM').
 // Months from the start (at most the last 12) whose invoice day has come and that have no retainer invoice yet.

@@ -333,7 +333,7 @@ function weekView() {
     <b>Week of ${esc(fmtDate(start))}</b><button class="btn sm" data-act="week-step" data-n="7" aria-label="Next week">›</button>
     ${start !== C.weekStart(todayIso()) ? '<button class="btn sm" data-act="week-today">This week</button>' : ''}<span class="spacer"></span>
     <span class="muted small">${hrs(g.total)} hours${goal ? ` of ${hrs(goal)} goal` : ''} · ${hrs(g.billable)} billable</span>
-    <button class="btn sm" data-act="week-print">Print timesheet</button><button class="btn sm" data-act="week-csv">CSV</button></div>
+    <button class="btn sm" data-act="week-copy" title="Add last week's entries to this week">Copy last week</button>    <button class="btn sm" data-act="week-print">Print timesheet</button><button class="btn sm" data-act="week-csv">CSV</button></div>
   ${weekTable(g)}`;
 }
 function printWeek() {
@@ -1081,6 +1081,13 @@ view.addEventListener('click', (e) => {
     case 'time-view': ui.timeView = b.dataset.v; render(); break;
     case 'week-step': ui.week = C.addDays(ui.week || C.weekStart(todayIso()), +b.dataset.n); render(); break;
     case 'week-today': ui.week = null; render(); break;
+    case 'week-copy': {
+      const to = ui.week || C.weekStart(todayIso());
+      const add = C.copyWeekEntries(state.time, C.addDays(to, -7), to, ui.clientFilter);
+      if (!add.length) { toast('Nothing new to copy from last week'); break; }
+      for (const e of add) state.time.push({ id: uid('t'), ...e });
+      commit(); toast(`Copied ${pl(add.length, 'entry', 'entries')} from last week. Undo puts it back.`); break;
+    }
     case 'week-print': printWeek(); break;
     case 'week-csv': {
       const start = ui.week || C.weekStart(todayIso());

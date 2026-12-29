@@ -332,3 +332,17 @@ test('raise impact uses the last 12 months of own-client billable hours', () => 
   assert.equal(r.value, 5000); assert.equal(r.extra, 500); assert.equal(r.hours, 100);
   assert.ok(r.hoursSavedPerWeek > 0.1 && r.hoursSavedPerWeek < 0.25);
 });
+
+test('copyWeekEntries moves entries a week on and skips ones already there', () => {
+  const time = [
+    { id: 'a', date: '2026-03-02', clientId: 'c1', hours: 1, note: 'Algebra', billable: true, invoiceId: 'i1' },
+    { id: 'b', date: '2026-03-04', clientId: 'c2', hours: 1.5, note: '', billable: false },
+    { id: 'c', date: '2026-03-09', clientId: 'c1', hours: 1, note: 'algebra ' },
+    { id: 'd', date: '2026-03-10', clientId: 'c1', hours: 2, note: 'Outside the week' },
+  ];
+  const out = C.copyWeekEntries(time, '2026-03-02', '2026-03-09');
+  assert.equal(out.length, 1);
+  assert.deepEqual(out[0], { date: '2026-03-11', clientId: 'c2', hours: 1.5, rate: null, note: '', billable: false });
+  assert.equal(C.copyWeekEntries(time, '2026-03-02', '2026-03-09', 'c1').length, 0);
+  assert.ok(!('invoiceId' in C.copyWeekEntries(time, '2026-03-02', '2026-03-16')[0]));
+});

@@ -187,6 +187,21 @@ test('pasting time rows from a spreadsheet', async () => {
   dlg.close('cancel'); await sleep();
 });
 
+test('copy last week adds the same sessions to this week, once', async () => {
+  await tab('time');
+  button(b => b.dataset.act === 'time-view' && b.dataset.v === 'week').click(); await sleep();
+  const before = JSON.parse(w.localStorage.getItem('freelanceledger.v1')).time.length;
+  button(b => b.dataset.act === 'week-step' && b.dataset.n === '7').click(); await sleep();
+  button(b => b.dataset.act === 'week-copy').click(); await sleep(250);
+  const after = JSON.parse(w.localStorage.getItem('freelanceledger.v1')).time.length;
+  assert.ok(after > before, 'entries were added');
+  assert.match(w.document.querySelector('#toast').textContent, /Copied \d+ (entry|entries) from last week/);
+  button(b => b.dataset.act === 'week-copy').click(); await sleep(250);
+  assert.match(w.document.querySelector('#toast').textContent, /Nothing new to copy/);
+  button(b => b.dataset.act === 'week-today').click(); await sleep();
+  button(b => b.dataset.act === 'time-view' && b.dataset.v === 'list').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
