@@ -474,6 +474,8 @@
     const BU = state.budgets || {};
     const hasBudget = Object.keys(BU).some(k => +BU[k] > 0);
     const nM = M.length;
+    // a small line of the monthly amounts beside each line, when there are enough months to show a shape
+    const SP = nM >= 3;
     const budCells = (name, tot, isIncome) => {
       if (!hasBudget) return '';
       const b = +BU[name] > 0 ? C.round2(+BU[name] * nM) : null;
@@ -485,17 +487,24 @@
     const by = state.settings.plCols || 'month';
     const G = B.columnGroups(M, by).map(g => Object.assign(g, { m: by === 'month' ? M[g.idx[0]] : '' }));
     const agg = vals => G.map(g => C.round2(g.idx.reduce((a, i) => a + vals[i], 0)));
-    const head = `<thead><tr><th class="sticky">Line</th>${G.map(g => `<th class="num" ${g.idx.length > 1 ? `title="${C.monthLabel(M[g.idx[0]], true)} to ${C.monthLabel(M[g.idx[g.idx.length - 1]], true)}"` : ''}>${g.label}</th>`).join('')}<th class="num">Total</th><th class="num">% of income</th>${PR ? `<th class="num" title="${C.monthLabel(PR.from, true)} to ${C.monthLabel(PR.to, true)}">Prior ${PR.months.length === 12 ? 'year' : 'period'}${PR.partial ? '*' : ''}</th><th class="num">Change</th>` : ''}${hasBudget ? '<th class="num">Budget</th><th class="num">Difference</th>' : ''}</tr></thead>`;
+    const head = `<thead><tr><th class="sticky">Line</th>${G.map(g => `<th class="num" ${g.idx.length > 1 ? `title="${C.monthLabel(M[g.idx[0]], true)} to ${C.monthLabel(M[g.idx[g.idx.length - 1]], true)}"` : ''}>${g.label}</th>`).join('')}<th class="num">Total</th><th class="num">% of income</th>${SP ? '<th class="spk">Trend</th>' : ''}${PR ? `<th class="num" title="${C.monthLabel(PR.from, true)} to ${C.monthLabel(PR.to, true)}">Prior ${PR.months.length === 12 ? 'year' : 'period'}${PR.partial ? '*' : ''}</th><th class="num">Change</th>` : ''}${hasBudget ? '<th class="num">Budget</th><th class="num">Difference</th>' : ''}</tr></thead>`;
     const inc = T.income || 0;
+    const spark = vals => {
+      if (!SP) return '';
+      const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = hi - lo || 1, w = 64, h = 18;
+      const pts = vals.map((v, i) => `${(i * w / (vals.length - 1)).toFixed(1)},${(h - 1 - (v - lo) / span * (h - 2)).toFixed(1)}`).join(' ');
+      const zy = (h - 1 - (0 - lo) / span * (h - 2)).toFixed(1);
+      return `<td class="spk" aria-hidden="true"><svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${lo < 0 ? `<line x1="0" x2="${w}" y1="${zy}" y2="${zy}" class="zero"/>` : ''}<polyline points="${pts}"/></svg></td>`;
+    };
     const prCells = (cur, prev) => PR ? `<td class="num muted">${prev != null ? money(prev, { decimals: 0, parens: true }) : '–'}</td><td class="num muted">${prev != null && Math.abs(prev) >= 0.5 ? (cur >= prev ? '+' : '') + C.fmtPct((cur - prev) / Math.abs(prev), 0) : '–'}</td>` : '';
     const pct = v => inc ? C.fmtPct(v / inc) : '–';
     let body = '';
-    const sec = (title) => { body += `<tr class="sec"><td class="sticky" colspan="${G.length + 3 + (PR ? 2 : 0) + (hasBudget ? 2 : 0)}">${title}</td></tr>`; };
+    const sec = (title) => { body += `<tr class="sec"><td class="sticky" colspan="${G.length + 3 + (SP ? 1 : 0) + (PR ? 2 : 0) + (hasBudget ? 2 : 0)}">${title}</td></tr>`; };
     const row = (r, flip) => {
       const vals = agg(flip ? r.values.map(v => -v) : r.values); const tot = flip ? -r.total : r.total;
-      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${G[i].m}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td>${prCells(tot, PR ? (PR.byName[r.name] != null ? (flip ? -PR.byName[r.name] : PR.byName[r.name]) : 0) : null)}${budCells(r.name, tot, !flip && ['income', 'other_income', 'uncat_in'].includes(r.group))}</tr>`;
+      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${G[i].m}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td>${spark(flip ? r.values.map(v => -v) : r.values)}${prCells(tot, PR ? (PR.byName[r.name] != null ? (flip ? -PR.byName[r.name] : PR.byName[r.name]) : 0) : null)}${budCells(r.name, tot, !flip && ['income', 'other_income', 'uncat_in'].includes(r.group))}</tr>`;
     };
-    const total = (label, vals, cls, pkey) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || 'tot'}"><td class="sticky">${label}</td>${agg(vals).map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td><td class="num">${pct(t)}</td>${prCells(t, PR && pkey ? PR.totals[pkey] : null)}${hasBudget ? '<td></td><td></td>' : ''}</tr>`; };
+    const total = (label, vals, cls, pkey) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || 'tot'}"><td class="sticky">${label}</td>${agg(vals).map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td><td class="num">${pct(t)}</td>${spark(vals)}${prCells(t, PR && pkey ? PR.totals[pkey] : null)}${hasBudget ? '<td></td><td></td>' : ''}</tr>`; };
     const L = report.lines;
     sec('Income'); S.income.concat(S.uncatIn).forEach(r => row(r)); total('Total income', L.totalIncome, null, 'income');
     if (S.cogs.length) { sec('Cost of sales'); S.cogs.forEach(r => row(r, true)); total('Total cost of sales', L.totalCogs, null, 'cogs'); total('Gross profit', L.grossProfit, 'key', 'gross'); }
