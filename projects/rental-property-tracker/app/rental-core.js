@@ -286,6 +286,7 @@
     if (amount > 0) {
       if (/deposit.*security|security deposit/i.test(desc)) return 'deposit_in';
       if (/late fee/i.test(desc)) return 'late_fee';
+      if (/laundry|parking|pet fee|pet rent|storage|application fee/i.test(desc)) return 'other_income';
       return 'rent';
     }
     if (/security deposit|deposit refund|deposit return/i.test(desc)) return 'deposit_out';

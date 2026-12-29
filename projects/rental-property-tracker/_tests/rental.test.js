@@ -102,6 +102,7 @@ test('bank import guesses', () => {
   assert.strictEqual(R.guessCategory('STATE FARM INS', -100), 'insurance');
   assert.strictEqual(R.guessCategory('COUNTY TAX COLLECTOR', -4000), 'taxes');
   assert.strictEqual(R.guessCategory('ZELLE FROM J SMITH', 1650), 'rent');
+  assert.strictEqual(R.guessCategory('COINMACH LAUNDRY PAYOUT', 212), 'other_income');
   const d = S.build(2026);
   assert.strictEqual(R.guessUnit('ZELLE FROM M IBRAHIM', 1750, '2026-05-02', d.leases), 'u6');
   assert.strictEqual(R.guessUnit('MOBILE DEPOSIT', 1695, '2026-05-01', d.leases), 'u3');

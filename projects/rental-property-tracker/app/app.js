@@ -485,7 +485,8 @@
       it.cat = R.guessCategory(it.desc, a);
       it.unitId = (it.cat === 'rent' || it.cat === 'late_fee') ? R.guessUnit(it.desc, Math.abs(a), it.date, data.leases.filter(l => (unitOf(l.unitId) || {}).p?.id === pending.propId)) : '';
       // never put an unrelated transfer in as rent automatically: deposits that don't match a lease are left unticked
-      it.include = !(it.cat === 'rent' && !it.unitId) && !/transfer|xfer/i.test(it.desc);
+      // bank interest, refunds and reversals aren't rental income: leave them for a person to decide
+      it.include = !(it.cat === 'rent' && !it.unitId) && !/transfer|xfer/i.test(it.desc) && !(a > 0 && /interest|refund|reversal|returned item|cash ?back|dividend|rebate/i.test(it.desc));
       // an entry with the same date and amount for this property is probably this one, imported or typed before
       it.dupe = data.txns.some(t => t.propId === pending.propId && t.date === it.date && Math.abs(Math.abs(t.amount) - Math.abs(a)) < 0.005);
       if (it.dupe) it.include = false;
