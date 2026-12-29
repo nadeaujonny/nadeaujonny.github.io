@@ -82,7 +82,7 @@ function money(v, digits = 2) {
   catch { return v.toFixed(digits); }
 }
 const pct = (v, d = 1) => v == null || !Number.isFinite(v) ? '–' : (v * 100).toFixed(d) + '%';
-const n2 = (v) => Number.isFinite(+v) ? String(Math.round(+v * 1000) / 1000) : '';
+const n2 = (v) => v === '' || v == null || !Number.isFinite(+v) ? '' : String(Math.round(+v * 1000) / 1000);
 const target = () => (+state.settings.targetPct || 30) / 100;
 
 function pctChip(p) {
