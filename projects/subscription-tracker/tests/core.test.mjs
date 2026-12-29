@@ -294,3 +294,11 @@ test('a known service charged once months ago is offered as a maybe-yearly plan'
   assert.equal(forced.cadence.key, 'yearly');
   assert.equal(Math.round(forced.yearly), 139);
 });
+
+test('a file with charges in several currencies says so', () => {
+  const rows = ['Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance',
+    'CARD_PAYMENT,Current,2026-01-03 09:00:00,2026-01-03 09:00:00,Spotify,-11.99,0.00,GBP,COMPLETED,1',
+    'CARD_PAYMENT,Current,2026-01-05 09:00:00,2026-01-05 09:00:00,Cafe Roma,-4.50,0.00,EUR,COMPLETED,1'];
+  const f = C.readBankFile(rows.join('\n'), 'multi.csv');
+  assert.ok(f.warnings.some(w => /more than one currency \(GBP, EUR\)/.test(w)));
+});

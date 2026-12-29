@@ -315,6 +315,11 @@ export function readBankFile(text, fileName, override = {}) {
     const merch = cols.merchant ? (r[cols.merchant] || '').trim() : '';
     txns.push({ date, desc: desc || merch, merchantRaw: merch || desc, amount: Math.round(out * 100) / 100, file: fileName });
   }
+  const curCol = headers.find(h => /^(currency|local currency|currency code)$/i.test(h.trim()));
+  if (curCol) {
+    const curs = [...new Set(records.map(r => String(r[curCol] || '').trim().toUpperCase()).filter(c => /^[A-Z]{3}$/.test(c)))];
+    if (curs.length > 1) warnings.push(`${fileName} has charges in more than one currency (${curs.join(', ')}). The tool adds the amounts as they are, without converting.`);
+  }
   if (failed) warnings.push(`${failed} declined or reversed payment${failed > 1 ? 's' : ''} in ${fileName} ${failed > 1 ? 'were' : 'was'} left out.`);
   if (bad) warnings.push(`${bad} row${bad > 1 ? 's' : ''} in ${fileName} had no date the tool could read and ${bad > 1 ? 'were' : 'was'} skipped.`);
   return { txns, cols, headers, polarity, dateOrder: order, warnings };

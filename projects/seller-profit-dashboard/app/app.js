@@ -77,16 +77,11 @@ function addFile(name, format, records, map) {
     if (!statement.labels && !statement.extra.length) warnings.push(`${name} looks like an Etsy statement but has no shipping labels, Etsy Ads or subscription charges in it.`);
     syncCosts(); showApp(); return;
   }
-  if (format === 'shopify' || format === 'squarespace') {
-    const cur = records.find(r => r['Currency'])?.['Currency'];
-    if (cur && /^[A-Z]{3}$/.test(cur)) CUR = cur;
-  } else if (format === 'etsy') {
-    const cur = records.find(r => r['Currency'])?.['Currency'];
-    if (cur && /^[A-Z]{3}$/.test(cur)) CUR = cur;
-  }
+  const fileCur = records.find(r => r['Currency'])?.['Currency'];
+  if ((format === 'shopify' || format === 'squarespace' || format === 'etsy') && fileCur && /^[A-Z]{3}$/.test(fileCur)) CUR = fileCur;
   if (!orders.length && !warnings.length && !extras) warnings.push(`No orders found in ${name}.`);
   const first = state.files.length === 0;
-  state.files.push({ name, format, orders, warnings, extras });
+  state.files.push({ name, format, orders, warnings, extras, currency: /^[A-Z]{3}$/.test(fileCur || '') ? fileCur : null });
   if (format === 'etsy-orders' && !state.files.some(f => f.format === 'etsy')) {
     warnings.push('This is Etsy\u2019s Sold Orders file. It adds refunds and the real card fees, but has no products. Add the Sold Order Items file for the same months too.');
   }
@@ -358,6 +353,8 @@ function renderWarnings(r) {
     const n = shop.filter(o => o.actualProcessing != null).length;
     w.push(n ? { info: true, text: `Shopify Payments' actual card fee was used for ${int(n)} of ${int(shop.length)} Shopify orders; the rest use the plan's rate.` } : 'None of the orders in the Shopify Payments export matched an order here. Add the orders export for the same months.');
   }
+  const curs = [...new Set(state.files.map(f => f.currency).filter(Boolean))];
+  if (curs.length > 1) w.push(`These files are in different currencies (${curs.join(', ')}), and the tool adds their amounts as they are, without converting. Look at each shop on its own, or convert one first.`);
   const st = state.files.filter(f => f.statement).map(f => f.statement);
   if (st.length) {
     const etsy = allOrders().filter(o => o.platform === 'etsy');
