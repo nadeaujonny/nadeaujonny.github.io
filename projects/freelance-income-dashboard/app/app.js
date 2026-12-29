@@ -837,15 +837,16 @@ function renderTaxes() {
 
 function yearSummaryHTML(y) {
   const ys = C.yearSummary(state, y);
+  const us = state.settings.taxMode === 'us';
   return `<table><tbody>
     <tr><td>Money received from clients</td><td class="num">${money(ys.gross)}</td></tr>
     <tr><td>Platform and card fees</td><td class="num">−${money(ys.fees)}</td></tr>
     <tr><td><b>Income after fees</b></td><td class="num"><b>${money(ys.net)}</b></td></tr>
-    ${ys.expensesByCat.map(([c, v]) => `<tr><td style="padding-left:22px">${esc(c)}</td><td class="num">−${money(v)}</td></tr>`).join('')}
+    ${ys.expensesByCat.map(([c, v]) => `<tr><td style="padding-left:22px">${esc(c)}${us ? `<div class="muted small">Usually Schedule C ${esc(C.scheduleCLine(c))}</div>` : ''}</td><td class="num">−${money(v)}</td></tr>`).join('')}
     <tr><td>Total expenses</td><td class="num">−${money(ys.expenses)}</td></tr>
     <tr><td><b>Profit</b></td><td class="num"><b>${money(ys.profit)}</b></td></tr>
     <tr><td>Hours logged</td><td class="num">${hrs(ys.hours)}</td></tr>
-  </tbody></table>
+  </tbody></table>${us ? '<p class="muted small">Schedule C lines are a common placement, offered as a starting point for your preparer. They are not tax advice.</p>' : ''}
   <h3>Income by client</h3><table><tbody>${ys.clients.filter(c => c.gross > 0).map(c => `<tr><td>${esc(c.client.name)}</td><td class="num">${money(c.gross)}</td><td class="num">${c.fees ? '−' + money(c.fees) + ' fees' : ''}</td></tr>`).join('') || '<tr><td class="muted">No income</td></tr>'}</tbody></table>`;
 }
 function yearSummarySection() {
@@ -1020,8 +1021,9 @@ view.addEventListener('click', (e) => {
     case 'summary-csv': {
       const y = ui.summaryYear || C.yearsWithData(state)[0];
       const ys = C.yearSummary(state, y);
-      const rows = [['Line', 'Amount'], ['Money received from clients', ys.gross], ['Platform and card fees', -ys.fees], ['Income after fees', ys.net],
-        ...ys.expensesByCat.map(([c, v]) => [`Expense: ${c}`, -v]), ['Total expenses', -ys.expenses], ['Profit', ys.profit], ['Hours logged', ys.hours],
+      const us = state.settings.taxMode === 'us';
+      const rows = [['Item', 'Amount', ...(us ? ['Usually on Schedule C (not tax advice)'] : [])], ['Money received from clients', ys.gross, ...(us ? ['Line 1, Gross receipts'] : [])], ['Platform and card fees', -ys.fees, ...(us ? ['Line 10, Commissions and fees'] : [])], ['Income after fees', ys.net],
+        ...ys.expensesByCat.map(([c, v]) => [`Expense: ${c}`, -v, ...(us ? [C.scheduleCLine(c)] : [])]), ['Total expenses', -ys.expenses], ['Profit', ys.profit], ['Hours logged', ys.hours],
         [], ['Client', 'Received'], ...ys.clients.filter(c => c.gross > 0).map(c => [c.client.name, c.gross])];
       download(`income-summary-${y}.csv`, C.toCSV(rows), 'text/csv'); break;
     }

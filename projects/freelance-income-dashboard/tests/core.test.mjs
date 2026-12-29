@@ -312,3 +312,8 @@ test('prepaid packages draw down with billable time and are never invoiced', () 
   assert.equal(C.prepaidSummary(st).length, 1);
   assert.equal(C.packageBalance(st, 'nobody').bought, 0);
 });
+
+test('Schedule C hints cover every built-in expense category', () => {
+  for (const c of ['Software', 'Supplies', 'Equipment', 'Phone & internet', 'Advertising', 'Travel', 'Education', 'Fees', 'Rent or office', 'Other', 'Mileage']) assert.match(C.scheduleCLine(c), /^Line \d+/);
+  assert.equal(C.scheduleCLine('Something new'), 'Line 27a, Other expenses');
+});

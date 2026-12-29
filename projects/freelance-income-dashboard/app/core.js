@@ -560,3 +560,20 @@ export function packageBalance(state, clientId) {
 export function prepaidSummary(state) {
   return state.clients.filter(c => c.prepaid && !c.archived).map(c => ({ client: c, ...packageBalance(state, c.id) }));
 }
+
+// Where each expense category usually goes on the US Schedule C (Form 1040), as a hint for whoever
+// prepares the return. Not tax advice; a preparer may put things elsewhere.
+export const SCHEDULE_C = {
+  'Advertising': 'Line 8, Advertising',
+  'Mileage': 'Line 9, Car and truck expenses',
+  'Fees': 'Line 10, Commissions and fees',
+  'Equipment': 'Line 13 (depreciation) or 22, ask your preparer',
+  'Software': 'Line 18, Office expense',
+  'Rent or office': 'Line 20b, Rent of other business property',
+  'Supplies': 'Line 22, Supplies',
+  'Travel': 'Line 24a, Travel',
+  'Phone & internet': 'Line 25, Utilities',
+  'Education': 'Line 27a, Other expenses',
+  'Other': 'Line 27a, Other expenses',
+};
+export const scheduleCLine = (cat) => SCHEDULE_C[cat] || 'Line 27a, Other expenses';
