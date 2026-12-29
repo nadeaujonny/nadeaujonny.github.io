@@ -27,7 +27,8 @@ stack:
 
 <div>
 <img src="/projects/bookkeeping-report/screenshot.jpg" alt="The profit and loss tab with a made-up year of sample data: income, gross profit, expenses and net income, a monthly income and expenses chart, and a breakdown of where the money went" width="1230" height="555" loading="lazy" style="width:100%;height:auto;border-radius:8px;margin:0 0 1em;display:block">
-<p><small>Sample data, all made up. Screenshots from the live tool.</small></p>
+<img src="/projects/bookkeeping-report/screenshot-phone.jpg" alt="The transactions tab on a phone: each transaction is a small card with its date, amount, description, category and buttons" width="500" height="900" loading="lazy" style="width:100%;max-width:300px;height:auto;border-radius:8px;margin:0 0 1em;display:block">
+<p><small>Sample data, all made up. Screenshots from the live tool, on a laptop and on a phone.</small></p>
 </div>
 
 <details open>
