@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner Workbench: MRP, shortages and clear-to-build</title>
+<meta name="description" content="Browser tool for buyers and planners. Load parts, BOMs, orders and POs and see what to order, what to expedite, which work orders are clear to build and which late PO is holding the most revenue.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4f91'/%3E%3Cpath d='M8 21h9M8 16h14M8 11h6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true">P</div><div><h1>Planner Workbench</h1><small>What to order, what to chase, what can build</small></div></div>
+  <div class="privacy" title="Files are read in this browser. Nothing is sent to a server.">Files stay on this computer</div>
+  <a class="btn sm" href="../">About this tool</a>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" data-tab="today">Today</button>
+  <button role="tab" data-tab="buy">Orders to place</button>
+  <button role="tab" data-tab="move">Orders to move</button>
+  <button role="tab" data-tab="build">Clear to build</button>
+  <button role="tab" data-tab="ship">Customer orders</button>
+  <button role="tab" data-tab="parts">Parts</button>
+  <button role="tab" data-tab="suppliers">Suppliers</button>
+  <button role="tab" data-tab="data">Data</button>
+</div></nav>
+<main class="wrap" id="view" tabindex="-1"><noscript>Planner Workbench needs JavaScript turned on.</noscript></main>
+<footer class="foot wrap">The sample company, its parts, suppliers and orders are made up. Built by Jonathan Nadeau.</footer>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
