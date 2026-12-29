@@ -886,6 +886,7 @@ function clientDialog(id) {
     <div class="db"><div class="grid-form">
       <label class="field" style="grid-column:1/-1">Name<input type="text" name="name" value="${esc(c.name)}" required></label>
       <label class="field">Hourly rate<input type="number" name="rate" step="0.01" min="0" value="${n2(c.rate)}"></label>
+      ${!isNew && C.unbilled(state).some(e => e.clientId === c.id && (e.rate == null || e.rate === '')) ? `<label class="check" style="grid-column:1/-1"><input type="checkbox" name="rateUnbilled"> If the rate changes, use the new rate for time not invoiced yet too</label>` : ''}
       <label class="field">Pays within (days)<input type="number" name="terms" step="1" min="0" value="${n2(c.terms)}"></label>
       <label class="field">Color<input type="color" name="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : '#2563eb')}" style="height:36px;padding:2px"></label>
       <label class="field" style="grid-column:1/-1">Short note<input type="text" name="note" value="${esc(c.note || '')}" placeholder="e.g. SAT prep, website project"></label>
@@ -910,10 +911,16 @@ function clientDialog(id) {
     }
     if (dlg.returnValue !== 'save') return;
     const f = new FormData(dlg.querySelector('form'));
+    // A new rate applies from now on: time already logged keeps the rate it was logged at.
+    const oldRate = +c.rate || 0, newRate = +f.get('rate') || 0;
+    let kept = 0;
+    const unbilledToo = f.get('rateUnbilled') === 'on';
+    const open = new Set(C.unbilled(state).map(e => e.id));
+    if (!isNew && oldRate > 0 && newRate !== oldRate) for (const e of state.time) if (e.clientId === c.id && (e.rate == null || e.rate === '') && !(unbilledToo && open.has(e.id))) { e.rate = oldRate; kept++; }
     Object.assign(c, { name: String(f.get('name')).trim() || 'Unnamed client', rate: +f.get('rate') || 0, terms: +f.get('terms') || 0, color: f.get('color'), note: String(f.get('note')).trim(), details: String(f.get('details')).trim(), noInvoices: f.get('noInvoices') === 'on', prepaid: f.get('prepaid') === 'on', archived: f.get('archived') === 'on',
       retainerAmount: Math.max(0, +f.get('retainerAmount') || 0), retainerLabel: String(f.get('retainerLabel')).trim(), retainerDay: Math.min(28, Math.max(1, Math.round(+f.get('retainerDay') || 1))), retainerStart: /^\d{4}-\d{2}$/.test(String(f.get('retainerStart'))) ? String(f.get('retainerStart')) : todayIso().slice(0, 7) });
     if (isNew) state.clients.push(c);
-    commit(); toast(isNew ? 'Client added' : 'Saved');
+    commit(); toast(isNew ? 'Client added' : kept ? `Saved. ${pl(kept, 'entry', 'entries')} already logged ${kept === 1 ? 'keeps' : 'keep'} the old rate.` : 'Saved');
   };
   dlg.showModal();
 }

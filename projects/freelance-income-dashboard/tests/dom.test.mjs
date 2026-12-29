@@ -384,6 +384,24 @@ test('clients can be imported from a spreadsheet', async () => {
   w.document.querySelector('#undo-btn').click(); await sleep();
 });
 
+test('a new client rate leaves time already logged at the old rate', async () => {
+  await tab('clients');
+  const st0 = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  const c = st0.clients.find(x => x.rate > 0 && st0.time.some(e => e.clientId === x.id && e.rate == null));
+  assert.ok(c, 'a client with time at the client rate');
+  const before = st0.time.filter(e => e.clientId === c.id && e.rate == null).length;
+  [...view.querySelectorAll('tr')].find(tr => tr.textContent.includes(c.name)).querySelector('button').click(); await sleep();
+  assert.ok(dlg.open);
+  dlg.querySelector('[name="rate"]').value = String(c.rate + 10);
+  dlg.close('save'); await sleep(250);
+  const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  assert.equal(st.clients.find(x => x.id === c.id).rate, c.rate + 10);
+  const stamped = st.time.filter(e => e.clientId === c.id && e.rate === c.rate).length;
+  assert.ok(stamped >= before, 'old entries keep the old rate');
+  assert.match(w.document.querySelector('#toast').textContent, /keep the old rate|keeps the old rate/);
+  w.document.querySelector('#undo-btn').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';
