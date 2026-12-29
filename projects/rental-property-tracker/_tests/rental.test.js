@@ -272,6 +272,10 @@ test('fuzz: ledgers, late fees, calendar and statements stay sane on random leas
     assert.ok(cal.text.startsWith('BEGIN:VCALENDAR') && cal.text.trim().endsWith('END:VCALENDAR'));
     const rep = R.buildReport(d, { months: C.monthsBetween('2026-01', '2026-12'), asOf: '2026-07-15' });
     assert.ok(Number.isFinite(rep.T.owed) && rep.T.owed >= 0);
+    const f = R.forecast(d, { asOf: '2026-03-10' });
+    assert.equal(f.months.length, 12);
+    // assuming renewals never lowers the rent, and every number is finite
+    f.months.forEach((_, i) => { assert.ok(Number.isFinite(f.signed[i]) && f.renew[i] >= f.signed[i] - 0.01); if (f.cashRenew[i] != null) assert.ok(Number.isFinite(f.cashRenew[i])); });
   }
 });
 
