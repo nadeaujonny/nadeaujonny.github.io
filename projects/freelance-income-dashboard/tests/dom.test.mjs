@@ -272,3 +272,14 @@ test('every form control has a label on every tab', async () => {
     assert.deepEqual(bad, [], t);
   }
 });
+
+test('empty data renders every tab without errors', async () => {
+  pickFile('empty.json', '{}');
+  await tab('data');
+  button(b => b.dataset.act === 'restore').click(); await sleep(80);
+  for (const t of ['dashboard', 'time', 'invoices', 'payments', 'expenses', 'clients', 'taxes', 'data']) {
+    await tab(t);
+    assert.equal(app.suspicious(), null, t);
+  }
+  assert.deepEqual(errors, []);
+});
