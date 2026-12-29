@@ -399,7 +399,7 @@
     const accountOf = r => { if (acctNames.size < 2) return fileAccount; const a = String(r[cols.account] || '').trim(); return a ? `${fileAccount} · ${a.slice(0, 60)}` : fileAccount; };
     const txns = [];
     const issues = [];
-    let skipped = 0;
+    let skipped = 0, twice = 0;
     let group = null; // QuickBooks account group row
     const start = mapping.headerRow + 1;
     for (let i = start; i < rows.length; i++) {
@@ -520,10 +520,10 @@
           if (t.group && !plGroups.has(t.group) && n > 0) { plKeys.set(k(t), n - 1); skipped++; continue; }
           kept.push(t);
         }
-        if (kept.length < txns.length) { issues.push({ row: 0, msg: `Counted once: ${txns.length - kept.length} rows listed again under a bank or card account` }); txns.length = 0; txns.push(...kept); }
+        if (kept.length < txns.length) { twice = txns.length - kept.length; issues.push({ row: 0, msg: `Counted once: ${twice} rows listed again under a bank or card account` }); txns.length = 0; txns.push(...kept); }
       }
     }
-    return { txns, skipped, issues };
+    return { txns, skipped, issues, twice };
   }
 
   // financing categories whose QuickBooks amount is positive when cash goes out
