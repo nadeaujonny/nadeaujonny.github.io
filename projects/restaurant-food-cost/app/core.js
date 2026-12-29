@@ -208,7 +208,7 @@ export function menuItemMetrics(recipe, state, idx = indexState(state), settings
     foodCostPct: price > 0 ? cost / price : null,
     margin: price - cost,
     sold: num(recipe.sold),
-    suggestedPrice: cost > 0 ? roundUp(cost / target, num(settings.priceStep) || 0.25) : 0,
+    suggestedPrice: cost > 0 ? menuPrice(cost / target, settings.priceStyle || 'step', num(settings.priceStep) || 0.25) : 0,
     errors: c.errors,
   };
 }
@@ -588,4 +588,18 @@ export function recipesFromCSV(rows, map, state, makeId) {
   }
   const used = new Set([...out.values()].flatMap(r => r.lines.filter(l => l.type === 'ing').map(l => l.ref)));
   return { recipes: [...out.values()], newIngredients: newIngredients.filter(i => used.has(i.id)), problems };
+}
+
+// Menu-style price endings: 'step' rounds up to the step; '95' and '99' round up to the next x.95 or x.99;
+// '50' to the next whole or half.
+export function menuPrice(x, style = 'step', step = 0.25) {
+  if (!(x > 0)) return 0;
+  if (style === '95' || style === '99') {
+    const end = style === '95' ? 0.95 : 0.99;
+    let p = Math.floor(x) + end;
+    if (p < x - 1e-9) p += 1;
+    return Math.round(p * 100) / 100;
+  }
+  if (style === '50') return roundUp(x, 0.5);
+  return roundUp(x, step);
 }

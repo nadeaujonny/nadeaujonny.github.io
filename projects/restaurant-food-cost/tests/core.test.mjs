@@ -283,3 +283,13 @@ Bad,menu,,,1,,Salt,lots,g`);
   assert.deepEqual(res.newIngredients.map(i => i.name).sort(), ['Hanger steak', 'Parsley']);
   assert.equal(res.problems.length, 1);
 });
+
+test('menu price endings', () => {
+  close(C.menuPrice(11.2, '95'), 11.95);
+  close(C.menuPrice(11.96, '95'), 12.95);
+  close(C.menuPrice(11.95, '95'), 11.95);
+  close(C.menuPrice(11.2, '99'), 11.99);
+  close(C.menuPrice(11.2, '50'), 11.5);
+  close(C.menuPrice(11.2, 'step', 0.25), 11.25);
+  assert.equal(C.menuPrice(0, '95'), 0);
+});

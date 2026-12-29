@@ -617,6 +617,7 @@ function renderData() {
     <label class="field">Currency<select data-set="currency" data-k="s-cur">${cur.map(c => `<option ${c === s.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
     <label class="field">Target food cost %<input type="number" min="1" max="99" step="0.5" data-set="targetPct" data-k="s-t" value="${n2(s.targetPct)}"></label>
     <label class="field">Round suggested prices up to<select data-set="priceStep" data-k="s-step">${[0.01, 0.05, 0.1, 0.25, 0.5, 1].map(v => `<option value="${v}" ${+s.priceStep === v ? 'selected' : ''}>${money(v)}</option>`).join('')}</select></label>
+    <label class="field">Suggested prices end in<select data-set="priceStyle" data-k="s-style">${[['step', 'the rounding step above'], ['50', '.00 or .50'], ['95', '.95'], ['99', '.99']].map(([v, l]) => `<option value="${v}" ${(s.priceStyle || 'step') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="field">Sales are counted per<select data-set="period" data-k="s-per">${['week', 'month', 'quarter', 'year'].map(v => `<option ${v === s.period ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <label class="field">Show costs per<select data-set="units" data-k="s-units"><option value="us" ${s.units !== 'metric' ? 'selected' : ''}>lb, qt, oz (US)</option><option value="metric" ${s.units === 'metric' ? 'selected' : ''}>kg, L, g (metric)</option></select></label>
   </div></div>
