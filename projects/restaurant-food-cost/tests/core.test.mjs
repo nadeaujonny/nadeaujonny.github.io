@@ -434,3 +434,21 @@ test('event quote adds flat charges and a service charge on food', async () => {
   assert.ok(Math.abs(q.service - q.revenue * 0.18) < 1e-9);
   assert.ok(Math.abs(q.clientTotal - (q.revenue + 40 + q.service)) < 1e-9);
 });
+
+test('prep list follows sauces inside sauces and subtracts what is made', () => {
+  const st = C.normalizeState({ settings: { period: 'week' }, ingredients: [{ id: 'i1', name: 'Mayo', packQty: 1, packUnit: 'qt', packPrice: 5 }],
+    recipes: [
+      { id: 'base', kind: 'prep', name: 'Aioli base', yieldQty: 1, yieldUnit: 'qt', lines: [{ type: 'ing', ref: 'i1', qty: 1, unit: 'qt' }] },
+      { id: 'sauce', kind: 'prep', name: 'Burger sauce', yieldQty: 2, yieldUnit: 'qt', lines: [{ type: 'recipe', ref: 'base', qty: 1, unit: 'qt' }] },
+      { id: 'b', kind: 'menu', name: 'Burger', price: 15, yieldQty: 1, sold: 70, lines: [{ type: 'recipe', ref: 'sauce', qty: 2, unit: 'floz' }] },
+    ] });
+  const p = C.prepList(st, { days: 7 });
+  const sauce = p.rows.find(r => r.recipe.id === 'sauce'), base = p.rows.find(r => r.recipe.id === 'base');
+  assert.ok(Math.abs(sauce.need - 140 / 32) < 1e-9, 'sauce need in quarts'); // 70 burgers x 2 fl oz
+  assert.ok(Math.abs(sauce.batches - 140 / 64) < 1e-9);
+  assert.ok(Math.abs(base.need - 140 / 64) < 1e-9, 'half a quart of base per 2 qt batch');
+  assert.ok(p.rows.indexOf(sauce) < p.rows.indexOf(base));
+  const q = C.prepList(st, { days: 7, onHand: { sauce: 10 } });
+  assert.equal(q.rows.find(r => r.recipe.id === 'sauce').make, 0);
+  assert.equal(q.rows.find(r => r.recipe.id === 'base'), undefined, 'nothing to make, so no base needed');
+});

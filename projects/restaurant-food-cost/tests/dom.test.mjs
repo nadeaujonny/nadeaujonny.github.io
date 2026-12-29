@@ -257,6 +257,19 @@ test('client quote adds charges and prints prices only', async () => {
   assert.ok(!/cost/i.test(sheet), 'no costs on the client quote');
 });
 
+test('prep list shows sauces to make and prints', async () => {
+  await tab('ingredients');
+  assert.ok(view.querySelector('#prep-list'), 'prep list shows for the sample menu');
+  const input = view.querySelector('[data-prephave]');
+  const row = () => view.querySelector(`[data-prephave="${input.dataset.prephave}"]`).closest('tr');
+  assert.ok(!row().classList.contains('muted'));
+  input.value = '999'; input.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+  assert.ok(row().classList.contains('muted'), 'nothing to make once enough is made');
+  button(b => b.dataset.act === 'prep-print').click(); await sleep();
+  assert.match(w.document.querySelector('#print-area').textContent, /Prep list/);
+  button(b => b.dataset.act === 'prep-clear').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

@@ -371,7 +371,8 @@ function renderIngredients() {
       <td><button class="btn sm" data-edit-ing="${esc(i.id)}">Edit</button></td></tr>`).join('') || `<tr><td colspan="9" class="empty">No ingredients match.</td></tr>`}</tbody>
   </table></div>
   ${usageSection()}
-  ${orderSection()}`;
+  ${orderSection()}
+  ${prepSection()}`;
 }
 
 function usageSection() {
@@ -402,6 +403,30 @@ function orderSection() {
     <button class="btn sm" data-act="order-print">Print order sheet</button><button class="btn sm" data-act="order-csv">CSV</button><button class="btn sm" data-act="order-clear" ${Object.keys(o.onHand).length ? '' : 'disabled'}>Clear on hand</button></div>
   <p class="muted small">Type what you have on the shelf, in packs (0.5 for half a case). The order is rounded up to whole packs. It comes from units sold per ${esc(state.settings.period)} and your recipes, so a busy weekend or a special needs a manual bump.</p>
   ${orderTables(g, true)}`;
+}
+function prepSection() {
+  if (!state.recipes.some(r => r.kind === 'menu' && +r.sold > 0) || !state.recipes.some(r => r.kind === 'prep')) return '';
+  const days = state.settings.prepDays ?? 1;
+  const p = C.prepList(state, { days, onHand: state.prepOnHand || {} });
+  if (!p.rows.length) return '';
+  const q = (v, u) => `${(+v).toLocaleString(undefined, { maximumFractionDigits: 1 })} ${esc(C.UNITS[u]?.label || u)}`;
+  return `<h3 id="prep-list" style="margin-top:20px">Prep list</h3>
+  <div class="row small" style="margin-bottom:8px">Prep for <input type="number" min="0" step="any" data-set="prepDays" data-k="p-days" value="${n2(days)}" style="width:64px" aria-label="Days to prep for"> days of sales.
+    <span class="spacer"></span><button class="btn sm" data-act="prep-print">Print prep list</button><button class="btn sm" data-act="prep-clear" ${Object.keys(state.prepOnHand || {}).length ? '' : 'disabled'}>Clear on hand</button></div>
+  <p class="muted small">Sauces, doughs and other prep recipes the menu needs, from units sold per ${esc(state.settings.period)}. Type what is already made, in each recipe's batch unit. Sauces inside other sauces are included.</p>
+  <div class="table-wrap"><table class="small"><thead><tr><th>Prep recipe</th><th class="num">Need</th><th class="num">Already made</th><th class="num">Make</th><th class="num">Batches</th></tr></thead><tbody>
+    ${p.rows.map(r => `<tr${r.make > 0 ? '' : ' class="muted"'}><td>${esc(r.recipe.name)} <span class="muted">(${n2(r.recipe.yieldQty)} ${esc(C.UNITS[r.unit]?.label || '')} batch)</span></td><td class="num">${q(r.need, r.unit)}</td>
+      <td class="num"><input type="number" min="0" step="any" data-prephave="${esc(r.recipe.id)}" data-k="ph-${esc(r.recipe.id)}" value="${r.have ? n2(r.have) : ''}" placeholder="0" style="width:64px" aria-label="${esc(r.recipe.name)} already made, ${esc(C.UNITS[r.unit]?.label || '')}"></td>
+      <td class="num"><b>${r.make > 0 ? q(r.make, r.unit) : ''}</b></td><td class="num">${r.make > 0 ? r.batches.toLocaleString(undefined, { maximumFractionDigits: 2 }) : ''}</td></tr>`).join('')}</tbody></table></div>
+  ${p.problems.length ? `<div class="notice small">${p.problems.slice(0, 3).map(esc).join('<br>')}</div>` : ''}`;
+}
+function printPrep() {
+  const days = state.settings.prepDays ?? 1;
+  const p = C.prepList(state, { days, onHand: state.prepOnHand || {} });
+  const q = (v, u) => `${(+v).toLocaleString(undefined, { maximumFractionDigits: 1 })} ${esc(C.UNITS[u]?.label || u)}`;
+  printHTML(`<div class="sheet"><h1>Prep list</h1><p>${new Date().toLocaleDateString()} · ${n2(days)} ${+days === 1 ? 'day' : 'days'} of sales</p>
+    <table><thead><tr><th>Prep recipe</th><th class="num">Make</th><th class="num">Batches</th><th>Done</th></tr></thead><tbody>
+    ${p.rows.filter(r => r.make > 0).map(r => `<tr><td>${esc(r.recipe.name)}</td><td class="num">${q(r.make, r.unit)}</td><td class="num">${r.batches.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td><td>☐</td></tr>`).join('') || '<tr><td colspan="4">Nothing to make.</td></tr>'}</tbody></table></div>`);
 }
 function orderTables(g, editable) {
   return g.groups.map(gr => `<div class="table-wrap" style="margin-bottom:10px"><table class="small"><thead><tr><th>${esc(gr.supplier)}</th><th>Pack</th><th class="num">Need</th><th class="num">On hand</th><th class="num">Order</th><th class="num">Cost</th></tr></thead><tbody>
@@ -1144,6 +1169,8 @@ view.addEventListener('click', (e) => {
       commit(); toast(`${ms.length} price${ms.length === 1 ? '' : 's'} raised. Undo puts them back.`); break;
     }
     case 'order-clear': state.onHand = {}; commit(); toast('On hand cleared'); break;
+    case 'prep-clear': state.prepOnHand = {}; commit(); toast('Cleared'); break;
+    case 'prep-print': printPrep(); break;
     case 'order-print': {
       const o = orderOpts(); const g = C.orderGuide(state, o);
       printHTML(`<div class="sheet"><h1>Order sheet</h1><p>${esc(today())} · enough for ${n2(o.days)} days plus ${n2(o.safetyPct)}%</p>${orderTables({ groups: g.groups.map(gr => ({ ...gr, rows: gr.rows.filter(r => r.order > 0) })).filter(gr => gr.rows.length) }, false) || '<p>Nothing to order.</p>'}<p><b>Total ${money(g.total)}</b></p></div>`);
@@ -1241,11 +1268,12 @@ view.addEventListener('change', (e) => {
     recordPriceChange(i, next); Object.assign(i, next);
     save(); later(render); return;
   }
+  if (t.dataset.prephave) { const v = numv(); state.prepOnHand = { ...(state.prepOnHand || {}) }; if (v > 0) state.prepOnHand[t.dataset.prephave] = v; else delete state.prepOnHand[t.dataset.prephave]; save(); later(render); return; }
   if (t.dataset.onhand) { const v = numv(); state.onHand = { ...(state.onHand || {}) }; if (v > 0) state.onHand[t.dataset.onhand] = v; else delete state.onHand[t.dataset.onhand]; save(); later(render); return; }
   if (t.dataset.sold) { const r = state.recipes.find(x => x.id === t.dataset.sold); if (r) { r.sold = Math.max(0, Math.round(numv())); save(); later(render); } return; }
   if (t.dataset.set) {
     const k = t.dataset.set;
-    state.settings[k] = ['targetPct', 'priceStep', 'orderDays', 'orderSafety'].includes(k) ? Math.max(0, numv()) : t.value;
+    state.settings[k] = ['targetPct', 'priceStep', 'orderDays', 'orderSafety', 'prepDays'].includes(k) ? Math.max(0, numv()) : t.value;
     if (k === 'targetPct' && !(state.settings.targetPct > 0 && state.settings.targetPct < 100)) state.settings.targetPct = 30;
     save(); later(render); return;
   }

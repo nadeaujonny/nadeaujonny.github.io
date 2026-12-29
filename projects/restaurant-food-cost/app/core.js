@@ -412,6 +412,7 @@ export function normalizeState(s) {
     waste: Array.isArray(s.waste) ? s.waste.filter(w => w && w.id) : [],
     events: Array.isArray(s.events) ? s.events.filter(e => e && e.id).map(e => ({ ...e, items: Array.isArray(e.items) ? e.items : [], extras: Array.isArray(e.extras) ? e.extras.filter(x => x && typeof x === 'object') : [] })) : [],
     onHand: s.onHand && typeof s.onHand === 'object' && !Array.isArray(s.onHand) ? s.onHand : {},
+    prepOnHand: s.prepOnHand && typeof s.prepOnHand === 'object' && !Array.isArray(s.prepOnHand) ? s.prepOnHand : {},
   };
   for (const i of st.ingredients) {
     if (!i.id) throw new Error('Ingredient without id');
@@ -526,6 +527,51 @@ export function ingredientUsage(state) {
   const total = rows.reduce((s, r) => s + r.cost, 0);
   for (const r of rows) r.share = total > 0 ? r.cost / total : 0;
   return { rows, total, problems: [...new Set(problems)] };
+}
+
+// ---------- prep list ----------
+// How much of each prep recipe (sauces, doughs, portioned sides) the next `days` of sales need.
+// Sales come from units sold per period. onHand is { prepId: amount in that recipe's yield unit }.
+// Prep recipes are walked parents first, so what is already made of a sauce also cuts what its own sub-preps need.
+export function prepList(state, { days = 1, onHand = {} } = {}) {
+  const idx = indexState(state);
+  const per = PERIOD_DAYS[state.settings.period] || 7;
+  const share = Math.max(0, num(days)) / per;
+  const need = new Map(); // prepId -> base units needed
+  const problems = [];
+  const yieldBase = (r) => { const u = UNITS[r.yieldUnit]; return u ? num(r.yieldQty) * u.f : 0; };
+  const pushLines = (recipe, batches) => {
+    for (const l of recipe.lines || []) {
+      if (l.type !== 'recipe') continue;
+      const sub = idx.rec.get(l.ref); if (!sub || sub.kind !== 'prep') continue;
+      const u = UNITS[sub.yieldUnit]; if (!u) continue;
+      try { need.set(sub.id, (need.get(sub.id) || 0) + batches * toBase(num(l.qty), l.unit, u.dim, sub)); }
+      catch (e) { if (e instanceof CostError) problems.push(`${recipe.name}: ${e.message}`); else throw e; }
+    }
+  };
+  for (const r of state.recipes) if (r.kind !== 'prep' && num(r.sold) > 0) pushLines(r, num(r.sold) * share / (num(r.yieldQty) > 0 ? num(r.yieldQty) : 1));
+  // Order prep recipes so each comes before the preps it uses (Kahn's algorithm); a loop just keeps the rest in list order.
+  const preps = state.recipes.filter(r => r.kind === 'prep');
+  const indeg = new Map(preps.map(r => [r.id, 0]));
+  for (const r of preps) for (const l of r.lines || []) if (l.type === 'recipe' && indeg.has(l.ref) && l.ref !== r.id) indeg.set(l.ref, indeg.get(l.ref) + 1);
+  const queue = preps.filter(r => indeg.get(r.id) === 0), order = [], seen = new Set();
+  while (queue.length) {
+    const r = queue.shift(); if (seen.has(r.id)) continue; seen.add(r.id); order.push(r);
+    for (const l of r.lines || []) if (l.type === 'recipe' && indeg.has(l.ref) && l.ref !== r.id) { indeg.set(l.ref, indeg.get(l.ref) - 1); if (indeg.get(l.ref) === 0) queue.push(idx.rec.get(l.ref)); }
+  }
+  for (const r of preps) if (!seen.has(r.id)) order.push(r);
+  const rows = [];
+  for (const r of order) {
+    const nb = need.get(r.id) || 0;
+    const u = UNITS[r.yieldUnit], yb = yieldBase(r);
+    if (!(nb > 0) || !u || !(yb > 0)) continue;
+    const have = Math.max(0, num(onHand[r.id])) * u.f;
+    const makeBase = Math.max(0, nb - have);
+    const batches = makeBase / yb;
+    pushLines(r, batches);
+    rows.push({ recipe: r, unit: r.yieldUnit, need: nb / u.f, have: have / u.f, make: makeBase / u.f, batches });
+  }
+  return { rows, problems: [...new Set(problems)] };
 }
 
 // ---------- recipe import ----------
