@@ -402,6 +402,27 @@ test('a new client rate leaves time already logged at the old rate', async () =>
   w.document.querySelector('#undo-btn').click(); await sleep();
 });
 
+test('a duplicated invoice drops the late fee and retainer mark', async () => {
+  const st0 = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  const inv = st0.invoices.filter(i => i.status !== 'void').sort((a, b) => b.issueDate.localeCompare(a.issueDate))[0];
+  inv.items.push({ desc: 'Late fee', qty: 1, rate: 15, lateFee: true }); inv.retainerMonth = '2026-01';
+  w.localStorage.setItem('freelanceledger.v1', JSON.stringify(st0));
+  pickFile('b.json', JSON.stringify(st0));
+  await tab('data');
+  button(b => b.dataset.act === 'restore').click(); await sleep(300);
+  await tab('invoices');
+  const b = button(x => x.dataset.editInv === inv.id);
+  assert.ok(b, 'invoice on screen');
+  b.click(); await sleep();
+  dlg.close('duplicate'); await sleep(60);
+  assert.ok(dlg.open, 'copy opens');
+  assert.ok(![...dlg.querySelectorAll('input')].some(i => i.value === 'Late fee'), 'no late fee line on the copy');
+  dlg.close('save'); await sleep(250);
+  const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
+  const copy = st.invoices.at(-1);
+  assert.notEqual(copy.id, inv.id); assert.ok(!copy.retainerMonth); assert.ok(!copy.items.some(i => i.lateFee));
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

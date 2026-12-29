@@ -534,6 +534,9 @@ function invoiceDialog(inv, isNew, entryIds = []) {
       const orig = state.invoices.find(i => i.id === inv.id) || inv;
       const c = state.clients.find(c => c.id === orig.clientId);
       const copy = { ...JSON.parse(JSON.stringify(orig)), id: uid('i'), number: C.nextInvoiceNumber(state.invoices, state.settings.invoicePrefix || 'INV-'), issueDate: t, dueDate: C.addDays(t, +(c?.terms) || +state.settings.terms || 14), status: 'sent' };
+      // A copy starts clean: no late fee from the original, and it is not that month's retainer invoice.
+      copy.items = (copy.items || []).filter(it => !it.lateFee);
+      delete copy.retainerMonth;
       later(() => invoiceDialog(copy, true));
       return;
     }
