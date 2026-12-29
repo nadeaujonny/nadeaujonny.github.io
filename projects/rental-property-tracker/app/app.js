@@ -128,8 +128,12 @@
       rep.units.map(u => {
         const l = currentLease(u.id);
         const held = l ? Number(l.deposit) || 0 : 0;
-        return `<tr><td>${esc(u.propName)}</td><td><button type="button" class="link-btn plain b" data-unit="${u.id}">${esc(u.name)}</button></td><td>${l ? esc(l.tenant || '–') : '<span class="muted">vacant</span>'}</td><td class="num">${l ? m0(l.rent) : m0(u.rent)}</td><td>${l ? (l.end || 'month to month') : ''}${l && l.end && l.end <= C.addDays(TODAY, 90) && !data.leases.some(x => x.unitId === u.id && x.start > l.end) ? ` <button class="btn small" type="button" data-renew="${l.id}">Renew</button>` : ''}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${m0(u.T.expected)}</td><td class="num">${m0(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg b' : ''}">${u.T.owed ? m0(u.T.owed) : '–'}</td><td class="num">${held ? m0(held) : '–'}</td></tr>`;
-      }).join('') + '</tbody>';
+        return `<tr><td>${esc(u.propName)}</td><td><button type="button" class="link-btn plain b" data-unit="${u.id}">${esc(u.name)}</button></td><td>${l ? esc(l.tenant || '–') : '<span class="muted">vacant</span>'}</td><td class="num">${l ? m0(l.rent) : m0(u.rent)}${l && +u.rent > 0 && +l.rent < +u.rent * 0.97 ? `<div class="tiny muted" title="Market rent set for this unit">market ${m0(u.rent)}</div>` : ''}</td><td>${l ? (l.end || 'month to month') : ''}${l && l.end && l.end <= C.addDays(TODAY, 90) && !data.leases.some(x => x.unitId === u.id && x.start > l.end) ? ` <button class="btn small" type="button" data-renew="${l.id}">Renew</button>` : ''}</td><td class="num">${C.fmtPct(u.T.occupancy, 0)}</td><td class="num">${m0(u.T.expected)}</td><td class="num">${m0(u.T.collected)}</td><td class="num ${u.T.owed ? 'neg b' : ''}">${u.T.owed ? m0(u.T.owed) : '–'}</td><td class="num">${held ? m0(held) : '–'}</td></tr>`;
+      }).join('') + '</tbody>' + (() => {
+        let gap = 0, n = 0;
+        for (const u of rep.units) { const l = currentLease(u.id); if (l && +u.rent > 0 && +l.rent < +u.rent * 0.97) { gap += +u.rent - +l.rent; n++; } }
+        return n ? `<tfoot><tr><td colspan="10" class="muted small">${n} ${n === 1 ? 'unit is' : 'units are'} leased ${m0(gap)} a month below the market rent you set (${m0(gap * 12)} a year). Worth a look at renewal time.</td></tr></tfoot>` : '';
+      })();
     const M = rep.months;
     $('#gridTable').innerHTML = `<thead><tr><th class="sticky">Unit</th>${M.map(m => `<th>${C.monthLabel(m)}</th>`).join('')}</tr></thead><tbody>` +
       rep.units.map(u => `<tr><td class="sticky"><span class="muted tiny">${esc(u.propName)}</span><br>${esc(u.name)}</td>${M.map((m, i) => {
