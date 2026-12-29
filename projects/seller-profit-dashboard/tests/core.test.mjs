@@ -275,3 +275,13 @@ test('Excel reader: date formats become dates, money formats stay numbers, first
   const t = C.toObjects(C.parseCSV(C.toCSV(x.rows)));
   assert.equal(t.records[2]['Price'], '14.5');
 });
+
+test('repeat buyers are counted from the email or buyer column', () => {
+  const o = C.toObjects(C.parseCSV(readFileSync(new URL('../app/sample/shopify-orders-sample.csv', import.meta.url), 'utf8')));
+  const orders = C.normalizeOrders(o.records, 'shopify').orders;
+  const t = C.analyze(orders, [], { ...C.FEE_PRESETS['shopify-basic'], velocityDays: 30, safetyDays: 7, coverDays: 45, defaultLeadDays: 14 }).totals;
+  const by = new Map(); for (const x of orders) by.set(x.customer, (by.get(x.customer) || 0) + 1);
+  assert.equal(t.customers, by.size);
+  assert.equal(t.repeatOrders, [...by.values()].filter(n => n > 1).reduce((a, n) => a + n, 0));
+  assert.ok(t.repeatOrders / t.orders > 0.1 && t.repeatOrders / t.orders < 0.4);
+});

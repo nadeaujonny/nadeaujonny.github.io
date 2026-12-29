@@ -192,6 +192,7 @@ function normShopify(records, platform = 'shopify') {
     let o = byId.get(id);
     if (!o) {
       o = { id, date: null, platform, itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [], status: '', cancelled: false, gateway: '' };
+      const who = String(r['Email'] || r['Billing Name'] || '').trim().toLowerCase(); if (who) o.customer = who;
       byId.set(id, o);
     }
     // order-level fields are filled on the first row only
@@ -237,7 +238,7 @@ function normEtsy(records) {
     if (!id) continue;
     let o = byId.get(id);
     if (!o) {
-      o = { id, date: parseDate(r['Sale Date'], order), platform: 'etsy', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [] };
+      o = { id, customer: String(r['Buyer'] || r['Buyer User ID'] || '').trim().toLowerCase() || undefined, date: parseDate(r['Sale Date'], order), platform: 'etsy', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [] };
       byId.set(id, o);
     }
     const qty = parseInt(r['Quantity'], 10) || 1;
@@ -598,6 +599,14 @@ export function analyze(orders, costs, settings) {
   totals.fixed = fixedTotal;
   totals.extra = extraTotal; totals.extraParts = extraParts;
   totals.profitAfterFixed = totals.profit - fixedTotal - extraTotal;
+  // repeat buyers, from the email or buyer name in the file (only counted, never shown)
+  const byCustomer = new Map();
+  for (const o of inRange) if (o.customer) byCustomer.set(o.customer, (byCustomer.get(o.customer) || 0) + 1);
+  if (byCustomer.size) {
+    totals.customers = byCustomer.size;
+    totals.repeatCustomers = [...byCustomer.values()].filter(n => n > 1).length;
+    totals.repeatOrders = [...byCustomer.values()].filter(n => n > 1).reduce((a, n) => a + n, 0);
+  }
   totals.aov = totals.orders ? (totals.gross - totals.discounts + totals.shippingCharged) / totals.orders : 0;
   return {
     totals, products: productList, months: monthList,

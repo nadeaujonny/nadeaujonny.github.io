@@ -465,16 +465,19 @@ export function findRecurring(txns, opts = {}) {
     const exact = new Map();
     for (const c of g.charges) { const k = Math.round(c.amount * 100); exact.set(k, (exact.get(k) || []).concat([c])); }
     const biggest = [...exact.values()].sort((a, b) => b.length - a.length)[0];
-    if (!biggest || biggest.length < 2) continue;
+    if (!biggest) continue;
+    // one charge from a service we know, a while back: likely a yearly plan that renews (the easiest kind to forget)
+    const lone = biggest.length === 1 && g.charges.length === 1 && g.known && !BILL_CATEGORIES.has(g.known.category) && biggest[0].amount >= 20 && (asOf - biggest[0].date) / DAY >= 60;
+    if (biggest.length < 2 && !lone) continue;
     if (!force.has(g.key) && g.charges.length - biggest.length > biggest.length) continue; // mostly other amounts: everyday shopping
     if (force.has(g.key)) {
       const dates = biggest.map(c => c.date.getTime());
       const iv = []; for (let i = 1; i < dates.length; i++) iv.push((dates[i] - dates[i - 1]) / DAY);
       const med = median(iv);
-      const cad = fitCadence(dates) || CADENCES.reduce((b, c) => Math.abs(c.days - med) < Math.abs(b.days - med) ? c : b, CADENCES[0]);
+      const cad = dates.length === 1 ? CADENCES.find(c => c.key === 'yearly') : fitCadence(dates) || CADENCES.reduce((b, c) => Math.abs(c.days - med) < Math.abs(b.days - med) ? c : b, CADENCES[0]);
       series.push(build(g, { cad: { ...cad, score: 0 }, charges: dedupeSameDay(biggest), kind: 'subscription', confidence: 'yours', steady: true }, g.name));
     } else if (!NOT_SUBSCRIPTION.test(g.name.toUpperCase())) {
-      candidates.push({ key: g.key, name: g.name, count: biggest.length, amount: biggest[biggest.length - 1].amount, last: biggest[biggest.length - 1].date, sample: biggest[biggest.length - 1].desc, others: g.charges.length - biggest.length });
+      candidates.push({ key: g.key, name: g.name, yearly: lone, renews: lone ? addCycles(biggest[0].date, CADENCES.find(c => c.key === 'yearly'), 1) : null, count: biggest.length, amount: biggest[biggest.length - 1].amount, last: biggest[biggest.length - 1].date, sample: biggest[biggest.length - 1].desc, others: g.charges.length - biggest.length });
     }
   }
   function detectGroup(g) {

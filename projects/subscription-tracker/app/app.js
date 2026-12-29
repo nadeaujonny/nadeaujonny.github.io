@@ -105,6 +105,7 @@ function show() {
   const force = new Set(Object.keys(state.decisions).filter(k => k.startsWith('force:') && state.decisions[k]).map(k => k.slice(6)));
   state.result = findRecurring(txns, { force });
   for (const s of state.result.series) if (catOf(s) && CATEGORIES[catOf(s)]) s.category = catOf(s);
+  for (const s of state.result.series) { const nm = state.decisions['name:' + s.id]; if (nm) { s.bankName = s.name; s.name = nm; } }
   render();
 }
 function decisionOf(s) { return state.decisions[s.id] || ''; }
@@ -184,7 +185,10 @@ $('#subsTable').addEventListener('click', e => {
   render();
 });
 $('#unhide').addEventListener('click', () => { for (const k of Object.keys(state.decisions)) if (state.decisions[k] === 'hide') delete state.decisions[k]; saveDecisions(); render(); });
-$('#subsTable').addEventListener('change', e => { const id = e.target.dataset.cat; if (!id) return; state.decisions['cat:' + id] = e.target.value; saveDecisions(); show(); });
+$('#subsTable').addEventListener('change', e => {
+  const rn = e.target.dataset.rn;
+  if (rn) { const v = e.target.value.trim(); if (v) state.decisions['name:' + rn] = v; else delete state.decisions['name:' + rn]; saveDecisions(); show(); return; }
+  const id = e.target.dataset.cat; if (!id) return; state.decisions['cat:' + id] = e.target.value; saveDecisions(); show(); });
 $('#subsTable').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('th[data-sort]')) { e.preventDefault(); e.target.click(); } });
 $('#print').addEventListener('click', () => window.print());
 $('#search').addEventListener('input', e => { state.search = e.target.value; render(); });
@@ -218,6 +222,7 @@ function historyHTML(s) {
   const line = `<polyline points="${ch.map(c => x(c.date.getTime()).toFixed(1) + ',' + y(c.amount).toFixed(1)).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
   const list = ch.slice().reverse().slice(0, 24).map(c => `<li><span>${shortDate(c.date)}</span><span class="num">${m2(c.amount)}${c.doubleCharged ? ` ×${1 + c.doubleCharged.length}` : c.dupes > 1 ? ` ×${c.dupes}` : ''}</span><span class="fine">${esc((c.desc || '').slice(0, 60))}</span></li>`).join('');
   return `<div class="history"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Charges over time for ${esc(s.name)}" style="max-width:${W}px">${labels}${line}${dots}</svg>
+    <label class="rename fine">Call it <input data-rn="${esc(s.id)}" value="${esc(s.name)}" maxlength="40" aria-label="Your name for ${esc(s.name)}"></label>${s.bankName ? ` <span class="fine">(the tool called it ${esc(s.bankName)})</span>` : ''}
     <p class="fine">${ch.length} charges from ${shortDate(ch[0].date)} to ${shortDate(ch[ch.length - 1].date)}, ${m2(s.paidInFile)} in total. ${s.tip ? esc(s.tip) : ''}</p>
     <ul class="charges">${list}</ul>${ch.length > 24 ? `<p class="fine">Showing the newest 24.</p>` : ''}</div>`;
 }
@@ -271,7 +276,7 @@ function renderMaybe(r) {
   $('#maybeCard').hidden = !c.length && !forced.length;
   $('#maybeHint').textContent = `${c.length} to check${forced.length ? `, ${forced.length} counted by you` : ''}`;
   $('#maybeTable tbody').innerHTML = forced.map(s => `<tr><td class="name">${esc(s.name)}<span class="cat">counted by you</span></td><td class="num">${m2(s.lastAmount)}</td><td class="num">${s.charges.length}</td><td class="num">${shortDate(s.last)}</td><td><button class="btn small" data-force="${esc(s.key)}">Don't count</button></td></tr>`).join('') +
-    c.map(x => `<tr><td class="name">${esc(x.name)}<span class="cat">“${esc(x.sample.slice(0, 40))}”</span></td><td class="num">${m2(x.amount)}</td><td class="num">${x.count}</td><td class="num">${shortDate(x.last)}</td><td><button class="btn small" data-force="${esc(x.key)}">Count it</button></td></tr>`).join('');
+    c.map(x => `<tr><td class="name">${esc(x.name)}<span class="cat">${x.yearly ? `maybe a yearly plan, would renew around ${shortDate(x.renews)} · ` : ''}“${esc(x.sample.slice(0, 40))}”</span></td><td class="num">${m2(x.amount)}</td><td class="num">${x.count}</td><td class="num">${shortDate(x.last)}</td><td><button class="btn small" data-force="${esc(x.key)}">Count it</button></td></tr>`).join('');
 }
 $('#maybeTable').addEventListener('click', e => {
   const k = e.target.dataset.force; if (!k) return;

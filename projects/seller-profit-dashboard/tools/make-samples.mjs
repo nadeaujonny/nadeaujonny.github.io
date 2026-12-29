@@ -32,6 +32,8 @@ const START = Date.UTC(2026, 0, 1), END = Date.UTC(2026, 11, 27);
 const DAY = 86400000;
 const pad = (n) => String(n).padStart(2, '0');
 const money = (x) => x.toFixed(2);
+// about one order in five comes from a returning buyer
+const buyerOf = (oid) => 'buyer' + (oid % 5 === 0 ? (oid % 150) + 1 : oid);
 
 function makeOrders(n, platform) {
   const orders = [];
@@ -82,7 +84,7 @@ function makeOrders(n, platform) {
       const first = j === 0;
       const lineDisc = code ? Math.round(l.p.price * l.qty * 0.15 * 100) / 100 : 0;
       rows.push([
-        '#' + o.num, first ? `customer${(o.num * 37) % 900 + 100}@example.com` : '', first ? status : '', first && status !== 'voided' ? stamp : '',
+        '#' + o.num, first ? `customer${o.num % 5 === 0 ? (o.num * 37) % 120 + 100 : o.num + 1000}@example.com` : '', first ? status : '', first && status !== 'voided' ? stamp : '',
         first ? (status === 'voided' ? 'unfulfilled' : 'fulfilled') : '', first && status !== 'voided' ? stamp : '', first ? (rnd() < 0.4 ? 'yes' : 'no') : '', first ? 'USD' : '',
         first ? money(sub - disc) : '', first ? money(ship) : '', first ? money(tax) : '', first ? money(total) : '', first ? code : '', first ? money(disc) : '',
         first ? (ship ? 'Standard' : 'Free shipping') : '', first ? stamp : '', l.qty, l.p.name, money(l.p.price), '', l.p.sku, 'true', 'true', 'fulfilled',
@@ -121,7 +123,7 @@ function makeOrders(n, platform) {
     const refundAmt = refundIt ? Math.round(o.lines[0].p.price * (1 - (code ? 0.1 : 0)) * 1.08 * 100) / 100 : 0;
     const adjTotal = refundIt ? Math.round((total - refundAmt) * 100) / 100 : '';
     const adjFee = refundIt ? Math.round((fee - refundAmt * 0.03) * 100) / 100 : '';
-    orderRows.push([ds, String(oid), 'buyer' + ((oid % 997) + 1), o.lines.reduce((a, l) => a + l.qty, 0), 'Credit card', ds, 'USD', money(sub), code, code ? '10% off' : '', money(disc), '0.00', money(ship), money(tax), money(total), refundIt ? 'Partially refunded' : 'Completed', money(-fee), money(total - fee), adjTotal === '' ? '' : money(adjTotal), adjFee === '' ? '' : money(-adjFee), adjTotal === '' ? '' : money(adjTotal - adjFee), 'online', 'online_cc', o.lines.map(l => l.p.sku).join(',')]);
+    orderRows.push([ds, String(oid), buyerOf(oid), o.lines.reduce((a, l) => a + l.qty, 0), 'Credit card', ds, 'USD', money(sub), code, code ? '10% off' : '', money(disc), '0.00', money(ship), money(tax), money(total), refundIt ? 'Partially refunded' : 'Completed', money(-fee), money(total - fee), adjTotal === '' ? '' : money(adjTotal), adjFee === '' ? '' : money(-adjFee), adjTotal === '' ? '' : money(adjTotal - adjFee), 'online', 'online_cc', o.lines.map(l => l.p.sku).join(',')]);
     {
       const units = o.lines.reduce((a, l) => a + l.qty, 0);
       const heavy = o.lines.some(l => l.p.ship);
@@ -132,7 +134,7 @@ function makeOrders(n, platform) {
       if (!adMonths.has(mk)) { adMonths.add(mk); const bill = 38 + (dt.getUTCMonth() * 7) % 30; stRows.push([longDate(dt), 'Marketing', 'Etsy Ads', 'Etsy Ads bill', 'USD', '--', '-$' + money(bill), '-$' + money(bill), '']); }
     }
     for (const l of o.lines) {
-      rows.push([ds, l.p.name, 'buyer' + ((oid % 997) + 1), l.qty, money(l.p.price), code, code ? '10% off' : '', money(disc), '0.00', money(ship), money(tax), money(l.p.price * l.qty), 'USD', String(tid++), String(1500000000 + P.indexOf(l.p) * 1117), ds, ds, '', '', '', '', '', '', 'United States', String(oid), '', 'online', 'listing', 'online_cc', '', '', '', l.p.sku]);
+      rows.push([ds, l.p.name, buyerOf(oid), l.qty, money(l.p.price), code, code ? '10% off' : '', money(disc), '0.00', money(ship), money(tax), money(l.p.price * l.qty), 'USD', String(tid++), String(1500000000 + P.indexOf(l.p) * 1117), ds, ds, '', '', '', '', '', '', 'United States', String(oid), '', 'online', 'listing', 'online_cc', '', '', '', l.p.sku]);
     }
   }
   writeFileSync(new URL('etsy-sold-order-items-sample.csv', out), toCSV(rows));

@@ -282,3 +282,15 @@ test('one service paid twice a month is two monthly plans, not every two weeks',
   assert.equal(clean.cadence.key, 'biweekly');
   assert.ok(!clean.flags.some(f => f.type === 'twice'));
 });
+
+test('a known service charged once months ago is offered as a maybe-yearly plan', () => {
+  const tx = [{ date: new Date(Date.UTC(2026, 1, 10)), desc: 'Amazon Prime*1K3E44 Amzn.com/bill WA', merchantRaw: 'Amazon Prime*1K3E44 Amzn.com/bill WA', amount: 139 }];
+  for (let m = 0; m < 11; m++) tx.push({ date: new Date(Date.UTC(2026, m, 3)), desc: 'NETFLIX.COM', merchantRaw: 'NETFLIX.COM', amount: 15.49 });
+  const r = C.findRecurring(tx);
+  const c = r.candidates.find(x => x.name === 'Amazon Prime');
+  assert.ok(c && c.yearly);
+  assert.equal(C.ymd(c.renews), '2027-02-10');
+  const forced = C.findRecurring(tx, { force: new Set([c.key]) }).series.find(s => s.name === 'Amazon Prime');
+  assert.equal(forced.cadence.key, 'yearly');
+  assert.equal(Math.round(forced.yearly), 139);
+});

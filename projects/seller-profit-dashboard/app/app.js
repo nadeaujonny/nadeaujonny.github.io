@@ -383,7 +383,7 @@ function renderKpis(r, prev) {
     ['Net profit', m0(t.profit), fixedNote, 'hero', delta(t.profit, prev?.profit)],
     ['Margin', pct(t.margin, 1), 'profit ÷ revenue', '', ''],
     ['Fees', m0(t.fees), pct(t.revenue ? t.fees / t.revenue : null, 1) + ' of revenue', '', ''],
-    ['Orders', int(t.orders), int(t.units) + ' units', '', delta(t.orders, prev?.orders)],
+    ['Orders', int(t.orders), int(t.units) + ' units' + (t.customers ? ` · ${pct(t.repeatOrders / t.orders, 0)} from repeat buyers` : ''), '', delta(t.orders, prev?.orders)],
     ['Avg order', m2(t.aov), 'incl. shipping charged', '', delta(t.aov, prev?.aov)],
   ];
   $('#kpis').innerHTML = k.map(([l, v, n, cls, d]) => `<div class="kpi ${cls || ''}"><div class="label">${l}</div><div class="value ${l === 'Net profit' && t.profit < 0 ? 'neg' : ''}">${v}</div><div class="note">${esc(n)}</div>${d}</div>`).join('');
@@ -410,6 +410,7 @@ function renderDollar(r) {
   $('#dollarBar').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:34px;border-radius:8px;display:block" role="img" aria-label="Breakdown of revenue">${segs}</svg>
     <div class="dollar-rows">${parts.map(([l, v, c]) => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:7px"></i>${l}</span><span class="pct">${base ? Math.round(v / base * 100) + '¢ per $1' : ''}</span><span class="amt">${m0(v)}</span>`).join('')}</div>
     ${t.refunds ? `<p class="fine">Refunds already taken out of revenue: ${m0(t.refunds)}.</p>` : ''}
+    ${state.settings.monthlyFixed && t.orders && t.profit > 0 ? `<p class="fine">Your ${m0(state.settings.monthlyFixed)} a month of fixed costs takes about ${int(Math.ceil(state.settings.monthlyFixed / (t.profit / t.orders)))} order${Math.ceil(state.settings.monthlyFixed / (t.profit / t.orders)) === 1 ? '' : 's'} a month to cover, at ${m2(t.profit / t.orders)} profit per order.</p>` : ''}
     <p class="fine">Shipping: buyers paid ${m0(t.shippingCharged)} and labels cost ${m0(t.shipCost)}, so shipping ${t.shippingCharged >= t.shipCost ? `earned ${m0(t.shippingCharged - t.shipCost)}` : `<strong class="neg">cost you ${m0(t.shipCost - t.shippingCharged)}</strong>`}${t.orders ? ` (${m2((t.shippingCharged - t.shipCost) / t.orders)} per order)` : ''}.</p>`;
 }
 function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
