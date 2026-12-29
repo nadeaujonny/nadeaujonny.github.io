@@ -56,3 +56,6 @@ ul.plain { margin: 0; padding-left: 18px; }
   .sum-table.st-table td:first-child { white-space: nowrap; }
   .sum-table.st-table td:last-child { white-space: nowrap; }
 }
+
+/* unit names in tables stay on one line */
+button.link-btn[data-unit] { white-space: nowrap; }
