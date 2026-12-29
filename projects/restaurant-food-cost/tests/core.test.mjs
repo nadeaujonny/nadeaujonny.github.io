@@ -511,3 +511,15 @@ test('a supplier-wide increase only touches that supplier', async () => {
   const all = C.priceImpact(st, { pct: 10 });
   assert.ok(all.monthlyTotal > res.monthlyTotal);
 });
+
+test('order guide tops up to the par level', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const ing = st.ingredients.find(i => i.name === 'Active dry yeast');
+  const before = C.orderGuide(st, { days: 7, safetyPct: 0, onHand: {} });
+  const row = (g) => g.groups.flatMap(x => x.rows).find(r => r.ing.id === ing.id);
+  assert.equal(row(before).order, 1);
+  ing.par = 4;
+  const after = C.orderGuide(st, { days: 7, safetyPct: 0, onHand: { [ing.id]: 1 } });
+  assert.equal(row(after).order, 3);
+});

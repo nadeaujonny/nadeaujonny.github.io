@@ -453,7 +453,7 @@ function orderText(gr) {
 }
 function orderTables(g, editable) {
   return g.groups.map((gr, gi) => `<div class="table-wrap" style="margin-bottom:10px"><table class="small"><thead><tr><th>${esc(gr.supplier)}${editable && gr.rows.some(r => r.order > 0) ? ` <button class="btn sm" data-copy-order="${gi}" title="Copy this order as text to paste into an email or message">Copy</button>` : ''}</th><th>Pack</th><th class="num">Need</th><th class="num">On hand</th><th class="num">Order</th><th class="num">Cost</th></tr></thead><tbody>
-    ${gr.rows.map(r => `<tr${r.order ? '' : ' class="muted"'}><td>${esc(r.ing.name)}${r.ing.sku ? ` <span class="muted">#${esc(r.ing.sku)}</span>` : ''}</td><td>${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit]?.label)}</td><td class="num">${r.need.toLocaleString(undefined, { maximumFractionDigits: 1 })}</td>
+    ${gr.rows.map(r => `<tr${r.order ? '' : ' class="muted"'}><td>${esc(r.ing.name)}${r.ing.sku ? ` <span class="muted">#${esc(r.ing.sku)}</span>` : ''}</td><td>${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit]?.label)}</td><td class="num">${r.need.toLocaleString(undefined, { maximumFractionDigits: 1 })}${+r.ing.par > 0 ? ` <span class="muted" title="Keeps at least this many packs">par ${n2(r.ing.par)}</span>` : ''}</td>
       <td class="num">${editable ? `<input type="number" min="0" step="any" data-onhand="${esc(r.ing.id)}" data-k="oh-${esc(r.ing.id)}" value="${r.have ? n2(r.have) : ''}" placeholder="0" style="width:64px" aria-label="${esc(r.ing.name)} on hand, packs">` : (r.have ? n2(r.have) : '')}</td>
       <td class="num"><b>${r.order || ''}</b></td><td class="num">${r.order ? money(r.cost, 0) : ''}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td colspan="5">${esc(gr.supplier)} total</td><td class="num">${money(gr.total, 0)}</td></tr></tfoot></table></div>`).join('');
@@ -496,6 +496,7 @@ function ingDialog(id, then) {
         <label class="field">Category<input type="text" name="category" value="${esc(i.category)}" list="icats"></label>
         <label class="field">Supplier<input type="text" name="supplier" value="${esc(i.supplier)}" list="isups"></label>
         <label class="field">SKU / item #<input type="text" name="sku" value="${esc(i.sku || '')}"></label>
+        <label class="field">Keep at least (packs)<input type="number" min="0" step="any" name="par" value="${i.par ? esc(i.par) : ''}" placeholder="0" title="The order guide always tops you up to this many packs, even for items your sales barely use"></label>
         <label class="field">Pack size<input type="number" name="packQty" min="0" step="any" required value="${n2(i.packQty)}"></label>
         <label class="field">Pack unit<select name="packUnit">${C.UNIT_ORDER.map(u => `<option value="${u}" ${u === i.packUnit ? 'selected' : ''}>${C.UNITS[u].label}</option>`).join('')}</select></label>
         <label class="field">Pack price<input type="number" name="packPrice" min="0" step="0.01" required value="${n2(i.packPrice)}"></label>
@@ -571,7 +572,7 @@ function ingDialog(id, then) {
     if (act !== 'save' && !act.startsWith('use:')) return;
     const f = new FormData(form);
     const num = (k) => { const v = C.parseNumber(f.get(k)); return Number.isNaN(v) ? 0 : v; };
-    const next = { ...i, name: String(f.get('name')).trim() || 'Unnamed', category: String(f.get('category')).trim(), supplier: String(f.get('supplier')).trim(), sku: String(f.get('sku')).trim(),
+    const next = { ...i, name: String(f.get('name')).trim() || 'Unnamed', category: String(f.get('category')).trim(), supplier: String(f.get('supplier')).trim(), sku: String(f.get('sku')).trim(), par: Math.max(0, +f.get('par') || 0),
       packQty: num('packQty'), packUnit: String(f.get('packUnit')), packPrice: num('packPrice'), yieldPct: num('yieldPct') || 100,
       gramsPerCup: num('gramsPerCup') || undefined, gramsEach: num('gramsEach') || undefined,
       allergens: C.ALLERGENS.map(a => a[0]).filter(k => f.get('al_' + k) === 'on') };

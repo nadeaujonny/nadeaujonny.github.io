@@ -818,7 +818,8 @@ export function orderGuide(state, { days = 7, safetyPct = 10, onHand = state.onH
   const groups = new Map();
   for (const r of u.rows) {
     if (r.packs == null) continue;
-    const need = r.packs / per * Math.max(0, num(days)) * (1 + Math.max(0, num(safetyPct)) / 100);
+    // Need for the days covered, but never less than the pack count the kitchen always keeps (par).
+    const need = Math.max(r.packs / per * Math.max(0, num(days)) * (1 + Math.max(0, num(safetyPct)) / 100), Math.max(0, num(r.ing.par)));
     const have = Math.max(0, num(onHand[r.ing.id]));
     const order = Math.max(0, Math.ceil(need - have - 1e-9));
     const sup = r.ing.supplier || 'No supplier';
