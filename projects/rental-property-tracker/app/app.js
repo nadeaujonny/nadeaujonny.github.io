@@ -584,8 +584,12 @@
     const seen = new Map(), saved = new Map();
     for (const it of pending.items) {
       const a = pending.flip ? -it.amount : it.amount;
-      it.cat = R.guessCategory(it.desc, a);
-      it.unitId = (it.cat === 'rent' || it.cat === 'late_fee') ? R.guessUnit(it.desc, Math.abs(a), it.date, data.leases.filter(l => (unitOf(l.unitId) || {}).p?.id === pending.propId)) : '';
+      // choices the person already made in this dialog stay when the property or the sign box changes
+      const mine = it.touched || {};
+      if (!mine.cat) it.cat = R.guessCategory(it.desc, a);
+      const unitOk = it.unitId && (unitOf(it.unitId) || {}).p?.id === pending.propId;
+      if (!(mine.unitId && unitOk)) it.unitId = (it.cat === 'rent' || it.cat === 'late_fee') ? R.guessUnit(it.desc, Math.abs(a), it.date, data.leases.filter(l => (unitOf(l.unitId) || {}).p?.id === pending.propId)) : '';
+      const keep = mine.include ? it.include : null;
       // never put an unrelated transfer in as rent automatically: deposits that don't match a lease are left unticked
       // bank interest, refunds and reversals aren't rental income: leave them for a person to decide
       it.include = !(it.cat === 'rent' && !it.unitId) && !/transfer|xfer/i.test(it.desc) && !(a > 0 && /interest|refund|reversal|returned item|cash ?back|dividend|rebate/i.test(it.desc));
@@ -596,6 +600,7 @@
       if (!saved.has(key)) saved.set(key, data.txns.filter(t => t.propId === pending.propId && t.date === it.date && Math.abs(Math.abs(t.amount) - Math.abs(a)) < 0.005).length);
       it.dupe = seen.get(key) <= saved.get(key);
       if (it.dupe) it.include = false;
+      if (keep != null) it.include = keep;
     }
   }
   function renderImport() {
@@ -609,7 +614,7 @@
         <td><select data-i="${i}" data-k="cat">${catOptions(it.cat)}</select></td><td><select data-i="${i}" data-k="unitId">${unitOptions(P.propId, it.unitId)}</select></td></tr>`).join('') + '</tbody>';
     $('#impProp').onchange = () => { P.propId = $('#impProp').value; guessPending(); renderImport(); };
     $('#impFlip').onchange = () => { P.flip = $('#impFlip').checked; guessPending(); renderImport(); };
-    $('#impTable').querySelectorAll('[data-k]').forEach(el => el.onchange = () => { const it = P.items[+el.dataset.i]; it[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; updateImpCount(); });
+    $('#impTable').querySelectorAll('[data-k]').forEach(el => el.onchange = () => { const it = P.items[+el.dataset.i]; it[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; (it.touched = it.touched || {})[el.dataset.k] = true; updateImpCount(); });
     updateImpCount();
   }
   function updateImpCount() { const n = pending.items.filter(i => i.include).length; $('#impOk').textContent = `Add ${n} entr${n === 1 ? 'y' : 'ies'}`; $('#impOk').disabled = !n; }
