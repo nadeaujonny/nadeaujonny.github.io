@@ -1,0 +1,104 @@
+policy,setting,fill,stock
+Moving average,0.5,0.346,1252.8333
+Moving average,0.6,0.4376,1849.6667
+Moving average,0.7,0.5376,2703.9167
+Moving average,0.75,0.5968,3307.9167
+Moving average,0.8,0.6524,4053.6667
+Moving average,0.85,0.7127,4984.25
+Moving average,0.9,0.7752,6454.0833
+Moving average,0.925,0.8097,7560.25
+Moving average,0.95,0.848,9161.9167
+Moving average,0.97,0.8805,11362.5
+Moving average,0.98,0.8933,13008.3333
+Moving average,0.99,0.9157,16374.9167
+Moving average,0.995,0.9263,19843.0
+SES,0.5,0.3816,1460.1667
+SES,0.6,0.4702,2134.3333
+SES,0.7,0.5686,3029.3333
+SES,0.75,0.6192,3636.0
+SES,0.8,0.6711,4374.0833
+SES,0.85,0.7308,5404.4167
+SES,0.9,0.787,6895.0833
+SES,0.925,0.8194,8008.6667
+SES,0.95,0.8535,9660.75
+SES,0.97,0.8838,11805.9167
+SES,0.98,0.9019,13602.25
+SES,0.99,0.9227,16874.25
+SES,0.995,0.9386,20608.25
+Croston,0.5,0.2909,1244.0
+Croston,0.6,0.3733,1858.5
+Croston,0.7,0.4745,2717.0833
+Croston,0.75,0.5276,3283.0833
+Croston,0.8,0.5908,4028.5
+Croston,0.85,0.6614,5046.3333
+Croston,0.9,0.7365,6558.9167
+Croston,0.925,0.7787,7686.5
+Croston,0.95,0.8246,9389.1667
+Croston,0.97,0.8651,11650.1667
+Croston,0.98,0.8892,13498.1667
+Croston,0.99,0.917,16852.1667
+Croston,0.995,0.9349,20292.5833
+SBA,0.5,0.2138,814.0833
+SBA,0.6,0.2961,1292.9167
+SBA,0.7,0.3975,2033.4167
+SBA,0.75,0.4599,2561.9167
+SBA,0.8,0.5268,3264.25
+SBA,0.85,0.6072,4248.0
+SBA,0.9,0.7006,5777.0
+SBA,0.925,0.7481,6914.5
+SBA,0.95,0.8044,8680.0
+SBA,0.97,0.8558,11138.25
+SBA,0.98,0.8839,13169.0
+SBA,0.99,0.9157,16898.0833
+SBA,0.995,0.9375,20830.0833
+TSB,0.5,0.3555,1349.5
+TSB,0.6,0.447,1976.1667
+TSB,0.7,0.5492,2868.3333
+TSB,0.75,0.6024,3450.3333
+TSB,0.8,0.6566,4165.5
+TSB,0.85,0.7162,5185.4167
+TSB,0.9,0.7799,6693.9167
+TSB,0.925,0.8136,7828.5
+TSB,0.95,0.8477,9488.0
+TSB,0.97,0.8797,11666.3333
+TSB,0.98,0.8985,13509.8333
+TSB,0.99,0.9222,16887.8333
+TSB,0.995,0.9399,20777.5
+Resampled history,0.5,0.3625,1372.0833
+Resampled history,0.6,0.4525,2014.6667
+Resampled history,0.7,0.553,2943.0
+Resampled history,0.75,0.5987,3403.0
+Resampled history,0.8,0.6666,4396.0833
+Resampled history,0.85,0.7139,5187.9167
+Resampled history,0.9,0.7911,7448.5
+Resampled history,0.925,0.8104,7983.0
+Resampled history,0.95,0.8406,8845.5833
+Resampled history,0.97,0.865,10081.75
+Resampled history,0.98,0.8797,10999.0833
+Resampled history,0.99,0.9017,12525.6667
+Resampled history,0.995,0.9216,15553.9167
+Similar-parts lookup,0.5,0.2865,977.5
+Similar-parts lookup,0.6,0.4055,1765.9167
+Similar-parts lookup,0.7,0.5184,2671.3333
+Similar-parts lookup,0.75,0.5905,3417.3333
+Similar-parts lookup,0.8,0.6456,4162.8333
+Similar-parts lookup,0.85,0.7182,5333.3333
+Similar-parts lookup,0.9,0.7969,7236.9167
+Similar-parts lookup,0.925,0.8329,8324.3333
+Similar-parts lookup,0.95,0.8808,10515.3333
+Similar-parts lookup,0.97,0.9207,13901.8333
+Similar-parts lookup,0.98,0.942,16666.6667
+Similar-parts lookup,0.99,0.9715,24119.5
+Similar-parts lookup,0.995,0.9865,32634.5
+Months of supply,2.0,0.4222,2007.75
+Months of supply,3.0,0.548,2908.9167
+Months of supply,4.0,0.6496,3972.9167
+Months of supply,5.0,0.7408,5473.0833
+Months of supply,6.0,0.776,6321.75
+Months of supply,8.0,0.8512,9315.5833
+Months of supply,10.0,0.8896,12321.0833
+Months of supply,12.0,0.9031,14345.8333
+Months of supply,15.0,0.9353,19721.25
+Months of supply,18.0,0.9445,23871.8333
+Months of supply,24.0,0.9559,32376.5833
+Months of supply,30.0,0.9622,42050.75
