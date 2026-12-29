@@ -383,6 +383,10 @@
   }
   /** Read a rent roll CSV into data (mutates it). Matches properties and units by name; skips leases that already exist. */
   function parseRoll(rows, data) {
+    // exports from property software start with a title, the company name and the date: the header is the first
+    // row that names a unit column
+    const hi = rows.slice(0, 15).findIndex(r => r.map(C.normHeader).some(h => h === 'unit' || h === 'unit name' || h === 'apt' || h === 'apartment' || h === 'unit number' || h === 'unit #'));
+    if (hi > 0) rows = rows.slice(hi);
     const nh = rows[0].map(C.normHeader);
     const find = (...names) => { for (const n of names) { const i = nh.indexOf(n); if (i >= 0) return i; } for (const n of names) { const i = nh.findIndex(h => h.includes(n)); if (i >= 0) return i; } return -1; };
     const ci = { prop: find('property', 'building', 'address'), unit: find('unit', 'apt', 'apartment'), market: find('market rent'), tenant: find('tenant', 'resident', 'name'),

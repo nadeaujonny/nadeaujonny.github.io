@@ -457,6 +457,6 @@ test('rent roll from property software: property heading rows, Lease From/To, va
   assert.deepEqual(d.leases.map(l => [l.tenant, l.start, l.end, l.rent]), [['Jane Roe', '2026-06-01', '2027-05-31', 1550], ['Sam Poe', '2026-03-01', '2027-02-28', 1200]]);
   assert.equal(st.leases, 2);
   const d2 = { properties: [], leases: [], txns: [] };
-  R.parseRoll(C.parseCSV('Unit,Tenant,Rent,Lease Start,Lease End\nOak Court - 2,Ann,900,2026-01-01,2026-12-31\n'), d2);
+  R.parseRoll(C.parseCSV('Rent Roll\nAs of 12/29/2026\n\nUnit,Tenant,Rent,Lease Start,Lease End\nOak Court - 2,Ann,900,2026-01-01,2026-12-31\n'), d2);
   assert.deepEqual(d2.properties.map(p => p.name + ':' + p.units[0].name), ['Oak Court:2']);
 });
