@@ -168,7 +168,7 @@
     $('#fcKpis').innerHTML = kpi('Rent, signed leases', m0(T.signed), 'only what leases on file cover') +
       kpi('If every lease renews', m0(T.renew), T.renew > T.signed ? `${m0(T.renew - T.signed)} more at today's rents` : 'every lease runs the full year') +
       (T.costs == null ? '' : kpi('Costs at the recent pace', m0(T.costs), 'operating expenses and mortgage') +
-        kpi('Cash flow', lo === hi ? m0(hi) : `${m0(lo)} to ${m0(hi)}`, 'signed leases only, to every lease renewing', hi >= 0 ? 'good' : 'bad'));
+        kpi('Cash flow', lo === hi ? m0(hi) : `${m0(lo)} to ${m0(hi)}`, 'signed leases only, to every lease renewing', lo >= 0 ? 'good' : hi < 0 ? 'bad' : ''));
     C.barChart($('#chForecast'), {
       labels: F.months.map(m => C.monthLabel(m)), stacked: true, aria: 'Estimated rent and cash flow for the next 12 months',
       bars: [{ name: 'Rent, signed leases', values: F.signed, cls: 'c-in' }, { name: 'If leases renew', values: F.renew.map((v, i) => C.round2(v - F.signed[i])), cls: 'c-bal' }],
