@@ -254,7 +254,13 @@
       }).join('') + '</tbody>' + (() => {
         let gap = 0, n = 0;
         for (const u of rep.units) { const l = currentLease(u.id); if (l && +u.rent > 0 && +l.rent < +u.rent * 0.97) { gap += +u.rent - +l.rent; n++; } }
-        return n ? `<tfoot><tr><td colspan="10" class="muted small">${n} ${n === 1 ? 'unit is' : 'units are'} leased ${m0(gap)} a month below the market rent you set (${m0(gap * 12)} a year). Worth a look at renewal time.</td></tr></tfoot>` : '';
+        const lines = [];
+        if (n) lines.push(`${n} ${n === 1 ? 'unit is' : 'units are'} leased ${m0(gap)} a month below the market rent you set (${m0(gap * 12)} a year). Worth a look at renewal time.`);
+        // deposits on the leases running now: tenants' money to give back or account for at move-out, not income
+        let dep = 0, dn = 0;
+        for (const u of rep.units) { const l = currentLease(u.id); if (l && +l.deposit > 0) { dep += +l.deposit; dn++; } }
+        if (dep) lines.push(`Security deposits on the current leases: ${m0(dep)} for ${dn} unit${dn === 1 ? '' : 's'}. That's tenants' money to give back or account for at move-out, not income.`);
+        return lines.length ? `<tfoot>${lines.map(t => `<tr><td colspan="10" class="muted small">${t}</td></tr>`).join('')}</tfoot>` : '';
       })();
     // turnovers this year
     const tos = R.turnovers(data, rep.months, TODAY).filter(t => rep.units.some(u => u.id === t.unitId));
