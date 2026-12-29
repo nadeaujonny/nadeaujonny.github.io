@@ -869,7 +869,12 @@
     };
     $('#rollFile').onchange = async e => {
       const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-      const rows = C.parseCSV(await C.readFileText(f));
+      let rows;
+      if (/\.xlsx$/i.test(f.name)) {
+        // a rent roll kept in Excel: read the first sheet
+        try { rows = C.parseCSV(C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(f)))); }
+        catch (x) { toast("That Excel file couldn't be read. Save it as CSV and try again."); return; }
+      } else rows = C.parseCSV(await C.readFileText(f));
       if (rows.length < 2) { toast("That file doesn't have any rows."); return; }
       const clone = JSON.parse(JSON.stringify({ properties: data.properties, leases: data.leases }));
       const st = R.parseRoll(rows, clone);
