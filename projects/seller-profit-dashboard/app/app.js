@@ -351,7 +351,8 @@ function renderDollar(r) {
   const segs = parts.map(([l, v, c]) => { const w = v / sum * W; const s = `<rect x="${x}" y="0" width="${Math.max(0, w)}" height="${H}" fill="${c}" data-tip="${esc(l)}: ${m0(v)} (${pct(base ? v / base : 0)})"></rect>`; x += w; return s; }).join('');
   $('#dollarBar').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:34px;border-radius:8px;display:block" role="img" aria-label="Breakdown of revenue">${segs}</svg>
     <div class="dollar-rows">${parts.map(([l, v, c]) => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};margin-right:7px"></i>${l}</span><span class="pct">${base ? Math.round(v / base * 100) + '¢ per $1' : ''}</span><span class="amt">${m0(v)}</span>`).join('')}</div>
-    ${t.refunds ? `<p class="fine">Refunds already taken out of revenue: ${m0(t.refunds)}. Shipping charged to buyers counted in revenue: ${m0(t.shippingCharged)}.</p>` : ''}`;
+    ${t.refunds ? `<p class="fine">Refunds already taken out of revenue: ${m0(t.refunds)}.</p>` : ''}
+    <p class="fine">Shipping: buyers paid ${m0(t.shippingCharged)} and labels cost ${m0(t.shipCost)}, so shipping ${t.shippingCharged >= t.shipCost ? `earned ${m0(t.shippingCharged - t.shipCost)}` : `<strong class="neg">cost you ${m0(t.shipCost - t.shippingCharged)}</strong>`}${t.orders ? ` (${m2((t.shippingCharged - t.shipCost) / t.orders)} per order)` : ''}.</p>`;
 }
 function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
 function renderMonths(r) {
