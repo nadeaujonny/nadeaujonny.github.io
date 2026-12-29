@@ -89,6 +89,15 @@ test('recipe CSV import adds recipes and flags unpriced ingredients', async () =
   assert.match(view.textContent, /1 imported ingredients still need/);
 });
 
+test('POS sales import updates units sold', async () => {
+  await tab('engineering');
+  pickFile('mix.csv', 'Item Name,Qty Sold\nMac and Cheese,500\nSoda,90');
+  button(b => b.dataset.act === 'import-sales').click(); await sleep(60);
+  assert.match(dlg.textContent, /1 dishes matched/);
+  dlg.close('import'); await sleep();
+  assert.equal(view.querySelector('[data-sold="m_mac"]').value, '500');
+});
+
 test('undo brings back a cleared menu', async () => {
   await sleep(200);
   await tab('data');

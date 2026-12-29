@@ -293,3 +293,12 @@ test('menu price endings', () => {
   close(C.menuPrice(11.2, 'step', 0.25), 11.25);
   assert.equal(C.menuPrice(0, '95'), 0);
 });
+
+test('POS product mix import sums by item and matches names loosely', () => {
+  const rows = C.parseCSV('Item Name,Qty Sold,Net Sales\nClassic Burger,400,6000\nclassic burger,420,6300\nCHICKEN TACOS (3),640,8640\nSoda,900,2700\nBad,x,0');
+  const map = C.guessMapping(rows[0], C.SALES_FIELDS);
+  assert.deepEqual(map, { item: 0, qty: 1 });
+  const res = C.salesFromCSV(rows.slice(1), map, sampleState().recipes);
+  assert.deepEqual(res.matched.map(m => [m.id, m.sold]), [['m_burger', 820], ['m_tacos', 640]]);
+  assert.deepEqual(res.unmatched, [{ name: 'Soda', sold: 900 }]);
+});

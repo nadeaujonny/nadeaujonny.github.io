@@ -442,11 +442,11 @@ function renderEngineering() {
   const items = C.menuMetrics(state);
   const me = C.menuEngineering(items);
   const missing = items.filter(i => !(i.sold > 0));
-  if (!me.items.length) return `<h2>Menu engineering</h2><div class="empty">Enter how many of each dish you sold in a ${esc(state.settings.period)} to see which dishes earn the most.<br><br>
+  if (!me.items.length) return `<div class="row"><h2>Menu engineering</h2><span class="spacer"></span><button class="btn" data-act="import-sales">Import sales (CSV)</button></div><div class="empty">Enter how many of each dish you sold in a ${esc(state.settings.period)} to see which dishes earn the most.<br><br>
     <div class="table-wrap" style="max-width:520px;margin:0 auto;text-align:left">${soldTable(items)}</div></div>`;
   const by = (c) => me.items.filter(i => i.cls === c).sort((a, b) => b.totalMargin - a.totalMargin);
   return `
-  <div class="row"><h2>Menu engineering</h2><span class="spacer"></span><span class="muted small">Units sold per ${esc(state.settings.period)} · ${me.totalSold.toLocaleString()} plates</span></div>
+  <div class="row"><h2>Menu engineering</h2><span class="spacer"></span><span class="muted small">Units sold per ${esc(state.settings.period)} · ${me.totalSold.toLocaleString()} plates</span><button class="btn" data-act="import-sales">Import sales (CSV)</button></div>
   <div class="cards">
     <div class="card kpi"><div class="label">Food sales</div><div class="value">${money(me.revenue, 0)}</div></div>
     <div class="card kpi"><div class="label">Food cost</div><div class="value">${pct(me.foodCostPct)}</div><div class="sub">${money(me.cost, 0)} theoretical</div></div>
@@ -720,6 +720,37 @@ async function importPrices() {
   dlg.showModal();
 }
 
+async function importSales() {
+  const file = await pickFile('.csv,text/csv,.txt');
+  if (!file) return;
+  const rows = C.parseCSV(await file.text());
+  if (rows.length < 2) { toast('That file has no rows.'); return; }
+  const header = rows[0];
+  let map = C.guessMapping(header, C.SALES_FIELDS);
+  const preview = () => {
+    if (map.item == null || map.qty == null) return '<p class="small">Choose the item and quantity columns.</p>';
+    const res = C.salesFromCSV(rows.slice(1), map, state.recipes);
+    return `<p class="small">${res.matched.length} dishes matched. ${res.unmatched.length ? `Not on your menu here (left out): ${res.unmatched.slice(0, 8).map(u => `${esc(u.name)} (${u.sold})`).join(', ')}${res.unmatched.length > 8 ? '…' : ''}.` : ''}</p>
+      <div class="table-wrap"><table class="small"><thead><tr><th>Dish</th><th class="num">Sold now</th><th class="num">From file</th></tr></thead><tbody>${res.matched.map(m => `<tr><td>${esc(m.name)}</td><td class="num">${(+state.recipes.find(r => r.id === m.id)?.sold || 0).toLocaleString()}</td><td class="num">${m.sold.toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`;
+  };
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Import sales</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><p class="muted small">${esc(file.name)}. Use your POS product mix (item sales) report for one ${esc(state.settings.period)}. Rows with the same item are added together.</p>
+      <div class="grid-form">${[['item', 'Menu item *'], ['qty', 'Quantity sold *']].map(([k, l]) => `<label class="field">${l}<select data-map="${k}"><option value="">(none)</option>${header.map((h, ix) => `<option value="${ix}" ${map[k] === ix ? 'selected' : ''}>${esc(h || 'Column ' + (ix + 1))}</option>`).join('')}</select></label>`).join('')}</div>
+      <div id="imp-prev" style="margin-top:12px">${preview()}</div></div>
+    <div class="df"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="import">Update units sold</button></div></form>`;
+  dlg.querySelectorAll('[data-map]').forEach(sel => sel.addEventListener('change', () => {
+    map = { ...map }; if (sel.value === '') delete map[sel.dataset.map]; else map[sel.dataset.map] = +sel.value;
+    $('#imp-prev', dlg).innerHTML = preview();
+  }));
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'import' || map.item == null || map.qty == null) return;
+    const res = C.salesFromCSV(rows.slice(1), map, state.recipes);
+    for (const m of res.matched) { const r = state.recipes.find(x => x.id === m.id); if (r) r.sold = m.sold; }
+    commit(); toast(`Updated units sold for ${res.matched.length} dishes`);
+  };
+  dlg.showModal();
+}
+
 async function importRecipes() {
   const file = await pickFile('.csv,text/csv,.txt');
   if (!file) return;
@@ -863,6 +894,7 @@ view.addEventListener('click', (e) => {
     case 'new-ing': ingDialog(null); break;
     case 'import-prices': importPrices(); break;
     case 'import-recipes': importRecipes(); break;
+    case 'import-sales': importSales(); break;
     case 'recipe-template': download('plate-cost-recipe-template.csv', C.toCSV([['Recipe', 'Type', 'Category', 'Price', 'Portions', 'Yield unit', 'Ingredient', 'Qty', 'Unit'],
       ['Grilled cheese', 'menu', 'Mains', '9.50', '1', '', 'Sourdough bread', '2', 'ea'], ['Grilled cheese', 'menu', 'Mains', '9.50', '1', '', 'Cheddar', '2', 'oz'], ['Grilled cheese', 'menu', 'Mains', '9.50', '1', '', 'Garlic butter', '1', 'tbsp'],
       ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Butter', '1', 'lb'], ['Garlic butter', 'prep', 'Sauces', '', '1', 'lb', 'Garlic', '1', 'oz']]), 'text/csv'); break;

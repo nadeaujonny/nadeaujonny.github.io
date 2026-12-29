@@ -603,3 +603,25 @@ export function menuPrice(x, style = 'step', step = 0.25) {
   if (style === '50') return roundUp(x, 0.5);
   return roundUp(x, step);
 }
+
+// ---------- POS product mix import ----------
+export const SALES_FIELDS = {
+  item: ['item', 'menu item', 'item name', 'name', 'product', 'dish', 'description'],
+  qty: ['qty sold', 'quantity sold', 'items sold', 'sold', 'qty', 'quantity', 'count', 'units'],
+};
+// Sums quantities by menu item name (rows repeat across days or modifiers). Returns {matched:[{id,name,sold}], unmatched:[{name,sold}]}.
+export function salesFromCSV(rows, map, recipes) {
+  const K = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const byName = new Map(recipes.filter(r => r.kind !== 'prep').map(r => [K(r.name), r]));
+  const sums = new Map();
+  for (const r of rows) {
+    const name = String(r[map.item] ?? '').trim();
+    const q = parseNumber(r[map.qty]);
+    if (!name || Number.isNaN(q)) continue;
+    sums.set(K(name), { name, sold: (sums.get(K(name))?.sold || 0) + q });
+  }
+  const matched = [], unmatched = [];
+  for (const [k, v] of sums) { const rec = byName.get(k); if (rec) matched.push({ id: rec.id, name: rec.name, sold: Math.round(v.sold) }); else unmatched.push(v); }
+  unmatched.sort((a, b) => b.sold - a.sold);
+  return { matched, unmatched };
+}
