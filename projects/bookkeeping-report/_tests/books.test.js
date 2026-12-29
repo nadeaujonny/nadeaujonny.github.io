@@ -352,3 +352,19 @@ test('running balance check finds a missing transaction, oldest-first or newest-
   assert.equal(n.order, 'newest first'); assert.equal(n.breaks.length, 0); assert.equal(n.closing, 1030);
   assert.equal(B.balanceCheck([['Date', 'Amount'], ['01/02/2026', '5']], B.detectMapping([['Date', 'Amount'], ['01/02/2026', '5']], 'y')), null);
 });
+
+test('fuzz: xlsx reader and balance check reject junk without hanging', async () => {
+  const r = C.rng(5);
+  for (let k = 0; k < 60; k++) {
+    const bytes = new Uint8Array(Math.floor(r() * 400)); for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(r() * 256);
+    if (k % 3 === 0 && bytes.length > 30) { bytes.set([0x50, 0x4b, 0x05, 0x06], bytes.length - 22); }
+    try { const rows = await C.readXLSX(bytes); assert.ok(Array.isArray(rows)); } catch (e) { assert.ok(e instanceof Error); }
+  }
+  const alphabet = 'Date,Amount,Balance\n0123456789/.-$ ';
+  for (let k = 0; k < 200; k++) {
+    const txt = 'Date,Description,Amount,Balance\n' + Array.from({ length: Math.floor(r() * 300) }, () => alphabet[Math.floor(r() * alphabet.length)]).join('');
+    const rows = C.parseCSV(txt);
+    const b = B.balanceCheck(rows, B.detectMapping(rows, 'f.csv'));
+    if (b) assert.ok(Array.isArray(b.breaks) && b.days >= 1);
+  }
+});

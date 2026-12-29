@@ -251,3 +251,26 @@ test('late fee candidates follow the due day, grace days and recorded fees', () 
   assert.ok(c.every(x => x.fee === 75));
   assert.deepEqual(R.lateFeeCandidates(d, months, '2026-12-05').map(x => x.month), ['2026-10']); // December still in grace
 });
+
+test('fuzz: ledgers, late fees, calendar and statements stay sane on random leases and entries', () => {
+  const r = C.rng(11);
+  const pick = a => a[Math.floor(r() * a.length)];
+  const day = () => `202${5 + Math.floor(r() * 2)}-${C.pad(1 + Math.floor(r() * 12))}-${C.pad(1 + Math.floor(r() * 28))}`;
+  for (let k = 0; k < 200; k++) {
+    const units = [{ id: 'u1', name: 'A' }, { id: 'u2', name: 'B' }];
+    const leases = Array.from({ length: 1 + Math.floor(r() * 3) }, (_, i) => { const s = day(); return { id: 'l' + i, unitId: pick(['u1', 'u2']), tenant: pick(['', 'X', 'Y,;"']), start: s, end: r() < 0.3 ? '' : C.addDays(s, Math.floor(r() * 500) - 50), rent: Math.round(r() * 3000), lateFee: pick([0, 50, 75]), graceDays: pick([0, 3, 5, undefined]), dueDay: pick([1, 5, 15, 28]) }; });
+    const txns = Array.from({ length: Math.floor(r() * 40) }, (_, i) => ({ id: 't' + i, date: day(), propId: 'p', unitId: pick(['u1', 'u2', '']), cat: pick(['rent', 'late_fee', 'deposit_in', 'deposit_out', 'repairs']), amount: Math.round(r() * 300000) / 100 }));
+    const d = { properties: [{ id: 'p', name: 'P', units }], leases, txns };
+    for (const l of leases) {
+      const tl = R.tenantLedger(d, l, '2026-12-29');
+      assert.ok(Number.isFinite(tl.balance) && Number.isFinite(tl.deposit));
+      if (tl.rows.length) assert.equal(tl.rows[tl.rows.length - 1].balance, tl.balance);
+    }
+    const lf = R.lateFeeCandidates(d, C.monthsBetween('2025-01', '2026-12'), '2026-12-29');
+    assert.ok(lf.every(x => x.fee > 0 && x.deadline < '2026-12-29'));
+    const cal = R.leaseCalendar(d, '2026-01-01', 60);
+    assert.ok(cal.text.startsWith('BEGIN:VCALENDAR') && cal.text.trim().endsWith('END:VCALENDAR'));
+    const rep = R.buildReport(d, { months: C.monthsBetween('2026-01', '2026-12'), asOf: '2026-07-15' });
+    assert.ok(Number.isFinite(rep.T.owed) && rep.T.owed >= 0);
+  }
+});
