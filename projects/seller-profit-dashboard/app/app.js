@@ -24,8 +24,10 @@ function save() {
 
 // ---------- formatting ----------
 let CUR = 'USD';
-const fmt0 = () => new Intl.NumberFormat(undefined, { style: 'currency', currency: CUR, maximumFractionDigits: 0 });
-const fmt2 = () => new Intl.NumberFormat(undefined, { style: 'currency', currency: CUR, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtCache = {};
+const fmtFor = (d) => { const k = CUR + d; return fmtCache[k] || (fmtCache[k] = new Intl.NumberFormat(undefined, { style: 'currency', currency: CUR, minimumFractionDigits: d, maximumFractionDigits: d })); };
+const fmt0 = () => fmtFor(0);
+const fmt2 = () => fmtFor(2);
 const m0 = (x) => fmt0().format(Math.round(x || 0));
 const m2 = (x) => fmt2().format(x || 0);
 const pct = (x, d = 0) => x == null || !isFinite(x) ? '–' : (x * 100).toFixed(d) + '%';
