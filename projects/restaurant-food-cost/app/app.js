@@ -54,6 +54,22 @@ function toast(msg) {
 
 // ---------- tabs & routing ----------
 document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+// Arrow keys move between tabs (WAI-ARIA tabs pattern).
+document.querySelector('nav.tabs [role="tablist"]').addEventListener('keydown', (e) => {
+  const tabs = [...document.querySelectorAll('nav.tabs button')];
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  let j = null;
+  if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+  else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+  else if (e.key === 'Home') j = 0;
+  else if (e.key === 'End') j = tabs.length - 1;
+  if (j == null) return;
+  e.preventDefault();
+  tabs[j].focus();
+  go(tabs[j].dataset.tab);
+  tabs[j].focus();
+});
 function go(tab, opts = {}) {
   ui.tab = tab;
   Object.assign(ui, opts);
@@ -74,7 +90,7 @@ function render() {
   const a = document.activeElement;
   const key = a && a.dataset ? a.dataset.k : null;
   const sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
-  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === ui.tab)));
+  document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.tab === ui.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
   const fn = { menu: renderMenu, recipes: renderRecipes, ingredients: renderIngredients, engineering: renderEngineering, prices: renderPrices, actual: renderActual, data: renderData }[ui.tab];
   view.innerHTML = fn();
   if (key) {

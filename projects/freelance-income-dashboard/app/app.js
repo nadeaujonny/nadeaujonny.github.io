@@ -47,6 +47,22 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 
 // ---------- routing & render ----------
 document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+// Arrow keys move between tabs (WAI-ARIA tabs pattern).
+document.querySelector('nav.tabs [role="tablist"]').addEventListener('keydown', (e) => {
+  const tabs = [...document.querySelectorAll('nav.tabs button')];
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  let j = null;
+  if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+  else if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+  else if (e.key === 'Home') j = 0;
+  else if (e.key === 'End') j = tabs.length - 1;
+  if (j == null) return;
+  e.preventDefault();
+  tabs[j].focus();
+  go(tabs[j].dataset.tab);
+  tabs[j].focus();
+});
 function go(tab) { ui.tab = tab; history.replaceState(null, '', '#' + tab); render(); view.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
 function fromHash() { const t = location.hash.slice(1); if (TABS.includes(t)) ui.tab = t; }
 window.addEventListener('hashchange', () => { fromHash(); render(); });
@@ -55,7 +71,7 @@ const later = (f) => setTimeout(f, 0);
 function render() {
   const a = document.activeElement;
   const key = a && a.dataset ? a.dataset.k : null;
-  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === ui.tab)));
+  document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.tab === ui.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
   view.innerHTML = { dashboard: renderDashboard, time: renderTime, invoices: renderInvoices, payments: renderPayments, expenses: renderExpenses, clients: renderClients, taxes: renderTaxes, data: renderData }[ui.tab]();
   if (key) view.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
 }
