@@ -560,7 +560,7 @@
     const sec = (title) => { body += `<tr class="sec"><td class="sticky" colspan="${G.length + 3 + (SP ? 1 : 0) + (PR ? 2 : 0) + (hasBudget ? 2 : 0)}">${title}</td></tr>`; };
     const row = (r, flip) => {
       const vals = agg(flip ? r.values.map(v => -v) : r.values); const tot = flip ? -r.total : r.total;
-      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${G[i].m}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td>${spark(flip ? r.values.map(v => -v) : r.values)}${prCells(tot, PR ? (PR.byName[r.name] != null ? (flip ? -PR.byName[r.name] : PR.byName[r.name]) : 0) : null)}${budCells(r.name, tot, !flip && ['income', 'other_income', 'uncat_in'].includes(r.group))}</tr>`;
+      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${G[i].m}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td>${spark(flip ? r.values.map(v => -v) : r.values)}${prCells(tot, PR ? (PR.byName[r.name] != null ? (flip ? -PR.byName[r.name] : PR.byName[r.name]) : 0) : null)}${budCells(r.name, r.group === 'other_expense' ? -tot : tot, !flip && ['income', 'other_income', 'uncat_in'].includes(r.group))}</tr>`;
     };
     const total = (label, vals, cls, pkey) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || 'tot'}"><td class="sticky">${label}</td>${agg(vals).map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td><td class="num">${pct(t)}</td>${spark(vals)}${prCells(t, PR && pkey ? PR.totals[pkey] : null)}${hasBudget ? '<td></td><td></td>' : ''}</tr>`; };
     const L = report.lines;
@@ -610,7 +610,7 @@
       kpi('Ending balance', money(report.ending, { decimals: 0 })) + kpi('Lowest month-end', money(Math.min(...L.ending), { decimals: 0 }), C.monthLabel(M[L.ending.indexOf(Math.min(...L.ending))], true)) +
       (() => {
         // how many months of the period's average costs the ending balance would cover
-        const avgOut = (T.cogs + T.expense) / M.length;
+        const avgOut = (T.cogs + T.expense - Math.min(0, T.other || 0)) / M.length;
         if (!(avgOut > 0) || report.ending <= 0) return '';
         const mo = report.ending / avgOut;
         return kpi('Cash on hand', mo >= 24 ? '24+ months' : (mo < 1 ? 'under 1 month' : mo.toFixed(1) + ' months'), `of costs at the period's average of ${money(avgOut, { decimals: 0 })} a month`, mo < 2 ? 'warn' : '');
@@ -846,6 +846,9 @@
       cf('Net operating cash (= net income)', L.netIncome, true);
       if (S.investing.length) { cfSec('Investing'); S.investing.forEach(r => cf(r.name, r.values)); cf('Net investing', L.investingNet, true); }
       if (S.financing.length) { cfSec('Financing'); S.financing.forEach(r => cf(r.name, r.values)); cf('Net financing', L.financingNet, true); }
+      // same as the Cash flow tab: transfers that didn't find their other half still moved this account's cash
+      const unpaired = S.transfers.filter(r => r.values.some(v => Math.abs(v) > 0.005));
+      if (unpaired.length) { cfSec('Transfers'); unpaired.forEach(r => cf(r.name + ' (unpaired)', r.values)); }
       cf('Net change in cash', L.netCash, true);
       cfBold.add(cfRows.length); cfRows.push(['Ending balance'].concat(L.ending.map(v => ({ v: C.round2(v), money: true }))));
       const bytes = C.toXLSX([
