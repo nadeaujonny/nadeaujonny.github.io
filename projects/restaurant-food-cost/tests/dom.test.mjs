@@ -324,6 +324,21 @@ test('menu shows a summary by section', async () => {
   assert.match(view.textContent, /Share of margin/);
 });
 
+test('ingredients no recipe uses can be listed on their own', async () => {
+  const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
+  st.ingredients.push({ id: 'i_spare', name: 'Smoked paprika', packQty: 1, packUnit: 'lb', packPrice: 9, yieldPct: 100, history: [] });
+  pickFile('extra.json', JSON.stringify(st));
+  await tab('data');
+  button(b => b.dataset.act === 'restore').click(); await sleep(80);
+  await tab('ingredients');
+  const box = view.querySelector('[data-act="ing-unused"]');
+  assert.ok(box);
+  box.checked = true; box.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+  const table = [...view.querySelectorAll('table')].find(t => /Smoked paprika/.test(t.textContent));
+  assert.ok(table && !/Ground beef/.test(table.textContent), 'only the unused ingredient is listed');
+  const b2 = view.querySelector('[data-act="ing-unused"]'); b2.checked = false; b2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(30);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

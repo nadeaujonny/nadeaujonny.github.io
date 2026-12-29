@@ -359,11 +359,15 @@ function renderIngredients() {
     .sort((a, b) => (a.category || '').localeCompare(b.category || '') || a.name.localeCompare(b.name));
   const useCount = new Map(state.ingredients.map(i => [i.id, 0]));
   for (const r of state.recipes) for (const l of r.lines || []) if (l.type !== 'recipe' && useCount.has(l.ref)) useCount.set(l.ref, useCount.get(l.ref) + 1);
+  const unusedN = state.ingredients.filter(i => !useCount.get(i.id)).length;
+  if (ui.ingUnused && !unusedN) ui.ingUnused = false;
+  if (ui.ingUnused) list.splice(0, list.length, ...list.filter(i => !useCount.get(i.id)));
   return `
   <div class="row"><h2>Ingredients</h2><span class="muted small">${pl(state.ingredients.length, 'item', 'items')}</span><span class="spacer"></span>
     <input type="search" placeholder="Search name, supplier, SKU" data-k="isearch" data-act="isearch" value="${esc(ui.ingSearch)}" aria-label="Search ingredients">
     <select data-act="ing-cat" aria-label="Filter by category"><option value="">All categories</option>${cats.map(c => `<option ${c === ui.ingCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
     <button class="btn" data-act="import-prices">Import price list (CSV)</button><button class="btn" data-act="paste-prices" title="Paste rows copied from a spreadsheet">Paste</button>
+    ${unusedN ? `<label class="small"><input type="checkbox" data-act="ing-unused" ${ui.ingUnused ? 'checked' : ''}> Only the ${unusedN} not in any recipe</label>` : ''}
     <button class="btn primary" data-act="new-ing">+ Ingredient</button></div>
   <p class="muted small">Type the price you pay for a pack or case. Change a price and every dish that uses it updates. Yield is the share you can use after trimming, peeling or cooking loss.</p>
   <div class="table-wrap"><table>
@@ -1301,6 +1305,7 @@ view.addEventListener('change', (e) => {
   if (t.matches('[data-waste-ref]')) { const u = t.selectedOptions[0]?.dataset.unit; const sel = t.form?.querySelector('[name="unit"]'); if (u && sel) sel.value = u; return; }
   if (t.dataset.act === 'menu-cat') { ui.menuCat = t.value; render(); return; }
   if (t.dataset.act === 'eng-cat') { ui.engCat = t.value; render(); return; }
+  if (t.dataset.act === 'ing-unused') { ui.ingUnused = t.checked; render(); return; }
   if (t.dataset.act === 'ing-cat') { ui.ingCat = t.value; render(); return; }
   if (t.dataset.rf) {
     const r = cur(); if (!r) return;
