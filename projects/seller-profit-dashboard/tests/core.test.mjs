@@ -175,3 +175,10 @@ test('Shopify product export works as a costs file, variants named and stock rea
   assert.deepEqual(costs.map(c => [c.sku, c.product, c.unitCost, c.stock]), [['MUG-B', 'Speckled mug – Blue', 11.5, 12], ['MUG-W', 'Speckled mug – White', 11.25, 0], ['PLT', 'Dessert plate', 8.4, 40]]);
   assert.ok(!C.isCostFile(['Name', 'Lineitem quantity', 'Lineitem price']));
 });
+test('very large files: 150,000 orders analyze without a stack overflow', () => {
+  const orders = [];
+  for (let i = 0; i < 150000; i++) orders.push({ id: 'o' + i, platform: 'shopify', date: new Date(Date.UTC(2026, 0, 1) + (i % 360) * 86400000), itemsGross: 10, discount: 0, shipping: 0, tax: 0, refund: 0, total: 10, lines: [{ sku: 'A', product: 'A', qty: 1, gross: 10 }] });
+  const r = C.analyze(orders, [{ sku: 'A', unitCost: 2, stock: 100 }], { ...C.FEE_PRESETS['shopify-basic'], costs: [{ sku: 'A', unitCost: 2, stock: 100 }] });
+  assert.equal(r.totals.orders, 150000);
+  assert.equal(r.reorder.rows[0].status, 'now');
+});

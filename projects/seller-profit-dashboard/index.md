@@ -73,7 +73,7 @@ stack:
   <ul>
     <li><strong>No server:</strong> plain JavaScript modules and no libraries. The CSV parser handles quoted fields, commas and line breaks inside fields, semicolon files and European number formats. Files are read with the browser's File API and never uploaded; only the cost table and settings are kept, in the browser's local storage.</li>
     <li><strong>Charts:</strong> hand-built SVG that follows the system's light or dark mode, with tooltips on touch and mouse.</li>
-    <li><strong>Tests:</strong> 21 Node tests check the parser, the Shopify and Etsy readers (including matching Etsy's two files), each fee formula against hand-worked answers, the order-splitting math (product rows must add up to the total), refunds, per-unit shipping and the reorder math.</li>
+    <li><strong>Tests:</strong> 22 Node tests check the parser, the Shopify and Etsy readers (including matching Etsy's two files), each fee formula against hand-worked answers, the order-splitting math (product rows must add up to the total), refunds, per-unit shipping and the reorder math, and one runs 150,000 orders to make sure big shops work.</li>
     <li><strong>Sample shops:</strong> a generator script makes a year of orders for a made-up candle and ceramics shop in both Shopify and Etsy formats, with a holiday peak, discount codes, refunds, a sold-out product and one product with no cost entered.</li>
   </ul>
   <p>Source: <a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/seller-profit-dashboard">projects/seller-profit-dashboard</a> on GitHub.</p>
