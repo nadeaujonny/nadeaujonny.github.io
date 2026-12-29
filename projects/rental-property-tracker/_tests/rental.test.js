@@ -240,3 +240,14 @@ test('months after the as-of date are not due yet', () => {
   const none = R.buildReport(d, { months, allocation: 'rent', asOf: '2025-12-31' });
   assert.equal(none.T.occupancy, null); assert.equal(none.T.expected, 0);
 });
+
+test('late fee candidates follow the due day, grace days and recorded fees', () => {
+  const S = require('../app/samples.js');
+  const d = S.build(2026);
+  const months = C.monthsBetween('2026-01', '2026-12');
+  const c = R.lateFeeCandidates(d, months, '2026-12-29');
+  // Santos (#3): March paid on the 12th but the fee was recorded; October partial; December unpaid
+  assert.deepEqual(c.map(x => x.month), ['2026-10', '2026-12']);
+  assert.ok(c.every(x => x.fee === 75));
+  assert.deepEqual(R.lateFeeCandidates(d, months, '2026-12-05').map(x => x.month), ['2026-10']); // December still in grace
+});

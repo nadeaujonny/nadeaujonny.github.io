@@ -431,6 +431,34 @@
   }
 
   /**
+   * Months where a lease's late fee looks like it applies: the month's rent wasn't fully recorded by the due day plus the
+   * grace days, the deadline has passed (before `today`), and no late fee entry was recorded for that unit that month or
+   * the next. Only for leases that have a lateFee set. Returns [{ leaseId, unitId, month, fee, paidByDeadline, due }].
+   */
+  function lateFeeCandidates(data, months, today) {
+    const out = [];
+    for (const l of data.leases || []) {
+      const fee = Number(l.lateFee) || 0;
+      if (!(fee > 0)) continue;
+      const grace = Math.max(0, Math.min(27, Number(l.graceDays == null ? 5 : l.graceDays) || 0));
+      for (const mk of months) {
+        const due = expectedRent([l], l.unitId, mk);
+        if (!due) continue;
+        const dueDate = l.start > mk + '-01' ? l.start : mk + '-' + C.pad(Math.min(Number(l.dueDay) || 1, C.daysInMonth(mk)));
+        const deadline = C.addDays(dueDate, grace);
+        if (deadline >= today) continue;
+        const from = C.addDays(mk + '-01', -10);
+        const paid = (data.txns || []).filter(t => t.unitId === l.unitId && t.cat === 'rent' && t.date >= from && t.date <= deadline).reduce((a, t) => a + Number(t.amount), 0);
+        if (paid >= due - 0.5) continue;
+        const nextMk = C.shiftMonth(mk, 1);
+        if ((data.txns || []).some(t => t.unitId === l.unitId && t.cat === 'late_fee' && (t.date.startsWith(mk) || t.date.startsWith(nextMk)))) continue;
+        out.push({ leaseId: l.id, unitId: l.unitId, month: mk, fee, paidByDeadline: C.round2(paid), due, deadline });
+      }
+    }
+    return out;
+  }
+
+  /**
    * Tenant ledger for one lease: rent charged each month (prorated for partial months) through `until`, rent and late
    * fees received, and a running balance (positive = tenant owes). Security deposit held is reported separately.
    */
@@ -502,6 +530,6 @@
     addMonths, paymentFor, amortize,
     CATEGORIES, CAT, SCHEDULE_LINES, cashOf,
     leaseActiveOn, leaseDaysInMonth, expectedRent, occupiedDays, leaseProblems, unitWeights,
-    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar, tenantLedger
+    buildReport, scheduleE, guessCategory, guessUnit, LEDGER_HEAD, ledgerRows, parseLedger, rentEntriesFor, ROLL_HEAD, rollRows, parseRoll, leaseCalendar, tenantLedger, lateFeeCandidates
   };
 });

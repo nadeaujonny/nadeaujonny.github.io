@@ -22,7 +22,7 @@
       { id: 'l4', unitId: 'u3', tenant: 'Haddad', start: `${year - 1}-03-01`, end: '', rent: 1695, deposit: 1700, dueDay: 1 },
       { id: 'l5', unitId: 'u4', tenant: 'Pereira', start: `${year - 1}-11-01`, end: D(10, 31), rent: 1725, deposit: 1725, dueDay: 1 },
       { id: 'l6', unitId: 'u4', tenant: 'Kowalski', start: D(11, 1), end: `${year + 1}-10-31`, rent: 1795, deposit: 1795, dueDay: 1 },
-      { id: 'l7', unitId: 'u5', tenant: 'Santos', start: `${year - 3}-05-01`, end: '', rent: 1650, deposit: 1500, dueDay: 1 },
+      { id: 'l7', unitId: 'u5', tenant: 'Santos', start: `${year - 3}-05-01`, end: '', rent: 1650, deposit: 1500, dueDay: 1, lateFee: 75, graceDays: 5 },
       { id: 'l8', unitId: 'u6', tenant: 'Ibrahim', start: `${year - 1}-06-01`, end: `${year + 1}-05-31`, rent: 1750, deposit: 1750, dueDay: 1 }
     ];
     const txns = [];

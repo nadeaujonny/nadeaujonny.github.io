@@ -97,12 +97,23 @@
       const next = data.leases.some(x => x.unitId === l.unitId && x.start > l.end);
       if (!next) alerts.push({ cls: 'info', html: `Lease for ${esc(l.tenant || 'tenant')} (${esc(unitLabel(l.unitId))}) ends ${l.end}.` });
     }
+    for (const c of R.lateFeeCandidates(data, rep.months, TODAY)) {
+      const r = unitOf(c.unitId); if (!r || (ui.prop && r.p.id !== ui.prop)) continue;
+      alerts.push({ cls: 'info', html: `${esc(r.p.name)} · ${esc(r.u.name)}: ${C.monthLabel(c.month, true)} rent wasn't fully recorded by ${c.deadline}, so the lease's ${m0(c.fee)} late fee may apply. <a href="#" data-latefee="${c.unitId}|${c.month}|${c.fee}">Record it as paid</a>` });
+    }
     for (const msg of R.leaseProblems(data.leases, data.properties.flatMap(p => p.units))) alerts.push({ cls: 'warn', html: esc(msg) + ' <a href="#" data-go="setup">Fix</a>' });
     if (rep.T.unassignedRent) alerts.push({ cls: 'info', html: `${m0(rep.T.unassignedRent)} of rent in ${ui.year} isn't linked to a unit, so it can't count toward a unit's rent roll.` });
     if (!data.leases.length) alerts.push({ cls: 'info', html: 'Add leases on <a href="#" data-go="setup">Properties &amp; leases</a> to see expected rent, occupancy and unpaid rent.' });
     const shown = alerts.slice(0, 12);
     $('#alerts').innerHTML = shown.length ? shown.map(a => `<li class="${a.cls}">${a.html}</li>`).join('') + (alerts.length > 12 ? `<li class="muted">and ${alerts.length - 12} more on the rent roll</li>` : '') : '<li class="ok">Nothing needs attention.</li>';
     wireLinks($('#alerts'));
+    $('#alerts').querySelectorAll('[data-latefee]').forEach(a => a.onclick = e => {
+      e.preventDefault();
+      const [unitId, mk, fee] = a.dataset.latefee.split('|'); const r = unitOf(unitId);
+      if (!r || !confirm(`Record a ${money(+fee)} late fee for ${r.p.name} · ${r.u.name}, ${C.monthLabel(mk, true)}? Only record it once the tenant has paid it.`)) return;
+      data.txns.push({ id: C.uid(), date: TODAY.slice(0, 7) === mk ? TODAY : mk + '-' + C.pad(Math.min(15, C.daysInMonth(mk))), propId: r.p.id, unitId, cat: 'late_fee', amount: +fee, memo: 'Late fee ' + C.monthLabel(mk, true) });
+      sortTx(); rebuild(); toast('Late fee recorded.');
+    });
     // charts
     const labels = rep.months.map(m => C.monthLabel(m));
     C.barChart($('#chCash'), {
@@ -216,7 +227,7 @@
       if (!v || !v.start) return;
       const rent = +v.rent > 0 ? C.round2(+v.rent) : Math.round(l.rent * (1 + (+v.pct || 0) / 100));
       if (v.end && v.end < v.start) { toast('The end date is before the start date.'); return; }
-      data.leases.push({ id: C.uid(), unitId: l.unitId, tenant: l.tenant, start: v.start, end: v.end || '', rent, deposit: l.deposit, dueDay: l.dueDay || 1 });
+      data.leases.push({ id: C.uid(), unitId: l.unitId, tenant: l.tenant, start: v.start, end: v.end || '', rent, deposit: l.deposit, dueDay: l.dueDay || 1, lateFee: l.lateFee || 0, graceDays: l.graceDays == null ? 5 : l.graceDays });
       rebuild(); toast(`Renewed at ${money(rent)} a month from ${v.start}.`);
     });
   }
@@ -449,11 +460,13 @@
       { id: 'end', label: 'End date (leave blank if month to month)', type: 'date', value: l ? l.end : '' },
       { id: 'rent', label: 'Rent per month', type: 'number', value: l ? l.rent : r.u.rent || '' },
       { id: 'deposit', label: 'Security deposit', type: 'number', value: l ? l.deposit : '' },
-      { id: 'dueDay', label: 'Rent due on day', type: 'number', value: l ? l.dueDay || 1 : 1 }
+      { id: 'dueDay', label: 'Rent due on day', type: 'number', value: l ? l.dueDay || 1 : 1 },
+      { id: 'lateFee', label: 'Late fee in the lease (optional)', type: 'number', value: l && l.lateFee ? l.lateFee : '' },
+      { id: 'graceDays', label: 'Grace days before the late fee', type: 'number', value: l && l.graceDays != null ? l.graceDays : 5 }
     ], l ? '' : 'Saving a new lease with a deposit adds a "Security deposit received" entry on the start date. Delete it if you recorded the deposit already.').then(v => {
       if (!v || !v.start) return;
       if (v.end && v.end < v.start) { toast('The end date is before the start date.'); return; }
-      const rec = { tenant: v.tenant.trim(), start: v.start, end: v.end || '', rent: +v.rent || 0, deposit: +v.deposit || 0, dueDay: Math.min(28, Math.max(1, +v.dueDay || 1)) };
+      const rec = { tenant: v.tenant.trim(), start: v.start, end: v.end || '', rent: +v.rent || 0, deposit: +v.deposit || 0, dueDay: Math.min(28, Math.max(1, +v.dueDay || 1)), lateFee: Math.abs(+v.lateFee) || 0, graceDays: Math.min(27, Math.max(0, Math.round(+v.graceDays) || 0)) };
       if (l) Object.assign(l, rec);
       else {
         data.leases.push(Object.assign({ id: C.uid(), unitId }, rec));
@@ -631,7 +644,7 @@
         const okTx = t => t && C.parseDate(t.date) && R.CAT.has(t.cat) && isFinite(+t.amount);
         const clean = {
           properties: d.properties.filter(p => p && p.id && p.name).map(p => ({ id: String(p.id), name: String(p.name).slice(0, 120), value: Math.abs(+p.value) || 0, invested: Math.abs(+p.invested) || 0, units: (p.units || []).filter(u => u && u.id).map(u => ({ id: String(u.id), name: String(u.name || 'Unit').slice(0, 60), rent: +u.rent || 0 })) })),
-          leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: +l.rent || 0, deposit: +l.deposit || 0, dueDay: +l.dueDay || 1 })),
+          leases: d.leases.filter(l => l && l.unitId && C.parseDate(l.start)).map(l => ({ id: String(l.id || C.uid()), unitId: String(l.unitId), tenant: String(l.tenant || '').slice(0, 80), start: C.parseDate(l.start), end: l.end ? C.parseDate(l.end) || '' : '', rent: +l.rent || 0, deposit: +l.deposit || 0, dueDay: +l.dueDay || 1, lateFee: Math.abs(+l.lateFee) || 0, graceDays: l.graceDays == null ? 5 : Math.min(27, Math.max(0, Math.round(+l.graceDays) || 0)) })),
           txns: d.txns.filter(okTx).map(t => ({ id: String(t.id || C.uid()), date: C.parseDate(t.date), propId: String(t.propId), unitId: t.unitId ? String(t.unitId) : '', cat: t.cat, amount: Math.abs(+t.amount), memo: String(t.memo || '').slice(0, 200), ...(t.fromEscrow ? { fromEscrow: true } : {}) })),
           settings: Object.assign(fresh().settings, { allocation: ['rent', 'even', 'none'].includes((d.settings || {}).allocation) ? d.settings.allocation : 'rent' })
         };
