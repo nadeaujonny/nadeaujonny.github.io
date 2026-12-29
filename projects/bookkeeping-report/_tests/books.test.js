@@ -414,6 +414,7 @@ test('amount searches', () => {
   assert.ok(q('12.99')(-12.99) && !q('12.99')(12.98));
   assert.ok(q('100-250')(-100) && q('250-100')(250) && !q('100-250')(250.02));
   assert.ok(q('$1,650.00')(1650));
+  assert.equal(C.parseDate('Monday, January 5, 2026'), '2026-01-05'); assert.equal(C.parseDate('Thu, 8 Jan 2026'), '2026-01-08');
 });
 
 test('payment processor files: gross in, fee split out, pending and failed rows and other currencies left out', () => {

@@ -93,6 +93,8 @@
     if (s == null) return null;
     s = String(s).trim().replace(/^"|"$/g, '');
     if (!s) return null;
+    // a leading weekday ("Monday, January 5, 2026", "Mon 05/01/2026") says nothing the rest doesn't
+    s = s.replace(/^(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(day|nesday|sday|urday)?\.?,?\s+/i, '');
     let m;
     // ISO / YYYY-MM-DD / YYYY/MM/DD, optional time
     if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[T\s].*)?$/))) {
