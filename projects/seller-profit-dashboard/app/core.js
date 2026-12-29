@@ -106,6 +106,9 @@ function utc(y, mo, d) {
   return dt;
 }
 export const DAY = 86400000;
+// loops instead of Math.max(...array), which fails on very large files
+export function maxOf(arr, f) { let m = -Infinity; for (const x of arr) { const v = f(x); if (v > m) m = v; } return m; }
+export function minOf(arr, f) { let m = Infinity; for (const x of arr) { const v = f(x); if (v < m) m = v; } return m; }
 export function ymd(d) { return d ? d.toISOString().slice(0, 10) : ''; }
 export function monthKey(d) { return d.toISOString().slice(0, 7); }
 
@@ -488,7 +491,7 @@ export function analyze(orders, costs, settings) {
     totals, products: productList, months: monthList,
     missingCost: [...missingCost.values()],
     reorder: reorderPlan(productList, orders, settings),
-    range: inRange.length ? { from: new Date(Math.min(...inRange.map(o => o.date.getTime()))), to: new Date(Math.max(...inRange.map(o => o.date.getTime()))) } : null,
+    range: inRange.length ? { from: new Date(minOf(inRange, o => o.date.getTime())), to: new Date(maxOf(inRange, o => o.date.getTime())) } : null,
     months_span: span,
   };
 }
@@ -504,7 +507,7 @@ export function reorderPlan(products, allOrders, settings) {
   const velocityDays = settings.velocityDays || 30;
   const safety = settings.safetyDays ?? 7;
   const cover = settings.coverDays || 30;
-  const end = allOrders.length ? Math.max(...allOrders.map(o => o.date.getTime())) : Date.now();
+  const end = allOrders.length ? maxOf(allOrders, o => o.date.getTime()) : Date.now();
   const start = end - (velocityDays - 1) * DAY;
   const unitsRecent = new Map();
   const idx = buildCostIndex(settings.costs || []);

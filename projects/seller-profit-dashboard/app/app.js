@@ -1,4 +1,4 @@
-import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, scalePrices, isCostFile } from './core.js';
+import { parseCSV, toObjects, toCSV, detectOrderFormat, guessColumns, normalizeOrders, parseCosts, analyze, FEE_PRESETS, productKey, normName, DAY, monthKey, applyEtsyExtras, scalePrices, isCostFile, maxOf } from './core.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -166,6 +166,8 @@ $('#reset').addEventListener('click', () => {
 });
 
 // ---------- settings UI ----------
+let renderT;
+const renderSoon = () => { clearTimeout(renderT); renderT = setTimeout(render, allOrders().length > 20000 ? 250 : 30); };
 const FEE_FIELDS = {
   total: [['pct', 'Payment fee %', 0.01], ['fixed', 'Fixed fee per order', 0.01], ['extraPct', 'Extra % (outside payment provider)', 0.01]],
   etsy: [['transactionPct', 'Transaction fee %', 0.01], ['pct', 'Payment processing %', 0.01], ['fixed', 'Processing fee per order', 0.01], ['listingFee', 'Listing fee per unit sold', 0.01], ['offsiteAdsShare', 'Share of sales from Offsite Ads %', 1], ['offsiteAdsPct', 'Offsite Ads fee %', 1]],
@@ -183,9 +185,9 @@ function renderSettings() {
   $('#allocation').value = s.allocation; $('#velocityDays').value = s.velocityDays; $('#safetyDays').value = s.safetyDays; $('#coverDays').value = s.coverDays; $('#defaultLead').value = s.defaultLeadDays;
 }
 $('#preset').addEventListener('change', e => { setPreset(e.target.value); renderSettings(); save(); render(); });
-$('#feeFields').addEventListener('input', e => { const k = e.target.dataset.fee; if (!k) return; state.settings.fee[k] = parseFloat(e.target.value) || 0; save(); render(); });
+$('#feeFields').addEventListener('input', e => { const k = e.target.dataset.fee; if (!k) return; state.settings.fee[k] = parseFloat(e.target.value) || 0; save(); renderSoon(); });
 const NUMS = { shipCost: 'shipCostPerOrder', packaging: 'packagingPerOrder', monthlyFixed: 'monthlyFixed', velocityDays: 'velocityDays', safetyDays: 'safetyDays', coverDays: 'coverDays', defaultLead: 'defaultLeadDays' };
-for (const [id, key] of Object.entries(NUMS)) $('#' + id).addEventListener('input', e => { const v = parseFloat(e.target.value); state.settings[key] = isFinite(v) ? v : DEFAULTS[key]; save(); render(); });
+for (const [id, key] of Object.entries(NUMS)) $('#' + id).addEventListener('input', e => { const v = parseFloat(e.target.value); state.settings[key] = isFinite(v) ? v : DEFAULTS[key]; save(); renderSoon(); });
 $('#allocation').addEventListener('change', e => { state.settings.allocation = e.target.value; save(); render(); });
 
 // ---------- cost table ----------
@@ -225,7 +227,7 @@ $('#rangeSeg').addEventListener('click', e => {
 ['fromMonth', 'toMonth'].forEach(id => $('#' + id).addEventListener('change', render));
 function rangeBounds(orders) {
   if (!orders.length) return {};
-  const end = Math.max(...orders.map(o => o.date.getTime()));
+  const end = maxOf(orders, o => o.date.getTime());
   const mode = state.range.mode;
   if (mode === '30' || mode === '90') return { from: new Date(end - (+mode - 1) * DAY), to: new Date(end) };
   if (mode === 'custom') {
@@ -280,7 +282,7 @@ function renderWhatIf(orders, settings, base) {
   const diff = r.totals.profit - base.totals.profit;
   $('#whatIfOut').innerHTML = `Profit would be <strong>${m0(r.totals.profit)}</strong> (${diff >= 0 ? '+' : '−'}${m0(Math.abs(diff))}), a ${pct(r.totals.margin, 1)} margin, if you sold the same number of units. ${chg < 0 ? `To earn the same profit you'd need to sell about ${Math.round(base.totals.profit > 0 && r.totals.profit > 0 ? (base.totals.profit / r.totals.profit - 1) * 100 : 0)}% more.` : `You could sell about ${Math.round(r.totals.profit > 0 ? (1 - base.totals.profit / r.totals.profit) * 100 : 0)}% fewer units and still earn today's profit.`}`;
 }
-$('#whatIf').addEventListener('input', () => render());
+$('#whatIf').addEventListener('input', () => renderSoon());
 function renderFiles() {
   $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.extras ? int(f.extras.size) + ' orders (refunds and fees)' : int(f.orders.length) + ' orders'}${state.sample ? '' : ` <button class="x" data-rm="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</span>`).join('') + (state.sample ? '<span class="chip" style="background:var(--warn-soft)">Sample data: nothing is saved</span>' : '');
 }
