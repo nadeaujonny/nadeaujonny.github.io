@@ -190,3 +190,4 @@ tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white
 .upcoming li:has(#moreUp) { display: block; border-bottom: 0; padding-top: 10px; }
 .row input[type=search] { width: 220px; max-width: 100%; }
 #moreLooks { grid-column: 1 / -1; justify-self: start; }
+.history text.axis { fill: var(--ink3); font-size: 11px; }

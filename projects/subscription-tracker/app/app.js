@@ -177,14 +177,17 @@ document.addEventListener('click', e => {
 // Every charge in the file for one subscription: a dot per charge (height = amount) and the list.
 function historyHTML(s) {
   const ch = s.charges;
-  const W = 560, H = 70, P = 8;
+  const W = 560, H = 80, P = 10, L = 56;
   const t0 = ch[0].date.getTime(), t1 = Math.max(ch[ch.length - 1].date.getTime(), t0 + DAY);
-  const amax = Math.max(...ch.map(c => c.amount)), amin = Math.min(0, ...ch.map(c => c.amount));
-  const x = (t) => P + (W - 2 * P) * (t - t0) / (t1 - t0), y = (a) => H - P - (H - 2 * P) * (a - amin) / ((amax - amin) || 1);
+  const hi0 = Math.max(...ch.map(c => c.amount)), lo0 = Math.min(...ch.map(c => c.amount));
+  const pad = Math.max((hi0 - lo0) * 0.3, hi0 * 0.08, 0.5);
+  const amax = hi0 + pad, amin = Math.max(0, lo0 - pad);
+  const x = (t) => L + (W - L - P) * (t - t0) / (t1 - t0), y = (a) => H - P - (H - 2 * P) * (a - amin) / ((amax - amin) || 1);
+  const labels = [...new Set([lo0, hi0])].map(v => `<text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" class="axis">${m2(v)}</text><line x1="${L}" x2="${W - P}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>`).join('');
   const dots = ch.map(c => `<circle cx="${x(c.date.getTime()).toFixed(1)}" cy="${y(c.amount).toFixed(1)}" r="4" fill="${c.doubleCharged || c.dupes > 1 ? 'var(--warn)' : 'var(--accent)'}" data-tip="${shortDate(c.date)}: ${m2(c.amount)}${c.doubleCharged || c.dupes > 1 ? ' (charged twice)' : ''}"/>`).join('');
   const line = `<polyline points="${ch.map(c => x(c.date.getTime()).toFixed(1) + ',' + y(c.amount).toFixed(1)).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
   const list = ch.slice().reverse().slice(0, 24).map(c => `<li><span>${shortDate(c.date)}</span><span class="num">${m2(c.amount)}${c.doubleCharged ? ` ×${1 + c.doubleCharged.length}` : c.dupes > 1 ? ` ×${c.dupes}` : ''}</span><span class="fine">${esc((c.desc || '').slice(0, 60))}</span></li>`).join('');
-  return `<div class="history"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Charges over time for ${esc(s.name)}" style="max-width:${W}px">${line}${dots}</svg>
+  return `<div class="history"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Charges over time for ${esc(s.name)}" style="max-width:${W}px">${labels}${line}${dots}</svg>
     <p class="fine">${ch.length} charges from ${shortDate(ch[0].date)} to ${shortDate(ch[ch.length - 1].date)}, ${m2(s.paidInFile)} in total. ${s.tip ? esc(s.tip) : ''}</p>
     <ul class="charges">${list}</ul>${ch.length > 24 ? `<p class="fine">Showing the newest 24.</p>` : ''}</div>`;
 }
