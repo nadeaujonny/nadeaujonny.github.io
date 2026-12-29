@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Track Master">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261228">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -28,6 +28,7 @@
   <button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 3h4v14H5zM11 3h4v14h-4z"/></svg></button>
   <div id="board"><canvas id="digits" width="400" height="92" aria-hidden="true"></canvas><p id="boardLine"><span></span><span></span></p></div>
   <svg id="oval" viewBox="0 0 74 44" aria-hidden="true"><rect x="5" y="5" width="64" height="34" rx="17"/><rect id="ovalRun" x="5" y="5" width="64" height="34" rx="17" pathLength="100"/></svg>
+  <p id="place" hidden><b></b> of 8</p>
 </div>
 <p id="call" aria-live="polite"></p>
 
@@ -78,7 +79,7 @@
 
 <section id="paused" class="bib centre" hidden aria-label="Paused">
   <h2>Paused</h2>
-  <div class="go-row"><button class="go" id="resumeBtn" type="button">Keep going</button><button class="plain" id="quitBtn" type="button">Quit run</button></div>
+  <div class="go-row"><button class="go" id="resumeBtn" type="button">Keep going</button><button class="plain" id="restartBtn" type="button">Start over</button><button class="plain" id="quitBtn" type="button">Quit run</button></div>
 </section>
 
 <dialog id="settings">
@@ -90,7 +91,7 @@
   <p class="help">Headphones and TVs add delay. Press Listen, then tap the button on every click and the offset sets itself.</p>
   <div class="go-row"><button type="button" class="plain" id="calBtn">Listen</button><p id="calOut"></p></div>
   <div class="set"><label for="ticks">Click when I hit a tile</label><input id="ticks" type="checkbox"></div>
-  <div class="set"><label for="lite">Simpler graphics (for slower phones)</label><input id="lite" type="checkbox"></div>
+  <div class="set"><label for="lite">Simpler graphics (if it feels slow)</label><input id="lite" type="checkbox"></div>
   <button type="button" class="go" data-close>Done</button>
 </dialog>
 <dialog id="board2">
@@ -114,10 +115,11 @@
   <button type="button" class="go" data-close>Done</button>
 </dialog>
 
-<script src="venues.js"></script>
-<script src="songs.js"></script>
-<script src="world.js"></script>
-<script src="leaderboard.js"></script>
-<script src="game.js"></script>
+<script src="venues.js?v=20261228"></script>
+<script src="songs.js?v=20261228"></script>
+<script src="scenery.js?v=20261228"></script>
+<script src="world.js?v=20261228"></script>
+<script src="leaderboard.js?v=20261228"></script>
+<script src="game.js?v=20261228"></script>
 </body>
 </html>

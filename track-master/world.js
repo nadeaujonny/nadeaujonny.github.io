@@ -5,7 +5,7 @@ const World = (() => {
   const gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   const DEPTH = 3.4;                       // how fast things shrink with distance; tiles use the same number
   const view = { W: 1, H: 1, cx: 0, hitY: 0, vanY: 0, lane: 0 };
-  let px = 1, crowd = 0.3, cur = null, uni = null, texBack, texBoard, texNum;
+  let px = 1, crowd = 0.3, cur = null, uni = null, texBack, texBoard, texNum, texSky, texProps, tall = [1, 1, 1, 1], fine = true, warm = 0, prog, propProg, quad, propBuf;
 
   // The track is a real oval, measured in lane widths: two straights joined by two half circles, run anticlockwise.
   const EYE = 5, RADIUS = 26, HALF = 22, LAP = 4 * HALF + 2 * Math.PI * RADIUS;
@@ -13,12 +13,14 @@ const World = (() => {
   const FRAG = `
 precision highp float;
 const float EYE=${EYE.toFixed(1)},RADIUS=${RADIUS.toFixed(1)},HALF=${HALF.toFixed(1)};
-uniform vec2 R,cam,dir; uniform float px,cx,hy,vy,lw,lpb,pos,beat,bg,lift,dusk,sun,wave,big,bar;
+uniform vec2 R,cam,dir; uniform float px,cx,hy,vy,lw,lpb,pos,beat,bg,lift,dusk,sun,wave,big,bar,hq,heat,day,amb;
 uniform vec3 cT,cL,cG1,cG2,cS1,cS2,cp[4];
-uniform sampler2D back,board,num;
+uniform sampler2D back,board,num,air;
 float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float band(float x,float w,float a){return 1.-smoothstep(w-a*.5,w+a*.5,abs(x));}
 vec3 pick(float h){return h<.25?cp[0]:h<.5?cp[1]:h<.75?cp[2]:cp[3];}
+// ink dots on a 45 degree screen, the way a poster shades: v is how much of the paper is covered
+float dots(vec2 p,float v){vec2 q=fract(mat2(.7071,-.7071,.7071,.7071)*p/5.5)-.5;float r=sqrt(clamp(v,0.,1.))*.72;return smoothstep(r+.11,r-.11,length(q))*step(.015,v);}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/px; float W=R.x/px,H=R.y/px; vec3 c;
   float boardH=clamp(H*.034,16.,30.), standH=clamp(H*.15,70.,150.)*big, top=vy-boardH-standH;
@@ -36,24 +38,55 @@ void main(){
     float au=1.4*length(nc*foot), az=1.4*length(vec2(nc.y,nc.x)*foot)/lpb;
     float far=smoothstep(.03,.16,s);
     c=mix(cG1,cG2,mix(.5,step(.5,fract(g.y/14.)),smoothstep(9.,2.,foot.y)));
+    float sunX=(p.x-W*.76)/W;
+    if(hq>.5){
+      c=mix(c,cG2*.93,.55*mix(.5,step(.5,fract(g.x/9.)),smoothstep(7.,1.5,foot.x)));                       // mown both ways, like a pitch
+      float cl=sin(g.x*.21+beat*.06)*sin(g.y*.17+1.7)+.45*sin(g.x*.47-g.y*.39);                             // clouds passing over
+      c*=1.-.15*day*smoothstep(.42,.5,cl);
+      if(s>.15){ vec2 cell=floor(g*2.6),f=fract(g*2.6)-.5; float h=hash(cell),near=smoothstep(.16,.34,s);
+      vec2 o=(vec2(hash(cell+7.),hash(cell+13.))-.5)*.5; float d=length((f-o)*vec2(1.,.8));
+      c=mix(c,c*.78,near*step(.62,h)*step(h,.9)*step(abs(f.x-o.x),.035)*step(abs(f.y-o.y),.2));             // tufts
+      c=mix(c,mix(cL,pick(h*23.-floor(h*23.)),.45),near*step(.93,h)*(1.-smoothstep(.085,.12,d))); }           // flowers, shells, pebbles
+      float ap=1.-smoothstep(3.42,3.42+au,abs(u)); c=mix(c,mix(cT*.74,cG2,.12)*(1.+(hash(floor(g*40.))-.5)*.08*far),ap);   // the outside lanes, where the others run
+      c=mix(c,cL,.55*band(abs(u)-3.42,.035,au)*far);
+    }
     c*=1.+(hash(floor(g*34.))-.5)*.07*smoothstep(.35,.9,s);
     float on=1.-smoothstep(2.17,2.17+au,abs(u));
     vec3 t=cT*(1.+(hash(floor(vec2(u*90.,z*110.)))-.5)*.10*smoothstep(.3,.8,s));
     t*=1.-.05*step(.5,fract((u+4.)*.5));
+    if(hq>.5){ t*=1.+.07*sin((u+2.)*3.14159*.5+1.57)*sign(abs(u)-1.); t=mix(t,t*1.22+.05,exp(-sunX*sunX*16.)*smoothstep(.75,.1,s)*(.35+.65*day)); t*=1.-.13*smoothstep(1.7,2.15,abs(u)); }
     float ln=0.; for(int i=-2;i<=2;i++) ln=max(ln,band(u-float(i),.018,au));
     ln=max(ln,.6*band(abs(fract((z-4.)/bar+.5)-.5)*bar,.034,az)*step(abs(da),lap*.3)*smoothstep(3.,.4,az));   // a line on every bar,
     ln=max(ln,.2*band(abs(fract(z+.5)-.5),.016,az)*step(abs(da),lap*.3)*smoothstep(.9,.2,az));           // and a fainter one on every beat
     float zz=mod(z-4.,bar*4.); if(zz>1.1&&zz<2.9&&abs(u)<2.){ vec2 q=vec2((u+2.)/4.,(zz-1.1)/1.8); ln=max(ln,texture2D(num,vec2(q.x,1.-q.y)).a*.85); }
     t=mix(t,cL,ln*mix(.55,1.,far));
     float curb=band(abs(u)-2.11,.05,au); t=mix(t,mix(cL,cp[2],step(.5,fract(z*.5))*smoothstep(1.6,.3,az)),curb);
+    t=mix(t,vec3(1.,.82,.17),curb*heat*step(.5,fract(z*.5-beat*.5)));                                     // the kerb lights up on a streak
     c=mix(c,t,on);
-    c*=1.-.22*band(p.y-vy,7.,8.);
+    if(hq>.5){
+      if(amb>2.5){ vec2 m=g*.36+vec2(sin(beat*.35),cos(beat*.27))*.8; c+=pick(hash(floor(m)))*mix(.34,.13,on)*smoothstep(.34,.26,length(fract(m)-.5))*smoothstep(.02,.12,s); }          // mirror ball
+      else if(amb>1.5){ float k=sin(g.x*1.25+beat*.22+1.6*sin(g.y*.9+beat*.13))+sin(g.y*1.45-beat*.18+1.5*sin(g.x*1.1)); c+=vec3(.55,.8,.8)*mix(.24,.12,on)*smoothstep(.2,.0,abs(k))*smoothstep(.05,.3,s); }   // light through water
+      else if(amb>.5){ float gap=lap/16.,pz=mod(arc,gap)-gap*.5,pool=exp(-(pz*pz*.055+u*u*.045)); c=c*(.74+.62*pool)+vec3(.09,.07,.02)*pool; }                                         // floodlights
+      c=mix(c,mix(cS2,c,.35),.55*smoothstep(.085,.0,s));                                                     // haze far off
+      float sh=(p.y-vy)/(standH*.42); c=mix(c,c*.78,dots(p,1.-sh*.95)*step(sh,1.1)*(.55+.45*day));         // the stand's shadow
+      vec2 vg=vec2((p.x-cx)/W,(p.y-H*.55)/H); c*=1.-.32*smoothstep(.28,.75,dot(vg,vg)*2.4);
+    } else c*=1.-.22*band(p.y-vy,7.,8.);
   } else {
-    float t=clamp((p.y)/(vy),0.,1.); c=mix(cS1,cS2,floor(t*7.)/6.);
+    float t=clamp((p.y)/(vy),0.,1.); if(hq>.5){ float k=t*6.2,v=smoothstep(.25,.95,fract(k)); c=mix(cS1,cS2,min(1.,(floor(k)+dots(p,v))/6.)); } else c=mix(cS1,cS2,floor(t*7.)/6.);
     vec2 sp=p-vec2(W*.76,mix(vy*.2,vy*.8,sun)); float sr=clamp(min(W,H)*.06,24.,56.);
+    if(hq>.5){
+      float sd=length(sp),an=atan(sp.y,sp.x); vec3 sc=vec3(1.,.95,.78);
+      c=mix(c,sc,.15*day*step(.5,fract(an*2.2282+beat*.012))*smoothstep(sr*9.,sr*1.5,sd));                  // poster sunbeams
+      c=mix(c,sc,.2*(1.-smoothstep(sr*1.75-1.,sr*1.75+1.,sd))+.13*(1.-smoothstep(sr*2.7-1.,sr*2.7+1.,sd)));
+    }
     c=mix(c,vec3(1.,.96,.83),1.-smoothstep(sr-1.,sr+.6,length(sp)));
     float bh=max(standH*1.5,90.);
+    if(hq>.5&&p.y<top){ float ah=max(top*1.05,120.); vec4 a=texture2D(air,vec2((p.x+bg*.22+beat*1.4)/(ah*4.),p.y/ah)); c=mix(c,a.rgb/max(a.a,.001),a.a); }
     float by=(top-p.y)/bh; if(by<1.&&by>-.08){ vec4 b=texture2D(back,vec2((p.x+bg*.6)/(bh*4.),1.-max(by,.004))); c=mix(c,b.rgb/max(b.a,.001),b.a); }
+    if(hq>.5&&p.y<=top&&p.y>top-34.*big){                                                                    // flags along the roof
+      float fx=mod(p.x+bg,176.)-60.,id=floor((p.x+bg)/176.),up=top-p.y,wv=sin(fx*.22-beat*3.14159)*2.2*clamp(fx*.1,0.,1.);
+      if(abs(fx)<1.3) c=vec3(.93,.94,.97); else if(fx>0.&&fx<25.&&up-wv>14.*big&&up-wv<31.*big) c=mod(id,3.)<1.?cp[3]:mod(id,3.)<2.?cp[1]:cp[0];
+    }
     if(p.y>top){
       float y=vy-boardH-p.y;
       if(y<0.){ vec4 b=texture2D(board,vec2((p.x+bg)/(boardH*32.),(p.y-vy+boardH)/boardH)); c=b.rgb; }
@@ -65,21 +98,32 @@ void main(){
           float hop=lift*abs(sin(3.14159*(beat*.5+floor(h*2.)*.5)))*(.4+.6*h2);
           hop=max(hop,1.2*exp(-pow((p.x/W-wave)*9.,2.)));
           vec2 l=vec2((fract(xx)-.5)*cw,q.y-hop*rh*.24);
-          if(h2>.1){
-            vec3 shirt=pick(h); float a=1./px;
+          float seat=cw*17.,ax=abs(mod(q.x,seat)-seat*.5);
+          if(hq>.5&&ax<cw*.62) c=mix(cp[2],vec3(1.),.30)*(q.y<rh*.5?.82:1.);                                  // stairs between the blocks
+          else if(h2>.1){
+            vec3 shirt=pick(h); if(hq>.5) shirt=mix(shirt,step(.5,fract((id+row*1.5)*.085-beat*.25))>.5?cp[1]:cp[3],smoothstep(.7,.95,heat));   // everyone holds up a card
+            float a=1./px;
             float body=(1.-smoothstep(cw*.3-a,cw*.3+a,abs(l.x)))*(1.-smoothstep(rh*.4-a,rh*.4+a,l.y));
             float arm=step(.72,h2+hop*.25)*step(.5,hop)*(1.-smoothstep(rh*.05,rh*.05+a,abs(abs(l.x)-cw*.32)))*step(l.y,rh*.74);
             c=mix(c,shirt,max(body,arm));
             vec3 skin=h2<.35?vec3(.95,.78,.64):h2<.6?vec3(.78,.55,.38):h2<.82?vec3(.5,.32,.22):vec3(.98,.86,.75);
             float hd=length(l-vec2(0.,rh*.56)); c=mix(c,skin,1.-smoothstep(rh*.19-a,rh*.19+a,hd));
             c=mix(c,mix(vec3(.13,.1,.12),shirt,step(.7,h)),(1.-smoothstep(rh*.2-a,rh*.2+a,hd))*step(rh*.6,l.y));
+            if(hq>.5){ float fl=hash(vec2(id+floor(beat*3.)*7.,row+31.)); c=mix(c,vec3(1.),step(1.-.012*lift,fl)*smoothstep(rh*.5,rh*.1,length(l-vec2(0.,rh*.45)))); }   // cameras going off
           }
         }
         c*=1.-.3*smoothstep(standH*.72,standH,y);
+        if(hq>.5){
+          float rf=standH*.13,dn=standH-y;                                                                     // a roof, its shadow, and bunting under it
+          c*=mix(1.,.55,dots(p,1.15-dn/(standH*.42))*step(dn,standH*.46));
+          float bx=(p.x+bg)/15.,tri=abs(fract(bx)-.5)*2.; if(dn>rf&&dn<rf+13.*big*(1.-tri)) c=mix(pick(hash(vec2(floor(bx),5.))),vec3(1.),.08);
+          if(dn<rf){ c=mix(cp[2],vec3(1.),.16); c=mix(c,cL,step(rf*.62,dn)); c*=1.-.12*step(.5,fract((p.x+bg)/88.)); if(dn<2.) c=mix(c,vec3(1.),.5); }
+        }
       }
     }
   }
   c*=mix(vec3(1.),vec3(.60,.55,.86),dusk);
+  c*=1.+.07*heat*day;
   c+=(hash(floor(gl_FragCoord.xy))-.5)*.022;
   gl_FragColor=vec4(c,1.);
 }`;
@@ -157,7 +201,33 @@ void main(){
       for (const [x, s, q] of [[170, 1, '#e8703a'], [430, .8, '#f0b93a'], [700, 1.05, '#3f9fb0'], [930, .82, '#d9534f']]) { c.fillStyle = q; c.beginPath(); c.moveTo(x - 74 * s, 256); c.lineTo(x, 256 - 88 * s); c.lineTo(x + 74 * s, 256); c.fill(); c.fillStyle = mix(q, '#17183b', .5); c.beginPath(); c.moveTo(x - 22 * s, 256); c.lineTo(x, 256 - 88 * s); c.lineTo(x + 22 * s, 256); c.fill(); c.fillStyle = '#ffe6a0'; c.beginPath(); c.moveTo(x - 9 * s, 256); c.lineTo(x, 256 - 44 * s); c.lineTo(x + 9 * s, 256); c.fill(); }
       for (const x of [300, 815]) { c.fillStyle = '#6b3d22'; c.fillRect(x - 32, 247, 64, 9); for (const [r, q] of [[27, '#f0523a'], [18, '#ffa22e'], [9, '#ffe27a']]) { c.fillStyle = q; c.beginPath(); c.moveTo(x - r, 246); c.quadraticCurveTo(x - r, 246 - r * 1.3, x, 246 - r * 2.7); c.quadraticCurveTo(x + r, 246 - r * 1.3, x + r, 246); c.fill(); } } },
   };
-  function paintBack(v) { const c = canvas(1024, 256), g = c.getContext('2d'); SCENES[v.back](g, v); return c; }
+  function paintBack(v) {                  // twice the size it was first drawn at, wrapped at the edges, then lit
+    const c = canvas(2048, 512), g = c.getContext('2d');
+    for (const x of [-1024, 1024, 0]) { g.setTransform(2, 0, 0, 2, x * 2, 0); g.save(); SCENES[v.back](g, v); g.restore(); }
+    return Scenery.light(c, v);
+  }
+
+  // Scenery beside the track: flat cut-outs that always face you, all in one draw call.
+  const SLOTS = 56, propData = new Float32Array(SLOTS * 2 * 6 * 5), rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  const SPOTS = Array.from({ length: SLOTS * 2 }, (_, i) => { const side = i % 2 ? 1 : -1; return { at: (Math.floor(i / 2) + rnd(i) * .7) * LAP / SLOTS, u: side * (4.3 + rnd(i + 300) * rnd(i + 600) * 8), kind: Math.floor(rnd(i + 900) * 4), size: .85 + rnd(i + 1200) * .35, flip: rnd(i + 1500) < .5 }; });
+  function drawProps(tint) {
+    const now = ((cam.at % LAP) + LAP) % LAP, seen = [];
+    for (const q of SPOTS) { let d = q.at - now; if (d < -LAP / 2) d += LAP; if (d > LAP / 2) d -= LAP; if (d < -3 || d > 88) continue;
+      const [x, y] = plan(q.u, q.at), dx = x - cam.x, dy = y - cam.y, ahead = dy * cam.c - dx * cam.s; if (ahead < -EYE * .5) continue; seen.push([ahead, dx * cam.c + dy * cam.s, q]); }
+    seen.sort((a, b) => b[0] - a[0]); let n = 0;
+    for (const [ahead, side, q] of seen) {
+      const s = EYE / (EYE + ahead), h = tall[q.kind] * q.size * view.lane * s / .9, x = view.cx + side * view.lane * s, y = view.vanY + (view.hitY - view.vanY) * s + h * .08;
+      if (x + h / 2 < 0 || x - h / 2 > view.W || h < 3) continue;
+      const l = (x - h / 2) / view.W * 2 - 1, r = (x + h / 2) / view.W * 2 - 1, b = 1 - y / view.H * 2, t = 1 - (y - h) / view.H * 2, u0 = (q.kind + (q.flip ? .998 : .002)) / 4, u1 = (q.kind + (q.flip ? .002 : .998)) / 4, f = Math.min(1, Math.max(0, (ahead - 14) / 90));
+      for (const [X, Y, U, Q] of [[l, b, u0, 1], [r, b, u1, 1], [l, t, u0, 0], [l, t, u0, 0], [r, b, u1, 1], [r, t, u1, 0]]) { propData[n++] = X; propData[n++] = Y; propData[n++] = U; propData[n++] = Q; propData[n++] = f; }
+    }
+    if (!n) return;
+    gl.useProgram(propProg.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindBuffer(gl.ARRAY_BUFFER, propBuf); gl.bufferData(gl.ARRAY_BUFFER, propData.subarray(0, n), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 8);
+    gl.uniform3f(propProg.tint, 1 + (.6 - 1) * tint, 1 + (.55 - 1) * tint, 1 + (.86 - 1) * tint); gl.uniform3fv(propProg.haze, rgb(cur.sky[1]));
+    gl.drawArrays(gl.TRIANGLES, 0, n / 5);
+    gl.disable(gl.BLEND); gl.disableVertexAttribArray(1); gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  }
 
   // Advertising boards along the track. They advertise whoever is playing.
   function paintBoard(v, words) {
@@ -175,26 +245,32 @@ void main(){
   let locs = {};
   if (gl) {
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
-    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const pr = prog = gl.createProgram(); gl.bindAttribLocation(pr, 0, 'a'); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); gl.useProgram(pr);
+    const pp = gl.createProgram(); gl.bindAttribLocation(pp, 0, 'a'); gl.bindAttribLocation(pp, 1, 'b');
+    gl.attachShader(pp, sh(gl.VERTEX_SHADER, 'attribute vec2 a;attribute vec3 b;varying vec3 v;void main(){v=b;gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(pp, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 v;uniform sampler2D s;uniform vec3 tint,haze;void main(){vec4 c=texture2D(s,v.xy);gl_FragColor=vec4(mix(c.rgb,haze*c.a,v.z)*tint,c.a);}'));
+    gl.linkProgram(pp); gl.useProgram(pp); gl.uniform1i(gl.getUniformLocation(pp, 's'), 4); propProg = { p: pp, tint: gl.getUniformLocation(pp, 'tint'), haze: gl.getUniformLocation(pp, 'haze') }; propBuf = gl.createBuffer(); gl.useProgram(pr);
+    quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     uni = n => locs[n] || (locs[n] = gl.getUniformLocation(pr, n));
-    uni('back') && gl.uniform1i(uni('back'), 0); gl.uniform1i(uni('board'), 1); gl.uniform1i(uni('num'), 2);
+    uni('back') && gl.uniform1i(uni('back'), 0); gl.uniform1i(uni('board'), 1); gl.uniform1i(uni('num'), 2); gl.uniform1i(uni('air'), 3);
   }
   let key = '';
   function visit(name, words) {
     if (!gl) { cur = VENUES[name]; return; }
     const k = name + words.join(); if (k === key) return; key = k; const v = cur = VENUES[name];
-    for (const t of [texBack, texBoard, texNum]) if (t) gl.deleteTexture(t);
+    for (const t of [texBack, texBoard, texNum, texSky, texProps]) if (t) gl.deleteTexture(t);
     texBack = texture(0, paintBack(v), true); texBoard = texture(1, paintBoard(v, words), true); texNum = texture(2, paintNumbers(), false);
+    const pr = Scenery.props(v); tall = pr.tall; texSky = texture(3, Scenery.sky(v), true); texProps = texture(4, pr.sheet, false); gl.uniform1f(uni('day'), Scenery.dark(v) ? 0 : 1); gl.uniform1f(uni('amb'), { rink: 3, reef: 2, floodlights: 1, village: 1, camp: 1, city: 1 }[v.back] || 0);
     const set = (n, h) => gl.uniform3fv(uni(n), rgb(h));
     set('cT', v.track); set('cL', v.line); set('cG1', v.grass[0]); set('cG2', v.grass[1]); set('cS1', v.sky[0]); set('cS2', v.sky[1]);
     v.crowd.forEach((h, i) => set('cp[' + i + ']', h));
   }
-  function resize(W, H, dpr, layout) {
+  function resize(W, H, dpr, layout, detail) {
+    fine = detail !== false;
     Object.assign(view, layout, { W, H }); px = dpr; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     if (gl) { gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uni('R'), cv.width, cv.height); gl.uniform1f(uni('px'), dpr);
-      for (const [n, k] of [['cx', 'cx'], ['hy', 'hitY'], ['vy', 'vanY'], ['lw', 'lane']]) gl.uniform1f(uni(n), view[k]); gl.uniform1f(uni('big'), H < 520 ? .7 : 1); }
+      for (const [n, k] of [['cx', 'cx'], ['hy', 'hitY'], ['vy', 'vanY'], ['lw', 'lane']]) gl.uniform1f(uni(n), view[k]); gl.uniform1f(uni('big'), H < 520 ? .7 : 1); gl.uniform1f(uni('hq'), fine ? 1 : 0); }
   }
   function heading(a) {                    // which way the track points, `a` lane widths into the run
     const laps = Math.floor(a / LAP), p = a - laps * LAP, bend = Math.PI * RADIUS, h = 2 * HALF;
@@ -212,7 +288,8 @@ void main(){
     const [x, y] = plan(u, cam.at + d * DEPTH * EYE), dx = x - cam.x, dy = y - cam.y, side = dx * cam.c + dy * cam.s, ahead = Math.max(-EYE * .8, dy * cam.c - dx * cam.s), s = EYE / (EYE + ahead);
     return [view.cx + side * view.lane * s, view.vanY + (view.hitY - view.vanY) * s, s];
   }
-  function draw({ beat, bar, look, mood, progress, dt, wave }) {
+  function draw({ beat, bar, look, mood, progress, dt, wave, heat }) {
+    warm += ((heat || 0) - warm) * Math.min(1, dt * 4);
     crowd += (mood - crowd) * Math.min(1, dt * 3);
     const perBeat = DEPTH * EYE / look; cam.at = beat * perBeat + 4;
     let h = 0; for (let i = -4; i <= 4; i++) h += heading(cam.at + i) / 9;          // lean into the turn a stride early
@@ -220,8 +297,8 @@ void main(){
     if (!gl) return;
     const u = (n, v) => gl.uniform1f(uni(n), v), d = cur.dusk;
     gl.uniform2f(uni('cam'), cam.x, cam.y); gl.uniform2f(uni('dir'), cam.c, cam.s); u('pos', ((cam.at % LAP) + LAP) % LAP); u('lpb', perBeat); u('bar', bar || 4);
-    u('beat', beat % 1024); u('bg', -h * EYE * view.lane); u('lift', crowd); u('dusk', d[0] + (d[1] - d[0]) * progress); u('sun', progress); u('wave', wave == null ? -9 : wave);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    u('beat', beat % 1024); u('bg', -h * EYE * view.lane); u('lift', crowd); u('dusk', d[0] + (d[1] - d[0]) * progress); u('sun', progress); u('wave', wave == null ? -9 : wave); u('heat', warm);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); if (fine) drawProps(d[0] + (d[1] - d[0]) * progress);
   }
   return { visit, resize, draw, place, view, DEPTH, ok: !!gl, get venue() { return cur; } };
 })();
