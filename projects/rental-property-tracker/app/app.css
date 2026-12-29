@@ -227,6 +227,10 @@ dialog form > label { display: flex; flex-direction: column; gap: 4px; margin: 1
   .summary { padding: 14px; }
   .tx select { max-width: 150px; }
 }
+@media (max-width: 600px) {
+  .sum-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .sum-table td, .sum-table th { white-space: nowrap; padding: 4px 6px; }
+}
 
 @media print {
   :root { --bg: #fff; --surface: #fff; --surface2: #f3f3f3; --surface3: #eee; --text: #111; --muted: #555; --border: #ccc; --in: #12a26b; --out: #d94848; --net: #b07800; --bal: #2563eb; }
