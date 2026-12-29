@@ -121,7 +121,7 @@ function render() {
   renderBills(series);
   renderEnded(S.ended);
   renderMaybe(r);
-  $('#saveBanner').textContent = S.cancelCount ? `Cancelling the ${S.cancelCount} you marked would save about ${m0(S.cancelYearly)} a year (${m0(S.cancelYearly / 12)} a month).` : '';
+  $('#saveBanner').innerHTML = S.cancelCount ? `Cancelling the ${S.cancelCount} you marked would save about ${m0(S.cancelYearly)} a year (${m0(S.cancelYearly / 12)} a month). <button class="btn small" id="cancelList">Download cancel list</button>` : '';
 }
 function renderFiles(r) {
   $('#fileList').innerHTML = state.files.map((f, i) => `<span class="chip">${esc(f.name)} · ${f.txns.length} rows
@@ -172,6 +172,11 @@ $('#subsTable').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.k
 $('#print').addEventListener('click', () => window.print());
 $('#search').addEventListener('input', e => { state.search = e.target.value; render(); });
 document.addEventListener('click', e => {
+  if (e.target.id === 'cancelList') {
+    const list = state.result.series.filter(s => s.active && decisionOf(s) === 'cancel').sort((a, b) => a.nextDate - b.nextDate);
+    download('cancel-list.csv', toCSV([['name', 'cancel_before', 'amount', 'how_often', 'saves_per_year', 'bank_description'], ...list.map(s => [s.name, s.nextDate.toISOString().slice(0, 10), s.lastAmount.toFixed(2), s.cadence.label, s.yearly.toFixed(2), s.sample])]), 'text/csv');
+    return;
+  }
   if (e.target.id === 'moreLooks') { state.showAllLooks = !state.showAllLooks; render(); return; }
   if (e.target.id === 'moreUp') { state.showAllUp = !state.showAllUp; render(); return; }
   const b = e.target.closest('.decide button'); if (!b) return;

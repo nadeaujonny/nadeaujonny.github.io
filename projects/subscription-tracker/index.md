@@ -45,7 +45,7 @@ stack:
     <li><strong>Knows about 120 common services</strong> by the way they show up on statements, from streaming and music to gyms, delivery memberships, software, phone and insurance, and still finds services it doesn't know if they charge the same amount on a steady schedule.</li>
     <li><strong>Separates bills from subscriptions:</strong> phone, internet, power and insurance change from month to month, so they get their own table with a typical amount and a range.</li>
     <li><strong>Worth a look:</strong> price rises with what they add per year, two or more services in the same category, a membership like DashPass or Uber One with no orders from that company lately, the same charge twice in a few days, new charges that may have started as free trials, and yearly renewals in the next six weeks.</li>
-    <li><strong>Plan the cut:</strong> mark each one Keep or Cancel and see the yearly saving; mark a false match “Not a subscription” to leave it out. Choices are saved in the browser.</li>
+    <li><strong>Plan the cut:</strong> mark each one Keep or Cancel and see the yearly saving, then download a cancel list sorted by the date each one next charges; mark a false match “Not a subscription” to leave it out. Choices are saved in the browser.</li>
     <li><strong>Maybe recurring:</strong> charges of the exact same amount that don't follow a steady schedule are listed separately, with a button to count one the tool missed. Each subscription also opens to show every charge behind it.</li>
     <li><strong>Coming up:</strong> the charges expected in the next 45 days, which can be saved as a calendar file, and charts of recurring spending by month and by category. Everything exports to CSV.</li>
   </ul>
