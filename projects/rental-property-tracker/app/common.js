@@ -173,7 +173,7 @@
   function parseAmount(s, decimalComma) {
     if (s == null) return null;
     if (typeof s === 'number') return isFinite(s) ? s : null;
-    let t = String(s).trim();
+    let t = String(s).replace(/[\u2212\u2012\u2013\u2014\uFE63\uFF0D]/g, "-").replace(/[\u00A0\u202F]/g, " ").trim();
     if (!t) return null;
     let neg = false;
     if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }

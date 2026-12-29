@@ -300,3 +300,9 @@ test('top payees group card and bank payments and ignore transfers and income', 
   assert.equal(p[1].count, 2); assert.equal(p[1].total, 150);
   assert.ok(Math.abs(p[0].share + p[1].share - 1) < 1e-9);
 });
+
+test('amounts with a typographic minus or non-breaking space separators', () => {
+  assert.equal(C.parseAmount('\u221212.00'), -12);
+  assert.equal(C.parseAmount('\u20135.25'), -5.25);
+  assert.equal(C.parseAmount('1\u00a0234,56'), 1234.56);
+});
