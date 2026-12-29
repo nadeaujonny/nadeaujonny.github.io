@@ -399,3 +399,10 @@ test('recurring charges: steady monthly amounts only', () => {
   assert.equal(r[0].perMonth, 59.99); assert.equal(r[0].months, 6);
   assert.deepEqual(B.recurringCharges(tx, { exclude: new Set(['Software & subscriptions']) }), []);
 });
+
+test('checks flag the same charge twice on one day in one account', () => {
+  const t = (id, date, amount, desc, account) => ({ id, date, amount, desc, account, category: 'Meals' });
+  const out = B.runChecks([t('1', '2026-01-05', -4.5, 'COFFEE', 'Card'), t('2', '2026-01-05', -4.5, 'COFFEE', 'Card'), t('3', '2026-01-05', -4.5, 'COFFEE', 'Bank'), t('4', '2026-01-06', -4.5, 'COFFEE', 'Card')]);
+  const c = out.find(x => /twice/.test(x.msg));
+  assert.ok(c); assert.deepEqual(c.ids.sort(), ['1', '2']);
+});

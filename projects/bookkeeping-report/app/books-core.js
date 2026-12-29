@@ -723,8 +723,18 @@
     const p95 = amts[Math.floor(amts.length * 0.95)] || 0;
     const big = list.filter(t => Math.abs(t.amount) > Math.max(p95 * 4, 2500) && !['Transfer', 'Credit card payment'].includes(t.category));
     if (big.length) out.push({ level: 'info', msg: `${big.length} unusually large transaction${big.length > 1 ? 's' : ''} (over ${C.fmtMoney(Math.max(p95 * 4, 2500), { decimals: 0 })}). Worth a second look at the category.`, ids: big.map(t => t.id) });
+    // the same charge twice in one account on one day: often a real repeat, sometimes a double charge worth disputing
+    const seen = new Map();
+    for (const t of list) {
+      if (t.parentId) continue;
+      const k = [t.account, t.date, t.amount.toFixed(2), String(t.desc).toLowerCase()].join('|');
+      if (!seen.has(k)) seen.set(k, []);
+      seen.get(k).push(t);
+    }
+    const twins = [...seen.values()].filter(g => g.length > 1 && g[0].amount < 0);
+    if (twins.length) out.push({ level: 'info', msg: `${twins.length} charge${twins.length > 1 ? 's appear' : ' appears'} twice on the same day in the same account with the same amount and description. Usually real, but a double charge is worth catching.`, ids: twins.flat().map(t => t.id) });
     const unc = list.filter(t => /^Uncategorized/.test(t.category));
-    if (unc.length) out.push({ level: 'warn', msg: `${unc.length} uncategorized transaction${unc.length > 1 ? 's' : ''} (${C.fmtMoney(unc.reduce((s, t) => s + t.amount, 0))} net).`, ids: unc.map(t => t.id) });
+    if (unc.length) out.push({ level: 'warn', msg: `${unc.length} uncategorized transaction${unc.length > 1 ? 's' : ''} (${C.fmtMoney(unc.reduce((s, t) => s + t.amount, 0))} net).`, ids: unc.map(t => t.id), kind: 'uncat' });
     return out;
   }
 

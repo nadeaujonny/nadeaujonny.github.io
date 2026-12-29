@@ -259,6 +259,7 @@
     for (const g of Object.keys(groups)) h += `<optgroup label="${esc(B.GROUP_LABELS[g] || g)}">` + groups[g].map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('') + '</optgroup>';
     return h;
   }
+  let onlyIds = null; // set when a check's Show link narrows the list to its transactions
   function filteredTxns() {
     const q = $('#fSearch').value.trim().toLowerCase();
     const cat = $('#fCat').value, acct = $('#fAcct').value, mon = $('#fMonth').value, unc = $('#fUncat').checked;
@@ -272,7 +273,7 @@
     }
     return txns.filter(t => (!q || (amt ? amt(Math.abs(t.amount)) : (t.desc + ' ' + t.memo + ' ' + noteOf(t)).toLowerCase().includes(q)))
       && (!cat || t.category === cat) && (!acct || t.account === acct) && (!mon || t.date.startsWith(mon))
-      && (!unc || /^Uncategorized/.test(t.category)));
+      && (!unc || /^Uncategorized/.test(t.category)) && (!onlyIds || onlyIds.has(t.id) || onlyIds.has(t.parentId)));
   }
   function renderTxFilters() {
     const keep = { cat: $('#fCat').value, acct: $('#fAcct').value, mon: $('#fMonth').value };
@@ -288,7 +289,8 @@
     const list = filteredTxns();
     const shown = list.slice(0, txLimit);
     const sum = list.reduce((s, t) => s + t.amount, 0);
-    $('#txSummary').textContent = txns.length ? `${list.length} of ${txns.length} transactions · net ${money(sum)}` : 'No transactions yet. Import a file or try the sample data.';
+    $('#txSummary').innerHTML = txns.length ? `${list.length} of ${txns.length} transactions · net ${esc(money(sum))}${onlyIds ? ' · only the ones a check pointed to · <a href="#" id="clearOnly">show all</a>' : ''}` : 'No transactions yet. Import a file or try the sample data.';
+    const co = $('#clearOnly'); if (co) co.onclick = e => { e.preventDefault(); onlyIds = null; renderTxns(); };
     const unc = txns.filter(t => /^Uncategorized/.test(t.category)).length;
     const pill = $('#pillUncat'); pill.hidden = !unc; pill.textContent = unc + ' to sort';
     const ruleName = t => t.manual ? 'set by hand' : t.rule === 'hint' ? 'from file' : t.rule ? (String(t.rule).startsWith('d') ? 'built-in rule' : 'your rule') : '';
@@ -531,6 +533,7 @@
     });
   }
   function drill(cat, month) {
+    onlyIds = null;
     $('#fSearch').value = ''; $('#fUncat').checked = false;
     renderTxFilters();
     $('#fCat').value = cat; $('#fMonth').value = month || ''; $('#fAcct').value = '';
@@ -603,9 +606,8 @@
     $('#checks').querySelectorAll('[data-chk]').forEach(a => a.onclick = e => {
       e.preventDefault();
       const ids = new Set(checks[+a.dataset.chk].ids);
-      const first = txns.find(t => ids.has(t.id));
-      if (first && /^Uncategorized/.test(first.category)) { $('#fUncat').checked = true; drill('', ''); $('#fUncat').checked = true; renderTxns(); }
-      else { selected.clear(); ids.forEach(id => selected.add(id)); drill(first ? first.category : '', ''); }
+      if (checks[+a.dataset.chk].kind === 'uncat') { $('#fUncat').checked = true; drill('', ''); $('#fUncat').checked = true; renderTxns(); }
+      else { drill('', ''); onlyIds = ids; renderTxns(); }
     });
   }
 
