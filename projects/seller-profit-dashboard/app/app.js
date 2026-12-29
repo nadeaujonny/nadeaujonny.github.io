@@ -7,7 +7,7 @@ const STORE = 'seller-profit-dashboard:v1';
 const DEFAULTS = { preset: 'shopify-basic', fee: { ...FEE_PRESETS['shopify-basic'] }, shipCostPerOrder: 5.25, packagingPerOrder: 0.80, monthlyFixed: 0, allocation: 'value', velocityDays: 30, safetyDays: 7, coverDays: 30, defaultLeadDays: 14 };
 const state = {
   files: [], costs: [], settings: structuredClone(DEFAULTS), sample: false,
-  range: { mode: 'all', from: null, to: null }, sort: { key: 'profit', dir: -1 }, search: '', pending: null, lastResult: null,
+  expanded: new Set(), range: { mode: 'all', from: null, to: null }, sort: { key: 'profit', dir: -1 }, search: '', pending: null, lastResult: null,
 };
 
 // ---------- persistence (settings and costs only, never orders) ----------
@@ -388,12 +388,12 @@ function renderProducts(r) {
     return dir * ((av ?? -Infinity) - (bv ?? -Infinity));
   });
   const monthsInRange = r.months.map(m => m.month);
-  $('#productTable thead').innerHTML = '<tr>' + COLS.map(([k, l, num]) => k === 'trend' ? `<th>${l}</th>` : `<th class="sortable ${num ? 'num' : ''}" data-sort="${k}" aria-sort="${state.sort.key === k ? (dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${state.sort.key === k ? ` <span class="arrow">${dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
+  $('#productTable thead').innerHTML = '<tr>' + COLS.map(([k, l, num]) => k === 'trend' ? `<th>${l}</th>` : `<th class="sortable ${num ? 'num' : ''}" tabindex="0" data-sort="${k}" aria-sort="${state.sort.key === k ? (dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${state.sort.key === k ? ` <span class="arrow">${dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
   $('#productTable tbody').innerHTML = rows.map(p => {
     const cls = p.profit < 0 ? 'neg' : (p.margin != null && p.margin < 0.15 ? 'low' : '');
-    return `<tr><td class="name">${esc(p.product)}${!p.hasCost ? '<span class="flag missing">no cost</span>' : ''}${p.profit < 0 ? '<span class="flag loss">losing money</span>' : ''}<span class="skutag">${esc(p.sku)}</span></td>
+    return `<tr><td class="name"><button class="expand" data-x="${esc(p.key)}" aria-expanded="${state.expanded.has(p.key)}" aria-label="Show unit economics for ${esc(p.product)}">${state.expanded.has(p.key) ? '▾' : '▸'}</button>${esc(p.product)}${!p.hasCost ? '<span class="flag missing">no cost</span>' : ''}${p.profit < 0 ? '<span class="flag loss">losing money</span>' : ''}<span class="skutag">${esc(p.sku)}</span></td>
     <td class="num">${int(p.units)}</td><td class="num">${m0(p.revenue)}</td><td class="num">${m0(p.fees)}</td><td class="num">${p.hasCost ? m0(p.cogs) : '–'}</td><td class="num">${m0(p.ship)}</td>
-    <td class="num ${cls}">${m0(p.profit)}</td><td class="num ${cls}">${pct(p.margin)}</td><td class="num ${cls}">${m2(p.profitPerUnit)}</td><td>${spark(p, monthsInRange)}</td></tr>`;
+    <td class="num ${cls}">${m0(p.profit)}</td><td class="num ${cls}">${pct(p.margin)}</td><td class="num ${cls}">${m2(p.profitPerUnit)}</td><td>${spark(p, monthsInRange)}</td></tr>${state.expanded.has(p.key) ? `<tr class="detail"><td colspan="10">${unitHTML(p)}</td></tr>` : ''}`;
   }).join('') || `<tr><td colspan="10">No products match.</td></tr>`;
   const t = r.totals;
   $('#productTable tfoot').innerHTML = q ? '' : `<tr><td>All products</td><td class="num">${int(t.units)}</td><td class="num">${m0(t.revenue)}</td><td class="num">${m0(t.fees)}</td><td class="num">${m0(t.cogs)}</td><td class="num">${m0(t.shipCost + t.packaging)}</td><td class="num">${m0(t.profit)}</td><td class="num">${pct(t.margin)}</td><td class="num">${m2(t.units ? t.profit / t.units : 0)}</td><td></td></tr>`;
@@ -421,12 +421,27 @@ function renderProductBars(rows) {
   }).join('') + `<line x1="${zero}" x2="${zero}" y1="0" y2="${H}" stroke="var(--line)"/>`;
   $('#productBars').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profit by product, with margin">${svg}</svg><div class="legend"><span><i style="background:var(--c-profit)"></i>Margin 15% or more</span><span><i style="background:var(--warn)"></i>Under 15%</span><span><i style="background:var(--bad)"></i>Losing money</span></div>`;
 }
+// What one unit earns: average price in, each cost out, and the price where profit would be zero.
+function unitHTML(p) {
+  const u = p.units || 1;
+  const price = (p.gross - p.discounts) / u, ship = p.shippingCharged / u, refunds = p.refunds / u;
+  const fees = p.fees / u, cogs = p.cogs / u, label = p.shipCost / u, pack = p.packaging / u, profit = p.profit / u;
+  const feeRate = p.revenue > 0 ? p.fees / (p.revenue + p.refunds) : 0;
+  const breakeven = Math.max(0, price - profit / Math.max(0.5, 1 - feeRate));
+  const row = (l, v, neg) => `<li><span>${l}</span><span class="num ${neg ? 'neg' : ''}">${neg ? '−' : ''}${m2(Math.abs(v))}</span></li>`;
+  return `<div class="unit"><ul class="waterfall">${row('Average price after discounts', price)}${ship > 0.005 ? row('Shipping the buyer paid', ship) : ''}${refunds > 0.005 ? row('Refunds', refunds, true) : ''}${row('Platform and payment fees', fees, true)}${p.hasCost ? row('Product cost', cogs, true) : '<li><span>Product cost</span><span class="num">not entered</span></li>'}${row('Shipping label', label, true)}${pack > 0.005 ? row('Packaging', pack, true) : ''}<li class="total"><span>Profit per unit</span><span class="num ${profit < 0 ? 'neg' : ''}">${m2(profit)}</span></li></ul>
+  <p class="fine">${p.hasCost ? `At these costs, a price of about <strong>${m2(breakeven)}</strong> would only break even. ` : ''}${int(p.units)} units in ${int(p.orders)} orders. Shipping and fees are this product's share of each order it was in.</p></div>`;
+}
 $('#productTable').addEventListener('click', e => {
+  const x = e.target.closest('button.expand');
+  if (x) { const k = x.dataset.x; state.expanded.has(k) ? state.expanded.delete(k) : state.expanded.add(k); renderProducts(state.lastResult); return; }
   const th = e.target.closest('th[data-sort]'); if (!th) return;
   const k = th.dataset.sort;
   state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : (k === 'product' ? 1 : -1) };
   renderProducts(state.lastResult);
 });
+$('#productTable').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('th[data-sort]')) { e.preventDefault(); e.target.click(); } });
+$('#print').addEventListener('click', () => window.print());
 $('#productSearch').addEventListener('input', e => { state.search = e.target.value; renderProducts(state.lastResult); });
 $('#exportProducts').addEventListener('click', () => {
   const r = state.lastResult; if (!r) return;

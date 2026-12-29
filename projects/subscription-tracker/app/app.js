@@ -93,6 +93,7 @@ function render() {
   const S = summarize(series, state.decisions);
   const spanDays = r.asOf && r.from ? Math.round((r.asOf - r.from) / DAY) : 0;
   const warn = state.files.flatMap(f => f.warnings);
+  if (!r.series.length && state.files.some(f => f.cols.amount && !f.cols.debit)) warn.push('Nothing repeating was found. If your bank writes money going out as a positive number, switch “money out is” above.');
   if (spanDays && spanDays < 330) warn.push(`Your file covers ${spanDays} days. Yearly charges only show up once they've charged twice, so a file of 13 months or more finds more.`);
   $('#warnings').innerHTML = warn.map(w => `<li>${esc(w)}</li>`).join('');
   const k = [
@@ -140,7 +141,7 @@ function renderTable(series) {
   const { key, dir } = state.sort;
   const val = (s) => key === 'name' ? s.name.toLowerCase() : key === 'cadence' ? s.cadence.days : key === 'last' ? s.last.getTime() : key === 'next' ? s.nextDate.getTime() : s[key];
   rows.sort((a, b) => { const x = val(a), y = val(b); return dir * (typeof x === 'string' ? x.localeCompare(y) : x - y); });
-  $('#subsTable thead').innerHTML = '<tr>' + COLS.map(([k, l, num]) => ['flags', 'decide'].includes(k) ? `<th>${l}</th>` : `<th class="sortable ${num ? 'num' : ''}" data-sort="${k}">${l}${key === k ? ` <span class="arrow">${dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
+  $('#subsTable thead').innerHTML = '<tr>' + COLS.map(([k, l, num]) => ['flags', 'decide'].includes(k) ? `<th>${l}</th>` : `<th class="sortable ${num ? 'num' : ''}" tabindex="0" data-sort="${k}">${l}${key === k ? ` <span class="arrow">${dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '</tr>';
   $('#subsTable tbody').innerHTML = rows.map(s => `<tr class="${decisionOf(s) === 'cancel' ? 'cancelled' : ''}">
     <td class="name"><button class="expand" data-x="${esc(s.id)}" aria-expanded="${state.expanded.has(s.id)}" aria-label="Show charges for ${esc(s.name)}">${state.expanded.has(s.id) ? '▾' : '▸'}</button>${esc(s.name)}<span class="cat">${esc(CATEGORIES[s.category])}${s.confidence === 'medium' ? ' · likely' : ''} · “${esc(s.sample.slice(0, 40))}”</span></td>
     <td>${esc(s.cadence.label)}</td><td class="num">${m2(s.lastAmount)}<span class="cat">${shortDate(s.last)}</span></td><td class="num">${shortDate(s.nextDate)}</td>
@@ -159,6 +160,8 @@ $('#subsTable').addEventListener('click', e => {
   render();
 });
 $('#unhide').addEventListener('click', () => { for (const k of Object.keys(state.decisions)) if (state.decisions[k] === 'hide') delete state.decisions[k]; saveDecisions(); render(); });
+$('#subsTable').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('th[data-sort]')) { e.preventDefault(); e.target.click(); } });
+$('#print').addEventListener('click', () => window.print());
 $('#search').addEventListener('input', e => { state.search = e.target.value; render(); });
 document.addEventListener('click', e => {
   if (e.target.id === 'moreLooks') { state.showAllLooks = !state.showAllLooks; render(); return; }

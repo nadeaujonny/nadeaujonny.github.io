@@ -143,5 +143,12 @@ td .skutag { display: block; color: var(--ink3); font-size: .78rem; }
   .seg button { padding: 8px 10px; font-size: .86rem; }
   th, td { padding: 7px 8px; }
 }
-@media print { .top-links, .start, .files, .setup, .range, .btn { display: none !important; } .card, .kpi { box-shadow: none; } }
+@media print { .top-links, .start, .files, .setup, .whatif, .btn, .decide, .seg, input[type=search], .privacy, .foot, #mapping { display: none !important; } #customRange { display: none !important; } body { background: #fff; } .card, .kpi { box-shadow: none; break-inside: avoid; } .table-wrap { overflow: visible; border: 0; } details > *:not(summary) { display: block !important; } main { padding: 0; } .grid2 { grid-template-columns: 1fr 1fr; } }
 .warnings li.info { background: var(--accent-soft); }
+
+.expand { border: 0; background: none; color: var(--ink3); cursor: pointer; font-size: .9rem; padding: 0 6px 0 0; min-width: 18px; }
+.expand:hover { color: var(--accent); }
+tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white-space: normal; padding: 10px 14px 14px; }
+.waterfall { list-style: none; margin: 0; padding: 0; max-width: 420px; font-size: .88rem; }
+.waterfall li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+.waterfall li.total { font-weight: 800; border-bottom: 0; border-top: 2px solid var(--line); margin-top: 2px; padding-top: 6px; }
