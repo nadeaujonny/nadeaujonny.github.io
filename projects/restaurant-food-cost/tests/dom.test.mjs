@@ -381,6 +381,19 @@ test('a dialog opens with no answer left over from the last one', async () => {
   dlg.close('cancel'); await sleep();
 });
 
+test('a duplicated dish starts with no sales', async () => {
+  await tab('recipes');
+  const before = JSON.parse(w.localStorage.getItem('platecost.v1')).recipes.length;
+  const b = button(x => x.dataset.act === 'dup-recipe');
+  assert.ok(b, 'duplicate button in the recipe editor');
+  b.click(); await sleep(300);
+  const st = JSON.parse(w.localStorage.getItem('platecost.v1'));
+  assert.equal(st.recipes.length, before + 1);
+  const copy = st.recipes.at(-1);
+  assert.equal(copy.kind, 'menu'); assert.equal(copy.sold, 0);
+  w.document.querySelector('#undo-btn').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

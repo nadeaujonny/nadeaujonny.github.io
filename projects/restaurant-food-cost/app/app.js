@@ -33,6 +33,7 @@ function load() {
       // ...and the sample inventory counts, once, for sample menus saved before they existed (never over counts of your own).
       if (!parsed.settings?.sampleCountsSeen && !(parsed.counts || []).length && st.recipes.some(r => r.id === 'm_burger' && r.name === 'Classic burger')) st.counts = sampleState().counts;
       st.settings.sampleCountsSeen = true;
+      if (!parsed.settings?.sampleCountsSeen) try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {}
       if (parsed.events === undefined && st.recipes.some(r => r.id === 'm_burger' && r.name === 'Classic burger')) st.events = sampleState().events;
       return st;
     }
@@ -601,6 +602,10 @@ function ingDialog(id, then) {
 function confirmInline(msg) { return window.confirm(msg); }
 
 function recordPriceChange(cur, next) {
+  // Object.assign(cur, next) can't remove a key, so clear the flag on the live ingredient here.
+  if (+next.packPrice > 0 && cur.needsPrice) delete cur.needsPrice;
+  // On-hand counts are in packs, so a new pack size makes them wrong: clear them.
+  if ((+cur.packQty !== +next.packQty || cur.packUnit !== next.packUnit) && state.onHand && state.onHand[cur.id] != null) { state.onHand = { ...state.onHand }; delete state.onHand[cur.id]; }
   if (+cur.packPrice !== +next.packPrice || +cur.packQty !== +next.packQty || cur.packUnit !== next.packUnit) {
     const h = cur.history || [];
     const last = h[h.length - 1];
@@ -1101,7 +1106,8 @@ async function importRecipes(text) {
       const { replaced, ...rec } = r;
       if (rec.kind !== 'prep') delete rec.yieldUnit;
       const k = state.recipes.findIndex(x => x.id === rec.id);
-      if (k >= 0) state.recipes[k] = rec; else state.recipes.push(rec);
+      // Keep fields the import doesn't carry (like grams per cup), and never empty a recipe whose rows all failed.
+      if (k >= 0) { if ((rec.lines || []).length) state.recipes[k] = { ...state.recipes[k], ...rec }; } else state.recipes.push(rec);
     }
     commit();
     toast(`${pl(res.recipes.length, 'recipe', 'recipes')} imported${res.newIngredients.length ? `, ${pl(res.newIngredients.length, 'ingredient', 'ingredients')} need prices` : ''}`);
@@ -1153,7 +1159,7 @@ function recipeCard(r) {
       <div id="rc-body" style="margin-top:10px">${recipeCardHTML(r, factor)}</div></div>
       <div class="df"><button class="btn" value="cancel">Close</button><button class="btn primary" type="button" id="rc-print">Print</button></div></form>`;
     $('#rc-to', dlg).addEventListener('change', (e) => { const v = C.parseNumber(e.target.value); const base = +r.yieldQty || 1; if (v > 0) { factor = v / base; $('#rc-body', dlg).innerHTML = recipeCardHTML(r, factor); } });
-    $('#rc-print', dlg).addEventListener('click', () => { const html = recipeCardHTML(r, factor); dlg.close(); printHTML(html); });
+    $('#rc-print', dlg).addEventListener('click', () => { const v = C.parseNumber($('#rc-to', dlg).value); if (v > 0) factor = v / (+r.yieldQty || 1); const html = recipeCardHTML(r, factor); dlg.close(); printHTML(html); });
   };
   draw();
   dlg.onclose = null;
@@ -1210,7 +1216,7 @@ view.addEventListener('click', (e) => {
       break;
     }
     case 'new-ing-inline': ingDialog(null, (ing) => { r.lines.push({ type: 'ing', ref: ing.id, qty: 1, unit: defaultUnitFor(ing) }); commit(); }); break;
-    case 'dup-recipe': { const copy = JSON.parse(JSON.stringify(r)); copy.id = uid('r'); copy.name = r.name + ' (copy)'; state.recipes.push(copy); save(); go('recipes', { recipeId: copy.id }); break; }
+    case 'dup-recipe': { const copy = JSON.parse(JSON.stringify(r)); copy.id = uid('r'); copy.name = r.name + ' (copy)'; if (copy.kind === 'menu') copy.sold = 0; state.recipes.push(copy); save(); go('recipes', { recipeId: copy.id }); break; }
     case 'del-recipe': {
       const users = state.recipes.filter(x => (x.lines || []).some(l => l.type === 'recipe' && l.ref === r.id));
       if (!confirmInline(users.length ? `"${r.name}" is used in ${users.map(u => u.name).join(', ')}. Delete it anyway?` : `Delete "${r.name}"?`)) return;
@@ -1274,10 +1280,10 @@ view.addEventListener('click', (e) => {
     case 'backup': download(`plate-cost-backup-${today()}.json`, JSON.stringify(state, null, 1), 'application/json'); break;
     case 'restore': restore(); break;
     case 'load-sample':
-      if (state.recipes.length && !confirmInline('Replace your current menu with the sample? Download a backup first if you want to keep it.')) return;
-      state = C.normalizeState(sampleState()); ui.recipeId = null; commit(); toast('Sample menu loaded'); break;
+      if ((state.recipes.length || state.ingredients.length || (state.counts || []).length || (state.events || []).length) && !confirmInline('Replace your current menu, counts and quotes with the sample? Download a backup first if you want to keep it.')) return;
+      state = C.normalizeState(sampleState()); state.settings.sampleCountsSeen = true; ui.recipeId = null; commit(); toast('Sample menu loaded'); break;
     case 'clear':
-      if (!confirmInline('Delete every ingredient and recipe in this browser? This cannot be undone unless you have a backup.')) return;
+      if (!confirmInline('Delete every ingredient and recipe, and the inventory counts, waste log and catering quotes that use them? Your settings stay. This cannot be undone unless you have a backup.')) return;
       state = C.normalizeState({ settings: state.settings, ingredients: [], recipes: [] }); ui.recipeId = null; commit(); toast('Started an empty menu'); break;
     case 'apply-impact': applyImpact(); break;
     case 'recipe-card': recipeCard(r); break;
@@ -1333,7 +1339,7 @@ view.addEventListener('change', (e) => {
   if (t.dataset.rf) {
     const r = cur(); if (!r) return;
     const f = t.dataset.rf;
-    r[f] = ['price', 'yieldQty', 'sold', 'gramsPerCup'].includes(f) ? numv() : t.value;
+    r[f] = ['price', 'yieldQty', 'sold', 'gramsPerCup'].includes(f) ? (f === 'sold' ? Math.max(0, Math.round(numv())) : Math.max(0, numv())) : t.value;
     if (f === 'name' && !r.name.trim()) r.name = 'Untitled';
     save(); later(render); return;
   }

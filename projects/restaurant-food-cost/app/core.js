@@ -433,6 +433,7 @@ export function mergeIngredients(existing, incoming, makeId, today) {
         priceChanges++;
       }
       Object.assign(cur, { ...next, supplier: inc.supplier || cur.supplier, category: inc.category || cur.category, sku: inc.sku || cur.sku });
+      if (priceOk && inc.packPrice > 0) delete cur.needsPrice;
       if (inc._yieldGiven ?? inc.yieldPct !== 100) cur.yieldPct = inc.yieldPct;
       if (inc.par > 0) cur.par = inc.par;
       updated++;
@@ -934,7 +935,7 @@ export function eventQuote(state, ev) {
   const rows = [], errors = [];
   for (const it of ev.items || []) {
     const r = idx.rec.get(it.ref);
-    if (!r) continue;
+    if (!r) { if (it.ref) errors.push('A dish on this quote has been deleted, so it is not counted. Pick another dish or remove the line.'); continue; }
     const portions = guests * Math.max(0, num(it.perGuest));
     const c = costRecipe(r, state, idx);
     if (c.errors.length) errors.push(`${r.name}: ${c.errors[0]}`);

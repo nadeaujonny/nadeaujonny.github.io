@@ -594,3 +594,13 @@ test('review fixes: supplier price list imports', () => {
   const y = C.mergeIngredients([flour], [{ name: 'Flour', supplier: 'Mill Co', packQty: 50, packUnit: 'lb', packPrice: 22, yieldPct: 100, _packOk: true, _priceOk: true, _yieldGiven: true }], () => 'n', '2026-01-01');
   assert.equal(y.ingredients[0].yieldPct, 100, 'a yield of 100 in the file resets the yield');
 });
+
+test('review fixes: a deleted dish on a catering quote is reported', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const q = C.eventQuote(st, { id: 'e', guests: 10, items: [{ ref: 'gone', perGuest: 1 }] });
+  assert.ok(q.problems.some(p => /deleted/.test(p)));
+  const flour = { id: 'f', name: 'Flour', packQty: 50, packUnit: 'lb', packPrice: 0, needsPrice: true };
+  const m = C.mergeIngredients([flour], [{ name: 'Flour', packQty: 50, packUnit: 'lb', packPrice: 24, yieldPct: 100, _packOk: true, _priceOk: true }], () => 'n', '2026-01-01');
+  assert.ok(!m.ingredients[0].needsPrice);
+});
