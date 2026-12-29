@@ -443,6 +443,13 @@ export function reminderText({ number, clientName, amount, dueDate, daysLate, bu
     `If you've already sent it, thank you, and please ignore this note. If anything about the invoice needs a change, just let me know.\n\nThanks,\n${businessName || ''}`.trimEnd();
 }
 
+// A short cover note to send with an invoice.
+export function invoiceNoteText({ number, clientName, amount, dueDate, items = 0, businessName, payHow, money }) {
+  const greet = clientName ? `Hi ${clientName},` : 'Hi,';
+  return `${greet}\n\nAttached is invoice ${number} for ${money(amount)}${items ? ` (${items} item${items === 1 ? '' : 's'})` : ''}, due on ${dueDate}.` +
+    `${payHow ? `\n\nYou can pay by: ${payHow}` : ''}\n\nThank you!\n${businessName || ''}`.trimEnd();
+}
+
 // Timer length in ms -> hours, rounded up to the nearest `step` minutes (step 1 = nearest whole minute).
 export function timerHours(ms, step = 1) {
   const min = Math.max(0, ms) / 60000;

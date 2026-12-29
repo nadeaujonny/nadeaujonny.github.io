@@ -169,6 +169,14 @@ test('prepaid packages: dashboard balance, a new package, renewal note', async (
   w.document.querySelector('[data-renew]')?.click();
 });
 
+test('invoice cover note opens with the invoice details', async () => {
+  await tab('invoices');
+  button(b => b.dataset.noteInv).click(); await sleep();
+  assert.ok(dlg.open);
+  assert.match(dlg.querySelector('#rem-text').value, /Attached is invoice INV-/);
+  dlg.close('cancel');
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

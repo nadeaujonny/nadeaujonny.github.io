@@ -406,7 +406,7 @@ function renderInvoices() {
     <tbody>${list.map(i => { const s = C.invoiceStatus(i, state.payments, t); return `<tr>
       <td><b>${esc(i.number)}</b></td><td>${esc(clientName(i.clientId))}</td><td>${fmtDate(i.issueDate)}</td><td>${fmtDate(i.dueDate)}</td>
       <td class="num">${money(s.amount)}</td><td class="num">${s.balance > 0 ? money(s.balance) : '<span class="muted">–</span>'}</td><td>${statusChip(s)}</td>
-      <td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-edit-inv="${esc(i.id)}">Edit</button><button class="btn sm" data-print-inv="${esc(i.id)}">Print</button>${s.balance > 0 && !['draft', 'void'].includes(s.status) ? `<button class="btn sm" data-pay-inv="${esc(i.id)}">Paid…</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">No invoices in this period.</td></tr>'}</tbody>
+      <td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-edit-inv="${esc(i.id)}">Edit</button><button class="btn sm" data-print-inv="${esc(i.id)}">Print</button><button class="btn sm" data-note-inv="${esc(i.id)}" title="A cover note to copy into your email">Note</button>${s.balance > 0 && !['draft', 'void'].includes(s.status) ? `<button class="btn sm" data-pay-inv="${esc(i.id)}">Paid…</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">No invoices in this period.</td></tr>'}</tbody>
   </table></div>
   <p class="muted small">Open and overdue invoices always show, whatever the period. Print opens your browser's print dialog, where you can also save as PDF.</p>`;
 }
@@ -544,6 +544,21 @@ function printInvoice(id) {
   window.addEventListener('afterprint', done);
   window.print();
   setTimeout(done, 1500);
+}
+
+function invoiceNoteDialog(id) {
+  const inv = state.invoices.find(i => i.id === id); if (!inv) return;
+  const s = C.invoiceStatus(inv, state.payments, todayIso());
+  const text = C.invoiceNoteText({ number: inv.number, clientName: clientName(inv.clientId), amount: s.balance > 0 ? s.balance : s.amount, dueDate: fmtDate(inv.dueDate), items: inv.items.length, businessName: state.settings.businessName, payHow: state.settings.payHow, money });
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Note for ${esc(inv.number)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><p class="muted small">Print the invoice to PDF, then paste this into your own email with it attached. Nothing is sent from here.${state.settings.payHow ? '' : ' Add how clients can pay under Settings &amp; data and it appears here.'}</p><textarea id="rem-text" rows="8" style="width:100%">${esc(text)}</textarea></div>
+    <div class="df"><button class="btn" value="cancel">Close</button><button class="btn primary" type="button" id="rem-copy">Copy text</button></div></form>`;
+  $('#rem-copy', dlg).addEventListener('click', async () => {
+    const v = $('#rem-text', dlg).value;
+    try { await navigator.clipboard.writeText(v); toast('Copied'); } catch { $('#rem-text', dlg).select(); toast('Press Ctrl+C or Cmd+C to copy'); }
+  });
+  dlg.onclose = null;
+  dlg.showModal();
 }
 
 function reminderDialog(id) {
@@ -877,6 +892,7 @@ function renderData() {
     <label class="field">Weekly hours goal<input type="number" min="0" step="1" data-set="weeklyGoal" data-k="s-goal" value="${n2(s.weeklyGoal)}"></label>
     <label class="field" style="grid-column:1/-1">Your name or business (on invoices)<input type="text" data-set="businessName" data-k="s-bn" value="${esc(s.businessName)}"></label>
     <label class="field" style="grid-column:1/-1">Contact and payment details (on invoices)<textarea rows="2" data-set="businessDetails" data-k="s-bd">${esc(s.businessDetails)}</textarea></label>
+    <label class="field" style="grid-column:1/-1">How clients can pay (for invoice notes)<input type="text" data-set="payHow" data-k="s-payhow" value="${esc(s.payHow || '')}" placeholder="Zelle or Venmo to your number, or a check"></label>
   </div></div>
   <h3>Your data</h3>
   <div class="panel">
@@ -1000,6 +1016,7 @@ view.addEventListener('click', (e) => {
   if (b.dataset.printInv) return printInvoice(b.dataset.printInv);
   if (b.dataset.payInv) return payDialog(b.dataset.payInv);
   if (b.dataset.remind) return reminderDialog(b.dataset.remind);
+  if (b.dataset.noteInv) return invoiceNoteDialog(b.dataset.noteInv);
   if (b.dataset.invoiceClient != null) return newInvoice(b.dataset.invoiceClient);
   if (b.dataset.editClient) return clientDialog(b.dataset.editClient);
   if (b.dataset.statement) return printStatement(b.dataset.statement);

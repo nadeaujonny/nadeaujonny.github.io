@@ -317,3 +317,10 @@ test('Schedule C hints cover every built-in expense category', () => {
   for (const c of ['Software', 'Supplies', 'Equipment', 'Phone & internet', 'Advertising', 'Travel', 'Education', 'Fees', 'Rent or office', 'Other', 'Mileage']) assert.match(C.scheduleCLine(c), /^Line \d+/);
   assert.equal(C.scheduleCLine('Something new'), 'Line 27a, Other expenses');
 });
+
+test('invoice note text', () => {
+  const money = (v) => '$' + v.toFixed(2);
+  const t = C.invoiceNoteText({ number: 'INV-7', clientName: 'Sam', amount: 120, dueDate: 'Jan 5', items: 1, businessName: 'Pat Tutoring', payHow: 'Zelle', money });
+  assert.match(t, /^Hi Sam,/); assert.match(t, /invoice INV-7 for \$120.00 \(1 item\), due on Jan 5/); assert.match(t, /pay by: Zelle/); assert.match(t, /Pat Tutoring$/);
+  assert.doesNotMatch(C.invoiceNoteText({ number: 'X', amount: 1, dueDate: 'd', money }), /pay by/);
+});
