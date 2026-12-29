@@ -221,6 +221,7 @@ export function detectBankColumns(headers) {
     debit: pickCol(headers, ['debit', 'debit amount', 'withdrawal', 'withdrawals', 'money out', 'paid out', 'outflow']),
     credit: pickCol(headers, ['credit', 'credit amount', 'deposit', 'deposits', 'money in', 'paid in', 'inflow']),
     type: pickCol(headers, ['type', 'transaction type']),
+    state: pickCol(headers, ['state', 'status', 'transaction status']),
   };
 }
 const MONEY_IN = /PAYROLL|DIRECT ?DEP|DEPOSIT|PAYMENT ?(THANK|RECEIVED)|THANK ?YOU|AUTOPAY PAYMENT|REFUND|INTEREST ?PAID|CASHBACK|REWARD/;
@@ -234,8 +235,10 @@ export function detectPolarity(records, cols) {
     const d = String(r[cols.desc] || '').toUpperCase();
     const t = String(cols.type ? r[cols.type] : '').toUpperCase();
     if (a < 0) neg++; else pos++;
-    if (MONEY_IN.test(d) || /CREDIT|PAYMENT|RETURN/.test(t)) { if (a < 0) inNeg++; else inPos++; }
-    if (/SALE|DEBIT|PURCHASE/.test(t)) { if (a < 0) inPos++; else inNeg++; }
+    // a card payment (Revolut, Monzo) is a purchase; a bare "Payment" on a card statement is money in
+    const spend = /SALE|DEBIT|PURCHASE|CARD[ _]PAYMENT/.test(t);
+    if (spend) { if (a < 0) inPos++; else inNeg++; }
+    else if (MONEY_IN.test(d) || /CREDIT|PAYMENT|RETURN|REFUND|TOP.?UP/.test(t)) { if (a < 0) inNeg++; else inPos++; }
   }
   if (inNeg + inPos >= 2) return inPos >= inNeg ? 'negative' : 'positive';
   return neg >= pos ? 'negative' : 'positive';
@@ -297,7 +300,10 @@ export function readBankFile(text, fileName, override = {}) {
   let bad = 0;
   const order = override.dateOrder || detectDateOrder(records.map(r => r[cols.date]));
   if (order === 'dmy') warnings.push(`Dates in ${fileName} were read as day/month/year.`);
+  let failed = 0;
   for (const r of records) {
+    // Revolut, Wise and others list declined and reversed payments too; no money moved
+    if (cols.state && /declin|revert|revers|fail|cancel|void|reject/i.test(r[cols.state] || '')) { failed++; continue; }
     const date = parseDate(r[cols.date], order);
     if (!date) { bad++; continue; }
     let out;
@@ -309,6 +315,7 @@ export function readBankFile(text, fileName, override = {}) {
     const merch = cols.merchant ? (r[cols.merchant] || '').trim() : '';
     txns.push({ date, desc: desc || merch, merchantRaw: merch || desc, amount: Math.round(out * 100) / 100, file: fileName });
   }
+  if (failed) warnings.push(`${failed} declined or reversed payment${failed > 1 ? 's' : ''} in ${fileName} ${failed > 1 ? 'were' : 'was'} left out.`);
   if (bad) warnings.push(`${bad} row${bad > 1 ? 's' : ''} in ${fileName} had no date the tool could read and ${bad > 1 ? 'were' : 'was'} skipped.`);
   return { txns, cols, headers, polarity, dateOrder: order, warnings };
 }

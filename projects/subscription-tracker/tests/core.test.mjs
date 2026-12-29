@@ -205,3 +205,27 @@ test('a UK-style statement with day-first dates finds the monthly charge', () =>
   assert.ok(n);
   assert.equal(n.cadence.key, 'monthly');
 });
+
+test('Revolut-style export: declined and reverted payments are left out', () => {
+  const rows = ['Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance'];
+  for (let m = 1; m <= 6; m++) rows.push(`CARD_PAYMENT,Current,2026-0${m}-03 09:12:44,2026-0${m}-04 10:01:02,Spotify,-11.99,0.00,GBP,COMPLETED,500.00`);
+  rows.push('CARD_PAYMENT,Current,2026-04-10 09:12:44,,Spotify,-11.99,0.00,GBP,DECLINED,500.00');
+  rows.push('CARD_PAYMENT,Current,2026-05-11 09:12:44,2026-05-12 09:12:44,Spotify,-11.99,0.00,GBP,REVERTED,500.00');
+  const f = C.readBankFile(rows.join('\n'), 'revolut.csv');
+  assert.equal(f.txns.length, 6);
+  assert.ok(f.warnings.some(w => /2 declined or reversed/.test(w)));
+  const s = C.findRecurring(f.txns).series.find(x => /spotify/i.test(x.name));
+  assert.equal(s.cadence.key, 'monthly');
+  assert.ok(!s.flags || !s.flags.some(x => x.type === 'double'));
+});
+
+test('Monzo-style export with Money Out / Money In columns', () => {
+  const rows = ['Transaction ID,Date,Time,Type,Name,Emoji,Category,Amount,Currency,Local amount,Local currency,Notes and #tags,Address,Receipt,Description,Category split,Money Out,Money In'];
+  for (let m = 1; m <= 6; m++) rows.push(`tx_${m},2${m}/0${m}/2026,08:00:00,Card payment,Netflix,,Entertainment,-10.99,GBP,-10.99,GBP,,,,NETFLIX.COM,,-10.99,`);
+  rows.push('tx_9,25/06/2026,09:00:00,Faster payment,Employer Ltd,,Income,2000.00,GBP,2000.00,GBP,,,,SALARY,,,2000.00');
+  const f = C.readBankFile(rows.join('\n'), 'monzo.csv');
+  assert.equal(f.dateOrder, 'dmy');
+  assert.equal(f.txns.filter(t => t.amount > 0).length, 6);
+  const s = C.findRecurring(f.txns).series.find(x => /netflix/i.test(x.name));
+  assert.ok(s);
+});
