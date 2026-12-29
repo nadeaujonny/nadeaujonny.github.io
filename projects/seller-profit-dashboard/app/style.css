@@ -161,3 +161,4 @@ tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white
 .trend { display: block; font-size: .72rem; font-weight: 700; color: var(--ink3); }
 .trend.up { color: var(--good); }
 .trend.down { color: var(--bad); }
+.file-actions { margin-left: auto; }

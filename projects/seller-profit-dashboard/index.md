@@ -24,7 +24,7 @@ stack:
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0 0 1.5em">
-  <a href="/projects/seller-profit-dashboard/app/?sample"><img src="/projects/seller-profit-dashboard/screenshot-overview.jpg" alt="Dashboard overview with a made-up shop: revenue, net profit, margin, fees, orders and a price-change slider" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px;border:1px solid #e3e7e4"></a>
+  <a href="/projects/seller-profit-dashboard/app/?sample&amp;range=90"><img src="/projects/seller-profit-dashboard/screenshot-overview.jpg" alt="The last 90 days for a made-up shop: revenue, net profit, margin, fees, orders and repeat buyers, each compared with the 90 days before" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px;border:1px solid #e3e7e4"></a>
   <a href="/projects/seller-profit-dashboard/app/?sample"><img src="/projects/seller-profit-dashboard/screenshot-charts.jpg" alt="Where each dollar of sales goes, sales and profit by month, and profit by product with margins" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px;border:1px solid #e3e7e4"></a>
 </div>
 <p><small>The sample shop and its numbers are made up.</small></p>

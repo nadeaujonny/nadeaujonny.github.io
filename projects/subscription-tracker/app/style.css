@@ -196,3 +196,4 @@ tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white
 .save-banner .btn { margin-left: 8px; vertical-align: middle; }
 .rename { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px; }
 .rename input { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); width: 220px; max-width: 60vw; }
+.file-actions { margin-left: auto; }
