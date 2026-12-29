@@ -280,7 +280,7 @@ function invoiceDialog(inv, isNew, entryIds = []) {
     <label class="field" style="margin-top:10px">Note on invoice (payment details, thanks)<textarea rows="2" data-iv="note">${esc(inv.note || '')}</textarea></label>
     ${entryIds.length ? `<p class="muted small">${entryIds.length} time entries will be marked as invoiced.</p>` : ''}
     </div>
-    <div class="df">${!isNew ? '<button class="btn danger" value="delete" formnovalidate>Delete</button><span class="spacer"></span>' : ''}<button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save invoice</button></div></form>`;
+    <div class="df">${!isNew ? '<button class="btn danger" value="delete" formnovalidate>Delete</button><button class="btn" value="duplicate" formnovalidate title="Copy this invoice with a new number and today\'s date, for monthly retainers">Duplicate</button><span class="spacer"></span>' : ''}<button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save invoice</button></div></form>`;
   };
   draw();
   dlg.oninput = dlg.onchange = (ev) => {
@@ -310,6 +310,13 @@ function invoiceDialog(inv, isNew, entryIds = []) {
       for (const p of paid) delete p.invoiceId;
       for (const e of state.time) if (e.invoiceId === inv.id) delete e.invoiceId;
       commit(); toast('Invoice deleted'); return;
+    }
+    if (act === 'duplicate') {
+      const orig = state.invoices.find(i => i.id === inv.id) || inv;
+      const c = state.clients.find(c => c.id === orig.clientId);
+      const copy = { ...JSON.parse(JSON.stringify(orig)), id: uid('i'), number: C.nextInvoiceNumber(state.invoices, state.settings.invoicePrefix || 'INV-'), issueDate: t, dueDate: C.addDays(t, +(c?.terms) || +state.settings.terms || 14), status: 'sent' };
+      later(() => invoiceDialog(copy, true));
+      return;
     }
     if (act !== 'save') return;
     const f = new FormData(dlg.querySelector('form'));
@@ -393,7 +400,7 @@ function renderPayments() {
   <div class="table-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Invoice</th><th class="num">Amount</th><th class="num">Fee</th><th class="num">After fees</th><th>Method</th><th></th></tr></thead>
   <tbody>${list.slice(0, ui.payLimit).map(p => `<tr><td>${fmtDate(p.date)}</td><td>${esc(clientName(p.clientId))}</td><td>${p.invoiceId ? esc(inv.get(p.invoiceId)?.number || '') : '<span class="muted">–</span>'}</td>
     <td class="num">${money(+p.amount)}</td><td class="num">${+p.fee ? money(+p.fee) : ''}</td><td class="num">${money((+p.amount || 0) - (+p.fee || 0))}</td><td>${esc([p.method, p.note].filter(Boolean).join(' · '))}</td>
-    <td><button class="btn sm" data-del-pay="${esc(p.id)}" aria-label="Delete payment">Delete</button></td></tr>`).join('') || '<tr><td colspan="8" class="empty">No payments in this period.</td></tr>'}</tbody></table></div>
+    <td><button class="btn sm" data-edit-pay="${esc(p.id)}">Edit</button></td></tr>`).join('') || '<tr><td colspan="8" class="empty">No payments in this period.</td></tr>'}</tbody></table></div>
   ${list.length > ui.payLimit ? `<p><button class="btn" data-act="more-pay">Show more</button></p>` : ''}
   <p class="muted small">Use the fee column for what a platform or card processor kept. Your real hourly rate is worked out after fees.</p>`;
 }
@@ -415,6 +422,35 @@ function payDialog(invId) {
     if (!(amount > 0)) { toast('Amount not understood'); return; }
     state.payments.push({ id: uid('p'), date: f.get('date'), clientId: inv.clientId, invoiceId: inv.id, amount, fee: +f.get('fee') || 0, method: String(f.get('method')).trim(), note: '' });
     commit(); toast(amount + 0.005 >= s.balance ? `${inv.number} is paid` : 'Part payment recorded');
+  };
+  dlg.showModal();
+}
+
+function editPayDialog(id) {
+  const p = state.payments.find(x => x.id === id); if (!p) return;
+  const t = todayIso();
+  const invs = state.invoices.filter(i => i.id === p.invoiceId || (i.clientId === p.clientId && ['open', 'partial', 'overdue'].includes(C.invoiceStatus(i, state.payments, t).status)));
+  dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Edit payment</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
+    <div class="db"><div class="grid-form">
+      <label class="field">Date<input type="date" name="date" value="${esc(p.date)}" required></label>
+      <label class="field">Client<select name="clientId">${clientOptions(p.clientId)}</select></label>
+      <label class="field">For invoice<select name="invoiceId"><option value="">Not linked</option>${invs.map(i => `<option value="${esc(i.id)}" ${i.id === p.invoiceId ? 'selected' : ''}>${esc(i.number)}</option>`).join('')}</select></label>
+      <label class="field">Amount<input type="number" name="amount" step="0.01" min="0.01" value="${n2(p.amount)}" required></label>
+      <label class="field">Fee<input type="number" name="fee" step="0.01" min="0" value="${n2(p.fee)}"></label>
+      <label class="field">Method<input type="text" name="method" value="${esc(p.method || '')}"></label>
+      <label class="field" style="grid-column:1/-1">Note<input type="text" name="note" value="${esc(p.note || '')}"></label>
+    </div></div>
+    <div class="df"><button class="btn danger" value="delete" formnovalidate>Delete</button><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Save</button></div></form>`;
+  dlg.onclose = () => {
+    if (dlg.returnValue === 'delete') { state.payments = state.payments.filter(x => x.id !== id); commit(); toast('Payment deleted'); return; }
+    if (dlg.returnValue !== 'save') return;
+    const f = new FormData(dlg.querySelector('form'));
+    const amount = C.parseNumber(f.get('amount'));
+    if (!(amount > 0)) { toast('Amount not understood, nothing changed'); return; }
+    const invoiceId = f.get('invoiceId') || undefined;
+    const inv = state.invoices.find(i => i.id === invoiceId);
+    Object.assign(p, { date: f.get('date'), clientId: inv ? inv.clientId : f.get('clientId'), invoiceId, amount, fee: +f.get('fee') || 0, method: String(f.get('method')).trim(), note: String(f.get('note')).trim() });
+    commit(); toast('Saved');
   };
   dlg.showModal();
 }
@@ -678,6 +714,7 @@ view.addEventListener('click', (e) => {
   if (b.dataset.payInv) return payDialog(b.dataset.payInv);
   if (b.dataset.invoiceClient != null) return newInvoice(b.dataset.invoiceClient);
   if (b.dataset.editClient) return clientDialog(b.dataset.editClient);
+  if (b.dataset.editPay) return editPayDialog(b.dataset.editPay);
   if (b.dataset.delPay) { state.payments = state.payments.filter(p => p.id !== b.dataset.delPay); commit(); toast('Payment deleted'); return; }
   if (b.dataset.delExp) { state.expenses = state.expenses.filter(p => p.id !== b.dataset.delExp); commit(); toast('Expense deleted'); return; }
   if (b.dataset.delTax) { state.taxPayments = state.taxPayments.filter(p => p.id !== b.dataset.delTax); commit(); return; }
