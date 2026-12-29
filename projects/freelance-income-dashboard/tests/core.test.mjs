@@ -227,3 +227,16 @@ test('year summary', () => {
   assert.deepEqual(y.expensesByCat, [['Software', 50], ['Other', 5]]);
   assert.equal(y.clients[0].client.id, 'a');
 });
+
+test('client statement running balance', () => {
+  const st = C.normalizeState({
+    clients: [{ id: 'a', name: 'A' }],
+    invoices: [{ id: 'i1', number: 'INV-1', clientId: 'a', issueDate: '2026-01-01', dueDate: '2026-01-15', items: [{ qty: 1, rate: 100 }], status: 'sent' },
+      { id: 'i2', number: 'INV-2', clientId: 'a', issueDate: '2026-02-01', dueDate: '2026-02-15', items: [{ qty: 1, rate: 50 }], status: 'sent' },
+      { id: 'i3', number: 'INV-3', clientId: 'a', issueDate: '2026-02-02', items: [{ qty: 1, rate: 999 }], status: 'void' }],
+    payments: [{ id: 'p1', date: '2026-01-10', clientId: 'a', invoiceId: 'i1', amount: 100 }, { id: 'p2', date: '2026-01-11', clientId: 'a', amount: 20 }],
+  });
+  const s = C.clientStatement(st, 'a', '2026-03-01');
+  assert.deepEqual(s.rows.map(r => r.balance), [100, 0, 50]);
+  close(s.balance, 50); close(s.overdue, 50);
+});

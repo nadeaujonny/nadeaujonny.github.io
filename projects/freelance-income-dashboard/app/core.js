@@ -463,3 +463,19 @@ export function yearSummary(state, year) {
   for (const e of state.expenses) if (inRange(e.date, r)) cats.set(e.category || 'Other', (cats.get(e.category || 'Other') || 0) + num(e.amount));
   return { ...s, year: String(year), expensesByCat: [...cats].map(([c, v]) => [c, r2(v)]).sort((a, b) => b[1] - a[1]), clients: byClient(state, r) };
 }
+
+// ---------- client statement ----------
+// Invoices (charges) and payments for one client in date order, with a running balance.
+export function clientStatement(state, clientId, today) {
+  const rows = [];
+  for (const i of state.invoices) if (i.clientId === clientId && i.status !== 'void' && i.status !== 'draft') rows.push({ date: i.issueDate, kind: 'invoice', ref: i.number, charge: invoiceAmount(i), payment: 0 });
+  for (const p of state.payments) if (p.clientId === clientId && p.invoiceId) {
+    const inv = state.invoices.find(i => i.id === p.invoiceId);
+    if (inv && inv.status !== 'void' && inv.status !== 'draft') rows.push({ date: p.date, kind: 'payment', ref: inv.number, charge: 0, payment: num(p.amount) });
+  }
+  rows.sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'invoice' ? -1 : 1));
+  let bal = 0;
+  for (const r of rows) { bal = r2(bal + r.charge - r.payment); r.balance = bal; }
+  const ag = aging(state.invoices.filter(i => i.clientId === clientId), state.payments, today);
+  return { rows, balance: bal, overdue: ag.overdue };
+}

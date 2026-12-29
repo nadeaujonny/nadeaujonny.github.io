@@ -61,6 +61,12 @@ test('clients with records cannot be deleted, and the rate planner reacts', asyn
   assert.notEqual(view.querySelector('.summary .s').textContent, before);
 });
 
+test('client statement prints with a balance', async () => {
+  await tab('clients');
+  button(b => b.dataset.statement === 'c_bakery').click(); await sleep();
+  assert.match(w.document.querySelector('#print-area').textContent, /Statement[\s\S]*Lakeside Bakery[\s\S]*Balance due/);
+});
+
 test('tax modes and year summary', async () => {
   await tab('taxes');
   await fire(view.querySelector('[data-set="taxMode"]'), 'us');

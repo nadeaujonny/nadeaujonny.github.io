@@ -453,6 +453,23 @@ function reminderDialog(id) {
   dlg.showModal();
 }
 
+function printStatement(clientId) {
+  const c = state.clients.find(x => x.id === clientId); if (!c) return;
+  const st = C.clientStatement(state, clientId, todayIso());
+  const area = $('#print-area');
+  area.innerHTML = `<div class="inv-doc">
+    <div class="row" style="align-items:flex-start"><div style="flex:1"><h1>Statement</h1><div>${esc(fmtDate(todayIso()))}</div></div>
+      <div style="text-align:right"><b>${esc(state.settings.businessName || '')}</b><div style="white-space:pre-line">${esc(state.settings.businessDetails || '')}</div></div></div>
+    <div style="margin:20px 0"><div class="muted small">For</div><b>${esc(c.name)}</b><div style="white-space:pre-line">${esc(c.details || '')}</div></div>
+    <table><thead><tr><th>Date</th><th>Item</th><th class="num">Charged</th><th class="num">Paid</th><th class="num">Balance</th></tr></thead><tbody>
+      ${st.rows.map(r => `<tr><td>${esc(fmtDate(r.date))}</td><td>${r.kind === 'invoice' ? 'Invoice' : 'Payment for'} ${esc(r.ref)}</td><td class="num">${r.charge ? money(r.charge) : ''}</td><td class="num">${r.payment ? money(r.payment) : ''}</td><td class="num">${money(r.balance)}</td></tr>`).join('') || '<tr><td colspan="5">No invoices yet.</td></tr>'}
+    </tbody><tfoot><tr class="tot"><td colspan="4">Balance due${st.overdue > 0 ? ` (${money(st.overdue)} past due)` : ''}</td><td class="num">${money(st.balance)}</td></tr></tfoot></table>
+  </div>`;
+  document.body.classList.add('printing-invoice');
+  const done = () => { document.body.classList.remove('printing-invoice'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done); window.print(); setTimeout(done, 1500);
+}
+
 // ---------- Payments ----------
 function renderPayments() {
   const r = range();
@@ -586,7 +603,7 @@ function renderClients() {
     <td class="num">${money(+c.rate)}</td><td class="num">${c.noInvoices ? '–' : (c.terms || state.settings.terms) + ' days'}</td>
     <td class="num">${x ? money(x.net, 0) : '–'}</td><td class="num">${x ? hrs(x.hours) : '–'}</td><td class="num">${x?.rate != null ? money(x.rate) : '–'}</td>
     <td class="num">${owed.get(c.id) ? `<b>${money(owed.get(c.id))}</b>` : ''}</td><td>${lastWork.get(c.id) ? fmtDate(lastWork.get(c.id)) : ''}</td>
-    <td><button class="btn sm" data-edit-client="${esc(c.id)}">Edit</button></td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">No clients yet.</td></tr>'}</tbody></table></div>
+    <td class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-edit-client="${esc(c.id)}">Edit</button>${c.noInvoices ? '' : `<button class="btn sm" data-statement="${esc(c.id)}">Statement</button>`}</td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">No clients yet.</td></tr>'}</tbody></table></div>
   <p class="muted small">Real rate is money received after fees divided by hours logged for that client. When it is far below the rate you charge, look for unbilled time, long calls or slow payers.</p>
   ${ratePlanner()}`;
 }
@@ -864,6 +881,7 @@ view.addEventListener('click', (e) => {
   if (b.dataset.remind) return reminderDialog(b.dataset.remind);
   if (b.dataset.invoiceClient != null) return newInvoice(b.dataset.invoiceClient);
   if (b.dataset.editClient) return clientDialog(b.dataset.editClient);
+  if (b.dataset.statement) return printStatement(b.dataset.statement);
   if (b.dataset.editPay) return editPayDialog(b.dataset.editPay);
   if (b.dataset.delPay) { state.payments = state.payments.filter(p => p.id !== b.dataset.delPay); commit(); toast('Payment deleted'); return; }
   if (b.dataset.delExp) { state.expenses = state.expenses.filter(p => p.id !== b.dataset.delExp); commit(); toast('Expense deleted'); return; }
