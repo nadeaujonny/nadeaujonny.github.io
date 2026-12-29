@@ -365,3 +365,9 @@ test('yearEarlier shifts a period back a year', () => {
   assert.deepEqual(C.yearEarlier({ from: '2028-02-01', to: '2028-02-29' }), { from: '2027-02-01', to: '2027-02-28', label: 'same dates last year' });
   assert.equal(C.yearEarlier({ from: '0000-01-01', to: '9999-12-31' }), null);
 });
+
+test('late fee is a share of the balance', () => {
+  assert.equal(C.lateFee(1785, 1.5), 26.78);
+  assert.equal(C.lateFee(-5, 2), 0);
+  assert.equal(C.hasLateFee({ items: [{ desc: 'x', lateFee: true }] }), true);
+});

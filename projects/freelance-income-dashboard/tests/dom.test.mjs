@@ -234,6 +234,19 @@ test('dashboard compares income with the same dates last year when there was any
   s2.value = had; s2.dispatchEvent(new w.Event('change', { bubbles: true })); await sleep(400);
 });
 
+test('a late fee can be added from the reminder, once', async () => {
+  await tab('dashboard');
+  button(b => !!b.dataset.remind).click(); await sleep();
+  const before = dlg.querySelector('#rem-text').value;
+  dlg.querySelector('#fee-add').click(); await sleep(30);
+  assert.match(w.document.querySelector('#toast').textContent, /late fee/);
+  assert.ok(dlg.open, 'the reminder opens again with the new balance');
+  assert.notEqual(dlg.querySelector('#rem-text').value, before);
+  assert.match(dlg.textContent, /already on this invoice/);
+  dlg.close('cancel'); await sleep();
+  w.document.querySelector('#undo-btn').click(); await sleep();
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

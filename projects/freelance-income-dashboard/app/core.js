@@ -449,6 +449,11 @@ export function reminderText({ number, clientName, amount, dueDate, daysLate, bu
     `If you've already sent it, thank you, and please ignore this note. If anything about the invoice needs a change, just let me know.\n\nThanks,\n${businessName || ''}`.trimEnd();
 }
 
+// A late fee as a share of the unpaid balance, rounded to cents. Whether one can be charged depends on the
+// terms the client agreed to and local rules, so the app only ever adds one when asked.
+export function lateFee(balance, pct) { return r2(Math.max(0, num(balance)) * Math.max(0, num(pct)) / 100); }
+export function hasLateFee(inv) { return (inv.items || []).some(it => it.lateFee); }
+
 // A short cover note to send with an invoice.
 export function invoiceNoteText({ number, clientName, amount, dueDate, items = 0, businessName, payHow, money }) {
   const greet = clientName ? `Hi ${clientName},` : 'Hi,';

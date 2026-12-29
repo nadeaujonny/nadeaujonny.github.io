@@ -581,11 +581,22 @@ function reminderDialog(id) {
   const s = C.invoiceStatus(inv, state.payments, todayIso());
   const text = C.reminderText({ number: inv.number, clientName: clientName(inv.clientId), amount: s.balance, dueDate: fmtDate(inv.dueDate), daysLate: s.daysLate, businessName: state.settings.businessName, money });
   dlg.innerHTML = `<form method="dialog"><div class="dh"><h3>Reminder for ${esc(inv.number)}</h3><button class="btn icon" value="cancel" aria-label="Close">✕</button></div>
-    <div class="db"><p class="muted small">A polite note you can copy into your own email or text app. Nothing is sent from here.</p><textarea id="rem-text" rows="9" style="width:100%">${esc(text)}</textarea></div>
+    <div class="db"><p class="muted small">A polite note you can copy into your own email or text app. Nothing is sent from here.</p><textarea id="rem-text" rows="9" style="width:100%" aria-label="Reminder text">${esc(text)}</textarea>
+      ${s.daysLate > 0 ? (C.hasLateFee(inv) ? '<p class="small muted" style="margin-top:8px">A late fee is already on this invoice.</p>' : `<div class="row small" style="margin-top:8px">Late fee <input type="number" min="0" step="any" id="fee-pct" value="${n2(state.settings.lateFeePct ?? 1.5)}" style="width:64px" aria-label="Late fee percent of the balance">% of the balance = <b id="fee-amt">${money(C.lateFee(s.balance, state.settings.lateFeePct ?? 1.5))}</b><button class="btn sm" type="button" id="fee-add">Add to invoice</button></div>
+      <p class="muted small">Only add one if your terms with this client allow it. Some places cap late fees.</p>`) : ''}</div>
     <div class="df"><button class="btn" value="cancel">Close</button><button class="btn primary" type="button" id="rem-copy">Copy text</button></div></form>`;
   $('#rem-copy', dlg).addEventListener('click', async () => {
     const v = $('#rem-text', dlg).value;
     try { await navigator.clipboard.writeText(v); toast('Copied'); } catch { $('#rem-text', dlg).select(); toast('Press Ctrl+C or Cmd+C to copy'); }
+  });
+  $('#fee-pct', dlg)?.addEventListener('input', () => { $('#fee-amt', dlg).textContent = money(C.lateFee(s.balance, $('#fee-pct', dlg).value)); });
+  $('#fee-add', dlg)?.addEventListener('click', () => {
+    const pctv = Math.max(0, +$('#fee-pct', dlg).value || 0), fee = C.lateFee(s.balance, pctv);
+    if (!(fee > 0)) { toast('Enter a late fee above zero'); return; }
+    state.settings.lateFeePct = pctv;
+    inv.items.push({ desc: `Late fee (${n2(pctv)}% of ${money(s.balance)} unpaid after ${fmtDate(inv.dueDate)})`, qty: 1, rate: fee, lateFee: true });
+    save(); dlg.close(); render(); toast(`Added a ${money(fee)} late fee to ${inv.number}`);
+    reminderDialog(id);
   });
   dlg.onclose = null;
   dlg.showModal();
