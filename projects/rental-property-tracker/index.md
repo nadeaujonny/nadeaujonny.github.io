@@ -26,7 +26,7 @@ stack:
 </div>
 
 <div>
-<img src="/projects/rental-property-tracker/screenshot.jpg" alt="The dashboard with a made-up duplex and fourplex: income, NOI, cash flow, occupancy and rent collected, unpaid-rent alerts, and monthly cash flow by property" width="1230" height="582" loading="lazy" style="width:100%;height:auto;border-radius:8px;margin:0 0 1em;display:block">
+<img src="/projects/rental-property-tracker/screenshot.jpg" alt="The dashboard with a made-up duplex and fourplex: income, NOI, cash flow, occupancy and rent collected, unpaid-rent and late fee alerts, monthly cash flow by property and where the rent went" width="1230" height="670" loading="lazy" style="width:100%;height:auto;border-radius:8px;margin:0 0 1em;display:block">
 <img src="/projects/rental-property-tracker/screenshot-rent-roll.jpg" alt="The rent roll: each unit with tenant, rent, lease end, occupancy, rent due and collected, and a month-by-month grid of paid, partly paid, unpaid and vacant months" width="1230" height="582" loading="lazy" style="width:100%;height:auto;border-radius:8px;margin:0 0 1em;display:block">
 <p><small>Sample data, all made up. Screenshots from the live tool.</small></p>
 </div>
