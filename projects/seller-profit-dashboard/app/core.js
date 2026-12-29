@@ -420,7 +420,7 @@ export function analyze(orders, costs, settings) {
   const codes = new Map();
 
   for (const o of inRange) {
-    const fees = orderFees(o, settings);
+    const fees = orderFees(o, settings.feeByPlatform?.[o.platform] || settings);
     const net = o.itemsGross - o.discount;
     const units = o.lines.reduce((a, l) => a + l.qty, 0);
     // label cost: a per-unit ship cost from the costs table wins for that line; the flat

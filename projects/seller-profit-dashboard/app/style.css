@@ -154,3 +154,4 @@ tr.detail td { background: color-mix(in srgb, var(--bg) 60%, var(--card)); white
 .waterfall li.total { font-weight: 800; border-bottom: 0; border-top: 2px solid var(--line); margin-top: 2px; padding-top: 6px; }
 .row input[type=search] { width: 220px; max-width: 100%; }
 #moreLooks { grid-column: 1 / -1; justify-self: start; }
+.feeblock + .feeblock { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 4px; }

@@ -4,7 +4,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const STORE = 'seller-profit-dashboard:v1';
 
-const DEFAULTS = { preset: 'shopify-basic', fee: { ...FEE_PRESETS['shopify-basic'] }, shipCostPerOrder: 5.25, packagingPerOrder: 0.80, monthlyFixed: 0, allocation: 'value', velocityDays: 30, safetyDays: 7, coverDays: 30, defaultLeadDays: 14 };
+const DEFAULTS = { fees: {}, shipCostPerOrder: 5.25, packagingPerOrder: 0.80, monthlyFixed: 0, allocation: 'value', velocityDays: 30, safetyDays: 7, coverDays: 30, defaultLeadDays: 14 };
 const state = {
   files: [], costs: [], settings: structuredClone(DEFAULTS), sample: false,
   expanded: new Set(), range: { mode: 'all', from: null, to: null }, sort: { key: 'profit', dir: -1 }, search: '', pending: null, lastResult: null,
@@ -66,8 +66,7 @@ function addFile(name, format, records, map) {
     warnings.push('This is Etsy\u2019s Sold Orders file. It adds refunds and the real card fees, but has no products. Add the Sold Order Items file for the same months too.');
   }
   if (first && !state.hasSaved) {
-    const preset = format === 'etsy' || format === 'etsy-orders' ? 'etsy-us' : format === 'shopify' ? 'shopify-basic' : 'custom';
-    setPreset(preset);
+    feeFor(platformOf(format));
   }
   syncCosts();
   showApp();
@@ -138,7 +137,7 @@ async function loadSample(kind) {
   state.costs = parseCosts(c.records, c.headers);
   state.settings = structuredClone(DEFAULTS);
   state.settings.monthlyFixed = kind === 'etsy' ? 15 : 39;
-  setPreset(kind === 'etsy' ? 'etsy-us' : 'shopify-basic');
+  feeFor(kind === 'etsy' ? 'etsy' : 'shopify');
   const fmt = kind === 'etsy' ? 'etsy' : 'shopify';
   const o = toObjects(parseCSV(orders));
   state.files.push({ name: kind === 'etsy' ? 'Sample Etsy items (made up)' : 'Sample Shopify store (made up)', format: fmt, ...normalizeOrders(o.records, fmt) });
@@ -172,20 +171,39 @@ const FEE_FIELDS = {
   total: [['pct', 'Payment fee %', 0.01], ['fixed', 'Fixed fee per order', 0.01], ['extraPct', 'Extra % (outside payment provider)', 0.01]],
   etsy: [['transactionPct', 'Transaction fee %', 0.01], ['pct', 'Payment processing %', 0.01], ['fixed', 'Processing fee per order', 0.01], ['listingFee', 'Listing fee per unit sold', 0.01], ['offsiteAdsShare', 'Share of sales from Offsite Ads %', 1], ['offsiteAdsPct', 'Offsite Ads fee %', 1]],
 };
-function setPreset(key) {
-  state.settings.preset = key;
-  state.settings.fee = { offsiteAdsShare: 0, offsiteAdsPct: 15, ...structuredClone(FEE_PRESETS[key]) };
+const PLATFORM_NAME = { shopify: 'Shopify', squarespace: 'Squarespace', etsy: 'Etsy', other: 'other' };
+const DEFAULT_PRESET = { shopify: 'shopify-basic', etsy: 'etsy-us', squarespace: 'custom', other: 'custom' };
+const platformOf = (format) => format === 'etsy' || format === 'etsy-orders' ? 'etsy' : format === 'shopify' ? 'shopify' : format === 'squarespace' ? 'squarespace' : 'other';
+// Each platform in the files keeps its own fee plan, so a seller on Shopify and Etsy gets both right.
+function feeFor(platform) {
+  const s = state.settings;
+  s.fees = s.fees || {};
+  if (!s.fees[platform]) {
+    // settings saved by an older version had one plan for everything
+    const legacy = s.fee && s.preset && (s.fee.basis === 'etsy') === (platform === 'etsy') ? { preset: s.preset, ...s.fee } : null;
+    s.fees[platform] = legacy || makeFee(DEFAULT_PRESET[platform]);
+  }
+  return s.fees[platform];
+}
+function makeFee(key) { return { preset: key, offsiteAdsShare: 0, offsiteAdsPct: 15, ...structuredClone(FEE_PRESETS[key]) }; }
+function platformsInFiles() {
+  const set = new Set(state.files.map(f => platformOf(f.format)));
+  return [...set].sort((a, b) => Object.keys(PLATFORM_NAME).indexOf(a) - Object.keys(PLATFORM_NAME).indexOf(b));
 }
 function renderSettings() {
   const s = state.settings;
-  $('#preset').innerHTML = Object.entries(FEE_PRESETS).map(([k, v]) => `<option value="${k}" ${k === s.preset ? 'selected' : ''}>${esc(v.label)}</option>`).join('');
-  const fields = FEE_FIELDS[s.fee.basis === 'etsy' ? 'etsy' : 'total'];
-  $('#feeFields').innerHTML = fields.map(([k, label, step]) => `<label>${label}<input type="number" step="${step}" min="0" data-fee="${k}" value="${s.fee[k] ?? 0}"></label>`).join('');
+  const ps = platformsInFiles();
+  $('#feeBlocks').innerHTML = ps.map(p => {
+    const f = feeFor(p);
+    const fields = FEE_FIELDS[f.basis === 'etsy' ? 'etsy' : 'total'];
+    return `<div class="feeblock" data-p="${p}"><label>${ps.length > 1 ? `Fee plan for ${PLATFORM_NAME[p]} orders` : 'Fee plan'}<select data-preset="${p}">${Object.entries(FEE_PRESETS).map(([k, v]) => `<option value="${k}" ${k === f.preset ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
+      <div class="fields">${fields.map(([k, label, step]) => `<label>${label}<input type="number" step="${step}" min="0" data-p="${p}" data-fee="${k}" value="${f[k] ?? 0}"></label>`).join('')}</div></div>`;
+  }).join('');
   $('#shipCost').value = s.shipCostPerOrder; $('#packaging').value = s.packagingPerOrder; $('#monthlyFixed').value = s.monthlyFixed;
   $('#allocation').value = s.allocation; $('#velocityDays').value = s.velocityDays; $('#safetyDays').value = s.safetyDays; $('#coverDays').value = s.coverDays; $('#defaultLead').value = s.defaultLeadDays;
 }
-$('#preset').addEventListener('change', e => { setPreset(e.target.value); renderSettings(); save(); render(); });
-$('#feeFields').addEventListener('input', e => { const k = e.target.dataset.fee; if (!k) return; state.settings.fee[k] = parseFloat(e.target.value) || 0; save(); renderSoon(); });
+$('#feeBlocks').addEventListener('change', e => { const p = e.target.dataset.preset; if (!p) return; state.settings.fees[p] = makeFee(e.target.value); renderSettings(); save(); render(); });
+$('#feeBlocks').addEventListener('input', e => { const k = e.target.dataset.fee, p = e.target.dataset.p; if (!k || !p) return; feeFor(p)[k] = parseFloat(e.target.value) || 0; save(); renderSoon(); });
 const NUMS = { shipCost: 'shipCostPerOrder', packaging: 'packagingPerOrder', monthlyFixed: 'monthlyFixed', velocityDays: 'velocityDays', safetyDays: 'safetyDays', coverDays: 'coverDays', defaultLead: 'defaultLeadDays' };
 for (const [id, key] of Object.entries(NUMS)) $('#' + id).addEventListener('input', e => { const v = parseFloat(e.target.value); state.settings[key] = isFinite(v) ? v : DEFAULTS[key]; save(); renderSoon(); });
 $('#allocation').addEventListener('change', e => { state.settings.allocation = e.target.value; save(); render(); });
@@ -262,7 +280,8 @@ function render() {
   if (!orders.length) { $('#kpis').innerHTML = ''; return; }
   const b = rangeBounds(orders);
   const s = state.settings;
-  const settings = { ...s.fee, shipCostPerOrder: s.shipCostPerOrder, packagingPerOrder: s.packagingPerOrder, monthlyFixed: s.monthlyFixed, allocation: s.allocation, velocityDays: s.velocityDays, safetyDays: s.safetyDays, coverDays: s.coverDays, defaultLeadDays: s.defaultLeadDays, costs: state.costs, from: b.from, to: b.to };
+  const feeByPlatform = Object.fromEntries(platformsInFiles().map(p => [p, feeFor(p)]));
+  const settings = { ...feeFor(platformsInFiles()[0] || 'shopify'), feeByPlatform, shipCostPerOrder: s.shipCostPerOrder, packagingPerOrder: s.packagingPerOrder, monthlyFixed: s.monthlyFixed, allocation: s.allocation, velocityDays: s.velocityDays, safetyDays: s.safetyDays, coverDays: s.coverDays, defaultLeadDays: s.defaultLeadDays, costs: state.costs, from: b.from, to: b.to };
   const r = analyze(orders, state.costs, settings);
   state.lastResult = r;
   $('#rangeLabel').textContent = r.range ? `${dateLabel(r.range.from)} to ${dateLabel(r.range.to)} · ${int(r.totals.orders)} orders` : 'No orders in this range';
