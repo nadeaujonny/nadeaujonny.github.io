@@ -413,6 +413,8 @@ export function normalizeState(s) {
     expenses: Array.isArray(s.expenses) ? s.expenses : [],
     taxPayments: Array.isArray(s.taxPayments) ? s.taxPayments : [],
   };
+  if (s.timer && Number.isFinite(+s.timer.start)) st.timer = { start: +s.timer.start, clientId: s.timer.clientId || '', note: String(s.timer.note || '') };
+  if (s.timerClient) st.timerClient = String(s.timerClient);
   for (const k of ['clients', 'time', 'invoices', 'payments', 'expenses', 'taxPayments']) {
     for (const x of st[k]) if (!x || !x.id) throw new Error(`A ${k} record has no id`);
   }
@@ -439,4 +441,12 @@ export function reminderText({ number, clientName, amount, dueDate, daysLate, bu
   const when = daysLate > 0 ? `was due on ${dueDate} (${daysLate} day${daysLate === 1 ? '' : 's'} ago)` : `is due on ${dueDate}`;
   return `${greet}\n\nI hope you're well. This is a friendly reminder that invoice ${number} for ${money(amount)} ${when}. ` +
     `If you've already sent it, thank you, and please ignore this note. If anything about the invoice needs a change, just let me know.\n\nThanks,\n${businessName || ''}`.trimEnd();
+}
+
+// Timer length in ms -> hours, rounded up to the nearest `step` minutes (step 1 = nearest whole minute).
+export function timerHours(ms, step = 1) {
+  const min = Math.max(0, ms) / 60000;
+  const s = num(step) > 0 ? num(step) : 1;
+  const m = s === 1 ? Math.max(1, Math.round(min)) : Math.max(s, Math.ceil(min / s - 1e-9) * s);
+  return Math.round(m / 60 * 1000) / 1000;
 }

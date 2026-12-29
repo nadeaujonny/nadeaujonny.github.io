@@ -185,6 +185,7 @@ function renderTime() {
   return `
   <div class="row"><h2>Time</h2><span class="spacer"></span>${periodSelect()}<select data-act="client-filter" aria-label="Client">${clientOptions(ui.clientFilter, { all: true })}</select>
     <button class="btn" data-act="import-time">Import CSV</button></div>
+  ${timerPanel()}
   <form class="panel quick" data-form="time" autocomplete="off">
     <label class="field">Date<input type="date" name="date" value="${todayIso()}" required data-k="q-date"></label>
     <label class="field">Client<select name="clientId" data-k="q-client">${clientOptions(last?.clientId || state.clients[0]?.id || '')}</select></label>
@@ -207,6 +208,23 @@ function renderTime() {
   </table></div>
   ${list.length > ui.timeLimit ? `<p><button class="btn" data-act="more-time">Show ${Math.min(100, list.length - ui.timeLimit)} more</button></p>` : ''}`;
 }
+
+function fmtElapsed(ms) { const t = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60; return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`; }
+function timerPanel() {
+  const tm = state.timer;
+  if (tm) {
+    return `<div class="panel row" style="margin-bottom:12px;border-color:var(--accent)"><span class="chip open">Timer running</span>
+      <b style="font-size:22px;font-variant-numeric:tabular-nums" id="timer-clock">${fmtElapsed(Date.now() - tm.start)}</b>
+      <span>${esc(clientName(tm.clientId))}${tm.note ? ' · ' + esc(tm.note) : ''}</span><span class="spacer"></span>
+      <button class="btn primary" data-act="timer-stop">Stop and save</button><button class="btn danger" data-act="timer-cancel">Discard</button></div>`;
+  }
+  return `<form class="panel row" data-form="timer" style="margin-bottom:12px" autocomplete="off"><b>Timer</b>
+    <select name="clientId" aria-label="Client for timer">${clientOptions(state.timerClient || state.clients[0]?.id || '')}</select>
+    <input type="text" name="note" placeholder="What are you working on?" aria-label="Timer note" style="flex:1;min-width:160px">
+    <button class="btn primary" type="submit">Start</button>
+    <label class="small muted">Round up to <select data-set="timerRound" aria-label="Round timer to">${[1, 5, 6, 10, 15, 30].map(v => `<option value="${v}" ${(+state.settings.timerRound || 1) === v ? 'selected' : ''}>${v === 1 ? 'the minute' : v + ' min'}</option>`).join('')}</select></label></form>`;
+}
+setInterval(() => { const el = document.getElementById('timer-clock'); if (el && state.timer) el.textContent = fmtElapsed(Date.now() - state.timer.start); }, 1000);
 
 function timeDialog(id) {
   const e = state.time.find(x => x.id === id); if (!e) return;
@@ -775,6 +793,14 @@ view.addEventListener('click', (e) => {
   switch (b.dataset.act) {
     case 'new-client': clientDialog(null); break;
     case 'plan-reset': delete state.settings.plan; commit(); break;
+    case 'timer-stop': {
+      const tm = state.timer; if (!tm) break;
+      const h = C.timerHours(Date.now() - tm.start, +state.settings.timerRound || 1);
+      const d = new Date(tm.start);
+      state.time.push({ id: uid('t'), date: C.iso(d), clientId: tm.clientId, hours: h, rate: null, note: tm.note, billable: true });
+      delete state.timer; commit(); toast(`Saved ${hrs(h)} h`); break;
+    }
+    case 'timer-cancel': if (window.confirm('Discard this timer without saving the time?')) { delete state.timer; commit(); } break;
     case 'new-invoice': newInvoice(null); break;
     case 'import-time': importCSV('time'); break;
     case 'import-pay': importCSV('pay'); break;
@@ -809,6 +835,10 @@ view.addEventListener('submit', (e) => {
     state.time.push({ id: uid('t'), date: f.get('date'), clientId: f.get('clientId'), hours: Math.round(h * 1000) / 1000, rate: rate === '' ? null : +rate, note: String(f.get('note')).trim(), billable: f.get('billable') === 'on' });
     commit(); toast(`Added ${hrs(h)} h`);
     later(() => view.querySelector('[data-k="q-hours"]')?.focus());
+  } else if (kind === 'timer') {
+    state.timer = { start: Date.now(), clientId: f.get('clientId'), note: String(f.get('note')).trim() };
+    state.timerClient = f.get('clientId');
+    commit(); toast('Timer started. It keeps running if you close the page.');
   } else if (kind === 'pay') {
     const amount = C.parseNumber(f.get('amount'));
     if (!(amount > 0)) { toast('Amount not understood'); return; }
@@ -836,7 +866,7 @@ view.addEventListener('change', (e) => {
   if (t.dataset.plan) { state.settings.plan = { ...(state.settings.plan || {}), [t.dataset.plan]: Math.max(0, +t.value || 0) }; save(); later(render); return; }
   if (t.dataset.set) {
     const k = t.dataset.set;
-    const numeric = ['taxPct', 'incomeTaxPct', 'stateTaxPct', 'terms', 'weeklyGoal'];
+    const numeric = ['taxPct', 'incomeTaxPct', 'stateTaxPct', 'terms', 'weeklyGoal', 'timerRound'];
     state.settings[k] = numeric.includes(k) ? Math.max(0, +t.value || 0) : t.value;
     save(); later(render);
   }

@@ -198,3 +198,19 @@ test('reminder text', () => {
   assert.match(t, /INV-0007 for \$120\.00 was due on Dec 1 \(28 days ago\)/);
   assert.match(t, /Sam$/);
 });
+
+test('timer rounding', () => {
+  close(C.timerHours(90 * 60000), 1.5);
+  close(C.timerHours(61 * 60000 + 20000), 61 / 60, 0.001);
+  close(C.timerHours(61 * 60000, 15), 1.25);
+  close(C.timerHours(60 * 60000, 15), 1);
+  close(C.timerHours(10000, 6), 0.1);
+  close(C.timerHours(10000), 1 / 60, 0.001);
+});
+
+test('a running timer survives a reload', () => {
+  const s = C.normalizeState({ timer: { start: 1767000000000, clientId: 'c', note: 'x' }, timerClient: 'c' });
+  assert.equal(s.timer.start, 1767000000000);
+  assert.equal(s.timerClient, 'c');
+  assert.equal(C.normalizeState({ timer: { start: 'bad' } }).timer, undefined);
+});
