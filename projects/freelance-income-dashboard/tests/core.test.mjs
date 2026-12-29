@@ -385,3 +385,14 @@ test('projects: names in recent order and one invoice line per project', () => {
   const perEntry = C.invoiceFromTime(st, 'c1', { id: 'i1', today: '2026-03-10' }).invoice.items;
   assert.equal(perEntry[0].desc, '2026-03-02 – Website – Wireframes');
 });
+
+test('monthly expenses come due on the same day, clamped to short months', () => {
+  const ex = [
+    { id: 'a', date: '2026-01-31', category: 'Software', amount: 12, note: 'Design app', monthly: true },
+    { id: 'b', date: '2026-02-10', category: 'Software', amount: 30, note: 'One-off' },
+  ];
+  const due = C.dueMonthlyExpenses(ex, '2026-04-15');
+  assert.deepEqual(due.map(d => d.date), ['2026-02-28', '2026-03-31']);
+  assert.ok(due.every(d => d.amount === 12 && d.monthly));
+  assert.equal(C.dueMonthlyExpenses([...ex, { id: 'c', date: '2026-03-31', category: 'software', amount: 12, note: 'Design app' }], '2026-04-15').length, 0, 'an unmarked newest copy ends the series');
+});

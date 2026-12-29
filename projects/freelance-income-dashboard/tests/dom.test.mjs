@@ -257,6 +257,22 @@ test('time entries can carry a project', async () => {
   w.document.querySelector('#undo-btn').click(); await sleep();
 });
 
+test('a monthly expense offers the missing months', async () => {
+  await tab('expenses');
+  const f = view.querySelector('form[data-form="exp"]');
+  const d = new Date(); d.setMonth(d.getMonth() - 3); d.setDate(1);
+  f.querySelector('[name=date]').value = d.toISOString().slice(0, 10);
+  f.querySelector('[name=category]').value = 'Software'; f.querySelector('[name=amount]').value = '9'; f.querySelector('[name=note]').value = 'Scheduling app';
+  f.querySelector('[name=monthly]').checked = true;
+  await submit(f);
+  assert.match(view.textContent, /Monthly expenses to log/);
+  button(b => b.dataset.act === 'exp-due-all').click(); await sleep();
+  assert.match(w.document.querySelector('#toast').textContent, /Added 3 expenses/);
+  assert.ok(!/Monthly expenses to log/.test(view.textContent));
+  [...view.querySelectorAll('tbody tr')].find(tr => /Scheduling app/.test(tr.textContent)).querySelector('[data-monthly-off]').click(); await sleep();
+  assert.ok(!view.querySelector('[data-monthly-off]') || ![...view.querySelectorAll('tbody tr')].some(tr => /Scheduling app/.test(tr.textContent) && tr.querySelector('[data-monthly-off]')));
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const st = JSON.parse(w.localStorage.getItem('freelanceledger.v1'));
   st.clients[0].name = '<img src=x onerror=alert(1)>';

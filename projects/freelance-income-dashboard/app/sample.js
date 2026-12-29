@@ -51,10 +51,10 @@ export function sampleState(todayIso = iso(new Date())) {
       if (hrs > 0) payments.push({ id: id('p'), date: ds, clientId: 'c_platform', amount: hrs * 60, fee: hrs * 15, method: 'Platform payout', note: `Week of ${from}` });
     }
     if (d.getDate() === 3) {
-      expenses.push({ id: id('e'), date: ds, category: 'Software', amount: 15.99, note: 'Design software' });
+      expenses.push({ id: id('e'), date: ds, category: 'Software', amount: 15.99, note: 'Design software', monthly: true });
       expenses.push({ id: id('e'), date: ds, category: 'Phone & internet', amount: 35, note: 'Business share of phone' });
     }
-    if (d.getDate() === 9) expenses.push({ id: id('e'), date: ds, category: 'Software', amount: 12, note: 'Web hosting' });
+    if (d.getDate() === 9) expenses.push({ id: id('e'), date: ds, category: 'Software', amount: 12, note: 'Web hosting', monthly: true });
     if (d.getDate() === 15 && rand() > 0.6) expenses.push({ id: id('e'), date: ds, category: 'Supplies', amount: Math.round((15 + rand() * 40) * 100) / 100, note: pick(['Workbooks', 'Printer ink', 'Whiteboard markers', 'SAT prep book']) });
   }
   expenses.push({ id: id('e'), date: iso(new Date(start.getFullYear(), start.getMonth() + 3, 6)), category: 'Advertising', amount: 120, note: 'Flyers for tutoring' });

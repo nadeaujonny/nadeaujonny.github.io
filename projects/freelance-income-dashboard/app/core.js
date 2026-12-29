@@ -569,6 +569,35 @@ export function copyWeekEntries(time, fromStart, toStart, clientFilter = '') {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// ---------- monthly expenses ----------
+// An expense marked monthly repeats on the same day each month (the 29th to 31st fall back to the month's last day).
+// Returns the copies due up to today that are not logged yet, oldest first, at most 12 per series.
+export function dueMonthlyExpenses(expenses, today) {
+  const series = new Map();
+  for (const e of expenses) {
+    if (!e.date) continue;
+    const k = [String(e.category || '').trim().toLowerCase(), String(e.note || '').trim().toLowerCase()].join('|');
+    const sr = series.get(k) || { last: null, monthly: false };
+    if (!sr.last || e.date > sr.last.date) sr.last = e;
+    series.set(k, sr);
+  }
+  const out = [];
+  for (const { last } of series.values()) {
+    if (!last.monthly) continue;
+    const day = +last.date.slice(8, 10);
+    let ym = addMonths(last.date.slice(0, 7), 1), n = 0;
+    while (n < 12) {
+      const [y, m] = ym.split('-').map(Number);
+      const dim = new Date(y, m, 0).getDate();
+      const date = `${ym}-${String(Math.min(day, dim)).padStart(2, '0')}`;
+      if (date > today) break;
+      out.push({ date, category: last.category, amount: num(last.amount), note: last.note || '', monthly: true });
+      ym = addMonths(ym, 1); n++;
+    }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
 // ---------- monthly retainers ----------
 // A client can have a fixed monthly fee: retainerAmount, retainerLabel, retainerDay (1-28), retainerStart ('YYYY-MM').
 // Months from the start (at most the last 12) whose invoice day has come and that have no retainer invoice yet.

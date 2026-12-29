@@ -756,14 +756,18 @@ function renderExpenses() {
   const cats = [...new Set([...EXP_CATS, ...state.expenses.map(e => e.category).filter(Boolean)])];
   return `
   <div class="row"><h2>Expenses</h2><span class="spacer"></span>${periodSelect()}<button class="btn" data-act="import-exp">Import CSV</button><button class="btn" data-act="paste-exp" title="Paste rows copied from a spreadsheet">Paste</button></div>
-  <form class="panel quick" data-form="exp" autocomplete="off" style="grid-template-columns:140px minmax(140px,1fr) 110px minmax(160px,2fr) auto">
+  <form class="panel quick" data-form="exp" autocomplete="off" style="grid-template-columns:140px minmax(140px,1fr) 110px minmax(160px,2fr) auto auto">
     <label class="field">Date<input type="date" name="date" value="${todayIso()}" required></label>
     <label class="field">Category<input type="text" name="category" list="expcats" value="Software" required></label>
     <label class="field">Amount<input type="number" name="amount" step="0.01" min="0.01" required></label>
     <label class="field">Note<input type="text" name="note"></label>
+    <label class="check" title="Repeats on the same day every month, like a software subscription"><input type="checkbox" name="monthly"> Monthly</label>
     <button class="btn primary" type="submit">Add</button>
     <datalist id="expcats">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
   </form>
+  ${(() => { const due = C.dueMonthlyExpenses(state.expenses, todayIso()); return due.length ? `<div class="panel" style="margin-top:10px"><div class="row"><h3 style="margin:0">Monthly expenses to log</h3><span class="spacer"></span><button class="btn sm primary" data-act="exp-due-all">Add all ${due.length}</button></div>
+    ${due.slice(0, 8).map(d => `<div class="row small" style="margin:6px 0"><span style="flex:1">${esc(fmtDate(d.date))} · ${esc(d.category)}${d.note ? ' · ' + esc(d.note) : ''}</span><b>${money(d.amount)}</b></div>`).join('')}${due.length > 8 ? `<p class="muted small">…and ${due.length - 8} more</p>` : ''}
+    <p class="muted small">From expenses you marked monthly. Check the amount still matches your statement; edit any that changed.</p></div>` : ''; })()}
   <form class="panel row" data-form="miles" autocomplete="off" style="margin-top:10px">
     <b>Log miles</b>
     <input type="date" name="date" value="${todayIso()}" required aria-label="Date of trip">
@@ -775,7 +779,7 @@ function renderExpenses() {
   </form>
   <div class="two" style="margin-top:14px">
     <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th></th></tr></thead><tbody>
-      ${list.slice(0, ui.expLimit).map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.category)}</td><td>${esc(e.note || '')}</td><td class="num">${money(+e.amount)}</td><td><button class="btn sm" data-del-exp="${esc(e.id)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No expenses in this period.</td></tr>'}
+      ${list.slice(0, ui.expLimit).map(e => `<tr><td>${fmtDate(e.date)}</td><td>${esc(e.category)}</td><td>${e.monthly ? '<span class="chip">monthly</span> ' : ''}${esc(e.note || '')}</td><td class="num">${money(+e.amount)}</td><td class="row" style="flex-wrap:nowrap;gap:4px">${e.monthly ? `<button class="btn sm" data-monthly-off="${esc(e.id)}" title="Stop offering this expense every month">Stop monthly</button>` : ''}<button class="btn sm" data-del-exp="${esc(e.id)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No expenses in this period.</td></tr>'}
     </tbody></table>${list.length > ui.expLimit ? `<p style="padding:0 10px"><button class="btn" data-act="more-exp">Show more</button></p>` : ''}</div>
     <div class="panel"><h3 style="margin-top:0">By category</h3>${[...byCat].sort((a, b) => b[1] - a[1]).map(([c, v], k) => `<div class="hbar"><span>${esc(c)}</span><div class="track"><div class="fill" style="width:${total ? v / total * 100 : 0}%;background:${COLORS[k % COLORS.length]}"></div></div><span class="small">${money(v, 0)}</span></div>`).join('') || '<p class="muted">None yet.</p>'}
       <p class="small"><b>Total ${money(total)}</b></p></div>
@@ -1101,6 +1105,7 @@ view.addEventListener('click', (e) => {
   if (b.dataset.noteInv) return invoiceNoteDialog(b.dataset.noteInv);
   if (b.dataset.invoiceClient != null) return newInvoice(b.dataset.invoiceClient);
   if (b.dataset.editClient) return clientDialog(b.dataset.editClient);
+  if (b.dataset.monthlyOff) { const k = (x) => [String(x.category || '').trim().toLowerCase(), String(x.note || '').trim().toLowerCase()].join('|'); const e0 = state.expenses.find(x => x.id === b.dataset.monthlyOff); if (e0) { for (const x of state.expenses) if (k(x) === k(e0)) delete x.monthly; commit(); toast('No longer repeats monthly'); } return; }
   if (b.dataset.statement) return printStatement(b.dataset.statement);
   if (b.dataset.sessions) return sessionsDialog(b.dataset.sessions);
   if (b.dataset.editPay) return editPayDialog(b.dataset.editPay);
@@ -1150,6 +1155,7 @@ view.addEventListener('click', (e) => {
     case 'time-view': ui.timeView = b.dataset.v; render(); break;
     case 'week-step': ui.week = C.addDays(ui.week || C.weekStart(todayIso()), +b.dataset.n); render(); break;
     case 'week-today': ui.week = null; render(); break;
+    case 'exp-due-all': { const due = C.dueMonthlyExpenses(state.expenses, todayIso()); for (const d of due) state.expenses.push({ id: uid('e'), ...d }); commit(); toast(`Added ${pl(due.length, 'expense')}`); break; }
     case 'week-copy': {
       const to = ui.week || C.weekStart(todayIso());
       const add = C.copyWeekEntries(state.time, C.addDays(to, -7), to, ui.clientFilter);
@@ -1208,7 +1214,7 @@ view.addEventListener('submit', (e) => {
   } else if (kind === 'exp') {
     const amount = C.parseNumber(f.get('amount'));
     if (!(amount > 0)) { toast('Amount not understood'); return; }
-    state.expenses.push({ id: uid('e'), date: f.get('date'), category: String(f.get('category')).trim() || 'Other', amount, note: String(f.get('note')).trim() });
+    state.expenses.push({ id: uid('e'), date: f.get('date'), category: String(f.get('category')).trim() || 'Other', amount, note: String(f.get('note')).trim(), ...(f.get('monthly') === 'on' ? { monthly: true } : {}) });
     commit(); toast('Expense added');
   } else if (kind === 'miles') {
     const miles = C.parseNumber(f.get('miles')), rate = C.parseNumber(f.get('rate'));
