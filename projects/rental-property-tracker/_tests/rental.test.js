@@ -176,3 +176,15 @@ test('fuzz: imports never throw on random CSV and the report stays finite', () =
     assert.ok(Number.isFinite(rep.T.cashFlow) && Number.isFinite(rep.T.occupancy));
   }
 });
+
+test('OFX and QIF bank files read into plain dated amounts', () => {
+  const C = require('../app/common.js');
+  const ofx = 'OFXHEADER:100\n<OFX><BANKTRANLIST><STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20270103<TRNAMT>1850.00<FITID>1<NAME>ZELLE FROM TENANT</STMTTRN><STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20270105120000[-8:PST]<TRNAMT>-212.40<FITID>2<NAME>WATER &amp; POWER</STMTTRN></BANKTRANLIST></OFX>';
+  assert.equal(C.statementKind(ofx), 'ofx');
+  const a = C.readStatement(ofx);
+  assert.deepEqual(a.map(x => [x.date, x.amount, x.desc]), [['2027-01-03', 1850, 'ZELLE FROM TENANT'], ['2027-01-05', -212.4, 'WATER & POWER']]);
+  const qif = "!Type:Bank\nD1/3'27\nT1,850.00\nPZELLE FROM TENANT\n^\nD01/05/2027\nT-212.40\nPWATER\n^\n";
+  assert.equal(C.statementKind(qif), 'qif');
+  assert.deepEqual(C.readStatement(qif).map(x => [x.date, x.amount]), [['2027-01-03', 1850], ['2027-01-05', -212.4]]);
+  assert.equal(C.statementKind('Date,Amount\n1/1/2027,5'), 'csv');
+});

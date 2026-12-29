@@ -494,6 +494,51 @@
     return rows.map(r => r.map(c => (typeof c === 'string' && /^-?\d+\.\d+$/.test(c.trim())) ? { v: Number(c), money: /\.\d{2}$/.test(c) } : c));
   }
 
+  /* ---------------- Bank statement files (OFX/QFX/QBO and QIF) ---------------- */
+  /** 'ofx', 'qif' or 'csv' from the start of a file's text. */
+  function statementKind(text) {
+    const head = String(text || '').slice(0, 2000);
+    if (/OFXHEADER|<OFX>/i.test(head)) return 'ofx';
+    if (/^\s*!Type:/im.test(head)) return 'qif';
+    return 'csv';
+  }
+  /** Plain list of { date, amount, desc, memo } from an OFX/QFX/QBO or QIF statement (money in positive). */
+  function readStatement(text) {
+    text = String(text || '');
+    const kind = statementKind(text), out = [];
+    const ent = s => String(s).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+    if (kind === 'ofx') {
+      const tag = (b, t) => { const m = b.match(new RegExp('<' + t + '>([^<\\r\\n]*)', 'i')); return m ? m[1].trim() : ''; };
+      const day = v => { const m = String(v || '').match(/^(\d{4})(\d{2})(\d{2})/); return m ? parseDate(`${m[1]}-${m[2]}-${m[3]}`) : null; };
+      for (const b of text.split(/<STMTTRN>/i).slice(1).map(x => x.split(/<\/STMTTRN>/i)[0])) {
+        const date = day(tag(b, 'DTPOSTED')) || day(tag(b, 'DTUSER')), amount = parseAmount(tag(b, 'TRNAMT'));
+        if (!date || amount == null) continue;
+        const name = ent(tag(b, 'NAME') || tag(b, 'PAYEE')), memo = ent(tag(b, 'MEMO'));
+        out.push({ date, amount: round2(amount), desc: (name || memo || '').replace(/\s+/g, ' ').trim(), memo: memo !== name ? memo : '' });
+      }
+    } else if (kind === 'qif') {
+      const lines = text.split(/\r?\n/);
+      const order = guessDateOrder(lines.filter(l => l[0] === 'D').map(l => l.slice(1).replace(/'\s*/, '/').replace(/\s+/g, '')));
+      let cur = {};
+      const flush = () => {
+        if (cur.D && cur.T != null) {
+          const date = parseDate(cur.D.replace(/'\s*/, '/').replace(/\s+/g, ''), order), amount = parseAmount(cur.T);
+          if (date && amount != null) out.push({ date, amount: round2(amount), desc: (cur.P || cur.M || '').replace(/\s+/g, ' ').trim(), memo: cur.M && cur.M !== cur.P ? cur.M : '' });
+        }
+        cur = {};
+      };
+      for (const raw of lines) {
+        const line = raw.trimEnd(); if (!line) continue;
+        if (line[0] === '^') { flush(); continue; }
+        if (line[0] === '!') continue;
+        const k = line[0], v = line.slice(1).trim();
+        if (k === 'T' || k === 'U') { if (cur.T == null) cur.T = v; } else if ('DPM'.includes(k) && !(k in cur)) cur[k] = v;
+      }
+      flush();
+    }
+    return out;
+  }
+
   /* ---------------- Download / storage ---------------- */
   function download(filename, content, type) {
     const blob = content instanceof Blob ? content : new Blob([content], { type: type || 'text/plain;charset=utf-8' });
@@ -514,6 +559,7 @@
     parseAmount, round2, fmtMoney, fmtPct, fmtShort,
     hashStr, uid, rng, escapeHTML, normHeader,
     barChart, hbarChart, lineChart, niceTicks, toXLSX, rowsToCells, XLSX_TYPE, crc32,
+    statementKind, readStatement,
     download, readFileText, store, load
   };
 });

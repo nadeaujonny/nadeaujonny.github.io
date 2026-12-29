@@ -280,6 +280,13 @@
   let pending = null;
   async function importFile(file) {
     const text = await C.readFileText(file);
+    if (C.statementKind(text) !== 'csv') {
+      if (!data.properties.length) { toast('Add a property first, then import its bank file.'); showTab('setup'); return; }
+      const st = C.readStatement(text).filter(x => x.amount);
+      if (!st.length) { toast("Couldn't find any transactions in that file."); return; }
+      pending = { items: st.map(x => ({ date: x.date, amount: x.amount, desc: x.desc + (x.memo ? ' ' + x.memo : ''), include: true })), propId: ui.prop || data.properties[0].id, flip: false, name: file.name };
+      guessPending(); renderImport(); $('#importDlg').showModal(); return;
+    }
     const rows = C.parseCSV(text);
     if (rows.length < 2) { toast("That file doesn't have any rows."); return; }
     // our own export format?
