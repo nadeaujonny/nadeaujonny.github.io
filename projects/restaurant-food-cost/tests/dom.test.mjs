@@ -236,6 +236,12 @@ test('saved data survives a reload', async () => {
   assert.deepEqual(errors, []);
 });
 
+test('recipes export as CSV', async () => {
+  await tab('data');
+  button(b => b.dataset.act === 'export-recipes').click(); await sleep();
+  assert.match(app.downloads.at(-1), /^recipes-.*\.csv$/);
+});
+
 test('a hostile backup cannot inject markup', async () => {
   const evil = '<img src=x onerror=alert(1)>"\'';
   const st = JSON.parse(w.localStorage.getItem('platecost.v1'));

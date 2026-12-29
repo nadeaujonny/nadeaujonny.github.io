@@ -542,6 +542,21 @@ export const RECIPE_FIELDS = {
   unit: ['unit', 'uom', 'measure'],
 };
 
+// All recipes as rows in the same layout recipe import reads, prep recipes first, one row per line.
+// A recipe with no lines still gets one row so it survives the trip.
+export function recipesToCSVRows(state) {
+  const ing = new Map(state.ingredients.map(i => [i.id, i])), rec = new Map(state.recipes.map(r => [r.id, r]));
+  const out = [['Recipe', 'Type', 'Category', 'Price', 'Portions', 'Yield unit', 'Ingredient', 'Qty', 'Unit']];
+  const list = [...state.recipes].sort((a, b) => (a.kind === 'prep' ? 0 : 1) - (b.kind === 'prep' ? 0 : 1) || a.name.localeCompare(b.name));
+  for (const r of list) {
+    const head = [r.name, r.kind === 'prep' ? 'prep' : 'menu', r.category || '', r.kind === 'prep' ? '' : num(r.price), num(r.yieldQty) || 1, r.kind === 'prep' ? (r.yieldUnit || 'ea') : ''];
+    const lines = (r.lines || []).map(l => [(l.type === 'recipe' ? rec.get(l.ref) : ing.get(l.ref))?.name, l]).filter(([n]) => n);
+    if (!lines.length) out.push([...head, '', '', '']);
+    for (const [n, l] of lines) out.push([...head, n, num(l.qty), l.unit]);
+  }
+  return out;
+}
+
 // Returns {recipes, newIngredients, problems}. Recipes are matched by name (case-insensitive) to replace existing ones.
 export function recipesFromCSV(rows, map, state, makeId) {
   const g = (r, k) => map[k] != null ? String(r[map[k]] ?? '').trim() : '';

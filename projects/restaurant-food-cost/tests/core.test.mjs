@@ -402,3 +402,24 @@ test('prime cost adds labor to food used when labor is given', () => {
   const b = C.actualFoodCost({ opening: 1000, purchases: 3000, closing: 1200, sales: 10000 });
   assert.equal(b.primePct, null);
 });
+
+test('recipes export and import back to the same recipes', async () => {
+  const { sampleState } = await import('../app/sample.js');
+  const st = C.normalizeState(sampleState());
+  const rows = C.recipesToCSVRows(st);
+  const csv = C.toCSV(rows);
+  const parsed = C.parseCSV(csv);
+  const map = C.guessMapping(parsed[0], C.RECIPE_FIELDS);
+  assert.equal(map.yieldUnit, 5); assert.equal(map.yieldQty, 4);
+  let n = 0; const res = C.recipesFromCSV(parsed.slice(1), map, st, (p) => p + (n++));
+  assert.equal(res.problems.length, 0, res.problems.join('; '));
+  assert.equal(res.newIngredients.length, 0);
+  assert.equal(res.recipes.length, st.recipes.length);
+  for (const r of st.recipes) {
+    const back = res.recipes.find(x => x.id === r.id);
+    assert.ok(back, r.name);
+    assert.equal(back.lines.length, r.lines.length, r.name);
+    const a = C.costRecipe(r, st), b = C.costRecipe({ ...r, lines: back.lines }, st);
+    assert.ok(Math.abs(a.total - b.total) < 1e-6, r.name);
+  }
+});
