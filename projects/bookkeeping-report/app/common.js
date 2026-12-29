@@ -155,6 +155,11 @@
     }
     return out;
   }
+  function shiftMonth(key, n) {
+    let [y, m] = key.split('-').map(Number);
+    const t = y * 12 + (m - 1) + n;
+    return `${Math.floor(t / 12)}-${pad(t % 12 + 1)}`;
+  }
   function daysInMonth(key) { const [y, m] = key.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
   function addDays(iso, n) {
     const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n);
@@ -444,7 +449,7 @@
 
   return {
     parseCSV, detectDelimiter, toCSV, csvEscape,
-    parseDate, guessDateOrder, monthKey, monthLabel, monthsBetween, daysInMonth, addDays, dayDiff, MONTH_NAMES, pad,
+    parseDate, guessDateOrder, monthKey, monthLabel, monthsBetween, shiftMonth, daysInMonth, addDays, dayDiff, MONTH_NAMES, pad,
     parseAmount, round2, fmtMoney, fmtPct, fmtShort,
     hashStr, uid, rng, escapeHTML, normHeader,
     barChart, hbarChart, lineChart, niceTicks,

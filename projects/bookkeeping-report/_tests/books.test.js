@@ -212,3 +212,16 @@ test('split transactions keep the original total', () => {
   assert.deepStrictEqual(out.filter(x => x.parentId === 'a').map(x => [x.category, x.amount]), [['Office supplies', -30.33], ['Cost of goods sold', -69.67]]);
   assert.ok(Math.abs(out.reduce((s, x) => s + x.amount, 0) - (-50)) < 1e-9);
 });
+
+test('prior period comparison', () => {
+  const mk = (date, amount, category) => ({ id: date + amount, date, amount, desc: 'x', account: 'A', category });
+  const t = [mk('2025-03-01', 100, 'Sales'), mk('2025-04-01', -40, 'Meals'), mk('2026-03-01', 150, 'Sales'), mk('2026-04-01', -30, 'Meals')];
+  const rep = B.buildReport(t, B.DEFAULT_CATEGORIES, { from: '2026-01', to: '2026-12' });
+  const p = B.priorReport(t, B.DEFAULT_CATEGORIES, rep, {});
+  assert.strictEqual(p.from, '2025-01'); assert.strictEqual(p.to, '2025-12');
+  assert.strictEqual(p.totals.income, 100); assert.strictEqual(p.byName.Meals, -40);
+  assert.strictEqual(p.partial, true);
+  assert.strictEqual(B.priorReport(t, B.DEFAULT_CATEGORIES, B.buildReport(t, B.DEFAULT_CATEGORIES, { from: '2025-01', to: '2025-12' }), {}), null);
+  assert.strictEqual(C.shiftMonth('2026-01', -1), '2025-12');
+  assert.strictEqual(C.shiftMonth('2026-01', -13), '2024-12');
+});

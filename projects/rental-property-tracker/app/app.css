@@ -122,6 +122,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .kpi-v { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .kpi-s { font-size: .8rem; color: var(--muted); }
 .kpi.good .kpi-v { color: var(--good); }
+.kpi-s .up { color: var(--good); font-weight: 700; }
+.kpi-s .down { color: var(--bad); font-weight: 700; }
 .kpi.bad .kpi-v { color: var(--bad); }
 .kpi.warn .kpi-v { color: var(--warn); }
 .empty { color: var(--muted); padding: 30px; text-align: center; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); grid-column: 1 / -1; }

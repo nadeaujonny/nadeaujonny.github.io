@@ -604,6 +604,23 @@
     return out;
   }
 
+  /** The same-length period just before rep, or null when no transactions fall in it. */
+  function priorReport(txns, categories, rep, opts) {
+    const n = rep.months.length;
+    const from = C.shiftMonth(rep.from, -n), to = C.shiftMonth(rep.from, -1);
+    const has = txns.some(t => { const k = C.monthKey(t.date); return k >= from && k <= to && (!opts.accounts || opts.accounts.has(t.account)); });
+    if (!has) return null;
+    const p = buildReport(txns, categories, Object.assign({}, opts, { from, to }));
+    if (!p) return null;
+    const byName = {};
+    for (const key of Object.keys(p.sections)) for (const r of p.sections[key]) byName[r.name] = r.total;
+    p.byName = byName;
+    // only trust a comparison if the prior period is fully covered by data
+    const first = txns.filter(t => !opts.accounts || opts.accounts.has(t.account)).reduce((m, t) => t.date < m ? t.date : m, '9999');
+    p.partial = first.slice(0, 7) > from;
+    return p;
+  }
+
   /** P&L as CSV rows (months as columns). */
   function reportToRows(rep) {
     const head = ['Line', ...rep.months.map(m => C.monthLabel(m, true)), 'Total'];
@@ -633,6 +650,6 @@
     DEFAULT_CATEGORIES, GROUP_LABELS, PL_GROUPS, defaultRules,
     detectMapping, findHeaderRow, normalize, mergeTxns, groupOf, sniffFormat, parseOFX, parseQIF,
     ruleMatches, categorize, categoryFromHint, suggestRuleText, applySplits,
-    buildReport, reportToRows, runChecks
+    buildReport, priorReport, reportToRows, runChecks
   };
 });

@@ -88,9 +88,18 @@
     if (!txns.length) { report = null; return; }
     const months = [...new Set(txns.map(t => C.monthKey(t.date)))].sort();
     let from = state.settings.from, to = state.settings.to;
-    if (!from || from < months[0] || from > months[months.length - 1]) from = months[0];
+    if (!from || from < months[0] || from > months[months.length - 1]) from = months.length > 12 ? C.shiftMonth(months[months.length - 1], -11) : months[0];
     if (!to || to > months[months.length - 1] || to < from) to = months[months.length - 1];
-    report = B.buildReport(txns, categories(), { from, to, accounts: selectedAccounts(), opening: state.settings.opening });
+    const opts = { from, to, accounts: selectedAccounts(), opening: state.settings.opening };
+    report = B.buildReport(txns, categories(), opts);
+    prior = report ? B.priorReport(txns, categories(), report, opts) : null;
+  }
+  let prior = null;
+  function vsPrior(cur, prev, betterUp) {
+    if (!prior || prev == null || Math.abs(prev) < 0.5) return '';
+    const ch = (cur - prev) / Math.abs(prev);
+    const good = betterUp ? ch >= 0 : ch <= 0;
+    return `<span class="${good ? 'up' : 'down'}">${ch >= 0 ? '▲' : '▼'} ${C.fmtPct(Math.abs(ch), 0)}</span> vs prior ${prior.months.length === 12 ? 'year' : 'period'}`;
   }
 
   /* ---------------- Import ---------------- */
@@ -346,10 +355,11 @@
   function renderPL() {
     if (!report) { $('#kpis').innerHTML = emptyMsg(); $('#plTable').innerHTML = ''; $('#chMonthly').innerHTML = ''; $('#chExpenses').innerHTML = ''; return; }
     const T = report.totals;
-    $('#kpis').innerHTML = kpi('Income', money(T.income, { decimals: 0 })) +
+    const PT = prior ? prior.totals : {};
+    $('#kpis').innerHTML = kpi('Income', money(T.income, { decimals: 0 }), vsPrior(T.income, PT.income, true)) +
       kpi('Gross profit', money(T.gross, { decimals: 0 }), C.fmtPct(report.margins.gross) + ' margin') +
-      kpi('Operating expenses', money(T.expense, { decimals: 0 })) +
-      kpi('Net income', money(T.net, { decimals: 0 }), C.fmtPct(report.margins.net) + ' margin', T.net >= 0 ? 'good' : 'bad') +
+      kpi('Operating expenses', money(T.expense, { decimals: 0 }), vsPrior(T.expense, PT.expense, false)) +
+      kpi('Net income', money(T.net, { decimals: 0 }), C.fmtPct(report.margins.net) + ' margin' + (prior ? '<br>' + vsPrior(T.net, PT.net, true) : ''), T.net >= 0 ? 'good' : 'bad') +
       (report.uncategorizedCount ? kpi('To sort', report.uncategorizedCount, '<a href="#" id="goUncat">uncategorized</a>', 'warn') : '');
     const g = $('#goUncat'); if (g) g.onclick = e => { e.preventDefault(); $('#fUncat').checked = true; showTab('txns'); };
     const labels = report.months.map(m => C.monthLabel(m, report.months.length > 12 || report.from.slice(0, 4) !== report.to.slice(0, 4)));
@@ -365,23 +375,25 @@
     C.hbarChart($('#chExpenses'), exp.slice(0, 12));
     // table
     const M = report.months;
-    const head = `<thead><tr><th class="sticky">Line</th>${M.map(m => `<th class="num">${C.monthLabel(m, true)}</th>`).join('')}<th class="num">Total</th><th class="num">% of income</th></tr></thead>`;
+    const PR = prior;
+    const head = `<thead><tr><th class="sticky">Line</th>${M.map(m => `<th class="num">${C.monthLabel(m, true)}</th>`).join('')}<th class="num">Total</th><th class="num">% of income</th>${PR ? `<th class="num" title="${C.monthLabel(PR.from, true)} to ${C.monthLabel(PR.to, true)}">Prior ${PR.months.length === 12 ? 'year' : 'period'}${PR.partial ? '*' : ''}</th><th class="num">Change</th>` : ''}</tr></thead>`;
     const inc = T.income || 0;
+    const prCells = (cur, prev) => PR ? `<td class="num muted">${prev != null ? money(prev, { decimals: 0, parens: true }) : '–'}</td><td class="num muted">${prev != null && Math.abs(prev) >= 0.5 ? (cur >= prev ? '+' : '') + C.fmtPct((cur - prev) / Math.abs(prev), 0) : '–'}</td>` : '';
     const pct = v => inc ? C.fmtPct(v / inc) : '–';
     let body = '';
-    const sec = (title) => { body += `<tr class="sec"><td class="sticky" colspan="${M.length + 3}">${title}</td></tr>`; };
+    const sec = (title) => { body += `<tr class="sec"><td class="sticky" colspan="${M.length + 3 + (PR ? 2 : 0)}">${title}</td></tr>`; };
     const row = (r, flip) => {
       const vals = flip ? r.values.map(v => -v) : r.values; const tot = flip ? -r.total : r.total;
-      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${M[i]}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td></tr>`;
+      body += `<tr><td class="sticky ind">${esc(r.name)}</td>${vals.map((v, i) => `<td class="num cell" data-c="${esc(r.name)}" data-m="${M[i]}">${v ? money(v, { decimals: 0, parens: true }) : '<span class="muted">–</span>'}</td>`).join('')}<td class="num cell b" data-c="${esc(r.name)}">${money(tot, { decimals: 0, parens: true })}</td><td class="num muted">${pct(tot)}</td>${prCells(tot, PR ? (PR.byName[r.name] != null ? (flip ? -PR.byName[r.name] : PR.byName[r.name]) : 0) : null)}</tr>`;
     };
-    const total = (label, vals, cls) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || 'tot'}"><td class="sticky">${label}</td>${vals.map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td><td class="num">${pct(t)}</td></tr>`; };
+    const total = (label, vals, cls, pkey) => { const t = vals.reduce((s, x) => s + x, 0); body += `<tr class="${cls || 'tot'}"><td class="sticky">${label}</td>${vals.map(v => `<td class="num">${money(v, { decimals: 0, parens: true })}</td>`).join('')}<td class="num">${money(t, { decimals: 0, parens: true })}</td><td class="num">${pct(t)}</td>${prCells(t, PR && pkey ? PR.totals[pkey] : null)}</tr>`; };
     const L = report.lines;
-    sec('Income'); S.income.concat(S.uncatIn).forEach(r => row(r)); total('Total income', L.totalIncome);
-    if (S.cogs.length) { sec('Cost of sales'); S.cogs.forEach(r => row(r, true)); total('Total cost of sales', L.totalCogs); total('Gross profit', L.grossProfit, 'key'); }
-    sec('Operating expenses'); S.expense.concat(S.uncatOut).forEach(r => row(r, true)); total('Total operating expenses', L.totalExpense);
-    total('Operating income', L.operatingIncome, 'key');
-    if (S.otherIn.length || S.otherOut.length) { sec('Other income and expenses'); S.otherIn.concat(S.otherOut).forEach(r => row(r)); total('Net other income', L.otherNet); }
-    total('Net income', L.netIncome, 'grand');
+    sec('Income'); S.income.concat(S.uncatIn).forEach(r => row(r)); total('Total income', L.totalIncome, null, 'income');
+    if (S.cogs.length) { sec('Cost of sales'); S.cogs.forEach(r => row(r, true)); total('Total cost of sales', L.totalCogs, null, 'cogs'); total('Gross profit', L.grossProfit, 'key', 'gross'); }
+    sec('Operating expenses'); S.expense.concat(S.uncatOut).forEach(r => row(r, true)); total('Total operating expenses', L.totalExpense, null, 'expense');
+    total('Operating income', L.operatingIncome, 'key', 'operating');
+    if (S.otherIn.length || S.otherOut.length) { sec('Other income and expenses'); S.otherIn.concat(S.otherOut).forEach(r => row(r)); total('Net other income', L.otherNet, null, 'other'); }
+    total('Net income', L.netIncome, 'grand', 'net');
     $('#plTable').innerHTML = head + '<tbody>' + body + '</tbody>';
     wireCells($('#plTable'));
   }
