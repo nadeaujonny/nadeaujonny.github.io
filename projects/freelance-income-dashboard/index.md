@@ -22,6 +22,10 @@ stack:
 {% include project-callout.html label="Try it" text="<a href='/projects/freelance-income-dashboard/app/'>Open Freelance Ledger</a> · runs in your browser with a year of sample data, nothing to install, no sign-up" %}
 </div>
 
+<div style="margin:0 0 1.5em">
+  <img src="/projects/freelance-income-dashboard/assets/dashboard.jpg" alt="Freelance Ledger dashboard with sample data: income after fees, hours, real hourly rate, unpaid invoices, income by month and by client" width="1280" height="900" loading="lazy" style="width:100%;height:auto;border-radius:6px">
+</div>
+
 <details open>
   <summary><strong>The problem</strong></summary>
   <div>
@@ -37,7 +41,7 @@ stack:
     <li><strong>Real hourly rate:</strong> money received after fees divided by every hour logged, including unbilled admin time, overall and per client. A warning appears when one client is half or more of your income.</li>
     <li><strong>Time:</strong> a start/stop timer for live sessions that keeps running if the page is closed and can round up to 6 or 15 minutes, plus quick entry that understands <code>1.5</code>, <code>1:30</code> or <code>90m</code>, billable or not, with a per-entry rate or the client's default.</li>
     <li><strong>Invoices:</strong> turn a client's unbilled hours into an invoice in one click, edit items, discount and sales tax, print or save as PDF, and record full or part payments. Each client also gets a printable statement with a running balance. Status (open, part paid, overdue, paid) and an aging view (1–30, 31–60, 61–90, 90+ days late) come from the payments, so they can't drift out of date. It also shows how many days clients take to pay on average.</li>
-    <li><strong>What should I charge?</strong> a rate planner works back from the money you want to keep each year, through tax set-aside, expenses, platform fees, weeks off and realistic billable hours, to the hourly rate you need, next to what you've actually been billing.</li>
+    <li><strong>What should I charge?</strong> A rate planner works back from the money you want to keep each year, through tax set-aside, expenses, platform fees, weeks off and realistic billable hours, to the hourly rate you need, next to what you've actually been billing.</li>
     <li><strong>Late payments:</strong> overdue invoices get a polite reminder message you can copy into your own email or text app. Nothing is sent from the page.</li>
     <li><strong>Expenses and mileage:</strong> log expenses by category or import them from a bank CSV, and log trips in miles at the rate you choose for the year, so driving to students' homes is counted.</li>
     <li><strong>Platform work:</strong> clients paid through a platform are marked as such, so their hours count toward your real rate without showing up as unbilled.</li>
