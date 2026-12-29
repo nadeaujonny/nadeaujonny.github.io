@@ -450,3 +450,16 @@ export function timerHours(ms, step = 1) {
   const m = s === 1 ? Math.max(1, Math.round(min)) : Math.max(s, Math.ceil(min / s - 1e-9) * s);
   return Math.round(m / 60 * 1000) / 1000;
 }
+
+// ---------- year summary ----------
+export function yearsWithData(state) {
+  const ys = new Set([...state.payments, ...state.expenses, ...state.time].map(x => String(x.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)));
+  return [...ys].sort().reverse();
+}
+export function yearSummary(state, year) {
+  const r = { from: `${year}-01-01`, to: `${year}-12-31` };
+  const s = incomeSummary(state, r);
+  const cats = new Map();
+  for (const e of state.expenses) if (inRange(e.date, r)) cats.set(e.category || 'Other', (cats.get(e.category || 'Other') || 0) + num(e.amount));
+  return { ...s, year: String(year), expensesByCat: [...cats].map(([c, v]) => [c, r2(v)]).sort((a, b) => b[1] - a[1]), clients: byClient(state, r) };
+}

@@ -38,6 +38,7 @@ stack:
     <li><strong>Plate cost, food cost % and margin</strong> for every dish, with a cost breakdown bar, a flag on anything over the target food cost, and the menu price that would bring it back to target, rounded to the nearest 25 cents or whatever step you choose.</li>
     <li><strong>Menu engineering:</strong> enter units sold from the POS product mix report and each dish is placed as a Star, Plowhorse, Puzzle or Dog using the Kasavana and Smith method, on a chart of popularity against margin, with what to do about each group.</li>
     <li><strong>Price changes:</strong> try "what if beef goes up 12%" or "what if all dairy goes up 8%" before it happens, see the change per plate and per month at current sales, then apply it. Old prices are kept in each ingredient's history.</li>
+    <li><strong>Usage from sales:</strong> from units sold, it works out how much of each ingredient the menu goes through per week or month, how many cases that means after yield loss, and which few ingredients make up most of the food bill.</li>
     <li><strong>Actual vs theoretical:</strong> enter an inventory count (opening stock, purchases, closing stock and food sales) and it compares what food really cost with what the recipes say it should have cost, in points and dollars. That gap is where waste, over-portioning and missed price rises show up.</li>
     <li><strong>Allergens:</strong> mark the nine major US allergens on ingredients and every dish shows what it contains, including through sauces and doughs. A printable allergen chart covers the whole menu.</li>
     <li><strong>Recipe cards:</strong> print any dish or batch scaled to any number of portions, with amounts converted to sensible units (16 tbsp becomes 1 cup) and the cost of the batch.</li>
@@ -64,7 +65,7 @@ stack:
   <div>
   <ul>
     <li><strong>Plain JavaScript modules</strong> with no framework, no build step and no server. The costing engine (<code>core.js</code>) has no browser code in it, so it is tested directly in Node.</li>
-    <li><strong>Tests:</strong> 21 automated tests with Node's built-in test runner cover unit conversion, fractions like "1 1/2", yields, nested prep recipes, circular recipes, menu engineering classes, price impact, CSV parsing with quotes and semicolons, formula-injection guarding on export, and importing and merging a supplier price list, allergen roll-up, recipe scaling and the actual-versus-theoretical gap. A second set of browser-level checks clicks through every screen.</li>
+    <li><strong>Tests:</strong> 23 automated tests with Node's built-in test runner cover unit conversion, fractions like "1 1/2", yields, nested prep recipes, circular recipes, menu engineering classes, price impact, CSV parsing with quotes and semicolons, formula-injection guarding on export, and importing and merging a supplier price list, allergen roll-up, recipe scaling the actual-versus-theoretical gap, and a check that ingredient usage adds up to exactly the menu's theoretical cost. A second set of browser-level checks clicks through every screen.</li>
     <li><strong>Charts</strong> are hand-drawn SVG, so they follow the light or dark theme and print sharply.</li>
     <li><strong>Built with Claude</strong> from a written spec, with the expected costs for the sample menu worked out by hand before the code ran.</li>
   </ul>

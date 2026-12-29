@@ -313,7 +313,24 @@ function renderIngredients() {
       <td class="num">${unitCostLabel(i)}</td>
       <td class="num hide-sm">${useCount.get(i.id) || '<span class="muted">0</span>'}</td>
       <td><button class="btn sm" data-edit-ing="${esc(i.id)}">Edit</button></td></tr>`).join('') || `<tr><td colspan="9" class="empty">No ingredients match.</td></tr>`}</tbody>
-  </table></div>`;
+  </table></div>
+  ${usageSection()}`;
+}
+
+function usageSection() {
+  const u = C.ingredientUsage(state);
+  if (!u.rows.length) return `<h3>Usage per ${esc(state.settings.period)}</h3><p class="muted small">Enter units sold on the Menu engineering tab to see how much of each ingredient your sales use.</p>`;
+  const metric = state.settings.units === 'metric';
+  const show = (r) => { const unit = r.dim === 'mass' ? (metric ? 'kg' : 'lb') : r.dim === 'vol' ? (metric ? 'l' : 'gal') : 'ea'; return `${(r.base / C.UNITS[unit].f).toLocaleString(undefined, { maximumFractionDigits: unit === 'ea' ? 0 : 1 })} ${C.UNITS[unit].label}`; };
+  const top = u.rows.slice(0, 10);
+  const topShare = top.slice(0, 5).reduce((s, r) => s + r.share, 0);
+  return `<h3>Usage per ${esc(state.settings.period)}, from your sales</h3>
+  <p class="small">At current sales your recipes use ${money(u.total, 0)} of food per ${esc(state.settings.period)}. The top five ingredients are ${pct(topShare, 0)} of that, so they are where a better price or a smaller portion matters most.</p>
+  <div class="table-wrap"><table><thead><tr><th>Ingredient</th><th class="num">On plates</th><th class="num">Packs to buy</th><th class="num">Cost</th><th class="num">Share</th></tr></thead><tbody>
+    ${top.map(r => `<tr><td>${esc(r.ing.name)}</td><td class="num">${show(r)}</td><td class="num">${r.packs != null ? r.packs.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ` <span class="muted small">× ${n2(r.ing.packQty)} ${esc(C.UNITS[r.ing.packUnit].label)}</span>` : '–'}</td><td class="num">${money(r.cost, 0)}</td><td class="num">${pct(r.share, 0)}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${u.rows.length > 10 ? `<p class="muted small">Showing the 10 biggest of ${u.rows.length}. The full list is in the usage CSV on Settings &amp; data.</p>` : ''}
+  ${u.problems.length ? `<div class="notice small">Left out: ${u.problems.slice(0, 3).map(esc).join('; ')}</div>` : ''}`;
 }
 
 function ingDialog(id, then) {
@@ -578,6 +595,7 @@ function renderData() {
       <button class="btn" data-act="restore">Open a backup…</button>
       <button class="btn" data-act="export-report">Menu report (CSV)</button>
       <button class="btn" data-act="export-ings">Ingredient list (CSV)</button>
+      <button class="btn" data-act="export-usage">Usage per ${esc(state.settings.period)} (CSV)</button>
       <button class="btn" data-act="import-prices">Import supplier price list (CSV)</button>
     </div>
     <div class="row" style="margin-top:12px">
@@ -767,6 +785,12 @@ view.addEventListener('click', (e) => {
     case 'import-prices': importPrices(); break;
     case 'export-report': exportReport(); break;
     case 'export-ings': exportIngs(); break;
+    case 'export-usage': {
+      const u = C.ingredientUsage(state);
+      const rows = [['Ingredient', 'Supplier', 'Amount on plates', 'Unit', 'Packs to buy', 'Pack size', 'Cost', 'Share %']];
+      for (const r of u.rows) rows.push([r.ing.name, r.ing.supplier || '', +(r.base / (r.dim === 'mass' ? 453.59237 : r.dim === 'vol' ? 3785.411784 : 1)).toFixed(3), r.dim === 'mass' ? 'lb' : r.dim === 'vol' ? 'gal' : 'each', r.packs == null ? '' : r.packs.toFixed(2), `${r.ing.packQty} ${r.ing.packUnit}`, r.cost.toFixed(2), (r.share * 100).toFixed(1)]);
+      download(`usage-${today()}.csv`, C.toCSV(rows), 'text/csv'); break;
+    }
     case 'print': window.print(); break;
     case 'backup': download(`plate-cost-backup-${today()}.json`, JSON.stringify(state, null, 1), 'application/json'); break;
     case 'restore': restore(); break;

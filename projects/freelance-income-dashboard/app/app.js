@@ -653,6 +653,7 @@ function renderTaxes() {
     ${qs.map(q => `<tr${q.current ? ' style="font-weight:600"' : ''}><td>${q.label}</td><td class="num">${money(q.profit, 0)}</td><td class="num">${money(q.setAside, 0)}</td><td>${fmtDate(q.due)}${q.due.slice(0, 4) !== String(y) ? ' ' + q.due.slice(0, 4) : ''}</td><td class="num">${q.paid ? money(q.paid, 0) : ''}</td><td>${q.current ? '<span class="chip open">now</span>' : q.past ? '<span class="chip draft">past</span>' : ''}</td></tr>`).join('')}
   </tbody></table></div>
   <p class="muted small">The windows and due dates follow the IRS Form 1040-ES schedule; a due date that falls on a weekend or holiday moves to the next business day. Outside the US, use the flat share and your own country's dates.</p>
+  ${yearSummarySection()}
   <h3>Money saved or paid toward tax</h3>
   <form class="panel quick" data-form="taxpay" style="grid-template-columns:140px 120px minmax(160px,2fr) auto">
     <label class="field">Date<input type="date" name="date" value="${t}" required></label>
@@ -661,6 +662,30 @@ function renderTaxes() {
     <button class="btn primary" type="submit">Add</button>
   </form>
   ${state.taxPayments.length ? `<div class="table-wrap" style="margin-top:10px"><table><tbody>${state.taxPayments.slice().sort((a, b) => b.date.localeCompare(a.date)).map(p => `<tr><td>${fmtDate(p.date)}</td><td>${esc(p.note || '')}</td><td class="num">${money(+p.amount)}</td><td><button class="btn sm" data-del-tax="${esc(p.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+
+function yearSummaryHTML(y) {
+  const ys = C.yearSummary(state, y);
+  return `<table><tbody>
+    <tr><td>Money received from clients</td><td class="num">${money(ys.gross)}</td></tr>
+    <tr><td>Platform and card fees</td><td class="num">−${money(ys.fees)}</td></tr>
+    <tr><td><b>Income after fees</b></td><td class="num"><b>${money(ys.net)}</b></td></tr>
+    ${ys.expensesByCat.map(([c, v]) => `<tr><td style="padding-left:22px">${esc(c)}</td><td class="num">−${money(v)}</td></tr>`).join('')}
+    <tr><td>Total expenses</td><td class="num">−${money(ys.expenses)}</td></tr>
+    <tr><td><b>Profit</b></td><td class="num"><b>${money(ys.profit)}</b></td></tr>
+    <tr><td>Hours logged</td><td class="num">${hrs(ys.hours)}</td></tr>
+  </tbody></table>
+  <h3>Income by client</h3><table><tbody>${ys.clients.filter(c => c.gross > 0).map(c => `<tr><td>${esc(c.client.name)}</td><td class="num">${money(c.gross)}</td><td class="num">${c.fees ? '−' + money(c.fees) + ' fees' : ''}</td></tr>`).join('') || '<tr><td class="muted">No income</td></tr>'}</tbody></table>`;
+}
+function yearSummarySection() {
+  const years = C.yearsWithData(state);
+  if (!years.length) return '';
+  const y = ui.summaryYear && years.includes(ui.summaryYear) ? ui.summaryYear : years[0];
+  return `<h3>Year summary</h3>
+  <div class="panel"><div class="row"><select data-act="summary-year" aria-label="Year">${years.map(v => `<option ${v === y ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <span class="muted small">Totals to hand to whoever does your taxes. Cash basis: income counts when it was received.</span><span class="spacer"></span>
+    <button class="btn sm" data-act="summary-print">Print</button><button class="btn sm" data-act="summary-csv">CSV</button></div>
+    <div style="max-width:560px;margin-top:10px">${yearSummaryHTML(y)}</div></div>`;
 }
 
 // ---------- Settings & data ----------
@@ -809,6 +834,22 @@ view.addEventListener('click', (e) => {
   switch (b.dataset.act) {
     case 'new-client': clientDialog(null); break;
     case 'plan-reset': delete state.settings.plan; commit(); break;
+    case 'summary-print': {
+      const y = ui.summaryYear || C.yearsWithData(state)[0];
+      const area = $('#print-area');
+      area.innerHTML = `<div class="inv-doc"><h1>${esc(y)} income summary</h1><p>${esc(state.settings.businessName || '')}</p>${yearSummaryHTML(y)}<p class="small" style="margin-top:20px">Cash basis. Prepared with Freelance Ledger; not tax advice.</p></div>`;
+      document.body.classList.add('printing-invoice');
+      const done = () => { document.body.classList.remove('printing-invoice'); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done); window.print(); setTimeout(done, 1500); break;
+    }
+    case 'summary-csv': {
+      const y = ui.summaryYear || C.yearsWithData(state)[0];
+      const ys = C.yearSummary(state, y);
+      const rows = [['Line', 'Amount'], ['Money received from clients', ys.gross], ['Platform and card fees', -ys.fees], ['Income after fees', ys.net],
+        ...ys.expensesByCat.map(([c, v]) => [`Expense: ${c}`, -v]), ['Total expenses', -ys.expenses], ['Profit', ys.profit], ['Hours logged', ys.hours],
+        [], ['Client', 'Received'], ...ys.clients.filter(c => c.gross > 0).map(c => [c.client.name, c.gross])];
+      download(`income-summary-${y}.csv`, C.toCSV(rows), 'text/csv'); break;
+    }
     case 'timer-stop': {
       const tm = state.timer; if (!tm) break;
       const h = C.timerHours(Date.now() - tm.start, +state.settings.timerRound || 1);
@@ -878,6 +919,7 @@ view.addEventListener('submit', (e) => {
 view.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.act === 'client-filter') { ui.clientFilter = t.value; render(); return; }
+  if (t.dataset.act === 'summary-year') { ui.summaryYear = t.value; render(); return; }
   if (t.dataset.k === 'p-client') { ui.payClient = t.value; later(render); return; }
   if (t.dataset.plan) { state.settings.plan = { ...(state.settings.plan || {}), [t.dataset.plan]: Math.max(0, +t.value || 0) }; save(); later(render); return; }
   if (t.dataset.set) {

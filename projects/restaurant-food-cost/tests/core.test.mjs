@@ -224,3 +224,34 @@ test('actual food cost and gap to theoretical', () => {
   assert.equal(C.actualFoodCost({ opening: 0, purchases: 0, closing: 0, sales: 0 }).pct, null);
   assert.equal(C.actualFoodCost({ opening: 100, purchases: 0, closing: 500, sales: 10 }).negative, true);
 });
+
+test('theoretical ingredient usage follows sales and prep recipes', () => {
+  const st = {
+    ingredients: [
+      { id: 'a', name: 'A', packQty: 1, packUnit: 'kg', packPrice: 10, yieldPct: 50 },
+      { id: 'b', name: 'B', packQty: 1, packUnit: 'l', packPrice: 2 },
+    ],
+    recipes: [
+      { id: 'p', kind: 'prep', name: 'P', yieldQty: 1, yieldUnit: 'l', lines: [{ type: 'ing', ref: 'b', qty: 1000, unit: 'ml' }, { type: 'ing', ref: 'a', qty: 100, unit: 'g' }] },
+      { id: 'm', kind: 'menu', name: 'M', price: 10, yieldQty: 1, sold: 20, lines: [{ type: 'ing', ref: 'a', qty: 50, unit: 'g' }, { type: 'recipe', ref: 'p', qty: 250, unit: 'ml' }] },
+    ],
+  };
+  const u = C.ingredientUsage(st);
+  const a = u.rows.find(r => r.ing.id === 'a'), b = u.rows.find(r => r.ing.id === 'b');
+  close(a.base, 20 * 50 + 20 * 0.25 * 100); // 1500 g on plates
+  close(a.packs, 1500 / 0.5 / 1000);       // 3 kg bought because of 50% yield
+  close(b.base, 20 * 250);
+  close(u.total, a.cost + b.cost);
+  // total usage cost equals sales-weighted theoretical food cost
+  const me = C.menuEngineering(C.menuMetrics(st));
+  close(u.total, me.cost);
+});
+
+test('sample usage matches theoretical cost', () => {
+  const st = sampleState();
+  const u = C.ingredientUsage(st);
+  const me = C.menuEngineering(C.menuMetrics(st));
+  close(u.total, me.cost, 1e-6);
+  assert.equal(u.problems.length, 0);
+  assert.equal(u.rows[0].ing.id, 'cod');
+});

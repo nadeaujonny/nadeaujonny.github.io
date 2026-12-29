@@ -479,3 +479,42 @@ export function actualFoodCost({ opening, purchases, closing, sales }, theoretic
   const gapPct = pct != null && theoreticalPct != null ? pct - theoreticalPct : null;
   return { used, pct, gapPct, gapDollars: gapPct != null ? gapPct * s : null, negative: used < 0 };
 }
+
+// ---------- theoretical usage ----------
+// How much of each ingredient the sales mix uses per period, following prep recipes.
+// Returns [{ing, base, dim, cost, packs}] sorted by cost, plus a list of lines that could not be converted.
+export function ingredientUsage(state) {
+  const idx = indexState(state);
+  const totals = new Map();
+  const problems = [];
+  const add = (recipe, batches, stack) => {
+    if (!(batches > 0) || stack.includes(recipe.id)) return;
+    for (const l of recipe.lines || []) {
+      try {
+        if (l.type === 'recipe') {
+          const sub = idx.rec.get(l.ref); if (!sub) continue;
+          const u = UNITS[sub.yieldUnit]; if (!u) continue;
+          const yb = num(sub.yieldQty) * u.f; if (!(yb > 0)) continue;
+          add(sub, batches * toBase(num(l.qty), l.unit, u.dim, sub) / yb, [...stack, recipe.id]);
+        } else {
+          const ing = idx.ing.get(l.ref); if (!ing) continue;
+          const uc = ingredientUnitCost(ing);
+          const amt = toBase(num(l.qty), l.unit, uc.dim, ing) * batches;
+          const t = totals.get(ing.id) || { ing, base: 0, dim: uc.dim, cost: 0 };
+          t.base += amt; t.cost += amt * uc.cost;
+          totals.set(ing.id, t);
+        }
+      } catch (e) { if (e instanceof CostError) problems.push(`${recipe.name}: ${e.message}`); else throw e; }
+    }
+  };
+  for (const r of state.recipes) if (r.kind !== 'prep' && num(r.sold) > 0) add(r, num(r.sold) / (num(r.yieldQty) > 0 ? num(r.yieldQty) : 1), []);
+  const rows = [...totals.values()].map(t => {
+    const packBase = num(t.ing.packQty) * UNITS[t.ing.packUnit].f;
+    // usage counts what goes on the plate; you buy more because of yield loss
+    const y = Math.min(100, num(t.ing.yieldPct) || 100) / 100;
+    return { ...t, packs: packBase > 0 ? t.base / y / packBase : null };
+  }).sort((a, b) => b.cost - a.cost);
+  const total = rows.reduce((s, r) => s + r.cost, 0);
+  for (const r of rows) r.share = total > 0 ? r.cost / total : 0;
+  return { rows, total, problems: [...new Set(problems)] };
+}

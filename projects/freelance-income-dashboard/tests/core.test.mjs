@@ -214,3 +214,16 @@ test('a running timer survives a reload', () => {
   assert.equal(s.timerClient, 'c');
   assert.equal(C.normalizeState({ timer: { start: 'bad' } }).timer, undefined);
 });
+
+test('year summary', () => {
+  const st = C.normalizeState({
+    clients: [{ id: 'a', name: 'A' }],
+    payments: [{ id: 'p1', date: '2025-12-30', clientId: 'a', amount: 100 }, { id: 'p2', date: '2026-02-01', clientId: 'a', amount: 500, fee: 20 }],
+    expenses: [{ id: 'e1', date: '2026-03-01', category: 'Software', amount: 30 }, { id: 'e2', date: '2026-04-01', category: 'Software', amount: 20 }, { id: 'e3', date: '2026-04-01', amount: 5 }],
+  });
+  assert.deepEqual(C.yearsWithData(st), ['2026', '2025']);
+  const y = C.yearSummary(st, 2026);
+  close(y.gross, 500); close(y.fees, 20); close(y.expenses, 55); close(y.profit, 425);
+  assert.deepEqual(y.expensesByCat, [['Software', 50], ['Other', 5]]);
+  assert.equal(y.clients[0].client.id, 'a');
+});
