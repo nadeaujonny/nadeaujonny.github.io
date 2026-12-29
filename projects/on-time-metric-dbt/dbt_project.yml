@@ -1,0 +1,19 @@
+name: on_time
+version: "1.0.0"
+config-version: 2
+profile: on_time
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target"]
+vars:
+  # reviews of 1 or 2 stars count as bad
+  bad_review_max: 2
+  # sellers need this many delivered orders to be ranked
+  min_orders_to_rank: 30
+models:
+  on_time:
+    staging: {+materialized: view}
+    intermediate: {+materialized: view}
+    marts: {+materialized: table}

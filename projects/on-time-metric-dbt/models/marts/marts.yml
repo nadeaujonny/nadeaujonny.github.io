@@ -1,0 +1,69 @@
+version: 2
+models:
+  - name: fct_orders
+    description: One row per order with five definitions of on time side by side.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: order_id, data_type: varchar, data_tests: [unique, not_null], description: Order key.}
+      - {name: customer_state, data_type: varchar, data_tests: [not_null]}
+      - {name: order_status, data_type: varchar, data_tests: [{accepted_values: {arguments: {values: [delivered, shipped, canceled, unavailable, invoiced, processing, created, approved]}}}]}
+      - {name: purchased_at, data_type: timestamp, data_tests: [not_null]}
+      - {name: shipped_at, data_type: timestamp}
+      - {name: delivered_at, data_type: timestamp}
+      - {name: ship_by, data_type: timestamp}
+      - {name: items, data_type: bigint}
+      - {name: sellers, data_type: bigint}
+      - {name: item_value, data_type: "decimal(38,2)"}
+      - {name: review_score, data_type: integer, data_tests: [{accepted_values: {arguments: {values: [1, 2, 3, 4, 5], quote: false}}}]}
+      - {name: promised_date, data_type: date, data_tests: [not_null]}
+      - {name: days_to_deliver, data_type: bigint}
+      - {name: days_early, data_type: bigint, description: Calendar days before the promise. Negative means late.}
+      - {name: on_time_clock, data_type: boolean, description: "Delivery timestamp is at or before the promise timestamp, which is midnight at the start of the promised day. Kept to show the mistake, not for reporting."}
+      - {name: on_time_day, data_type: boolean, description: Delivered on or before the promised calendar day. Null until delivered.}
+      - {name: on_time_all, data_type: boolean, description: "Same, but a live order past its promised day with no delivery counts as late. Use this for customer service levels."}
+      - {name: on_time_seller, data_type: boolean, description: Handed to the carrier by the ship-by time. Use this to judge sellers.}
+      - {name: on_time_ten_days, data_type: boolean, description: "Delivered within 10 calendar days of purchase, whatever was promised."}
+  - name: on_time_by_definition
+    description: Headline rate and bad-review rate under each definition.
+    columns:
+      - {name: definition, data_tests: [unique, not_null]}
+  - name: seller_scorecard
+    description: Sellers with enough delivered orders to rank, scored on shipping and on delivery.
+    columns:
+      - {name: seller_id, data_tests: [unique, not_null, {relationships: {arguments: {to: ref('stg_sellers'), field: seller_id}}}]}
+  - name: late_order_causes
+    description: Late orders split by whether the seller or the carrier used up the time.
+  - name: reviews_by_days_late
+    description: Share of 1 and 2 star reviews by days late.
+    columns:
+      - {name: days_late, data_tests: [unique, not_null]}
+  - name: on_time_by_month
+    description: Every definition by month of the promised date.
+  - name: on_time_by_state
+    description: Every definition by customer state.
+
+unit_tests:
+  - name: the_promised_day_counts_as_on_time
+    description: An order delivered at 3pm on the promised day is on time by the day and late by the clock.
+    model: fct_orders
+    given:
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: same_day, customer_id: c, order_status: delivered, purchased_at: 2018-01-01 09:00:00, shipped_at: 2018-01-03 09:00:00, delivered_at: 2018-01-10 15:00:00, promised_at: 2018-01-10 00:00:00}
+          - {order_id: next_day, customer_id: c, order_status: delivered, purchased_at: 2018-01-01 09:00:00, shipped_at: 2018-01-05 09:00:00, delivered_at: 2018-01-12 00:10:00, promised_at: 2018-01-11 00:00:00}
+          - {order_id: lost, customer_id: c, order_status: shipped, purchased_at: 2018-01-01 09:00:00, shipped_at: 2018-01-03 09:00:00, delivered_at: null, promised_at: 2018-01-05 00:00:00}
+          - {order_id: not_due_yet, customer_id: c, order_status: shipped, purchased_at: 2018-01-01 09:00:00, shipped_at: 2018-01-03 09:00:00, delivered_at: null, promised_at: 2018-02-05 00:00:00}
+          - {order_id: canceled, customer_id: c, order_status: canceled, purchased_at: 2018-01-01 09:00:00, shipped_at: null, delivered_at: null, promised_at: 2018-01-05 00:00:00}
+      - input: ref('stg_customers')
+        rows: [{customer_id: c, state: SP}]
+      - input: ref('int_order_shipping')
+        rows: [{order_id: same_day, ship_by: 2018-01-04 00:00:00}, {order_id: next_day, ship_by: 2018-01-04 00:00:00}, {order_id: lost, ship_by: 2018-01-04 00:00:00}, {order_id: not_due_yet, ship_by: 2018-01-04 00:00:00}]
+      - input: ref('int_order_review')
+        rows: []
+    expect:
+      rows:
+        - {order_id: same_day, on_time_clock: false, on_time_day: true, on_time_all: true, on_time_seller: true, on_time_ten_days: true}
+        - {order_id: next_day, on_time_clock: false, on_time_day: false, on_time_all: false, on_time_seller: false, on_time_ten_days: false}
+        - {order_id: lost, on_time_clock: null, on_time_day: null, on_time_all: false, on_time_seller: true, on_time_ten_days: null}
+        - {order_id: not_due_yet, on_time_clock: null, on_time_day: null, on_time_all: null, on_time_seller: true, on_time_ten_days: null}
+        - {order_id: canceled, on_time_clock: null, on_time_day: null, on_time_all: null, on_time_seller: null, on_time_ten_days: null}

@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: olist
+    description: Public sample of orders from the Brazilian marketplace Olist, September 2016 to October 2018.
+    meta: {external_location: "read_csv('data/{name}.csv', all_varchar=true)"}
+    tables:
+      - name: orders
+      - name: order_items
+      - name: order_reviews
+      - name: customers
+      - name: sellers

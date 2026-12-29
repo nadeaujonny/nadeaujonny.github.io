@@ -1,0 +1,7 @@
+on_time:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "data/on_time.duckdb"
+      threads: 2

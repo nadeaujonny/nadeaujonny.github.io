@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-time delivery, five ways</title>
+<meta name="description" content="Dashboard on 96,476 delivered Olist orders. Switch the definition of on time and watch the headline, the trend and the states change.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='white' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light; --bg: #f6f7f9; --panel: #fff; --text: #191919; --muted: #5d5d5d; --line: #e3e5e8; --c1: #257de0; --c2: #f47230; --soft: #e8f1fc; --mute-mark: #c4c9d0; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg: #111; --panel: #191919; --text: #efefef; --muted: #a3a3a3; --line: #333; --c1: #338ced; --c2: #e76624; --soft: #17283c; --mute-mark: #50555c; } }
+* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 18px 16px 50px; } header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; } h1 { font-size: 22px; margin: 0; flex: 1 1 260px; } h2 { font-size: 16px; margin: 0 0 2px; } a { color: var(--c1); }
+.muted { color: var(--muted); font-size: 13.5px; margin: 0 0 8px; }
+fieldset { border: 0; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; } legend { padding: 0 0 8px; font-weight: 600; }
+label.opt { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: block; } label.opt:has(:checked) { border-color: var(--c1); box-shadow: 0 0 0 1px var(--c1); background: var(--soft); } label.opt:has(:focus-visible) { outline: 2px solid var(--c1); outline-offset: 2px; }
+label.opt input { position: absolute; opacity: 0; } label.opt b { font-size: 25px; display: block; font-variant-numeric: tabular-nums; } label.opt span { font-size: 13.5px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 14px; } .grid > * { min-width: 0; } .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; } .wide { grid-column: 1 / -1; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 8px; } .facts b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+svg { width: 100%; height: auto; display: block; } svg text { fill: var(--muted); font-size: 12px; } svg .v { fill: var(--text); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; } th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); } th:first-child, td:first-child { text-align: left; } details { margin-top: 14px; } summary { cursor: pointer; font-weight: 600; } .scroll { overflow-x: auto; }
+.tip { position: fixed; background: var(--text); color: var(--bg); padding: 5px 9px; border-radius: 6px; font-size: 13px; pointer-events: none; z-index: 9; }
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>On-time delivery, five ways</h1><a href="../">About this project</a></header>
+<p class="muted">Olist marketplace orders, September 2016 to October 2018. Pick a definition and everything below follows it.</p>
+<fieldset id="defs"><legend>What counts as on time?</legend></fieldset>
+<div class="grid">
+  <div class="panel wide" id="facts"></div>
+  <div class="panel wide"><h2>On-time rate by month promised</h2><p class="muted">The chosen definition in color, the other four in gray.</p><div id="months"></div></div>
+  <div class="panel"><h2>By customer state</h2><p class="muted">States with 500 or more orders, largest first.</p><div id="states"></div></div>
+  <div class="panel"><h2>Bad reviews by days late</h2><p class="muted">Share of orders with 1 or 2 stars. The same under every definition.</p><div id="reviews"></div></div>
+</div>
+<details><summary>Numbers behind the charts</summary><div class="scroll" id="tables"></div></details>
+<script type="module">
+import D from './data.js';
+const $ = (s) => document.querySelector(s), pct = (x, d = 1) => x == null ? 'n/a' : (x * 100).toFixed(d) + '%', n = (x) => x.toLocaleString('en-US');
+const mon = (m) => new Date(m + '-15T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+let cur = 'on_time_day';
+$('#defs').insertAdjacentHTML('beforeend', D.definitions.map(d => `<label class="opt"><input type="radio" name="d" value="${d.definition}"${d.definition === cur ? ' checked' : ''}><b>${pct(d.on_time_rate)}</b><span>${d.label}</span></label>`).join(''));
+const NOTE = {
+  on_time_clock: `The promise is stored as midnight at the start of the promised day, so this marks ${n(D.same_day.orders)} orders late that arrived on the right day. Only ${pct(D.same_day.bad)} of those got a bad review. It is a data type mistake, not a stricter standard.`,
+  on_time_day: `The definition customers would recognize. It only looks at delivered orders, so an order that never shows up doesn't count against anyone.`,
+  on_time_all: `Same day rule, plus live orders whose day has passed with no delivery. Best for a customer service level.`,
+  on_time_seller: `Did the seller do its part? Best for judging sellers: in ${pct(D.causes.find(c => /carrier/.test(c.cause)).share_of_late, 0)} of late deliveries, the seller had shipped on time and the carrier was late.`,
+  on_time_ten_days: `A fixed speed target. Half of orders miss it, yet slow orders that arrive when promised rarely get bad reviews.`,
+};
+function months() {
+  const W = 1100, H = 270, L = 44, R = 12, T = 10, B = 26, M = D.months, lo = .2, X = i => L + i / (M.length - 1) * (W - L - R), Y = v => T + (1 - v) / (1 - lo) * (H - T - B);
+  const keys = D.definitions.map(d => d.definition).filter(k => k !== cur).concat(cur), path = k => 'M' + M.map((m, i) => `${X(i).toFixed(1)},${Y(m[k]).toFixed(1)}`).join('L');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly on-time rate, low point ${pct(Math.min(...M.map(m => m[cur])))}">${[.2, .4, .6, .8, 1].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${pct(v, 0)}</text>`).join('')}
+  ${keys.map(k => `<path d="${path(k)}" fill="none" stroke="${k === cur ? 'var(--c1)' : 'var(--mute-mark)'}" stroke-width="${k === cur ? 3 : 1.5}" stroke-linejoin="round"/>`).join('')}
+  ${M.map((m, i) => `<circle cx="${X(i)}" cy="${Y(m[cur])}" r="4" fill="var(--c1)" stroke="var(--panel)" stroke-width="2"/><rect x="${X(i) - 30}" y="${T}" width="60" height="${H - T - B}" fill="transparent" data-tip="${mon(m.month)}: ${pct(m[cur])} of ${n(m.orders)} orders"/>${i % 3 === 0 ? `<text x="${X(i)}" y="${H - 6}" text-anchor="${i ? 'middle' : 'start'}">${mon(m.month)}</text>` : ''}`).join('')}</svg>`;
+}
+function states() {
+  const S = D.states.slice(0, 14), W = 520, h = 24, L = 34; return `<svg viewBox="0 0 ${W} ${S.length * h}" role="img" aria-label="On-time rate by state">${S.map((s, i) => { const w = s[cur] * (W - L - 62); return `<text class="v" x="0" y="${i * h + 16}">${s.customer_state}</text><rect x="${L}" y="${i * h + 4}" width="${w}" height="15" rx="3" fill="var(--c1)"/><text class="v" x="${L + w + 6}" y="${i * h + 16}">${pct(s[cur])}</text><rect x="0" y="${i * h}" width="${W}" height="${h}" fill="transparent" data-tip="${s.customer_state}: ${n(s.orders)} orders, median ${s.median_days} days to deliver"/>`; }).join('')}</svg>`;
+}
+function reviews() {
+  const V = D.reviews.filter(r => r.days_late >= -8), W = 520, H = 300, L = 40, B = 40, T = 10, bw = (W - L) / V.length, Y = v => T + (1 - v) * (H - T - B), lab = d => d === 10 ? '10+' : d;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bad review share climbs from about 10 percent on time to about 80 percent at a week late">${[0, .25, .5, .75, 1].map(v => `<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${pct(v, 0)}</text>`).join('')}
+  ${V.map((r, i) => `<rect x="${L + i * bw + 1.5}" y="${Y(r.bad_review_rate)}" width="${bw - 3}" height="${Y(0) - Y(r.bad_review_rate)}" rx="2" fill="${r.days_late > 0 ? 'var(--c2)' : 'var(--c1)'}"/>${i % 2 === 0 ? `<text x="${L + i * bw + bw / 2}" y="${H - B + 16}" text-anchor="middle">${lab(r.days_late)}</text>` : ''}<rect x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent" data-tip="${r.days_late === 0 ? 'On the promised day' : r.days_late < 0 ? `${-r.days_late} days early` : `${lab(r.days_late)} days late`}: ${pct(r.bad_review_rate)} bad, ${n(r.orders)} orders"/>`).join('')}
+  <text x="${(W + L) / 2}" y="${H - 6}" text-anchor="middle">Days after the promised day (blue: on time or early, orange: late)</text></svg>`;
+}
+function draw() {
+  const d = D.definitions.find(x => x.definition === cur);
+  $('#facts').innerHTML = `<h2>${d.label}</h2><p style="margin:4px 0 0">${NOTE[cur]}</p><div class="facts">${[['On-time rate', pct(d.on_time_rate)], ['Orders counted', n(d.orders_counted)], ['Late', n(d.orders_late)], ['Bad reviews when on time', pct(d.bad_reviews_when_on_time)], ['Bad reviews when late', pct(d.bad_reviews_when_late)]].map(([l, v]) => `<div><span class="muted">${l}</span><b>${v}</b></div>`).join('')}</div>`;
+  $('#months').innerHTML = months(); $('#states').innerHTML = states();
+}
+$('#reviews').innerHTML = reviews();
+const K = D.definitions.map(d => d.definition), tab = (h, r) => `<table><thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr>${x.map(y => `<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+$('#tables').innerHTML = tab(['Month', 'Orders', ...D.definitions.map(d => d.label)], D.months.map(m => [mon(m.month), n(m.orders), ...K.map(k => pct(m[k]))])) + tab(['Days late', 'Orders', 'Bad reviews'], D.reviews.map(r => [r.days_late, n(r.orders), pct(r.bad_review_rate)]));
+$('#defs').addEventListener('change', e => { cur = e.target.value; draw(); }); draw();
+let tip; document.addEventListener('pointermove', e => { const t = e.target.closest?.('[data-tip]'); if (!t) { tip?.remove(); tip = null; return; } if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; document.body.append(tip); } tip.textContent = t.dataset.tip; tip.style.left = Math.min(e.clientX + 12, innerWidth - 260) + 'px'; tip.style.top = e.clientY + 14 + 'px'; });
+</script></div></body></html>
