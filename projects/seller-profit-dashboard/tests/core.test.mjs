@@ -308,3 +308,11 @@ test('Etsy statement: real Offsite Ads fees replace the estimate inside the stat
   assert.equal(C.orderFees(none[0], s).ads, 0);
   assert.ok(Math.abs(C.orderFees(withAds[0], s).ads - withAds[0].actualAds) < 1e-9);
 });
+
+test('WooCommerce and Square item files are recognised column by column', () => {
+  const read = (t) => { const { headers, records } = C.toObjects(C.parseCSV(t)); return C.normalizeOrders(records, 'generic', C.guessColumns(headers)); };
+  const w = read('Order ID,Order Date,Order Status,Item Name,SKU,Quantity,Item Cost,Order Line Total,Order Shipping Amount\n10,2026-12-01,completed,Mug,M1,2,20.00,40.00,5.00\n10,2026-12-01,completed,Bowl,B1,1,10.00,10.00,5.00\n11,2026-12-02,cancelled,Mug,M1,1,20.00,20.00,5.00');
+  assert.deepEqual(w.orders.map(o => [o.id, o.itemsGross, o.shipping]), [['10', 50, 5]]); assert.match(w.warnings[0], /1 cancelled/);
+  const q = read('Date,Item,Qty,SKU,Gross Sales,Discounts,Net Sales,Tax,Transaction ID\n12/01/2026,Mug,2,M1,$40.00,-$5.00,$35.00,$3.00,T1\n12/01/2026,Bowl,1,B1,$10.00,-$1.00,$9.00,$1.00,T1');
+  assert.deepEqual(q.orders.map(o => [o.itemsGross, o.discount]), [[50, 6]]);
+});

@@ -146,17 +146,17 @@ export function detectOrderFormat(headers) {
 
 // Column guesses for a generic file: lower-cased header -> role
 const GENERIC_GUESS = {
-  orderId: ['order id', 'order', 'order number', 'order #', 'order no', 'name', 'id'],
-  date: ['date', 'order date', 'created at', 'created', 'sale date', 'paid at'],
+  orderId: ['order id', 'order', 'order number', 'order #', 'order no', 'name', 'transaction id', 'sales record number', 'id'],
+  date: ['date', 'order date', 'created at', 'created', 'sale date', 'paid at', 'date/time'],
   sku: ['sku', 'item sku', 'product sku', 'variant sku', 'lineitem sku'],
-  product: ['product', 'product name', 'item', 'item name', 'title', 'lineitem name', 'description'],
+  product: ['product', 'product name', 'item', 'item name', 'title', 'item title', 'lineitem name', 'description'],
   qty: ['quantity', 'qty', 'units', 'lineitem quantity'],
-  price: ['price', 'unit price', 'item price', 'lineitem price'],
-  lineTotal: ['line total', 'total', 'item total', 'amount', 'sales', 'revenue'],
-  shipping: ['shipping', 'shipping charged', 'order shipping', 'shipping price'],
-  discount: ['discount', 'discount amount', 'line discount'],
-  tax: ['tax', 'taxes', 'sales tax'],
-  refund: ['refund', 'refunded', 'refunded amount'],
+  price: ['price', 'unit price', 'item cost', 'sold for', 'item price', 'lineitem price'],
+  lineTotal: ['line total', 'order line total', 'item total', 'gross sales', 'product sales', 'total', 'amount', 'sales', 'revenue'],
+  shipping: ['shipping', 'shipping charged', 'order shipping', 'shipping price', 'order shipping amount', 'shipping and handling', 'shipping credits'],
+  discount: ['discount', 'discounts', 'discount amount', 'cart discount amount', 'promotional rebates', 'line discount'],
+  tax: ['tax', 'taxes', 'sales tax', 'order total tax amount', 'ebay collected tax'],
+  refund: ['refund', 'refunded', 'refunded amount', 'order refund amount'],
 };
 export function guessColumns(headers) {
   const map = {};
@@ -380,13 +380,16 @@ function normGeneric(records, map) {
   if (!map.price && !map.lineTotal) return { orders: [], warnings: ['Pick which column holds the price or line total.'] };
   if (!map.date) return { orders: [], warnings: ['Pick which column holds the order date.'] };
   const byId = new Map();
-  let n = 0;
+  let n = 0, dead = 0;
+  const statusCol = Object.keys(records[0] || {}).find(h => /^(order )?status$/i.test(h.trim()));
+  const each = (col) => /^(discounts|line discount|promotional rebates|shipping credits|shipping and handling)$/i.test(col.trim()); // printed per item, so they add up
   const order = detectDateOrder(records.map(r => r[map.date]));
   if (order === 'dmy') warnings.push('Dates were read as day/month/year.');
   for (const r of records) {
     n++;
     const id = map.orderId ? r[map.orderId] : 'row' + n;
     if (!id) continue;
+    if (statusCol && /cancel|void|failed|draft|trash|unpaid/i.test(r[statusCol] || '')) { dead++; continue; }
     let o = byId.get(id);
     if (!o) {
       o = { id, date: parseDate(r[map.date], order), platform: 'other', itemsGross: 0, discount: 0, shipping: 0, tax: 0, refund: 0, total: 0, lines: [] };
@@ -396,9 +399,9 @@ function normGeneric(records, map) {
     if (qty <= 0) continue;
     const gross = map.lineTotal ? parseMoney(r[map.lineTotal]) : parseMoney(r[map.price]) * qty;
     o.lines.push({ sku: map.sku ? r[map.sku] : '', product: map.product ? r[map.product] : r[map.sku], qty, gross, lineDiscount: 0 });
-    if (map.shipping) o.shipping = Math.max(o.shipping, parseMoney(r[map.shipping]));
+    if (map.shipping) { const v = parseMoney(r[map.shipping]); o.shipping = each(map.shipping) ? o.shipping + v : Math.max(o.shipping, v); }
     if (map.tax) o.tax = Math.max(o.tax, parseMoney(r[map.tax]));
-    if (map.discount) o.discount = Math.max(o.discount, Math.abs(parseMoney(r[map.discount])));
+    if (map.discount) { const v = Math.abs(parseMoney(r[map.discount])); o.discount = each(map.discount) ? o.discount + v : Math.max(o.discount, v); }
     if (map.refund) o.refund = Math.max(o.refund, Math.abs(parseMoney(r[map.refund])));
   }
   const orders = [];
@@ -409,6 +412,7 @@ function normGeneric(records, map) {
     o.total = o.itemsGross - o.discount + o.shipping + o.tax;
     orders.push(o);
   }
+  if (dead) warnings.push(`${dead} cancelled, failed or unpaid row${dead > 1 ? 's were' : ' was'} left out.`);
   if (noDate) warnings.push(`${noDate} order${noDate > 1 ? 's' : ''} had a date the tool couldn\u2019t read and ${noDate > 1 ? 'were' : 'was'} left out.`);
   return { orders, warnings };
 }
