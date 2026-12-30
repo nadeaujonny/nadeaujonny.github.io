@@ -1,6 +1,6 @@
 // Written by business-tools/kit/make-sw.mjs. Keeps this tool's own code so it opens without a connection.
 // Files you open in the tool are read in the page and never pass through here.
-const CACHE = 'sales-tax-check-e244d9fe94';
+const CACHE = 'sales-tax-check-abe6fa6ced';
 const FILES = ["./","app.css","app.js","core.js","index.html","rules.js","sample/etsy-sold-orders.csv","sample/shopify-orders.csv","../../business-tools/kit/kit.js","../../business-tools/kit/kit.css","../../business-tools/kit/xlsx-read.js"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('sales-tax-check-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));

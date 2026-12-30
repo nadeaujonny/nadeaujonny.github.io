@@ -26,8 +26,8 @@ const COUNTS = { check: true, ach: true, cash: true, unknown: true, card: false,
 // ---------- reading ----------
 const WANT = {
   date: [/^(payment |transaction |trans |check |posting |post )?date( paid)?$/, /\bdate\b/],
-  payee: [/^(payee|vendor|supplier|contractor|paid to|pay to)( name| display name)?$/, /^(payee|vendor|supplier|contractor)/, /^name$/, /^(description|details|memo description|transaction details|narrative)$/, /description/],
-  amount: [/^(amount|total|payment amount|amount paid|paid amount|net amount)( usd| paid)?$/, /^(debit|withdrawals?|money out|paid out|payments?)$/, /amount/],
+  payee: [/^(payee|vendor|supplier|contractor|paid to|pay to)( name| display name)?$/, /^(payee|vendor|supplier|contractor)/, /^(name|contact|contact name)$/, /^(description|details|memo description|transaction details|narrative)$/, /description/],
+  amount: [/^(amount|total|payment amount|amount paid|paid amount|net amount|gross)( usd| paid)?$/, /^(debit|withdrawals?|money out|paid out|payments?)$/, /amount/],
   method: [/^(payment method|method|pay method|payment type|paid by|how paid)$/, /^(transaction type|trans type|type)$/, /method/],
   account: [/^(account|account name|paid from|from account|bank account|payment account)$/],
   category: [/^(category|expense account|split|split account|expense category|item split account|purpose|gl account)$/, /category/],
@@ -57,10 +57,11 @@ export function readPayments(rows, override) {
   }
   // money going out is negative in a bank file and positive in a payments report; whichever is more common is "paid"
   const neg = out.filter(p => p.amount < 0).length, flip = neg > out.length / 2;
+  const heads = rows[t.row].map(norm), paypal = ['gross', 'fee', 'net'].every(h => heads.includes(h)); // PayPal's own activity file
   const isBank = c.payee !== undefined && /desc|detail|narrative/.test(norm(rows[t.row][c.payee]));
   let payments = out.map(p => ({ ...p, amount: flip ? -p.amount : p.amount }));
   if (isBank && flip) payments = payments.filter(p => p.amount > 0); // deposits in a bank file are sales, not refunds from vendors
-  payments = payments.map((p, i) => ({ id: i, ...p, how: howPaid(p), name: payeeName(p) }));
+  payments = payments.map((p, i) => ({ id: i, ...p, how: paypal ? 'app' : howPaid(p), name: payeeName(p) }));
   return { ok: payments.length > 0, table: t, cols: c, payments, left, grouped, isBank };
 }
 export function howPaid(p) {
@@ -80,8 +81,9 @@ export function howPaid(p) {
 }
 export function payeeName(p) {
   let s = (p.payee || '').replace(/\s+/g, ' ').trim();
-  if (!/zelle|venmo|paypal|\bach\b|wire|online|transfer|check|bill pay|payment to/i.test(s)) return s;
+  if (!/zelle|venmo|paypal|\bach\b|wire|online|transfer|check|bill pay|payment to|\bDES:/i.test(s)) return s;
   if (/^(check|chk|cheque)\s*#?\s*\d*$/i.test(s)) return '';
+  s = s.replace(/\s+DES:.*$/, '').replace(/;?\s*Conf# ?\w+$/i, '').replace(/\s+for\s+".*$/i, '').trim(); // Bank of America's wording
   return s.replace(/^(online |recurring |external |outgoing |domestic )*(zelle|venmo|paypal|ach|wire|transfer|bill pay(ment)?)?( (payment|transfer|debit|withdrawal|inst xfer|credit|out))*( to| \*)?\s*:?\s*/i, '').replace(/^\*/, '').replace(/\s+(on \d{1,2}\/\d{1,2}.*|ref ?#.*|conf(irmation)?#? ?.*|ppd id.*|web id.*|transaction ?#.*|jpm\w+|bac\w{8,})$/i, '').replace(/\s+\d{6,}\w*$/, '').trim() || s;
 }
 

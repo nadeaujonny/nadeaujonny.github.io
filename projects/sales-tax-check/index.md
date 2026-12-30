@@ -39,7 +39,7 @@ stack:
   <summary><strong>What it does</strong></summary>
   <div>
 <ul>
-    <li><strong>Reads real exports:</strong> Shopify orders, Etsy Sold Orders, Amazon order reports, or any CSV with a date, a state and an amount. Cancelled and foreign orders are left out, and orders with several items count once.</li>
+    <li><strong>Reads real exports:</strong> Shopify orders, Etsy Sold Orders, Amazon order reports, eBay, WooCommerce and Squarespace order files, or any CSV with a date, a state and an amount. Cancelled and foreign orders are left out, and orders with several items count once.</li>
     <li><strong>Checks every state</strong> against its own threshold, time period and rule on marketplace sales.</li>
     <li><strong>Gives the date you passed</strong>, what you’ve sold there since, and how much tax you collected on it.</li>
     <li><strong>Looks ahead:</strong> states where this year’s sales start the duty on January 1, states over 75%, and the date you’d pass at the pace of the last 90 days.</li>
@@ -63,8 +63,8 @@ stack:
   <summary><strong>How it was tested</strong></summary>
   <div>
 <ul>
-    <li><strong>15 automated tests</strong> check each kind of rule at the line and just under it: dollars only, dollars or orders, dollars and orders (New York, Connecticut), last year only (Florida), any 12 months across a new year, and Connecticut’s year ending in September.</li>
-    <li>The Shopify and Amazon readers are tested on orders with several items, cancellations and foreign addresses.</li>
+    <li><strong>16 automated tests</strong> check each kind of rule at the line and just under it: dollars only, dollars or orders, dollars and orders (New York, Connecticut), last year only (Florida), any 12 months across a new year, and Connecticut’s year ending in September.</li>
+    <li>The Shopify, Amazon and WooCommerce readers are tested on orders with several items, cancellations and foreign addresses.</li>
   </ul>
   </div>
 </details>

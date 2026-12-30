@@ -49,3 +49,7 @@ test('the sample shop: short once, and one invoice fixes it', async () => {
   const d = new URL('../app/sample/', import.meta.url), rd = async (f) => readOpen(await readRows(new Uint8Array(fs.readFileSync(new URL(f, d))))), s = JSON.parse(fs.readFileSync(new URL('plan.json', d))), l = lateness((await rd('paid-invoices.csv')).paid), id = (r, i) => ({ id: i, ...r });
   const p = plan({ ...s, late: l.by, lateDays: l.all, invoices: (await rd('open-invoices.csv')).rows.map(id), bills: (await rd('unpaid-bills.csv')).rows.map(id), regular: s.regular.map(({ day, ...r }) => ({ ...r, next: addDays(S, day) })) }), f = forecast(p), m = moves(p); assert.equal(f.low.close, -2248.7); assert.equal(m.recovers, true); assert.deepEqual(m.list.filter(x => x.ok).map(x => x.item.who), ['Ridgeway Builders']); assert.equal(f.late.length, 1);
 });
+test('Xero columns are read, and drafts, voids and paid invoices are not money on the way', () => {
+  const x = readOpen(parseCSV(`Contact,Invoice Number,Invoice Date,Due Date,Total,Paid,Due\nAcme,INV-1,5 Dec 2026,4 Jan 2027,"1,200.00",200.00,"1,000.00"`)); assert.deepEqual(x.rows.map(r => [r.who, r.due, r.amount]), [['Acme', '2027-01-04', 1000]]);
+  const s = readOpen(parseCSV(`Invoice #,Client,Due Date,Status,Amount\n7,Zed,2026-12-31,Paid,300\n8,Zed,2026-12-31,Sent,200\n9,Zed,2026-12-31,Draft,900\n10,Zed,2026-12-31,Void,900`)); assert.deepEqual(s.rows.map(r => r.amount), [200]);
+});

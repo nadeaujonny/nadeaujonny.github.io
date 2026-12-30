@@ -40,7 +40,7 @@ stack:
   <summary><strong>What it does</strong></summary>
   <div>
 <ul>
-    <li><strong>Loads what QuickBooks already knows:</strong> the Open Invoices and Unpaid Bills reports, or any list with a name, a due date and a balance. Payroll, rent, loans and taxes are one line each.</li>
+    <li><strong>Loads what QuickBooks or Xero already knows:</strong> the Open Invoices, A/R Aging Detail and Unpaid Bills reports, the Xero equivalents, or any list with a name, a due date and a balance. Payroll, rent, loans and taxes are one line each.</li>
     <li><strong>Learns how late customers pay.</strong> Give it a list of paid invoices and it uses each customer’s typical delay instead of the due date.</li>
     <li><strong>Names the fix.</strong> It tries moving every invoice and bill, one at a time, and shows the single moves that keep cash above your comfort level.</li>
     <li><strong>What if:</strong> everyone pays later, sales drop, or one customer never pays, drawn next to the original.</li>
@@ -55,7 +55,7 @@ stack:
   <div>
 <ul>
     <li><strong>The spreadsheet against the screen.</strong> I built 12 random businesses, stripped the saved values out of each exported workbook, had LibreOffice calculate every formula from nothing, and compared all 13 weekly balances with the tool. They agreed within a few cents.</li>
-    <li><strong>12 automated tests</strong> cover pay schedules (including a rent due on the 31st), late and very old invoices, QuickBooks layouts, and that every move marked as a fix does keep cash above the line.</li>
+    <li><strong>13 automated tests</strong> cover pay schedules (including a rent due on the 31st), late and very old invoices, QuickBooks layouts, and that every move marked as a fix does keep cash above the line.</li>
     <li><strong>A mistake worth telling.</strong> An early version described only the first dip when cash fell twice. The chart showed the second, worse one, and the headline didn’t. It now reports the worst week, and a test holds it to that.</li>
   </ul>
   </div>

@@ -61,3 +61,8 @@ test('the sample café gives the lists worked out by hand', async () => {
   const dir = new URL('../app/sample/', import.meta.url), rd = async (f) => readRows(new Uint8Array(fs.readFileSync(new URL(f, dir)))); const r = readPayments(await rd('payments-2026.csv')), k = readVendors(await rd('vendor-list.csv')), v = vendors(r.payments, 2026, k), by = (s) => v.list.filter(x => decide(x, 2026, '2026-12-29').status === s).map(x => x.name).sort();
   assert.deepEqual(by('file'), ['Harbor Realty Partners', 'Marisol Vega', 'Nguyen & Pratt Law Corp']); assert.deepEqual(by('w9'), ['Dave Okafor Electric', 'Gulf & Bay Refrigeration']); assert.deepEqual(by('close'), ['Priya Raman']); assert.equal(v.nameless.length, 2); assert.equal(decide(v.list.find(x => x.name === 'Marisol Vega'), 2026).amount, 12 * 640);
 });
+test('Xero names, PayPal’s own file, and Bank of America’s wording', () => {
+  const x = readPayments(csv(`Date,Bank Account,Date Paid,Contact,Amount Paid\n5 Jan 2026,Business,5 Jan 2026,Jo Park Design,"3,000.00"`)); assert.deepEqual(x.payments.map(p => [p.name, p.amount]), [['Jo Park Design', 3000]]);
+  const p = readPayments(csv(`Date,Name,Type,Status,Currency,Gross,Fee,Net\n01/05/2026,Ana Ruiz,General Payment,Completed,USD,-700.00,0.00,-700.00`)); assert.deepEqual(p.payments.map(p => [p.name, p.amount, p.how]), [['Ana Ruiz', 700, 'app']]);
+  const b = readPayments(csv(`Date,Description,Amount\n01/05/2026,"Zelle payment to Maria Lopez for ""cleaning""; Conf# abc123",-450.00\n01/06/2026,"CITY LANDSCAPE DES:PAYMENT ID:1 INDN:X",-90.00`)); assert.deepEqual(b.payments.map(p => p.name), ['Maria Lopez', 'CITY LANDSCAPE']);
+});

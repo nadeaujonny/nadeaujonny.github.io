@@ -60,9 +60,9 @@ export function moves(plan, sc = {}) {
 
 // ---------- reading the reports ----------
 const WANT = {
-  who: [/^(customer|client|vendor|supplier|payee|bill to)( name| full name)?$/, /^name$/, /customer|vendor|supplier/],
-  due: [/^due( date)?$/, /due/], date: [/^(invoice |bill |transaction |txn )?date$/],
-  open: [/^(open balance|balance due|amount due|balance|remaining|unpaid|outstanding)$/, /open balance|balance due|amount due/], amount: [/^(amount|total|invoice amount|total amount|invoice total|bill amount)$/],
+  who: [/^(customer|client|vendor|supplier|payee|bill to|contact|company)( name| full name)?$/, /^name$/, /customer|vendor|supplier/],
+  due: [/^(due date|date due|payment due)$/, /^due$/, /due/], date: [/^(invoice |bill |transaction |txn )?date$/],
+  open: [/^(open balance|balance due|amount due|balance|remaining|unpaid|outstanding|due|amount outstanding)$/, /open balance|balance due|amount due/], amount: [/^(amount|total|invoice amount|total amount|invoice total|bill amount)$/],
   ref: [/^(num|no|number|invoice|invoice no|invoice number|invoice #|bill no|bill number|ref no|reference|#)$/], type: [/^(transaction type|type)$/], paid: [/^(paid date|date paid|payment date|paid on)$/], status: [/^status$/],
 };
 export function readOpen(rows) {
@@ -73,7 +73,7 @@ export function readOpen(rows) {
     const f = r.map(v => String(v ?? '').trim()).filter(Boolean); if (!f.length || /^(grand )?total\b/i.test(f[0])) continue;
     const due = date(g(r, 'due'), df) || date(g(r, 'date'), df), amt = money(g(r, 'open')) ?? money(g(r, 'amount')); if (!due) { if (f.length <= 2 && !/^\W*$/.test(f[0]) && !/^\d[\d\s-]*(days|or more)|^current$/i.test(f[0])) group = f[0].replace(/\s*\(\d+\)$/, ''); continue; }
     const pd = date(g(r, 'paid'), df), type = norm(g(r, 'type')); if (pd) { paid.push({ who: g(r, 'who') || group || '', due, paid: pd }); continue; }
-    if (/^paid$/i.test(g(r, 'status'))) continue; if (!amt) continue; if (/bill/.test(type)) kind = 'bills'; else if (/invoice/.test(type)) kind = 'invoices';
+    if (/^(paid|draft|void(ed)?|deleted|cancell?ed|declined|written off)$/i.test(g(r, 'status'))) continue; if (!amt) continue; if (/bill/.test(type)) kind = 'bills'; else if (/invoice/.test(type)) kind = 'invoices';
     if (amt < 0) credits = (cents(credits) + cents(-amt)) / 100;
     out.push({ who: g(r, 'who') || group || 'No name', due, amount: amt, ref: g(r, 'ref'), issued: date(g(r, 'date'), df) });
   }

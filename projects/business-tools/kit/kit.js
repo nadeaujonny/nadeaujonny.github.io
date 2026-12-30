@@ -54,7 +54,7 @@ export function date(v, dayFirst = false) {
   const s = String(v ?? '').trim(); let r;
   if ((r = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) return mk(r[1], +r[2], +r[3]);
   if ((r = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})\b/))) return dayFirst ? mk(r[3], +r[2], +r[1]) || mk(r[3], +r[1], +r[2]) : mk(r[3], +r[1], +r[2]) || mk(r[3], +r[2], +r[1]);
-  if ((r = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4}|\d{2})\b/))) { const m = MON.indexOf(r[1].slice(0, 3).toLowerCase()); return m < 0 ? null : mk(r[3], m + 1, +r[2]); }
+  if ((r = s.match(/^([A-Za-z]{3,9})\.?[-\s]+(\d{1,2})(?:st|nd|rd|th)?,?[-\s]+(\d{4}|\d{2})\b/))) { const m = MON.indexOf(r[1].slice(0, 3).toLowerCase()); return m < 0 ? null : mk(r[3], m + 1, +r[2]); }
   if ((r = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3,9})\.?[-,\s]+(\d{4}|\d{2})\b/))) { const m = MON.indexOf(r[2].slice(0, 3).toLowerCase()); return m < 0 ? null : mk(r[3], m + 1, +r[1]); }
   if (/^\d{8}$/.test(s)) return mk(s.slice(0, 4), +s.slice(4, 6), +s.slice(6, 8));
   if (/^[34]\d{4}(\.\d+)?$/.test(s)) return new Date(Math.round((+s - 25569) * 864e5)).toISOString().slice(0, 10); // Excel day number

@@ -1,6 +1,6 @@
 // Written by business-tools/kit/make-sw.mjs. Keeps this tool's own code so it opens without a connection.
 // Files you open in the tool are read in the page and never pass through here.
-const CACHE = 'cash-forecast-148efa694e';
+const CACHE = 'cash-forecast-42b8cf2d2f';
 const FILES = ["./","app.css","app.js","core.js","index.html","sample/open-invoices.csv","sample/paid-invoices.csv","sample/plan.json","sample/unpaid-bills.csv","../../business-tools/kit/kit.js","../../business-tools/kit/kit.css","../../business-tools/kit/xlsx-read.js"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('cash-forecast-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));

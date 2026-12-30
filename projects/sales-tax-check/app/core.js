@@ -7,26 +7,27 @@ const US = /^(us|usa|united states|united states of america|u s a?)?$/;
 
 const WANT = {
   id: [/^(order id|order number|order no|order #|name|order|amazon order id|transaction id|order name)$/], date: [/^(created at|sale date|purchase date|order date|paid at|date|date time)$/, /date/],
-  state: [/^(shipping province|ship state|shipping state|ship to state|ship province|recipient state|delivery state|state|province|region|shipping region|ship to region|order state)$/, /ship.*(state|province|region)/, /(state|province)$/], country: [/^(shipping country|ship country|ship to country|country|delivery country|recipient country)$/, /ship.*country/],
-  total: [/^(total|order total|total amount|grand total|gross sales|total price|order amount|amount)$/], sub: [/^(subtotal|order value|item price|item subtotal|product sales|net sales|sales)$/], ship: [/^(shipping|shipping price|shipping charged|shipping credits|order shipping)$/], tax: [/^(taxes|tax|sales tax|item tax|tax collected|order sales tax|total tax|product sales tax)$/, /tax/],
+  state: [/^(shipping province|ship state|shipping state|ship to state|ship province|recipient state|delivery state|state|province|region|shipping region|ship to region|order state|state code shipping|state name shipping|shipping state code)$/, /ship.*(state|province|region)/, /(state|province)$/], country: [/^(shipping country|ship country|ship to country|country|delivery country|recipient country|country code shipping|country name shipping|shipping country code)$/, /ship.*country/],
+  total: [/^(total|order total|total amount|grand total|gross sales|total price|order amount|amount|order total amount)$/], sub: [/^(subtotal|order value|item price|item subtotal|product sales|net sales|sales|sold for|order subtotal|order subtotal amount)$/], ship: [/^(shipping|shipping price|shipping charged|shipping credits|order shipping|shipping and handling|order shipping amount)$/], tax: [/^(taxes|tax|sales tax|item tax|tax collected|order sales tax|total tax|product sales tax|ebay collected tax|order total tax amount)$/, /tax/],
   status: [/^(financial status|order status|status|item status)$/], cancelled: [/^(cancelled at|canceled at|date canceled)$/], channel: [/^(channel|sales channel|source|marketplace|platform)$/], billing: [/^billing province$/],
 };
 const MARKET = /etsy|amazon|ebay|walmart|tiktok|poshmark|mercari|depop|marketplace|faire|wayfair|target plus/i;
 export function readOrders(rows, fileName = '') {
   const t = findTable(rows, WANT, ['date', 'state']); if (!t || !t.has || (t.cols.total === undefined && t.cols.sub === undefined)) return { ok: false, table: t };
   const c = t.cols, body = rows.slice(t.row + 1), g = (r, k) => c[k] === undefined ? '' : String(r[c[k]] ?? '').trim(), heads = t.heads.map(norm), df = isDayFirst(body.slice(0, 3000).map(r => g(r, 'date')));
-  const kind = heads.includes('lineitem name') || heads.includes('financial status') ? 'Shopify' : heads.includes('order value') && heads.some(h => /etsy|ship state/.test(h)) || heads.includes('sku') && heads.includes('ship state') && heads.includes('sale date') || heads.includes('ship state') && heads.includes('sale date') ? 'Etsy' : heads.includes('amazon order id') ? 'Amazon' : MARKET.test(fileName) ? fileName.match(MARKET)[0] : 'Other';
+  const kind = heads.includes('lineitem name') || heads.includes('financial status') ? 'Shopify' : heads.includes('order value') && heads.some(h => /etsy|ship state/.test(h)) || heads.includes('sku') && heads.includes('ship state') && heads.includes('sale date') || heads.includes('ship state') && heads.includes('sale date') ? 'Etsy' : heads.includes('amazon order id') ? 'Amazon' : heads.some(h => /^ebay/.test(h)) ? 'eBay' : MARKET.test(fileName) ? fileName.match(MARKET)[0] : 'Other';
   const orders = new Map(); let foreign = 0, noState = 0, noStateSales = 0, dropped = 0, n = 0;
   for (const r of body) {
     const id = g(r, 'id') || 'row' + n++, d = date(g(r, 'date'), df), tax = money(g(r, 'tax')) || 0; let v = null;
-    if (g(r, 'sub') !== '' && c.sub !== undefined) v = (money(g(r, 'sub')) || 0) + (money(g(r, 'ship')) || 0); else if (g(r, 'total') !== '') v = (money(g(r, 'total')) || 0) - tax;
+    if (g(r, 'sub') !== '' && c.sub !== undefined && !(c.ship === undefined && g(r, 'total') !== '')) v = (money(g(r, 'sub')) || 0) + (money(g(r, 'ship')) || 0); else if (g(r, 'total') !== '') v = (money(g(r, 'total')) || 0) - tax;
     const o = orders.get(id);
+    if (o && o.v === v && (c.sub === undefined || /order|subtotal/.test(heads[c.sub]))) continue; // one row per item, each repeating the order's total
     if (o) { if (v && kind !== 'Shopify') { o.amount = (cents(o.amount) + cents(v)) / 100; o.tax = (cents(o.tax) + cents(tax)) / 100; } continue; } // more items on the same order
     if (!d || v === null) continue;
     if (g(r, 'cancelled') || /cancel|void/i.test(g(r, 'status'))) { dropped++; orders.set(id, { drop: true }); continue; }
     const country = norm(g(r, 'country')); if (!US.test(country)) { foreign++; orders.set(id, { drop: true }); continue; }
     const st = stateOf(g(r, 'state')) || stateOf(g(r, 'billing')); if (!st) { noState++; noStateSales = (cents(noStateSales) + cents(v)) / 100; orders.set(id, { drop: true }); continue; }
-    const ch = g(r, 'channel'); orders.set(id, { id, date: d, state: st, amount: v, tax, channel: ch && !/^\d+$/.test(ch) ? ch : kind, market: ch ? MARKET.test(ch) : MARKET.test(kind) });
+    const ch = g(r, 'channel'); orders.set(id, { v, id, date: d, state: st, amount: v, tax, channel: ch && !/^\d+$/.test(ch) ? ch : kind, market: ch ? MARKET.test(ch) : MARKET.test(kind) });
   }
   const list = [...orders.values()].filter(o => !o.drop); return { ok: list.length > 0, kind, orders: list, foreign, noState, noStateSales, dropped, hasTax: c.tax !== undefined, table: t };
 }

@@ -39,7 +39,7 @@ stack:
   <summary><strong>What it does</strong></summary>
   <div>
 <ul>
-    <li><strong>Reads what you have:</strong> the QuickBooks “Transaction List by Vendor” report, a bank download, or any list with a date, a name and an amount. In QuickBooks files, bills are left out so the bill and its payment aren’t both counted.</li>
+    <li><strong>Reads what you have:</strong> the QuickBooks “Transaction List by Vendor” report, Xero, a bank download, or any list with a date, a name and an amount. In QuickBooks files, bills are left out so the bill and its payment aren’t both counted.</li>
     <li><strong>Sorts everyone into lists:</strong> ready to file (with the form and box number), needs a W-9, close to the line, or no form needed, each with a one-sentence reason.</li>
     <li><strong>Takes out card and payment app payments</strong>, and any single payment can be counted or left out by hand.</li>
     <li><strong>Finds the gaps:</strong> checks with no payee, and names that look like the same person, with a button to combine them.</li>
@@ -65,7 +65,7 @@ stack:
   <summary><strong>How it was tested</strong></summary>
   <div>
 <ul>
-    <li><strong>16 automated tests</strong> check amounts right at each threshold and a cent below, every exemption, both tax years, QuickBooks grouping, bank wording like “Zelle payment to”, refunds, merged names and tax ID formats.</li>
+    <li><strong>17 automated tests</strong> check amounts right at each threshold and a cent below, every exemption, both tax years, QuickBooks grouping, bank wording like “Zelle payment to”, refunds, merged names and tax ID formats.</li>
     <li><strong>The sample café</strong> has known answers: three people to file for, two W-9s to chase, one $160 short of the line, and a law firm that is a corporation but still needs a form. The test fails if the tool’s lists differ.</li>
   </ul>
   </div>
