@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "73 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
+description: "78 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -225,7 +225,7 @@ description: "73 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 <h2 class="projects-section-heading" id="operations-projects">Operations &amp; Business Systems</h2>
 
-<p class="escape-intro">Personal projects built around everyday work in purchasing, planning, project scheduling, quality, finance, support and reporting. They use public or made-up data and are separate from my work at Escape.</p>
+<p class="escape-intro">Personal projects built around everyday work in purchasing, planning, scheduling, quality, finance, audit, pricing, support and reporting. They use public or made-up data and are separate from my work at Escape.</p>
 
 <div class="grid">
 
@@ -335,6 +335,61 @@ description: "73 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <h2>SQL · DuckDB · pandas</h2>
         <h3>Ticket Queue Study – Where Support Tickets Lose Time</h3>
         <p>141,712 updates on 24,918 real ServiceNow tickets. Waiting on the user is 30% of open time, and a routing table that looked like the obvious fix lost to the people it would replace.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2b1a05 0%, #7a4b0c 55%, #a86a14 100%);" href="/projects/quote-compare/" aria-label="Open Operations and Business Systems project: Quote Compare">
+      <div class="project-card-content">
+        <h2>JavaScript · Optimization · Sourcing</h2>
+        <h3>Quote Compare – Landed Cost and the Best Award</h3>
+        <p>Taking the lowest unit price on 26 parts costs $41,150 and leaves 17 lines late. Counting minimums, duty, freight and delivery dates, the best award is $33,241 with one late line. Matches a mixed-integer solver on 250 cases.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #10142e 0%, #34418f 55%, #5a69c4 100%);" href="/projects/shop-scheduler/" aria-label="Open Operations and Business Systems project: Shop Scheduler">
+      <div class="project-card-content">
+        <h2>JavaScript · Scheduling · Simulation</h2>
+        <h3>Shop Scheduler – Which Job Runs Next</h3>
+        <p>40 jobs on 10 machines. Running them in the order they arrived finishes 14 late. Earliest due date first cuts that to 7, and two more hours a day on one machine cuts it to 3. Every step matches a second simulator on 120 shops.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2a0a24 0%, #7a2a6a 55%, #a8478f 100%);" href="/projects/payables-audit/" aria-label="Open Operations and Business Systems project: Payables Audit">
+      <div class="project-card-content">
+        <h2>JavaScript · SciPy · Audit sampling</h2>
+        <h3>Payables Audit – Double Payments, Split Purchases and an Audit Sample</h3>
+        <p>Found 31 of 34 planted double payments in 3,565 payments and flagged none that weren’t planted. Also split purchases, amounts just under the approval limit, and a dollar-weighted audit sample. Matches Python on 40 random ledgers.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #0f1f0a 0%, #3f6212 55%, #5f8f1f 100%);" href="/projects/cash-forecast-13-week/" aria-label="Open Operations and Business Systems project: Cash Forecast Model">
+      <div class="project-card-content">
+        <h2>Excel · Financial modeling · Python</h2>
+        <h3>Cash Forecast Model – 13 Weeks, a Credit Line and Four Scenarios in Excel</h3>
+        <p>The sample company borrows $157,805 in week 1 and repays by week 4. If customers pay 10 days slower, the credit line runs out. 4,227 live formulas, four scenarios side by side, matched to Python to the cent.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2e070b 0%, #8f1d2c 55%, #c2414f 100%);" href="/projects/promo-price-study/" aria-label="Open Operations and Business Systems project: Feature Ads and Price Cuts">
+      <div class="project-card-content">
+        <h2>Python · Regression · Bootstrap</h2>
+        <h3>Feature Ads and Price Cuts – Who Pays for a Promotion</h3>
+        <p>106,139 store-weeks of real grocery scanner data. An ad multiplies a product’s sales up to five times, the other products lose much of it back, and the net effect can’t be told from zero. Counting rows would have hidden that.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

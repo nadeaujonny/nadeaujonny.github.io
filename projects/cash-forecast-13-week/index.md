@@ -1,6 +1,6 @@
 ---
 layout: default
-title: 13-Week Cash Forecast – Excel Workbook with Scenarios
+title: Cash Forecast Model – 13 Weeks, a Credit Line and Four Scenarios in Excel
 description: "An Excel workbook that forecasts cash week by week for 13 weeks from open invoices, open bills, new sales and scheduled payments, with a credit line and four scenarios side by side. Checked against Python for seven sets of inputs."
 stack:
   - Excel
@@ -13,7 +13,7 @@ stack:
 
 <a href="/projects/" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
 
-<h1>13-Week Cash Forecast – Excel Workbook with Scenarios</h1>
+<h1>Cash Forecast Model – 13 Weeks, a Credit Line and Four Scenarios in Excel</h1>
 
 <blockquote>
   <p>The sample company gets through the next 13 weeks by borrowing $157,805 of its $350,000 credit line in week 1 and paying it back by week 4. If customers pay 10 days slower, the line is used up and cash sits below the $150,000 minimum for four weeks, by as much as $46,617. Stretching the bills that can wait by one week closes that gap.</p>
@@ -76,6 +76,7 @@ stack:
     <li>Weekly buckets hide timing inside a week. A payroll on Friday and a customer payment the next Monday look fine here and are not.</li>
     <li>Customers are assumed to pay as late as they usually do. One large customer paying a month late is a scenario to add by hand.</li>
     <li>No inventory build, no income tax, one currency.</li>
+    <li>This is the finance-team version, built as a spreadsheet model. For a small business owner there is a simpler browser tool, <a href="/projects/cash-forecast/">Cash Forecast</a>.</li>
   </ul>
   </div>
 </details>
