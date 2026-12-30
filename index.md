@@ -1,6 +1,6 @@
 ---
 layout: default
-description: "Jonathan Nadeau — Data analyst and AI automation developer. 64 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
+description: "Jonathan Nadeau — Data analyst and AI automation developer. 68 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
 ---
 
 <section class="home-hero">
@@ -23,10 +23,10 @@ description: "Jonathan Nadeau — Data analyst and AI automation developer. 64 p
 
 ## Portfolio Overview
 
-64 projects across nine areas, from internal tools used daily at a manufacturer to course projects and independent research.
+68 projects across nine areas, from internal tools used daily at a manufacturer to course projects and independent research.
 
 - **[Escape Communications – Professional Work](/projects/#escape-communications)** — 19 internal tools built for a defense and telecom electronics manufacturer: ERP dashboards and data-quality reports, BOM checking and live part sourcing, and engineering test and FPGA automation. Three more in progress.
-- **[Operations &amp; Business Systems](/projects/#operations-projects)** — six projects around purchasing, planning, accounts payable and ERP work: an MRP and clear-to-build tool, a data migration checker, a three-way match workbook in Excel, a tested on-time delivery metric in dbt, an AI email reader with a safety net, and a spare-parts forecasting study.
+- **[Operations &amp; Business Systems](/projects/#operations-projects)** — ten projects around purchasing, planning, project schedules, quality, finance and support: an MRP and capacity tool, a schedule risk checker, control charts and gauge studies, a data migration checker, two Excel workbooks (three-way match and margin bridge), a tested on-time delivery metric in dbt, an AI email reader with a safety net, a support ticket study and a spare-parts forecasting study.
 - **[Analytics Projects](/projects/#analytics-projects)** — 15 end-to-end projects in SQL, Excel, Tableau, Power BI, Python, R, Looker Studio and machine learning, covering sales, healthcare, supply chain, finance, retention, churn and experimentation.
 - **[UCLA Extension Data Science](/projects/#ucla-data-science)** — three course projects (discount profitability, college cost vs. earnings, AI exposure and jobs) plus a coursework overview.
 - **[Automated Systems](/projects/#automated-systems)** — three self-running pipelines: a paper-trading bot, a news-intelligence pipeline and a weather data pipeline.
@@ -38,6 +38,7 @@ description: "Jonathan Nadeau — Data analyst and AI automation developer. 64 p
 **Data I've worked with**
 - **Business and operations:** ERP orders, shipments, shortages and inventory; bills of materials and live DigiKey/Mouser part data; supply chain and procurement; retail and e-commerce sales (Superstore, Olist, 181K+ orders); financial statements from SEC 10-K filings
 - **Engineering and manufacturing:** about 19 years of failure, rework and production test records; FPGA build reports, VHDL testbench results and logic analyzer captures; embedded message definitions
+- **IT support:** 141,712 updates on 24,918 ServiceNow tickets
 - **Public and government:** College Scorecard; BLS wages, O*NET, AI exposure and Anthropic Economic Index usage; USAJobs listings; CDC chronic disease indicators; NWS weather observations; Nashville property records; healthcare records
 - **Markets and media:** ten years of daily market prices; news sentiment; 59 RSS feeds from 42 outlets
 - **Customers and experiments:** telecom churn, cohort retention and A/B test data

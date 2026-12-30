@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "64 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
+description: "68 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -225,7 +225,7 @@ description: "64 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 <h2 class="projects-section-heading" id="operations-projects">Operations &amp; Business Systems</h2>
 
-<p class="escape-intro">Personal projects built around everyday work in purchasing, planning, accounts payable, ERP support and reporting. They use public or made-up data and are separate from my work at Escape.</p>
+<p class="escape-intro">Personal projects built around everyday work in purchasing, planning, project scheduling, quality, finance, support and reporting. They use public or made-up data and are separate from my work at Escape.</p>
 
 <div class="grid">
 
@@ -290,6 +290,51 @@ description: "64 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <h2>Python · NumPy · Backtesting</h2>
         <h3>Forecasting Spare Parts</h3>
         <p>Eight forecasting methods against a planner's rule of thumb on 2,509 real car parts, scored by the stock each one needs. The simple rule holds up to 85% fill; above that a lookup across similar parts needs far less.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #04202a 0%, #0e6e83 55%, #2a9db5 100%);" href="/projects/schedule-risk/" aria-label="Open Operations and Business Systems project: Schedule Risk Checker">
+      <div class="project-card-content">
+        <h2>JavaScript · Critical path · Simulation</h2>
+        <h3>Schedule Risk Checker – Likely Finish Dates</h3>
+        <p>Runs the rest of a project 5,000 times to show which date is safe to promise and which tasks drive it. Adds a two-week look ahead and a status report. Dates and slack match a second engine in Python on 300 test projects.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #1d0f33 0%, #6b3fa0 55%, #9468cc 100%);" href="/projects/inspection-workbench/" aria-label="Open Operations and Business Systems project: Inspection Workbench">
+      <div class="project-card-content">
+        <h2>JavaScript · Statistics · SPC</h2>
+        <h3>Inspection Workbench – Control Charts &amp; Gauge Studies</h3>
+        <p>Tells a gauge problem from a process problem. Control charts, capability and gauge studies in the order they should be worked, checked against scipy and statsmodels.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #0b1d38 0%, #1f3864 55%, #44689f 100%);" href="/projects/margin-bridge/" aria-label="Open Operations and Business Systems project: Margin Bridge">
+      <div class="project-card-content">
+        <h2>Excel · SQL · Variance analysis</h2>
+        <h3>Margin Bridge – Budget vs Actual in Excel</h3>
+        <p>Sales beat budget by $373,493 but margin by only $22,483. Splits the gap into volume, mix, price, discount and cost with live formulas, and drafts a note for each line worth explaining.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #3a1505 0%, #a8431a 55%, #d9561b 100%);" href="/projects/ticket-queue/" aria-label="Open Operations and Business Systems project: Ticket Queue Study">
+      <div class="project-card-content">
+        <h2>SQL · DuckDB · pandas</h2>
+        <h3>Ticket Queue Study – Where Support Tickets Lose Time</h3>
+        <p>141,712 updates on 24,918 real ServiceNow tickets. Waiting on the user is 30% of open time, and a routing table that looked like the obvious fix lost to the people it would replace.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

@@ -148,7 +148,7 @@ const SCREENS = {
   data() {
     return `<h2>Data</h2>${M.problems.length ? `<div class="notice"><b>${M.problems.length} ${M.problems.length === 1 ? 'row needs' : 'rows need'} a look:</b><ul>${M.problems.slice(0, 30).map(p => `<li>${esc(p)}</li>`).join('')}</ul>${M.problems.length > 30 ? 'Only the first 30 are shown.' : ''}</div>` : ''}
       <p class="muted">${S.isSample ? 'You are looking at the sample company. Load a CSV or Excel file below to replace that file with yours. Start with Parts and Bill of materials.' : 'Using your files. Reloading the page brings the sample back, because nothing is stored. Save everything to one file to keep it.'}</p>
-      <div class="table-wrap"><table><thead><tr><th>File</th><th class="num">Rows</th><th>Columns (required ones in bold)</th><th></th></tr></thead><tbody>
+      <div class="table-wrap"><table><thead><tr><th>File</th><th class="num">Rows</th><th>Columns (required ones in bold)</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody>
       ${Object.entries(c.FILES).map(([k, f]) => `<tr><td><b>${f.label}</b></td><td class="num">${n0((S.raw[k] || []).length)}</td><td class="small wrapcell">${f.cols.map(x => f.need.includes(x) ? `<b>${x}</b>` : x).join(', ')}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-load="${k}">Load</button><button class="btn sm" data-save="${k}">Download</button></div></td></tr>`).join('')}
       </tbody></table></div>
       <h3>Supplier date updates</h3><p class="muted small">Load a file of new dates (po, line, qty, new_date) and every screen replans. The <a href="../../ack-reader/app/">Acknowledgment Reader</a> writes this file from supplier emails.</p>

@@ -44,5 +44,5 @@ rows = [("First team the ticket goes to", a.first_team_right[0], a.with_rule_rig
 fig, ax = plt.subplots(figsize=(9, 3.4), dpi=150)
 for i, (_, p, q) in enumerate(rows):
     bars(ax, [i + .2], [p], BLUE, "{:.0%}", label="People" if i else None); bars(ax, [i - .2], [q], GRAY, "{:.0%}", label="Lookup table from past tickets" if i else None)
-ax.set_yticks(range(2), [r[0] for r in rows]); ax.legend(frameon=False, loc="center right"); ax.set_xlim(0, 1.15)
+ax.set_yticks(range(2), [r[0] for r in rows]); ax.legend(frameon=False, loc="lower right"); ax.set_xlim(0, 1.15)
 done(fig, ax, "How often each picks the team that solves it", "routing")
