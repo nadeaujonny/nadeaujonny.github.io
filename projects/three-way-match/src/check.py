@@ -26,4 +26,24 @@ if book:
     bad = (xl != sql.status).sum()
     amt = abs(sum(r[head.index("Amount")] for r in rows) - sql.amount.sum())
     print("Excel against SQL:", len(xl), "invoices,", bad, "differences; amount gap", round(amt, 2))
-    sys.exit(bool(bad or len(diff) or amt > .005))
+    # received, not yet billed: the workbook against accrual.sql, at the built-in date and at two earlier month ends
+    import datetime, subprocess, tempfile
+    sql[["status"]].reset_index().to_sql("status", con, index=False)
+    wrong = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for as_of in ("2026-12-31", "2026-10-31", "2026-08-31"):
+            wb = openpyxl.load_workbook(book)
+            wb["Settings"]["B5"] = datetime.date.fromisoformat(as_of)
+            src = pathlib.Path(tmp) / f"{as_of}.xlsx"; wb.save(src)
+            subprocess.run(["soffice", "--headless", "--convert-to", "xlsx:Calc MS Excel 2007 XML", "--outdir", tmp + "/out", str(src)], check=True, capture_output=True)
+            x = openpyxl.load_workbook(pathlib.Path(tmp) / "out" / src.name, data_only=True)
+            want = pd.read_sql((ROOT / "src/accrual.sql").read_text(), con, params=dict(as_of=as_of))
+            got = pd.DataFrame([r[8:14] for r in x["PO Lines"].iter_rows(min_row=6, values_only=True) if r[0]], columns=["received", "billed", "open_qty", "accrual", "last", "days"])
+            gaps = sum(int((got[c].fillna(0).replace("", 0).astype(float) - want[c].fillna(0)).abs().max() > .005) for c in ("received", "billed", "open_qty", "accrual", "days"))
+            ac = x["Accruals"]
+            by_vendor = {r[0]: r[3] for r in ac.iter_rows(min_row=6, max_col=4, values_only=True) if r[0] and str(r[0]).startswith("V")}
+            gaps += int(any(abs(by_vendor.get(v, 0) - t) > .005 for v, t in want.groupby("vendor").accrual.sum().items()))
+            checks = [c.value for c in x["Checks"]["D"][5:15]]
+            print(f"Accrual as of {as_of}: {int((want.accrual > 0).sum())} PO lines, ${want.accrual.sum():,.2f}; differences from SQL: {gaps}; control checks OK: {checks.count('OK')} of {len(checks)}")
+            wrong += gaps + (checks.count("OK") != len(checks))
+    sys.exit(bool(bad or len(diff) or amt > .005 or wrong))

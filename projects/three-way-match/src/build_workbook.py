@@ -90,8 +90,8 @@ ve = sheet("Vendors", "Vendors", "Payment terms by vendor.", [12, 28, 12])
 header(ve, 5, ["Vendor", "Name", "Terms (days)"])
 for r, row in enumerate(vendors, 6):
     for c, v in enumerate(row, 1): put(ve, r, c, v)
-ps = sheet("PO Lines", "Purchase order lines", "What was ordered and at what price. The key joins PO and line.", [14, 10, 8, 10, 13, 10, 12, 13])
-header(ps, 5, ["Key", "PO", "Line", "Vendor", "PO date", "Qty", "Unit price", "Received"])
+ps = sheet("PO Lines", "Purchase order lines", "What was ordered and at what price. The key joins PO and line. Columns I to O work out what has arrived but has not been billed, as of the date on Settings.", [14, 10, 8, 10, 13, 10, 12, 13, 13, 12, 13, 14, 13, 11, 8])
+header(ps, 5, ["Key", "PO", "Line", "Vendor", "PO date", "Qty", "Unit price", "Received", "Received by the date", "Billed by the date", "Received, not billed", "To accrue", "Last receipt", "Days since", "Rank"])
 for r, row in enumerate(po, 6):
     put(ps, r, 1, f'=B{r}&"-"&C{r}')
     for c, (v, f) in enumerate(zip(row, [None, None, None, DATE, "#,##0", MONEY]), 2): put(ps, r, c, v, f)
@@ -129,6 +129,44 @@ for r, row in enumerate(inv, 6):
 ms.freeze_panes, ms.auto_filter.ref = "B6", f"A5:T{iE}"
 ms.conditional_formatting.add(f"P6:P{iE}", FormulaRule(formula=['$P6<>"Matched"'], fill=FILL("FDE9E7"), font=Font(color="9C1C13")))
 rng = lambda c: f"Match!${c}$6:${c}${iE}"
+
+# ---- PO Lines: received, not yet billed ----
+for r in range(6, pE + 1):
+    put(ps, r, 9, f'=SUMIFS(Receipts!$F$6:$F${rE},Receipts!$A$6:$A${rE},A{r},Receipts!$E$6:$E${rE},"<="&{AS})', "#,##0;-#,##0;\"-\"")
+    put(ps, r, 10, f'=SUMIFS({rng("F")},{rng("I")},A{r},{rng("E")},"<="&{AS},{rng("P")},"<>Possible duplicate",{rng("P")},"<>Wrong vendor")', "#,##0;-#,##0;\"-\"")
+    put(ps, r, 11, f"=MAX(0,I{r}-J{r})", "#,##0;-#,##0;\"-\"")
+    put(ps, r, 12, f"=ROUND(K{r}*G{r},2)", MONEY)
+    put(ps, r, 13, f'=IF(K{r}>0,SUMPRODUCT(MAX((Receipts!$A$6:$A${rE}=A{r})*(Receipts!$E$6:$E${rE}<={AS})*Receipts!$E$6:$E${rE})),"")', DATE)
+    put(ps, r, 14, f'=IF(K{r}>0,{AS}-M{r},"")', "0")
+    put(ps, r, 15, f'=IF(L{r}>0,COUNTIF($L$6:$L${pE},">"&L{r})+COUNTIF($L$5:$L{r - 1},L{r})+1,"")', "0")
+pl = lambda c: f"'PO Lines'!${c}$6:${c}${pE}"
+
+# ---- Accruals ----
+TOP = 25
+ac = sheet("Accruals", "Received, not yet billed", f'="Goods on the dock with no invoice yet, as of "&TEXT({AS},"mmmm d, yyyy")&". This is the amount to accrue at month end."', [10, 26, 11, 15, 14, 14, 14, 14, 4, 6, 9, 7, 24, 11, 11, 11, 12, 14, 13, 9])
+header(ac, 5, ["Vendor", "Name", "PO lines", "To accrue", "0 to 30 days", "31 to 60 days", "61 to 90 days", "Over 90 days"])
+for r in range(6, vE + 1):
+    put(ac, r, 1, f"=Vendors!A{r}"); put(ac, r, 2, f"=Vendors!B{r}")
+    put(ac, r, 3, f'=COUNTIFS({pl("D")},A{r},{pl("L")},">0")', '0;-0;"-"'); put(ac, r, 4, f'=SUMIFS({pl("L")},{pl("D")},A{r})', MONEY0)
+    for c, (lo, hi) in enumerate(((0, 30), (31, 60), (61, 90), (91, 99999)), 5):
+        put(ac, r, c, f'=SUMIFS({pl("L")},{pl("D")},A{r},{pl("N")},">={lo}",{pl("N")},"<={hi}")', MONEY0)
+put(ac, vE + 1, 2, "Total", bold=True)
+for c in range(3, 9): put(ac, vE + 1, c, f"=SUM({L(c)}6:{L(c)}{vE})", "0" if c == 3 else MONEY0, bold=True)
+j = vE + 4
+header(ac, j, ["Month-end entry", "", "", "Debit", "Credit"])
+put(ac, j + 1, 1, "Inventory received, not invoiced"); put(ac, j + 1, 4, f"=D{vE + 1}", MONEY)
+put(ac, j + 2, 1, "    Accrued purchases"); put(ac, j + 2, 5, f"=D{vE + 1}", MONEY)
+put(ac, j + 3, 1, "Reverse on the first day of the next month. Each line clears by itself when its invoice is entered on Match.", color=GRAY)
+for r in (j, j + 1, j + 2): ac.merge_cells(start_row=r, start_column=1, end_row=r, end_column=3)
+ac.merge_cells(start_row=j + 3, start_column=1, end_row=j + 3, end_column=8)
+header(ac, 5, ["#", "PO", "Line", "Vendor", "Received", "Billed", "Open qty", "PO price", "To accrue", "Last receipt", "Days"], 10)
+for k in range(1, TOP + 1):
+    r, m = 5 + k, f"MATCH({k},{pl('O')},0)"
+    put(ac, r, 10, f'=IF({k}<=COUNTIF({pl("L")},">0"),{k},"")', "0")
+    for c, (col, f) in enumerate((("B", None), ("C", None), (None, None), ("I", "#,##0"), ("J", '#,##0;-#,##0;"-"'), ("K", "#,##0"), ("G", MONEY), ("L", MONEY), ("M", DATE), ("N", "0")), 11):
+        inner = f"INDEX({pl(col)},{m})" if col else f"INDEX(Vendors!$B$6:$B${vE},MATCH(INDEX({pl('D')},{m}),Vendors!$A$6:$A${vE},0))"
+        put(ac, r, c, f'=IF($J{r}="","",{inner})', f)
+put(ac, 6 + TOP, 10, f'=IF(COUNTIF({pl("L")},">0")>{TOP},"Showing the largest {TOP} of "&COUNTIF({pl("L")},">0")&" lines. The rest are on PO Lines.","")', color=GRAY)
 
 # ---- Exceptions queue ----
 SIZE = 120
@@ -187,10 +225,13 @@ for r, (n, a, b, f) in enumerate([
     ("Vendor review equals the invoice file", f"=SUM({rng('H')})", f"='Vendor Review'!D{vE + 1}", MONEY),
     ("All receipts belong to a PO line", f"=SUM(Receipts!F6:F{rE})", f"=SUM('PO Lines'!H6:H{pE})", "#,##0"),
     ("PO keys are unique", f"=COUNTA('PO Lines'!A6:A{pE})", f"=SUMPRODUCT(1/COUNTIF('PO Lines'!A6:A{pE},'PO Lines'!A6:A{pE}))", "0"),
-    ("Queue lists every exception once", f'=COUNTIF({rng("P")},"<>Matched")', f"=MAX({rng('T')})", "0")], 6):
+    ("Queue lists every exception once", f'=COUNTIF({rng("P")},"<>Matched")', f"=MAX({rng('T')})", "0"),
+    ("Accrual by vendor equals accrual by PO line", f"=Accruals!D{vE + 1}", f"=SUM('PO Lines'!L6:L{pE})", MONEY),
+    ("Accrual by age equals the accrual", f"=SUM(Accruals!E{vE + 1}:H{vE + 1})", f"=Accruals!D{vE + 1}", MONEY),
+    ("Nothing is accrued beyond what was received", f"=SUMPRODUCT(('PO Lines'!K6:K{pE}>'PO Lines'!I6:I{pE})*1)", "=0", "0")], 6):
     put(ck, r, 1, n); put(ck, r, 2, a, f); put(ck, r, 3, b, f); put(ck, r, 4, f'=IF(ABS(B{r}-C{r})<0.005,"OK","CHECK")', bold=True)
-ck.conditional_formatting.add("D6:D12", CellIsRule(operator="equal", formula=['"OK"'], fill=FILL("E2F0D9"), font=Font(color="375623", bold=True)))
-ck.conditional_formatting.add("D6:D12", CellIsRule(operator="equal", formula=['"CHECK"'], fill=FILL("F8CBAD"), font=Font(color="9C1C13", bold=True)))
+ck.conditional_formatting.add("D6:D15", CellIsRule(operator="equal", formula=['"OK"'], fill=FILL("E2F0D9"), font=Font(color="375623", bold=True)))
+ck.conditional_formatting.add("D6:D15", CellIsRule(operator="equal", formula=['"CHECK"'], fill=FILL("F8CBAD"), font=Font(color="9C1C13", bold=True)))
 
 # ---- How to use ----
 sop = sheet("How to Use", "How to use this workbook", "A weekly procedure for matching invoices before payment. The company, vendors and invoices are made up.", [6, 112])
@@ -198,7 +239,7 @@ for r, t in enumerate(["Paste new rows at the bottom of PO Lines, Receipts and M
     "Set the as-of date on Settings. Leave the price tolerance alone unless the controller changes the policy.", "Open Checks. Every line should read OK before you go on.",
     "Work Exceptions from the top. The first column of advice says who to ask. The list re-sorts itself, so keep notes in the invoice record, not beside the row.",
     "Fix problems at the source: a corrected invoice, a late receipt or a PO change. The row clears by itself. Never type over a formula to clear it.",
-    "Once a month, read Vendor Review. A vendor can pass every single match and still bill a little high every time.", "Pay only from invoices with the status Matched."], 5):
+    "Once a month, read Vendor Review. A vendor can pass every single match and still bill a little high every time.", "At month end, set the as-of date to the last day of the month and book the entry on Accruals. It covers goods received with no invoice yet.", "Pay only from invoices with the status Matched."], 5):
     put(sop, r, 1, r - 4, bold=True, color=NAVY); put(sop, r, 2, t).alignment = Alignment(wrap_text=True, vertical="top"); sop.row_dimensions[r].height = 32
 
 # ---- Dashboard body ----
@@ -214,7 +255,8 @@ facts = [(f'=TEXT(B6/B{e},"0%")&" of invoices matched on the first pass. "&(B{e}
          f'=INDEX(\'Vendor Review\'!$B$6:$B${vE},MATCH(MAX(\'Vendor Review\'!$E$6:$E${vE}),\'Vendor Review\'!$E$6:$E${vE},0))&" has the most exceptions: "&MAX(\'Vendor Review\'!$E$6:$E${vE})&" of the "&(B{e}-B6)&"."',
          f'=INDEX(\'Vendor Review\'!$B$6:$B${vE},MATCH(MAX(\'Vendor Review\'!$I$6:$I${vE}),\'Vendor Review\'!$I$6:$I${vE},0))&" passed the price check but billed "&TEXT(MAX(\'Vendor Review\'!$I$6:$I${vE}),"$#,##0")&" over PO prices in total."',
          f'=TEXT(\'AP Aging\'!B10,"$#,##0")&" is matched and due in the next "&{SOON}&" days."',
-         f'=IF(COUNTIF(Checks!D6:D12,"OK")=7,"All 7 control checks pass.","A control check failed. See the Checks tab.")']
+         f'=TEXT(Accruals!D{vE + 1},"$#,##0")&" of goods have arrived with no invoice yet, on "&Accruals!C{vE + 1}&" PO lines. That is the month-end accrual."',
+         f'=IF(COUNTIF(Checks!D6:D15,"OK")=10,"All 10 control checks pass.","A control check failed. See the Checks tab.")']
 for r, t in enumerate(facts, 6):
     dash.merge_cells(start_row=r, start_column=6, end_row=r, end_column=10)
     c = dash.cell(r, 6, t); c.font = F(); c.alignment = Alignment(wrap_text=True, vertical="center"); dash.row_dimensions[r].height = 30
@@ -232,6 +274,6 @@ for k, t in enumerate((0, .01, .02, .03, .05, .1), e + 3):
     put(dash, k, 7, f"=SUMPRODUCT({base}*{lim})", "0"); put(dash, k, 8, f"=SUMPRODUCT({base}*(1-{lim})*{over})", MONEY0)
 for ws in wb:
     ws.sheet_properties.tabColor = {"Dashboard": NAVY, "Exceptions": "C00000", "Settings": "FFC000"}.get(ws.title, "A6A6A6")
-wb._sheets = [wb[n] for n in ("Dashboard", "Exceptions", "Vendor Review", "AP Aging", "Match", "PO Lines", "Receipts", "Vendors", "Settings", "Checks", "How to Use")]
+wb._sheets = [wb[n] for n in ("Dashboard", "Exceptions", "Vendor Review", "AP Aging", "Accruals", "Match", "PO Lines", "Receipts", "Vendors", "Settings", "Checks", "How to Use")]
 (ROOT / "excel").mkdir(exist_ok=True)
 wb.save(ROOT / "excel/Three_Way_Match.xlsx")
