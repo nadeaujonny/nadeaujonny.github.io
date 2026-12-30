@@ -85,3 +85,26 @@ test('two orders with the same number are both planned, and reported', () => {
   assert.deepEqual(x.wos.map(w => w.id), ['9', '9 (2)']); assert.equal(x.problems.length, 1);
   assert.equal(c.clearToBuild(x, c.day('2027-01-04')).ships[0].late, 0); // needs both work orders
 });
+test('capacity: every hour lands somewhere, weekends get none, and overloads are real', () => {
+  const x = c.build({ centers: [{ work_center: 'Cell', hours_per_week: 10 }], parts: [{ part: 'A', make_buy: 'M', lead_days: 14, on_hand: 0, work_center: 'Cell', hours_each: 2 }], wos: [{ wo: '1', part: 'A', qty_open: 15, due: '2027-01-18' }] });
+  const a = c.day('2027-01-04'), q = c.capacity(x, c.clearToBuild(x, a), [], a).rows[0]; // 30 hours from Monday Jan 4 to Monday Jan 18
+  assert.deepEqual(q.weeks.slice(0, 3).map(w => w.load), [15, 15, 0]);
+  const s = c.capacity(m, c.clearToBuild(m, asOf), c.mrp(m, asOf).planned, asOf, 60), all = s.rows.reduce((t, r) => t + r.weeks.reduce((u, w) => u + w.load, 0), 0);
+  const want = [...m.wos, ...c.mrp(m, asOf).planned.filter(p => p.make)].reduce((t, w) => t + w.qty * m.parts.get(w.part).hours, 0);
+  assert.ok(Math.abs(all - want) < 1e-6);
+  for (const o of s.over) { const r = s.rows.find(z => z.center === o.center); assert.ok(r.weeks.find(w => w.start === o.start).load > r.hours); }
+});
+test('supplier dates: replaced, split, partly covered and unknown', () => {
+  const raw = { pos: [{ po: 1, line: 1, part: 'A', qty_open: 10, due: '2027-01-10', promise: '' }, { po: 2, line: 1, part: 'A', qty_open: 10, due: '2027-01-10', promise: '2027-01-10' }, { po: 3, line: 1, part: 'A', qty_open: 5, due: '2027-01-10', promise: '' }] };
+  const r = c.applyDates(raw, [{ po: '1', line: '1', qty: '4', new_date: '2027-01-12' }, { po: '1', line: '1', qty: '6', new_date: '2027-01-20' }, { po: '2', line: '1', qty: '7', new_date: '2027-01-15' }, { po: '9', line: '1', qty: '1', new_date: '2027-01-15' }, { po: '3', line: '1', qty: '5', new_date: 'soon' }]);
+  assert.deepEqual(r.raw.pos.map(p => [p.po, p.line, p.qty_open, p.promise]), [[1, 1, 4, '2027-01-12'], [1, '1.2', 6, '2027-01-20'], [2, 1, 7, '2027-01-15'], [2, '1.2', 3, '2027-01-10'], [3, 1, 5, '']]);
+  assert.equal(r.applied, 2); assert.equal(r.notes.length, 3); assert.equal(raw.pos.length, 3);
+});
+test('Excel files read the same as CSV', async () => {
+  const { readTable } = await import('../app/table.js'), f = fs.readFileSync(new URL('./fixture.xlsx', import.meta.url));
+  const t = await readTable(new File([f], 'Open POs.xlsx'));
+  assert.deepEqual(t.head, ['po', 'line', 'part', 'qty_open', 'due', 'promise', 'note']);
+  assert.deepEqual(t.rows[0], { po: '7001', line: '1', part: 'E-1001', qty_open: '1250.5', due: '2027-01-09', promise: '', note: 'a & "b" <c>' });
+  assert.equal(t.rows[1].due, '2027-02-28'); assert.equal(t.rows.length, 2);
+  await assert.rejects(readTable(new File(['x'], 'a.xls')), /Old .xls/); await assert.rejects(readTable(new File(['nope, not a workbook at all'], 'a.xlsx')), /not a readable/);
+});

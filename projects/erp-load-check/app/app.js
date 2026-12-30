@@ -1,5 +1,6 @@
 import * as c from './core.js';
 import sample from './sample.js';
+import { readTable } from './table.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -40,12 +41,12 @@ const SCREENS = {
   },
   map() {
     const k = S.obj, f = S.job.files[k], m = S.job.maps[k];
-    return `<h2>Files and mapping</h2>${pills()}<div class="row" style="margin-bottom:12px"><button class="btn primary" id="load">Load ${L(k).toLowerCase()} CSV</button>${S.isSample ? '<span class="muted small">Sample data is loaded. Loading your first file clears it.</span>' : '<button class="btn" id="sample">Back to the sample</button>'}</div>
+    return `<h2>Files and mapping</h2>${pills()}<div class="row" style="margin-bottom:12px"><button class="btn primary" id="load">Load ${L(k).toLowerCase()} file</button>${S.isSample ? '<span class="muted small">Sample data is loaded. Loading your first file clears it.</span>' : '<button class="btn" id="sample">Back to the sample</button>'}<button class="btn" id="save-job">Save my work</button><button class="btn" id="open-job">Open saved work</button><input type="file" id="jobpick" accept=".json" hidden></div><p class="small muted">CSV or Excel. Loading a newer extract of a file keeps your mapping, code translations and vendor merges, so a second trial load starts where the first one ended.</p>
       ${!f ? '<div class="table-wrap"><p class="empty">No file loaded for this one yet.</p></div>' : tableHtml(['New system field', 'Legacy column', 'Rule', 'First values'], c.TEMPLATES[k].fields.map(t => `<tr><td><b>${t.name}</b>${t.req ? ' <span class="chip info">required</span>' : ''}</td>
         <td><select data-map="${t.name}" aria-label="Legacy column for ${t.name}"><option value="">Not mapped</option>${f.head.map(h => `<option${m[t.name] === h ? ' selected' : ''}>${esc(h)}</option>`).join('')}</select></td>
         <td class="small muted">${[t.type === 'code' ? (t.allowed.length > 12 ? 'state code' : 'one of ' + t.allowed.join(', ')) : { text: 'text', int: 'whole number', number: 'number', date: 'date', zip: 'ZIP code', email: 'email' }[t.type], t.max && t.type === 'text' ? `up to ${t.max} characters` : '', t.ref ? `must exist in ${L(t.ref).toLowerCase()}` : ''].filter(Boolean).join(', ')}</td>
         <td class="small">${m[t.name] ? f.rows.slice(0, 3).map(r => esc(r[m[t.name]]) || '<i>blank</i>').join(' · ') : ''}</td></tr>`))}
-      ${f && f.head.some(h => !Object.values(m).includes(h)) ? `<p class="small muted">Legacy columns that will not be loaded: ${f.head.filter(h => !Object.values(m).includes(h)).map(esc).join(', ')}</p>` : ''}<input type="file" id="filepick" accept=".csv,.txt,.tsv" hidden>`;
+      ${f && f.head.some(h => !Object.values(m).includes(h)) ? `<p class="small muted">Legacy columns that will not be loaded: ${f.head.filter(h => !Object.values(m).includes(h)).map(esc).join(', ')}</p>` : ''}<input type="file" id="filepick" accept=".csv,.txt,.tsv,.xlsx" hidden>`;
   },
   codes() {
     const set = Object.entries(S.job.values).flatMap(([k, fs]) => Object.entries(fs).flatMap(([f, vs]) => Object.entries(vs).filter(([, to]) => to).map(([v, to]) => ({ key: k, field: f, value: v, to }))));
@@ -114,14 +115,21 @@ view.addEventListener('click', e => {
   else if (t.id === 'log-csv') {
     const out = []; for (const k of c.ORDER) if (!R[k].missing) for (const x of R[k].good) for (const f of c.TEMPLATES[k].fields) { const h = S.job.maps[k][f.name], a = h ? String(S.job.files[k].rows[x.i][h] ?? '') : '', b = String(x.row[f.name]); if (a !== b) out.push([L(k), x.i + 2, f.name, a, b, S.job.fixes[`${k}|${x.i}|${f.name}`] != null ? 'typed' : 'automatic']); }
     download('change_log.csv', c.toCsv(['file', 'legacy_row', 'field', 'legacy_value', 'load_value', 'how'], out));
+  } else if (t.id === 'save-job') { const blob = new Blob([JSON.stringify({ app: 'erp-load-check', job: { ...j, drop: [...j.drop] }, dismissed: [...S.dismissed] })], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'migration-work.json'; a.click();
+  } else if (t.id === 'open-job') {
+    const fp = $('#jobpick'); fp.onchange = async () => {
+      const file = fp.files[0]; if (!file) return;
+      let x; try { x = JSON.parse(await file.text()); } catch { x = null; }
+      const o = x?.app === 'erp-load-check' ? x.job : null; if (!o?.files || !o.maps) return toast('That is not a file saved from ERP Load Check');
+      const was = [S.job, S.isSample, S.dismissed];
+      try { S.job = { ...freshJob({}), ...o, drop: new Set(o.drop) }; S.isSample = false; S.dismissed = new Set(x.dismissed); redo(); toast('Saved work opened'); } catch { [S.job, S.isSample, S.dismissed] = was; redo(); toast('That file is damaged and was not opened'); }
+    }; fp.value = ''; fp.click();
   } else if (t.id === 'load') {
     const fp = $('#filepick'), k = S.obj; fp.onchange = async () => {
-      const file = fp.files[0]; if (!file) return; const p = c.parseCsv(await file.text());
+      const file = fp.files[0]; if (!file) return; let p; try { p = await readTable(file, true); } catch (e) { return toast(e.message); }
       if (!p.rows.length) return toast('That file has no rows under its header');
       if (S.isSample) { S.job = freshJob({}); S.isSample = false; S.dismissed.clear(); }
-      S.job.files = { ...S.job.files, [k]: p }; S.job.maps[k] = c.autoMap(p.head, k);
-      for (const q of Object.keys(S.job.fixes)) if (q.startsWith(k + '|')) delete S.job.fixes[q];
-      S.job.drop = new Set([...S.job.drop].filter(x => !x.startsWith(k + '|'))); if (k === 'vendors') S.job.merge = {};
+      S.job = c.reload(S.job, k, p);
       redo(); toast(`${plural(p.rows.length, 'row')} loaded, ${Object.keys(S.job.maps[k]).length} of ${c.TEMPLATES[k].fields.length} fields matched`);
     }; fp.value = ''; fp.click();
   }

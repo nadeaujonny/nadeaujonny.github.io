@@ -27,7 +27,7 @@ const SCREENS = {
   },
   updates() {
     const rows = messages.filter(m => S.decided[m.id] === 'yes' || (checked.get(m.id).route === 'Apply' && S.decided[m.id] !== 'no')).flatMap(m => checked.get(m.id).rows.map(r => ({ r, m })));
-    return `<h2>Order updates</h2><p class="muted">Emails that passed every check, plus the ones you accepted. This is the file a buyer would load into the ERP.</p><div class="row" style="margin-bottom:10px"><span>${rows.length} PO line dates</span><span class="spacer"></span><button class="btn" id="csv">Download CSV</button></div>
+    return `<h2>Order updates</h2><p class="muted">Emails that passed every check, plus the ones you accepted. This is the file a buyer would load into the ERP. <a href="../../planner-workbench/app/">Planner Workbench</a> takes the same layout on its Data tab and replans with the new dates.</p><div class="row" style="margin-bottom:10px"><span>${rows.length} PO line dates</span><span class="spacer"></span><button class="btn" id="csv">Download CSV</button></div>
     <div class="table-wrap"><table><thead><tr><th>PO line</th><th>Part</th><th>Supplier</th><th class="num">Qty</th><th>New date</th><th>Needed</th><th>From email</th></tr></thead><tbody>${rows.map(({ r, m }) => `<tr><td>${esc(r.po)}-${r.line}</td><td>${esc(r.p.part)}</td><td>${esc(m.supplier)}</td><td class="num">${r.qty}</td><td>${dt(r.date)}</td><td>${dt(r.p.due)}</td><td><button class="link" data-open="${m.id}">Email ${m.id}</button> ${S.decided[m.id] === 'yes' ? '<span class="chip info">you accepted</span>' : '<span class="chip good">passed all checks</span>'}</td></tr>`).join('')}</tbody></table></div>`;
   },
   score() {

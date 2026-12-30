@@ -1,5 +1,6 @@
 import * as c from './core.js';
 import sample from './sample.js';
+import { readTable } from './table.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view'), dlg = $('#dlg');
@@ -10,8 +11,8 @@ const pct = (x) => x == null ? 'n/a' : Math.round(x * 100) + '%';
 const dt = (d) => d == null ? '' : new Date(d * 864e5).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }) + (new Date(d * 864e5).getUTCFullYear() !== new Date(S.asOf * 864e5).getUTCFullYear() ? ` ${new Date(d * 864e5).getUTCFullYear()}` : '');
 const days = (n) => `${n} day${n === 1 ? '' : 's'}`;
 
-const S = { raw: sample, isSample: true, asOf: c.day(sample.asOf), tab: 'today', override: {}, moved: {}, q: '', filter: '', sort: {}, opt: { tolerance: 7, slip: 7 } };
-let M, plan, base, now, score, lev;
+const S = { raw: sample, isSample: true, asOf: c.day(sample.asOf), tab: 'today', override: {}, moved: {}, q: '', filter: '', sort: {}, notes: '', opt: { tolerance: 7, slip: 7 } };
+let M, plan, base, now, score, lev, cap;
 
 function compute() {
   M = c.build(S.raw);
@@ -19,6 +20,7 @@ function compute() {
   base = c.clearToBuild(M, S.asOf, S.opt);
   now = Object.keys(S.override).length ? c.clearToBuild(M, S.asOf, { ...S.opt, override: S.override }) : base;
   lev = null; // worked out when the Today screen needs it
+  cap = c.capacity(M, now, plan.planned, S.asOf);
   score = c.scorecard(M, S.asOf);
 }
 const late = (r) => { const l = r.ships.filter(s => s.late); return { n: l.length, value: l.reduce((a, s) => a + s.value, 0), days: l.reduce((a, s) => a + s.late, 0) }; };
@@ -109,6 +111,14 @@ const SCREENS = {
         ['Due', w => dt(w.wo.due), w => w.wo.due], ['Finish', w => `${dt(w.finish)} ${w.late ? lateChip(w.late) : ''}`, w => w.finish],
       ], rows)}`;
   },
+  load() {
+    if (!cap.rows.length) return `<h2>Capacity</h2><div class="table-wrap"><p class="empty">Load a work centers file on the Data tab, and add work_center and hours_each to your parts, to see weekly load.</p></div>`;
+    const wk = cap.rows[0].weeks.map(w => w.start), first = cap.over[0];
+    return `<h2>Capacity</h2><p class="muted">Hours of work in each week against the hours each work center has. Material can be ready and the week can still be full. Click a week to see its jobs.</p>
+      ${first ? `<div class="notice"><b>${cap.over.length} overloaded week${cap.over.length === 1 ? '' : 's'}.</b> First: ${esc(first.center)}, week of ${dt(first.start)}, ${n0(first.by)} hours over.</div>` : '<div class="notice">Every week fits in the hours available.</div>'}
+      <div class="table-wrap"><table class="cap"><thead><tr><th scope="col">Work center</th>${wk.map(w => `<th scope="col" class="num">${dt(w)}</th>`).join('')}</tr></thead><tbody>${cap.rows.map(r => `<tr><td><b>${esc(r.center)}</b><br><span class="small muted">${n0(r.hours)} hours a week</span></td>${r.weeks.map((w, i) => { const p = r.hours ? w.load / r.hours : w.load ? 9 : 0; return `<td class="num"><button class="capcell ${w.load - r.hours >= 0.5 ? 'over' : ''}" data-cap="${esc(r.center)}|${i}" ${w.jobs.length ? '' : 'disabled'} aria-label="${esc(r.center)}, week of ${dt(w.start)}: ${n0(w.load)} of ${n0(r.hours)} hours"><b>${n0(w.load)}</b><span class="bar"><i style="width:${Math.min(100, p * 100 * (w.load ? w.open / w.load : 0)).toFixed(0)}%"></i><i class="pl" style="width:${Math.min(100, p * 100 * (w.load ? w.planned / w.load : 0)).toFixed(0)}%"></i></span><span class="small">${Math.round(p * 100)}%</span></button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="small muted">Solid: open work orders, on the dates they can really run. Light: planned orders not released yet. Red: more work than hours. Hours are spread evenly over the weekdays from start to finish.</p>`;
+  },
   ship() {
     const rows = now.ships.filter(s => (S.filter === 'late' ? s.late : true) && hit(s.order.id, s.order.customer, s.order.part));
     return `<h2>Customer orders</h2><p class="muted">The earliest each order can ship with the dates on file today.</p>
@@ -137,16 +147,18 @@ const SCREENS = {
   },
   data() {
     return `<h2>Data</h2>${M.problems.length ? `<div class="notice"><b>${M.problems.length} ${M.problems.length === 1 ? 'row needs' : 'rows need'} a look:</b><ul>${M.problems.slice(0, 30).map(p => `<li>${esc(p)}</li>`).join('')}</ul>${M.problems.length > 30 ? 'Only the first 30 are shown.' : ''}</div>` : ''}
-      <p class="muted">${S.isSample ? 'You are looking at the sample company. Load a CSV below to replace that file with yours. Start with Parts and Bill of materials.' : 'Using your files. Reloading the page brings the sample back, because nothing is stored.'}</p>
+      <p class="muted">${S.isSample ? 'You are looking at the sample company. Load a CSV or Excel file below to replace that file with yours. Start with Parts and Bill of materials.' : 'Using your files. Reloading the page brings the sample back, because nothing is stored. Save everything to one file to keep it.'}</p>
       <div class="table-wrap"><table><thead><tr><th>File</th><th class="num">Rows</th><th>Columns (required ones in bold)</th><th></th></tr></thead><tbody>
-      ${Object.entries(c.FILES).map(([k, f]) => `<tr><td><b>${f.label}</b></td><td class="num">${n0((S.raw[k] || []).length)}</td><td class="small wrapcell">${f.cols.map(x => f.need.includes(x) ? `<b>${x}</b>` : x).join(', ')}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-load="${k}">Load CSV</button><button class="btn sm" data-save="${k}">Download</button></div></td></tr>`).join('')}
+      ${Object.entries(c.FILES).map(([k, f]) => `<tr><td><b>${f.label}</b></td><td class="num">${n0((S.raw[k] || []).length)}</td><td class="small wrapcell">${f.cols.map(x => f.need.includes(x) ? `<b>${x}</b>` : x).join(', ')}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-load="${k}">Load</button><button class="btn sm" data-save="${k}">Download</button></div></td></tr>`).join('')}
       </tbody></table></div>
+      <h3>Supplier date updates</h3><p class="muted small">Load a file of new dates (po, line, qty, new_date) and every screen replans. The <a href="../../ack-reader/app/">Acknowledgment Reader</a> writes this file from supplier emails.</p>
+      <div class="row"><button class="btn" id="load-dates">Load date updates</button>${S.isSample ? '<button class="btn" id="try-dates">Try sample supplier replies</button>' : ''}</div>${S.notes ? `<div class="notice" style="margin-top:10px" role="status">${S.notes}</div>` : ''}
       <h3>Settings</h3><div class="grid-form panel" style="max-width:640px">
         <label class="field">Plan as of<input type="date" id="asof" value="${c.iso(S.asOf)}"></label>
         <label class="field">Ignore push-outs under (days)<input type="number" min="0" max="90" id="tolerance" value="${S.opt.tolerance}"></label>
         <label class="field">Past-due PO with no new date: assume (days)<input type="number" min="0" max="180" id="slip" value="${S.opt.slip}"></label></div>
-      <div class="row" style="margin-top:12px"><button class="btn" id="blank">Start with empty files</button>${S.isSample ? '' : '<button class="btn" id="sample">Back to the sample company</button>'}</div>
-      <input type="file" id="filepick" accept=".csv,.txt,.tsv" hidden>`;
+      <div class="row" style="margin-top:12px"><button class="btn" id="save-all">Save everything to one file</button><button class="btn" id="open-all">Open a saved file</button><button class="btn" id="blank">Start with empty files</button>${S.isSample ? '' : '<button class="btn" id="sample">Back to the sample company</button>'}</div>
+      <input type="file" id="filepick" accept=".csv,.txt,.tsv,.xlsx" hidden><input type="file" id="jsonpick" accept=".json" hidden>`;
   },
 };
 
@@ -186,6 +198,12 @@ function partDialog(id) {
     <div class="two"><div><h3>Open orders</h3>${list(d.open, o => `${o.s.kind} ${esc(o.s.id)}: ${n0(o.s.qty)} on ${dt(o.date)}${o.s.kind === 'PO' && o.s.promise == null ? ' (not confirmed)' : ''}`)}<h3>Messages</h3>${list(msg, a => `<b>${a.type}</b> ${a.order.kind} ${esc(a.order.id)}${a.to != null ? ` to ${dt(a.to)}` : ''}`)}</div>
     <div><h3>New orders needed</h3>${list(pl, x => `${n0(x.qty)} by ${dt(x.need)}, release ${dt(x.release)}`)}<h3>${p.make ? 'Made from' : 'Used in'}</h3>${p.make ? list(M.bom.get(id) || [], k => `${partBtn(k.part)} × ${k.qty} <span class="muted">${desc(k.part)}</span>`) : list(usedIn, k => `${partBtn(k)} <span class="muted">${desc(k)}</span>`)}</div></div>`);
 }
+function capDialog(key) {
+  const [center, i] = key.split('|'), r = cap.rows.find(x => x.center === center), w = r.weeks[i], room = r.weeks.map(x => r.hours - x.load);
+  const jobs = [...w.jobs].sort((x, y) => y.due - x.due), over = w.load - r.hours, open = room.map((h, k) => [h, k]).filter(([h, k]) => h > 0 && k !== +i).sort((x, y) => Math.abs(x[1] - i) - Math.abs(y[1] - i))[0];
+  openDialog(`${esc(center)}, week of ${dt(w.start)}`, `<p>${n0(w.load)} hours of work, ${n0(r.hours)} available.${over > 0 ? ` <b>${n0(over)} hours over.</b>${open ? ` The nearest week with room is ${dt(r.weeks[open[1]].start)}, with ${n0(open[0])} hours free.` : ''} Jobs due latest are listed first, because they are the easiest to move.` : ''}</p>
+    <div class="table-wrap"><table><thead><tr><th>Job</th><th>Part</th><th class="num">Hours this week</th><th>Due</th></tr></thead><tbody>${jobs.map(j => `<tr><td>${esc(j.id)}</td><td>${partBtn(j.part)} <span class="small muted">${desc(j.part)}</span></td><td class="num">${j.hours.toFixed(1)}</td><td>${dt(j.due)}</td></tr>`).join('')}</tbody></table></div>`);
+}
 function chaseDialog(name) {
   const list = c.chaseList(M, plan, S.asOf, name);
   openDialog(`Chase list: ${esc(name)}`, `<p class="muted small">${list.length} line${list.length === 1 ? '' : 's'}: past due first, then lines needed sooner, then lines with no confirmed date.</p><pre class="mail" id="mail">${esc(c.chaseEmail(M, list, name))}</pre>`, '<button class="btn primary" id="copy-mail">Copy email</button>');
@@ -217,26 +235,44 @@ document.addEventListener('click', async e => {
   if (d.go) go(d.go);
   else if (d.part) partDialog(d.part);
   else if (d.chase) chaseDialog(d.chase);
+  else if (d.cap) capDialog(d.cap);
   else if ('close' in d) dlg.close();
   else if (d.sort) { const [k, i] = d.sort.split(':'); S.sort[k] = S.sort[k]?.i === +i ? { i: +i, dir: -S.sort[k].dir } : { i: +i, dir: 1 }; render(); $(`[data-sort="${d.sort}"]`)?.focus(); }
   else if (d.csv) { const [h, r] = EXPORT[d.csv](); download(`${{ buy: 'orders-to-place', move: 'orders-to-move', build: 'clear-to-build', ship: 'customer-orders' }[d.csv]}.csv`, c.toCsv(h, r)); }
   else if (d.save) { const f = c.FILES[d.save]; download(`${d.save}.csv`, c.toCsv(f.cols, (S.raw[d.save] || []).map(r => f.cols.map(k => r[k])))); }
   else if (d.load) pick(d.load);
   else if (t.id === 'clear-if') update(() => { S.override = {}; S.moved = {}; });
-  else if (t.id === 'sample') update(() => { S.raw = sample; S.isSample = true; S.asOf = c.day(sample.asOf); S.override = {}; S.moved = {}; });
-  else if (t.id === 'blank') update(() => { S.raw = Object.fromEntries(Object.keys(c.FILES).map(k => [k, []])); S.isSample = false; S.override = {}; S.moved = {}; const n = new Date(); S.asOf = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5; });
+  else if (t.id === 'sample') update(() => { S.raw = sample; S.isSample = true; S.asOf = c.day(sample.asOf); S.override = {}; S.moved = {}; S.notes = ''; });
+  else if (t.id === 'blank') update(() => { S.raw = Object.fromEntries(Object.keys(c.FILES).map(k => [k, []])); S.isSample = false; S.notes = ''; S.override = {}; S.moved = {}; const n = new Date(); S.asOf = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5; });
   else if (t.id === 'copy-mail') { try { await navigator.clipboard.writeText($('#mail').textContent); toast('Email copied'); } catch { getSelection().selectAllChildren($('#mail')); toast('Press Ctrl+C to copy the selected text'); } }
 });
+const chosen = (id, fn) => { const fp = $(id); fp.value = ''; fp.onchange = async () => { const f = fp.files[0]; if (!f) return; try { await fn(f); } catch (e) { toast(e.message); } }; fp.click(); };
+const missing = (label, need, head) => { const m = need.filter(x => !head.includes(x)); if (m.length) throw new Error(`${label}: missing column${m.length > 1 ? 's' : ''} ${m.join(', ')}`); };
 function pick(k) {
-  const fp = $('#filepick'); fp.value = '';
-  fp.onchange = async () => {
-    const f = fp.files[0]; if (!f) return;
-    const { head, rows } = c.parseCsv(await f.text()), miss = c.FILES[k].need.filter(x => !head.includes(x));
-    if (miss.length) return toast(`${c.FILES[k].label}: missing column${miss.length > 1 ? 's' : ''} ${miss.join(', ')}`);
-    if (update(() => { S.raw = { ...S.raw, [k]: rows }; S.isSample = false; S.override = {}; S.moved = {}; })) toast(`${c.FILES[k].label}: ${rows.length} rows loaded`);
-  };
-  fp.click();
+  chosen('#filepick', async f => {
+    const { head, rows } = await readTable(f); missing(c.FILES[k].label, c.FILES[k].need, head);
+    if (update(() => { S.raw = { ...S.raw, [k]: rows }; S.isSample = false; S.override = {}; S.moved = {}; S.notes = ''; })) toast(`${c.FILES[k].label}: ${rows.length} rows loaded`);
+  });
 }
+function newDates({ head, rows }) {
+  missing('Date updates', ['po', 'new_date'], head);
+  const was = late(base), r = c.applyDates(S.raw, rows);
+  if (!update(() => { S.raw = r.raw; S.override = {}; S.moved = {}; })) return;
+  const is = late(base);
+  S.notes = `<b>${r.applied} PO line${r.applied === 1 ? '' : 's'} updated.</b> Late customer orders went from ${was.n} (${usd(was.value)}, ${n0(was.days)} days) to ${is.n} (${usd(is.value)}, ${n0(is.days)} days).${r.notes.length ? `<ul>${r.notes.slice(0, 12).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+  render();
+}
+document.addEventListener('click', async e => {
+  const id = e.target.closest('button')?.id;
+  if (id === 'load-dates') chosen('#filepick', async f => newDates(await readTable(f)));
+  else if (id === 'try-dates') newDates(c.parseCsv(await (await fetch('sample-updates.csv')).text()));
+  else if (id === 'save-all') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'planner-workbench', asOf: c.iso(S.asOf), opt: S.opt, raw: S.raw })], { type: 'application/json' })); a.download = `plan-${c.iso(S.asOf)}.json`; a.click(); }
+  else if (id === 'open-all') chosen('#jsonpick', async f => {
+    let j; try { j = JSON.parse(await f.text()); } catch { j = null; }
+    if (j?.app !== 'planner-workbench' || !j.raw || c.day(j.asOf) == null) throw new Error('That is not a file saved from Planner Workbench');
+    if (update(() => { S.raw = Object.fromEntries(Object.keys(c.FILES).map(k => [k, Array.isArray(j.raw[k]) ? j.raw[k] : []])); S.asOf = c.day(j.asOf); for (const k of ['tolerance', 'slip']) if (Number.isFinite(j.opt?.[k])) S.opt = { ...S.opt, [k]: j.opt[k] }; S.isSample = false; S.override = {}; S.moved = {}; S.notes = ''; })) toast('Saved plan opened');
+  });
+});
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.if) { const d = c.day(t.value); if (d != null) update(() => { const part = t.dataset.if; S.moved = { ...S.moved, [part]: d }; for (const p of c.laterLines(M, part, d, S.asOf, S.opt)) S.override = { ...S.override, [p.id]: d }; }); }

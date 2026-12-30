@@ -193,3 +193,12 @@ export function unknownCodes(res) {
   }
   return [...m].map(([k, n]) => { const [key, field, value] = k.split('|'); return { key, field, value, n }; }).sort((a, b) => b.n - a.n);
 }
+
+/** Put a newer extract of one file into a job. Column mapping, code translations and vendor merges carry over where they still apply; fixes typed on single rows do not. */
+export function reload(job, k, file) {
+  const old = Object.fromEntries(Object.entries(job.maps[k] || {}).filter(([, h]) => h === undefined || file.head.includes(h))); // undefined: the user chose not to map it
+  const maps = { ...job.maps, [k]: { ...autoMap(file.head, k), ...old } };
+  const ids = k === 'vendors' ? new Set(file.rows.map(r => String(r[maps.vendors.vendor_id] ?? '').replace(/\s+/g, ' ').trim().toUpperCase())) : null;
+  return { ...job, maps, files: { ...job.files, [k]: file }, fixes: Object.fromEntries(Object.entries(job.fixes).filter(([q]) => !q.startsWith(k + '|'))),
+    drop: new Set([...job.drop].filter(x => !x.startsWith(k + '|'))), merge: ids ? Object.fromEntries(Object.entries(job.merge).filter(([a, b]) => ids.has(a) && ids.has(b))) : job.merge };
+}

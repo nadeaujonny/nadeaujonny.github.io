@@ -173,3 +173,6 @@ td.wrapcell { min-width: 220px; }
 main.wrap { padding: 18px 16px 60px; }
 footer.foot.wrap { padding: 20px 16px 40px; }
 @media (max-width: 820px) { .table-wrap table { min-width: 700px; } }
+
+table.cap td { padding: 6px; } .capcell { all: unset; cursor: pointer; display: block; min-width: 58px; text-align: right; border-radius: 8px; padding: 5px 7px; } .capcell:hover { background: var(--panel2); } .capcell:disabled { cursor: default; color: var(--muted); } .capcell:focus-visible { outline: 2px solid var(--accent); }
+.capcell.over { background: var(--bad-soft); color: var(--bad); } .capcell .bar { display: flex; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 4px 0; } .capcell .bar i { background: var(--accent); } .capcell .bar i.pl { opacity: .45; } .capcell.over .bar i { background: var(--bad); }

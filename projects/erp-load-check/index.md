@@ -42,6 +42,7 @@ stack:
     <li><strong>Chain reactions:</strong> if a vendor is held, its items and orders wait too, because they would fail on load. Fix the vendor and they clear by themselves.</li>
     <li><strong>Duplicate vendors:</strong> compared on name, address and email. Keeping one moves the other's items and open orders to it. A person makes every merge decision.</li>
     <li><strong>Reconcile:</strong> each legacy row ends up loaded, held, merged or left behind on purpose, and the counts must add up. On-hand value and open order value are compared with the legacy file, read before any cleaning.</li>
+    <li><strong>Trial loads:</strong> loading a newer extract keeps the column mapping, code translations and vendor merges, so the second trial load starts where the first one ended. Reads CSV and Excel, and saves the whole job to one file.</li>
   </ul>
   </div>
 </details>
@@ -52,7 +53,7 @@ stack:
   <ul>
     <li><strong>Planted defects:</strong> the sample export has 30 defects and 4 duplicate vendors placed by a script, with an answer key. The tool finds all of them and flags nothing else.</li>
     <li><strong>A case that hides:</strong> two parts differ only in upper and lower case. They look different in the old file and collide once case is cleaned. The check runs after cleaning, so it catches that.</li>
-    <li><strong>Other tests:</strong> merge chains (A into B, B into C), fixing a cause to release the rows behind it, typed changes showing up as a control total difference, and number and date formats from older systems. 9 tests in all.</li>
+    <li><strong>Other tests:</strong> merge chains (A into B, B into C), fixing a cause to release the rows behind it, typed changes showing up as a control total difference, and number and date formats from older systems. 10 tests in all.</li>
   </ul>
   <p><a href="https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/erp-load-check">Source code on GitHub</a>. Built with Claude from a written spec.</p>
   </div>

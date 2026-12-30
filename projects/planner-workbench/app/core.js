@@ -37,6 +37,7 @@ export function build(raw) {
       lead: Math.round(num(r.lead_days, `Part ${id} lead time`)), onHand: num(r.on_hand, `Part ${id} on hand`),
       safety: num(r.safety_stock, `Part ${id} safety stock`), min: num(r.min_qty, `Part ${id} minimum`),
       mult: num(r.multiple, `Part ${id} multiple`), cost: num(r.unit_cost, `Part ${id} cost`),
+      center: String(r.work_center ?? '').trim(), hours: num(r.hours_each, `Part ${id} hours`),
     });
   }
   const known = (id, what) => { if (parts.has(id)) return true; problems.push(`${what}: part ${id || '(blank)'} is not in the parts file`); return false; };
@@ -74,6 +75,9 @@ export function build(raw) {
     const seen = new Map();
     for (const x of list) { const n = (seen.get(x.id) || 0) + 1; seen.set(x.id, n); if (n > 1) { problems.push(`${what} ${x.id || '(blank)'} appears more than once; row ${n} is shown as "${x.id} (${n})"`); x.id = `${x.id} (${n})`; } }
   }
+  const centers = new Map();
+  for (const r of raw.centers || []) { const id = String(r.work_center ?? '').trim(); if (id) centers.set(id, num(r.hours_per_week, `Work center ${id}`)); }
+  for (const p of parts.values()) if (p.hours && centers.size && !centers.has(p.center)) problems.push(`Part ${p.id}: work center ${p.center || '(blank)'} is not in the work centers file`);
   const receipts = [];
   for (const r of raw.receipts || []) {
     const due = date(r.due, `Receipt ${r.po}`), got = date(r.received, `Receipt ${r.po}`);
@@ -91,7 +95,7 @@ export function build(raw) {
   };
   for (const id of parts.keys()) visit(id, 0, []);
   if (loops.length) throw new Error(`The BOM loops back on itself: ${loops[0]}`);
-  return { parts, bom, orders, pos, wos, receipts, level, problems };
+  return { parts, bom, orders, pos, wos, receipts, centers, level, problems };
 }
 
 export const lotSize = (need, p) => {
@@ -223,6 +227,51 @@ export function leverage(m, asOf, opt = {}) {
   return { total: t0, rows };
 }
 
+const weekday = (d) => new Date(d * 864e5).getUTCDay();
+export const monday = (d) => d - (weekday(d) + 6) % 7;
+/**
+ * Hours of work per work center per week, against what each center has.
+ * Each work order's hours are spread evenly over the weekdays between its start and its finish. Planned orders are kept apart from open ones.
+ */
+export function capacity(m, ctb, planned, asOf, weeks = 10) {
+  const first = monday(asOf), rows = new Map([...m.centers].map(([id, hours]) => [id, { center: id, hours, weeks: Array.from({ length: weeks }, () => ({ open: 0, planned: 0, jobs: [] })) }]));
+  const spread = (part, qty, from, to, kind, job) => {
+    const p = m.parts.get(part), r = rows.get(p.center), total = p.hours * qty;
+    if (!r || !total) return;
+    let days = []; for (let d = from; d < to; d++) if (weekday(d) % 6) days.push(d);
+    if (!days.length) days = [from];
+    const per = new Map(); for (const d of days) { const w = (monday(d) - first) / 7; per.set(w, (per.get(w) || 0) + total / days.length); }
+    for (const [w, h] of per) if (w >= 0 && w < weeks) { r.weeks[w][kind] += h; r.weeks[w].jobs.push({ ...job, hours: h }); }
+  };
+  for (const w of ctb.wos) { const from = Math.max(asOf, w.finish - m.parts.get(w.wo.part).lead); spread(w.wo.part, w.wo.qty, from, Math.max(w.finish, from + 1), 'open', { id: `WO ${w.wo.id}`, part: w.wo.part, due: w.wo.due }); }
+  for (const p of planned) if (p.make) { const from = Math.max(asOf, p.release); spread(p.part, p.qty, from, Math.max(p.need, from + 1), 'planned', { id: 'Planned', part: p.part, due: p.need }); }
+  const over = [];
+  for (const r of rows.values()) r.weeks.forEach((w, i) => { w.start = first + 7 * i; w.load = w.open + w.planned; if (w.load - r.hours >= 0.5) over.push({ center: r.center, start: w.start, by: w.load - r.hours }); });
+  return { rows: [...rows.values()], over: over.sort((a, b) => a.start - b.start || b.by - a.by) };
+}
+
+/**
+ * Put new supplier dates on purchase orders. Takes rows of po, line, qty and new_date (the file the Acknowledgment Reader writes).
+ * Several rows for one line are a split shipment. Any quantity the supplier did not cover stays open on its old date.
+ */
+export function applyDates(raw, updates) {
+  const key = (r) => `${String(r.po).trim()}|${String(r.line ?? '').trim()}`, by = new Map(), notes = [];
+  for (const u of updates) {
+    if (day(u.new_date) == null) { notes.push(`PO ${u.po}${u.line ? '-' + u.line : ''}: "${u.new_date}" is not a date`); continue; }
+    if (!by.has(key(u))) by.set(key(u), []); by.get(key(u)).push(u);
+  }
+  let applied = 0;
+  const pos = (raw.pos || []).flatMap(r => {
+    const us = by.get(key(r)); if (!us) return [r]; by.delete(key(r)); applied++;
+    let left = Number(String(r.qty_open).replace(/,/g, ''));
+    const out = us.map(u => { const q = Math.min(left, u.qty === '' || u.qty == null ? left : Number(String(u.qty).replace(/,/g, ''))); left -= q; return { ...r, qty_open: q, promise: iso(day(u.new_date)) }; }).filter(x => x.qty_open > 0);
+    if (left > 0) { out.push({ ...r, qty_open: left }); notes.push(`PO ${r.po}${r.line ? '-' + r.line : ''}: ${left} not covered by the new dates, left as it was`); }
+    return out.map((x, i) => i ? { ...x, line: `${r.line || 1}.${i + 1}` } : x);
+  });
+  for (const k of by.keys()) notes.push(`PO ${k.replace('|', '-')} is not an open line here`);
+  return { raw: { ...raw, pos }, applied, notes };
+}
+
 /** Supplier delivery and quality from receipt history. "On time" = received no later than due and no more than `early` days before it. */
 export function scorecard(m, asOf, { early = 1e9, since = 365 } = {}) {
   const s = new Map();
@@ -281,10 +330,11 @@ export const toCsv = (head, rows) => [head, ...rows].map(r => r.map(v => {
 }).join(',')).join('\r\n');
 
 export const FILES = {
-  parts: { label: 'Parts', need: ['part', 'lead_days', 'on_hand'], cols: ['part', 'description', 'make_buy', 'supplier', 'lead_days', 'on_hand', 'safety_stock', 'min_qty', 'multiple', 'unit_cost'] },
+  parts: { label: 'Parts', need: ['part', 'lead_days', 'on_hand'], cols: ['part', 'description', 'make_buy', 'supplier', 'lead_days', 'on_hand', 'safety_stock', 'min_qty', 'multiple', 'unit_cost', 'work_center', 'hours_each'] },
   bom: { label: 'Bill of materials', need: ['parent', 'component', 'qty_per'], cols: ['parent', 'component', 'qty_per'] },
   orders: { label: 'Customer orders', need: ['order', 'part', 'qty_open', 'due'], cols: ['order', 'customer', 'part', 'qty_open', 'due', 'unit_price'] },
   wos: { label: 'Work orders', need: ['wo', 'part', 'qty_open', 'due'], cols: ['wo', 'part', 'qty_open', 'due', 'kit_issued'] },
   pos: { label: 'Purchase orders', need: ['po', 'part', 'qty_open', 'due'], cols: ['po', 'line', 'supplier', 'part', 'qty_open', 'due', 'promise'] },
+  centers: { label: 'Work centers', need: ['work_center', 'hours_per_week'], cols: ['work_center', 'hours_per_week'] },
   receipts: { label: 'Receipt history', need: ['supplier', 'due', 'received', 'qty'], cols: ['po', 'supplier', 'part', 'qty', 'rejected', 'due', 'received'] },
 };

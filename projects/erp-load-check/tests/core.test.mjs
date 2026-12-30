@@ -60,3 +60,12 @@ test('cleaning single values', () => {
   assert.equal(c.clean('5.0', F('items', 'std_cost')).changed, false);
   assert.equal(c.clean('5', F('items', 'std_cost')).changed, false);
 });
+
+test('a newer extract keeps mapping, translations and merges, and drops what no longer applies', () => {
+  const j = job({ values: { vendors: { terms: { 'NET 90': 'NET60' } } }, merge: { V170: 'V104', V171: 'V104' }, fixes: { 'vendors|3|name': 'x', 'items|3|uom': 'EA' }, drop: new Set(['vendors|2', 'items|2']) });
+  j.maps.vendors = { ...j.maps.vendors, phone: undefined };
+  const id = j.maps.vendors.vendor_id, rows = sample.vendors.rows.filter(r => r[id].trim().toUpperCase() !== 'V171'), n = c.reload(j, 'vendors', { head: sample.vendors.head, rows });
+  assert.deepEqual(n.merge, { V170: 'V104' }); assert.deepEqual(n.fixes, { 'items|3|uom': 'EA' }); assert.deepEqual([...n.drop], ['items|2']);
+  assert.equal(n.maps.vendors.phone, undefined); assert.equal(n.maps.vendors.vendor_id, id); assert.equal(n.values.vendors.terms['NET 90'], 'NET60');
+  const r = c.run(n); assert.equal(r.vendors.count.legacy, rows.length);
+});
