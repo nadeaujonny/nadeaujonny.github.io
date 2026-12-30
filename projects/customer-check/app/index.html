@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Check: which customers stopped buying</title>
+<meta name="description" content="Load a sales list from QuickBooks or your shop and see which regular customers have gone quiet, who is buying less, who is new, and how much of the business rests on a few names. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://nadeaujonny.github.io/projects/customer-check/app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2386198f'/%3E%3Ccircle cx='13' cy='12' r='4.5' stroke='white' stroke-width='2.6' fill='none'/%3E%3Cpath d='M5 26c1-5 4-7 8-7s7 2 8 7M22 9l5 5M27 9l-5 5' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../business-tools/kit/kit.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9.5" cy="8.5" r="3.5"/><path d="M3 20c.8-4 3-5.5 6.5-5.5S15.2 16 16 20M17 6l4 4M21 6l-4 4"/></svg></span><div><h1>Customer Check</h1><p>Who stopped buying, who is buying less, who is new</p></div><nav><a href="../">How it works</a><a class="wide" href="/projects/business-tools/">All tools</a></nav></div></header>
+<main>
+  <section class="card" id="start">
+    <h2>Which customers have quietly stopped ordering?</h2>
+    <p class="lead">A regular who leaves doesn’t call to say so. Their orders just stop, and nobody notices for months. Load a list of sales and this works out each customer’s usual rhythm and tells you who has broken it.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a sales file"><b>Drop a list of sales here</b><span>QuickBooks “Sales by Customer Detail”, an invoice list, or orders from your shop. CSV or Excel, a year or more is best.</span><input type="file" id="file" accept=".csv,.xlsx,.txt,.tsv" multiple hidden></div>
+    <div class="bar" style="margin-top:12px"><button class="btn primary" id="sample">See it with a sample coffee roaster</button><span class="private"><b>Private:</b> the file is read on your computer and never uploaded.</span></div>
+  </section>
+  <div id="out" hidden>
+    <section class="card" id="answer" aria-live="polite"></section>
+    <section class="kpis" id="kpis"></section>
+    <section class="card">
+      <div class="bar"><span class="tabs" id="tabs" role="group" aria-label="Show"></span><span class="sp"></span><input type="search" id="q" placeholder="Search" aria-label="Search customers"><button class="btn sm primary noprint" id="xlsx">Excel</button><button class="btn sm noprint" id="print">Print</button><button class="btn sm noprint" id="reset">Start over</button></div>
+      <p class="hint" id="tip" style="margin-top:8px"></p>
+      <div class="tw"><table id="t"></table></div>
+    </section>
+    <section class="two">
+      <div class="card"><h2>Sales by month</h2><p class="hint">Split into customers buying for the first time and customers coming back.</p><div id="chart"></div><div class="key" id="key"></div></div>
+      <div class="card"><h2>How much rests on a few customers</h2><div id="conc"></div></div>
+    </section>
+  </div>
+</main>
+<footer class="foot"><p>“Usual rhythm” is the middle gap between a customer’s orders. A customer is called late at one and a half times that, and quiet at three times, with two weeks of grace. Seasonal customers can look quiet when they are only out of season.</p><p>Built by <a href="/">Jonathan Nadeau</a> · <a href="../">How it works and how it was tested</a> · <a href="/projects/business-tools/">More small business tools</a></p></footer>
+<script type="module" src="app.js"></script>
+</body></html>

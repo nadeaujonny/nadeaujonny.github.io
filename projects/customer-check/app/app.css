@@ -1,0 +1,14 @@
+:root{--accent:#86198f;--tint:#f7e8f8;--c-new:#0e7490;--c-back:#86198f}
+@media (prefers-color-scheme:dark){:root{--accent:#e58bee;--on:#2a062d;--tint:#33153a;--c-new:#67c8dc;--c-back:#e58bee}}
+#out{display:grid;gap:14px}#out>*{min-width:0}
+#answer h2{font-size:1.45rem;line-height:1.25;text-wrap:balance}#answer p{color:var(--ink2);margin-top:6px;max-width:82ch}#answer.bad{border-left:5px solid var(--bad)}#answer.good{border-left:5px solid var(--good)}
+#answer .asof{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.86rem;color:var(--ink3);margin-top:10px}#answer .asof input{min-height:32px;padding:3px 8px}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.two>*{min-width:0}
+#t td.who{font-weight:650;min-width:150px}#t td.why{color:var(--ink2);min-width:220px;max-width:340px}#t .line{display:block;width:190px;height:22px}#t .line circle{fill:var(--accent)}#t .line .due{stroke:var(--bad);stroke-width:2}#t .line .base{stroke:var(--line)}#t .line .now{stroke:var(--ink3);stroke-dasharray:2 2}
+#t tr.sel td{background:var(--tint)}#t .copy{white-space:nowrap}
+#chart svg{display:block;width:100%;height:auto;overflow:visible;margin-top:8px}#chart text{fill:var(--ink3);font-size:11.5px;font-family:inherit}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.83rem;color:var(--ink2);margin-top:4px}.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#conc .bar3{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:14px 0 8px}#conc .bar3 span{display:block;min-width:2px}#conc ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.92rem}#conc li{display:flex;gap:8px;align-items:baseline}#conc li i{width:12px;height:12px;border-radius:3px;flex:none;position:relative;top:1px}#conc li b{margin-left:auto;font-variant-numeric:tabular-nums}#conc p{color:var(--ink2);margin-top:12px;font-size:.92rem}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+@media (max-width:640px){#answer h2{font-size:1.2rem}#chart{overflow-x:auto}#chart svg{min-width:520px}#t .line{width:130px}}
+@media print{#start{display:none!important}.two{display:block}}

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Small Business Tools – Free, Private, No Sign-Up"
-description: "Twelve free tools for small businesses: bank statement PDF to Excel, 1099 prep, cash forecast, sales tax check, profit and loss, food cost and more. They run in the browser and never upload your files."
+description: "Thirteen free tools for small businesses: bank statement PDF to Excel, 1099 prep, cash forecast, sales tax check, profit and loss, food cost and more. They run in the browser and never upload your files."
 ---
 
 <a href="/projects/#small-business-tools" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
@@ -9,7 +9,7 @@ description: "Twelve free tools for small businesses: bank statement PDF to Exce
 <h1>Small Business Tools</h1>
 
 <blockquote>
-  <p>Twelve tools for the jobs that eat an owner’s evenings. They’re free, there’s nothing to install, and there’s no account to make. Your files are read by your own computer and never uploaded.</p>
+  <p>Thirteen tools for the jobs that eat an owner’s evenings. They’re free, there’s nothing to install, and there’s no account to make. Your files are read by your own computer and never uploaded.</p>
 </blockquote>
 
 <h2>Get the books in order</h2>
@@ -61,6 +61,12 @@ description: "Twelve free tools for small businesses: bank statement PDF to Exce
     <h3>Sales Tax Check</h3>
     <p>Shopify, Etsy and Amazon orders against every state’s threshold.</p>
     <p class="bt-links"><a class="btn btn-primary" href="/projects/sales-tax-check/app/?sample" aria-label="Try Sales Tax Check with sample data">See it with sample data</a> <a href="/projects/sales-tax-check/" aria-label="How Sales Tax Check works">How it works</a></p>
+  </div>
+  <div class="bt-card">
+    <p class="bt-need">Which customers have gone quiet?</p>
+    <h3>Customer Check</h3>
+    <p>Finds the regulars who stopped ordering, from a QuickBooks or shop sales list, biggest accounts first.</p>
+    <p class="bt-links"><a class="btn btn-primary" href="/projects/customer-check/app/?sample" aria-label="Try Customer Check with sample data">See it with sample data</a> <a href="/projects/customer-check/" aria-label="How Customer Check works">How it works</a></p>
   </div>
 </div>
 

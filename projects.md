@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "81 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
+description: "82 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -805,9 +805,20 @@ description: "81 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 <h2 class="projects-section-heading" id="small-business-tools">Small Business Tools</h2>
 
-<p>Twelve free tools that run in the browser and never upload a file. <a href="/projects/business-tools/">See them all on one page</a>, grouped by the job they do.</p>
+<p>Thirteen free tools that run in the browser and never upload a file. <a href="/projects/business-tools/">See them all on one page</a>, grouped by the job they do.</p>
 
 <div class="grid">
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2a062d 0%, #86198f 55%, #c259cc 100%);" href="/projects/customer-check/" aria-label="Open Small Business Tools project: Customer Check – Which Customers Stopped Buying">
+      <div class="project-card-content">
+        <h2>JavaScript · Customer analysis · Node tests</h2>
+        <h3>Customer Check – Which Customers Stopped Buying</h3>
+        <p>Load a sales list and see which regulars have gone quiet, judged against each customer’s own ordering rhythm, ranked by what they were worth. Also who is buying less, who is new, and how much rests on the biggest account.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
 
   <div class="col-6">
     <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #04142b 0%, #1d4e89 55%, #5b8fd1 100%);" href="/projects/loan-check/" aria-label="Open Small Business Tools project: Loan Check – What a Loan or Cash Advance Really Costs">
