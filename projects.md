@@ -287,9 +287,9 @@ description: "68 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
   <div class="col-6">
     <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2b1405 0%, #8a3d10 55%, #d0641f 100%);" href="/projects/spare-parts-forecasting/" aria-label="Open Operations and Business Systems project: Forecasting Spare Parts">
       <div class="project-card-content">
-        <h2>Python · NumPy · Backtesting</h2>
+        <h2>Python · JavaScript · Backtesting</h2>
         <h3>Forecasting Spare Parts</h3>
-        <p>Eight forecasting methods against a planner's rule of thumb on 2,509 real car parts, scored by the stock each one needs. The simple rule holds up to 85% fill; above that a lookup across similar parts needs far less.</p>
+        <p>Eight forecasting methods against a planner's rule of thumb on 2,509 real car parts, scored by the stock each one needs. The simple rule holds up to 85% fill; above that a lookup across similar parts needs far less. Includes a tool that runs the same test on your own parts.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

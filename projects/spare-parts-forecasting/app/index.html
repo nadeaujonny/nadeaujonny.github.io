@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Target Finder: how much to keep of each part</title>
+<meta name="description" content="Browser tool for inventory planners. Load monthly usage, test two ways of setting stock on your own history, and get a target and suggested order for every part.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6b3a'/%3E%3Cpath d='M6 19l6-6 5 5 9-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true">S</div><div><h1>Stock Target Finder</h1><small>How much of each part belongs on the shelf?</small></div></div>
+  <div class="privacy" title="Files are read in this browser. Nothing is sent to a server.">Files stay on this computer</div>
+  <a class="btn sm" href="../">About the study</a>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" data-tab="stock">What to stock</button>
+  <button role="tab" data-tab="test">Which method</button>
+  <button role="tab" data-tab="table">Lookup table</button>
+  <button role="tab" data-tab="data">Data</button>
+</div></nav>
+<main class="wrap" id="view" tabindex="-1"><noscript>Stock Target Finder needs JavaScript turned on.</noscript></main>
+<footer class="foot wrap">The sample stockroom, its parts and usage are made up. Built by Jonathan Nadeau.</footer>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

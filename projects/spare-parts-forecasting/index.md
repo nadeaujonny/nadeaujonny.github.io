@@ -4,6 +4,7 @@ title: Forecasting Spare Parts – What Works When Most Months Are Zero
 description: "Eight forecasting methods and a planner's rule of thumb tested on 2,509 real car parts, scored by the stock each one needs to reach the same fill rate. Python, with a no-look-ahead backtest and an inventory simulation."
 stack:
   - Python
+  - JavaScript
   - NumPy
   - SciPy
   - pandas
@@ -21,10 +22,22 @@ stack:
 
 <div>
 {% include tech-badges.html %}
-{% include project-callout.html label="Source" text="<a href='https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/spare-parts-forecasting'>Code, tests and results on GitHub</a> · <a href='/projects/spare-parts-forecasting/results/lookup_table.csv'>Finished lookup table (CSV)</a>" %}
+{% include project-callout.html label="Try it" text="<a href='/projects/spare-parts-forecasting/app/'>Open Stock Target Finder</a>, the study turned into a tool for your own parts · <a href='https://github.com/nadeaujonny/nadeaujonny.github.io/tree/main/projects/spare-parts-forecasting'>Code, tests and results on GitHub</a> · <a href='/projects/spare-parts-forecasting/results/lookup_table.csv'>Finished lookup table (CSV)</a>" %}
 </div>
 
 <img src="/projects/spare-parts-forecasting/assets/stock-vs-fill.png" alt="Line chart of average stock on hand against fill rate. All methods sit close together up to about 85% fill, with Croston and SBA higher. Past 90% the months-of-supply rule climbs steeply while the similar-parts lookup stays lower." width="1350" height="780" loading="lazy" style="width:100%;height:auto;border-radius:6px;margin:0 0 1.5em">
+
+<details open>
+  <summary><strong>The tool: Stock Target Finder</strong></summary>
+  <div>
+  <p>Load monthly usage for your parts from CSV or Excel. The tool replays both methods over your own last 12 months, picks the one that needed less stock for the fill rate you want, and gives a target and suggested order for every part. It runs in the browser, and files stay on your computer.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0 0 1em">
+    <img src="/projects/spare-parts-forecasting/assets/app-stock.jpg" alt="Stock Target Finder listing parts with 24 months of usage, a stock target, stock on hand and a suggested order" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px">
+    <img src="/projects/spare-parts-forecasting/assets/app-test.jpg" alt="Chart comparing stock needed at each fill rate for the two methods on the loaded history" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px">
+  </div>
+  <p>The made-up stockroom it opens with is a useful warning. There the simple rule wins, needing 21% less stock than the lookup at 90% fill. The best method depends on the parts, so the tool tests before it recommends. Its results match the Python used in the study for three delivery times.</p>
+  </div>
+</details>
 
 <details open>
   <summary><strong>What I found</strong></summary>
@@ -71,7 +84,7 @@ stack:
     <li><strong>Settings picked first:</strong> smoothing settings were chosen on months 25 to 36. Months 37 to 51 were kept for scoring.</li>
     <li><strong>Stock simulation:</strong> each part is replayed month by month. Review at month end, order up to the target, wait two months for delivery, and backorder what is short. The results count the 12 months after the first order could arrive.</li>
     <li><strong>Margin of error:</strong> the ranges come from redrawing the list of parts 1,000 times.</li>
-    <li><strong>Tests:</strong> the fast simulation is checked against a slow longhand version part by part, Croston against a worked example, and the resampling against full enumeration.</li>
+    <li><strong>Tests:</strong> the fast simulation is checked against a slow longhand version part by part, Croston against a worked example, and the resampling against full enumeration. The tool has 6 tests of its own.</li>
   </ul>
   </div>
 </details>
@@ -83,6 +96,7 @@ stack:
     <li><strong>The lookup looked much better during design.</strong> On the tuning months it beat the rule by 36% at 80% fill and 47% at 85%. On the held-out months that advantage was gone at those levels. The test numbers above are the ones to trust.</li>
     <li>The data has no prices, so stock is counted in units. A real buyer would weigh an engine block differently from a clip.</li>
     <li>Only complete histories were used, so new and discontinued parts are under-represented.</li>
+    <li>The tool's sample stockroom is made up. The study itself uses real sales.</li>
     <li>With other delivery times (1, 3 and 4 months), the two stayed within 4% of each other at 85% fill. I did not repeat the 95% comparison for those.</li>
   </ul>
   <p>Built with Claude. Data: Hyndman, Koehler, Ord and Snyder, <em>Forecasting with Exponential Smoothing</em> (2008), from the R package expsmooth.</p>

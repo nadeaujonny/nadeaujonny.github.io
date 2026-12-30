@@ -20,3 +20,11 @@ python3 -m pytest tests     # needs no data
 - `results/lookup_table.csv`: the finished lookup table, usable from Excel
 
 Data: `carparts` from the R package expsmooth (GPL-3), Hyndman, Koehler, Ord and Snyder, *Forecasting with Exponential Smoothing* (Springer, 2008).
+
+## Stock Target Finder
+
+`app/` is a browser tool built from the study: https://nadeaujonny.github.io/projects/spare-parts-forecasting/app/
+
+- `app/core.js`: the lookup, the replay test and targets
+- `tests/make_app_sample.py`: makes the sample stockroom and the answer key, using the study's own Python
+- `tests/app.test.mjs`: `node --test tests/app.test.mjs`
