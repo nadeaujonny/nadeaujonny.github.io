@@ -18,7 +18,7 @@ description: "Eleven free tools for small businesses: bank statement PDF to Exce
   <div class="bt-card">
     <p class="bt-need">I have PDF statements and need a spreadsheet</p>
     <h3>Statement Converter</h3>
-    <p>PDF bank and card statements to Excel or CSV, checked against the closing balance to the cent.</p>
+    <p>PDF bank and card statements, scans and photos too, to Excel or CSV, checked against the closing balance to the cent.</p>
     <p class="bt-links"><a class="btn btn-primary" href="/projects/statement-converter/app/?sample" aria-label="Try Statement Converter with sample data">See it with sample data</a> <a href="/projects/statement-converter/" aria-label="How Statement Converter works">How it works</a></p>
   </div>
   <div class="bt-card">

@@ -803,7 +803,7 @@ description: "79 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
       <div class="project-card-content">
         <h2>JavaScript · PDF.js · Node tests</h2>
         <h3>Statement Converter – Bank PDF to Excel</h3>
-        <p>PDF bank and card statements to Excel, CSV or OFX, with no template per bank. Every statement is proved: opening balance plus transactions must equal the closing balance to the cent, and if it doesn’t, the tool says where it went wrong. Tested on 79 real layouts.</p>
+        <p>PDF bank and card statements, scanned paper ones included, to Excel, CSV or OFX, with no template per bank. Every statement is proved: opening balance plus transactions must equal the closing balance to the cent, and if it doesn’t, the tool says where it went wrong. Tested on 79 real layouts.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

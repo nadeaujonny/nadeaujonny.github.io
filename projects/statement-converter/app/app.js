@@ -27,19 +27,48 @@ async function textOf(pdf) {
 
 async function add(list) {
   const busy = $('#busy'); busy.hidden = false; const bad = [];
+  // photos dropped together are the pages of one paper statement, in name order
+  const isPhoto = (f) => /^image\//.test(f.type || '') || /\.(jpe?g|png|webp)$/i.test(f.name), photos = [...list].filter(isPhoto).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  list = [...list].filter(f => !isPhoto(f)); if (photos.length) list.push({ name: photos[0].name, type: 'image/x', more: photos.slice(1) });
+  if (photos.length) list[list.length - 1].first = photos[0];
   for (let i = 0; i < list.length; i++) {
     const f = list[i]; busy.textContent = `Reading ${f.name} (${i + 1} of ${list.length})…`;
     try {
-      const bytes = f.data || await readFile(f);
-      if (bytes[0] !== 0x25 || bytes[1] !== 0x50) { bad.push(`${f.name} isn’t a PDF.`); continue; }
-      const pdf = await openPdf(bytes, f.name), pages = await textOf(pdf);
-      const r = readStatement(pages);
-      if (r.reason === 'scan') { bad.push(`${f.name} is a scan or a photo, so there is no text in it to read. Download the statement from the bank’s website instead of scanning the paper one.`); continue; }
-      const file = { id: ++seq, name: f.name, pdf, pages, result: r }; files.push(file);
+      const bytes = f.data || await readFile(f.first || f);
+      const isPdf = bytes[0] === 0x25 && bytes[1] === 0x50, isPic = bytes[0] === 0xff && bytes[1] === 0xd8 || bytes[0] === 0x89 && bytes[1] === 0x50 || /^image\//.test(f.type || '');
+      if (!isPdf && !isPic) { bad.push(`${f.name} isn’t a PDF or a picture.`); continue; }
+      let pdf = null, pages, r, scan = false, count, paint;
+      if (isPdf) {
+        pdf = await openPdf(bytes, f.name); pages = await textOf(pdf); r = readStatement(pages); count = pdf.numPages;
+        paint = async (n, width) => { const p = await pdf.getPage(n + 1), w1 = p.getViewport({ scale: 1 }).width, v = p.getViewport({ scale: Math.min(width.max || 9, width.px / w1) }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; await p.render({ canvasContext: c.getContext('2d'), viewport: v, canvas: c }).promise.catch(() => {}); return c; };
+      } else {
+        const imgs = [await createImageBitmap(new Blob([bytes]))]; for (const m of f.more || []) imgs.push(await createImageBitmap(new Blob([m.data || await readFile(m)]))); count = imgs.length;
+        paint = async (n, width) => { const img = imgs[n], k = Math.min(3, width.px / img.width), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c; };
+      }
+      if (!isPdf || r.reason === 'scan') { // no text inside: read the picture of each page
+        scan = true;
+        const { readPicture } = await import('./ocr.js'), n = Math.min(count, 60);
+        // A scan can be misread at one size and read right at another, and the balance check tells which: stop at the first size that adds up.
+        let best = null;
+        for (const [k, px] of (n <= 12 ? [2400, 1800, 3000] : [2400]).entries()) {
+          const got = [];
+          for (let i = 0; i < n; i++) {
+            busy.textContent = `${f.name} is a scan, so the words are being read off the picture: page ${i + 1} of ${n}${k ? `, try ${k + 1} of 3 because the first reading didn’t add up` : ''}…${files.some(x => x.scan) || i || k ? '' : ' The first one takes a little longer.'}`;
+            got.push(await readPicture(await paint(i, { px })));
+          }
+          const res = readStatement(got), ps = res.accounts.map(a => prove(a, res.unused));
+          const score = res.reason === 'scan' ? -1 : ps.filter(x => x.status === 'proved').length * 1e9 + ps.filter(x => x.diff != null).length * 1e6 - Math.min(9e5, ps.reduce((t, x) => t + Math.abs(x.diff || 0), 0)) + res.accounts.reduce((t, a) => t + a.txns.length, 0) / 1e3;
+          if (!best || score > best.score) best = { score, pages: got, r: res };
+          if (ps.length && ps.every(x => x.status === 'proved')) break;
+        }
+        pages = best.pages; r = best.r;
+        if (r.reason === 'scan') { bad.push(`No words could be read in ${f.name}. If it is a photo, try a sharper, straighter one.`); continue; }
+      }
+      const file = { id: ++seq, name: f.name, pdf, count, paint, pages, result: r, scan }; files.push(file);
       const got = r.accounts.filter(a => a.txns.length || a.opening != null);
       if (!got.length || !r.ok) { bad.push(`No transactions were found in ${f.name}. If it is a statement, its layout is one this tool can’t read yet.`); if (!got.length) continue; }
-      got.forEach((acct, k) => accts.push({ id: ++seq, file, acct, unused: r.unused, period: acct.period, name: f.name.replace(/\.pdf$/i, '') + (got.length > 1 ? ` · account ${k + 1}` : '') }));
-    } catch (e) { bad.push(`${f.name} couldn’t be opened${/password/i.test(e?.name + e?.message) ? ' without its password' : ''}.`); }
+      got.forEach((acct, k) => accts.push({ id: ++seq, file, acct, unused: r.unused, period: acct.period, name: f.name.replace(/\.(pdf|jpe?g|png|webp|heic)$/i, '') + (got.length > 1 ? ` · account ${k + 1}` : '') }));
+    } catch (e) { console.error(e); bad.push(`${f.name} couldn’t be opened${/password/i.test(e?.name + e?.message) ? ' without its password' : ''}.`); }
   }
   busy.hidden = !bad.length; if (bad.length) { busy.className = 'box warn'; busy.innerHTML = bad.map(b => `<div>${esc(b)}</div>`).join(''); } else busy.className = 'box';
   accts.sort((a, b) => (first(a) || '') < (first(b) || '') ? -1 : 1);
@@ -76,7 +105,7 @@ function card(a) {
   else if (p.status === 'nobalance') why = '<div class="why box warn">The opening or closing balance wasn’t found on the page. Type it in from the statement and the check will run.</div>';
   return `<div class="stmt"><div class="who"><b>${esc(a.name)}</b><span class="hint">${owe ? 'Card' : 'Bank account'} · ${plural(acct.txns.length, 'transaction')}${acct.txns.length ? ' · ' + esc(span(acct.txns)) : ''}</span></div>
   <div class="eq">${bal('opening', owe ? 'Owed before' : 'Opening')}<i>+</i><span><small>${owe ? 'Charges' : 'Money in'}</small>${usd(owe ? -p.moneyOut : p.moneyIn)}</span><i>−</i><span><small>${owe ? 'Payments and credits' : 'Money out'}</small>${usd(owe ? p.moneyIn : -p.moneyOut)}</span><i>=</i><span><small>Adds up to</small>${acct.opening == null ? '–' : show((cents(acct.opening) + cents(p.total)) / 100)}</span><i>vs</i>${bal('closing', owe ? 'New balance' : 'Closing')}</div>
-  <div class="st"><span class="tag ${c}">${label}</span></div>${why}</div>`;
+  <div class="st"><span class="tag ${c}">${label}</span></div>${why}${a.file.scan ? `<div class="why hint">Read from a scan. ${p.status === 'proved' ? 'The amounts add up to the closing balance, so the digits were read right; glance over the dates and names.' : 'A scan can turn a 1 into a 4 or lose a faint line, and that is usually why it doesn’t add up. Click a row to compare it with the picture, then fix it in the table.'}</div>` : ''}</div>`;
 }
 function picker() { $('#pick').innerHTML = '<option value="">All statements</option>' + accts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join(''); }
 const flagged = (a, t) => t.sign === 'guess' || a.p?.breaks.some(b => a.acct.txns[b.i] === t) || t.desc === 'No description' || !t.date;
@@ -93,11 +122,9 @@ const find = (aid, tid) => { const a = accts.find(a => a.id === +aid); return [a
 // ---------- the page picture ----------
 async function showPage(a, n, t) {
   const me = ++drawing; viewAt = { a, n };
-  $('#vname').textContent = `${a.file.name}, page ${n + 1} of ${a.file.pdf.numPages}`;
-  $('#prev').disabled = n < 1; $('#next').disabled = n >= a.file.pdf.numPages - 1;
-  const p = await a.file.pdf.getPage(n + 1), v = p.getViewport({ scale: Math.min(2, 1100 / p.getViewport({ scale: 1 }).width) });
-  const c = document.createElement('canvas'); c.width = v.width; c.height = v.height;
-  await p.render({ canvasContext: c.getContext('2d'), viewport: v, canvas: c }).promise.catch(() => {});
+  $('#vname').textContent = `${a.file.name}, page ${n + 1} of ${a.file.count}`;
+  $('#prev').disabled = n < 1; $('#next').disabled = n >= a.file.count - 1;
+  const c = await a.file.paint(n, { px: 1100, max: a.file.scan ? 9 : 2 });
   if (me !== drawing) return;
   const cv = $('#cv'); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
   const hl = $('#hl'); if (!t || t.y == null) { hl.style.display = 'none'; return; }
@@ -136,7 +163,7 @@ $('#cards').addEventListener('click', e => {
 $('#cards').addEventListener('change', e => { const i = e.target.closest('[data-bal]'); if (!i) return; const a = accts.find(a => a.id === +i.dataset.a), n = money(i.value); a.acct['typed_' + i.dataset.bal] = true; a.acct[i.dataset.bal] = n == null ? null : a.acct.card ? -n : n; draw(); });
 for (const id of ['#pick', '#q', '#only']) $(id).addEventListener('input', table);
 $('#prev').onclick = () => viewAt && showPage(viewAt.a, viewAt.n - 1); $('#next').onclick = () => viewAt && showPage(viewAt.a, viewAt.n + 1);
-$('#reset').onclick = () => { files.forEach(f => f.pdf.destroy?.()); files = []; accts = []; sel = null; $('#out').hidden = true; $('#start').hidden = false; $('#busy').hidden = true; $('#q').value = ''; };
+$('#reset').onclick = () => { files.forEach(f => f.pdf?.destroy?.()); files = []; accts = []; sel = null; $('#out').hidden = true; $('#start').hidden = false; $('#busy').hidden = true; $('#q').value = ''; };
 dropZone($('#drop'), $('#file'), add);
 $('#more').addEventListener('change', e => { add([...e.target.files]); e.target.value = ''; }); $('#moreBtn').onclick = () => $('#more').click();
 document.addEventListener('drop', e => { if (!$('#out').hidden && e.dataTransfer?.files.length) add([...e.dataTransfer.files]); });
@@ -169,6 +196,8 @@ async function sample() {
   try { const got = await Promise.all(names.map(async n => { const r = await fetch('sample/' + encodeURIComponent(n)); if (!r.ok) throw 0; return { name: n, data: new Uint8Array(await r.arrayBuffer()) }; })); await add(got); } catch { say('The sample couldn’t be loaded. Check your connection.', true); }
 }
 $('#sample').onclick = sample;
-if (new URLSearchParams(location.search).has('sample')) sample();
+$('#sampleScan').onclick = async () => { const n = 'Paper statement, scanned.pdf'; try { const r = await fetch('sample/' + encodeURIComponent(n)); if (!r.ok) throw 0; await add([{ name: n, data: new Uint8Array(await r.arrayBuffer()) }]); } catch { say('The sample couldn’t be loaded. Check your connection.', true); } };
+if (new URLSearchParams(location.search).get('sample') === 'scan') $('#sampleScan').click();
+if (new URLSearchParams(location.search).get('sample') === '') sample();
 offline();
-window.__conv = { get accts() { return accts; } };
+window.__conv = { get accts() { return accts; }, get files() { return files; } };

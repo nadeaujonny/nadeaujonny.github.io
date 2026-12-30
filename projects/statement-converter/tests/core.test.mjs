@@ -1,7 +1,7 @@
 // node --test projects/statement-converter/tests/
 // Pages are built from words at positions, the same shape the PDF reader hands over. All names and amounts are made up.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { readStatement, prove, chainStatements, toOFX, parseMoney, dateAt, toLines } from '../app/core.js';
+import { ocrItems, readStatement, prove, chainStatements, toOFX, parseMoney, dateAt, toLines } from '../app/core.js';
 
 // each row: [[x, text], ...]; "r" on x means the text ends there (numbers line up on the right)
 const page = (rows, y0 = 60) => ({ width: 612, height: 792, items: rows.flatMap((r, i) => (r || []).map(([x, str]) => { const w = str.length * 4.6, right = typeof x === 'string'; return { str, x: right ? +x - w : x, y: y0 + i * 13, w, h: 9 }; })) });
@@ -102,3 +102,26 @@ test('a balance printed one character at a time, and two dated balances with no 
   const b = readStatement([page([[[40, 'Balance on Apr 13, 2026'], ['330', '$1.00']], [[40, 'Balance on May 13, 2026'], ['330', '$51.00']], [], [[40, 'Date'], [95, 'Description'], ['560', 'Amount']], [[40, '04/20'], [95, 'Deposit'], ['560', '50.00']]])]);
   assert.deepEqual([b.accounts[0].opening, b.accounts[0].closing], [1, 51]); assert.equal(status(b), 'proved');
 });
+test('a date-like phrase inside a description does not move the row to another day', () => {
+  const h = [[40, 'Date'], [110, 'Description'], ['400', 'Paid In'], ['480', 'Withdrawn'], ['560', 'Balance']];
+  const r = readStatement([page([[[300, '1 August 2026 to 31 August 2026']], h, [[40, '1 AUG 2026'], [110, 'BROUGHT FORWARD'], ['560', '500.00']], [[40, '30 AUG'], [110, 'CR CONE M & T']], [[110, '1st sept hut hire'], ['400', '20.00'], ['560', '520.00']], [[40, '31 AUG'], [110, 'OnLine Transaction VIA MOBILE']], [[110, 'PYMT FP 04/08/26 10 6237'], ['480', '100.00'], ['560', '420.00']]])]);
+  assert.deepEqual(r.accounts[0].txns.map(t => [t.date, t.amount]), [['2026-08-30', 20], ['2026-08-31', -100]]);
+});
+test('columns headed only IN and OUT', () => {
+  const r = readStatement([page([[[300, '01/11/2026 - 30/11/2026']], [[40, 'DATE'], [95, 'TYPE'], [190, 'TRANSACTION'], ['440', 'IN'], ['500', 'OUT'], ['570', 'BALANCE']], [[95, 'OPENING BALANCE'], ['570', '£100.00']], [[40, '01/11/2026'], [95, 'FASTER PAYMENT'], [190, 'A Friend'], ['440', '£20.00']], [[40, '01/11/2026'], [95, 'ONLINE PAYMENT'], [190, 'Shop'], ['500', '£10.00']], [[40, '01/11/2026'], [95, 'ONLINE PAYMENT'], [190, 'Cafe'], ['500', '£10.00'], ['570', '£100.00']]])]);
+  assert.deepEqual(amounts(r), [20, -10, -10]);
+});
+test('a second account that happens to open at the same balance is kept apart', () => {
+  const h = [[40, 'Date'], [95, 'Description'], ['560', 'Amount']];
+  const r = readStatement([page([period, [[40, 'Beginning Balance'], ['330', '$0.00']], [[40, 'Ending Balance'], ['330', '$50.00']], [], h, [[40, '01/05'], [95, 'Deposit'], ['560', '50.00']]]), page([[[40, 'SECURITY DEPOSIT ACCOUNT ACTIVITY']], [[40, 'Jan 15'], [95, 'Beginning Balance'], ['560', '$0.00']], [[40, 'Jan 15'], [95, 'ACH TRANSFER IN'], ['560', '+$200.00']], [[40, 'Jan 31'], [95, 'Ending Balance'], ['560', '$200.00']]])]);
+  assert.equal(r.accounts.length, 2); assert.deepEqual([amounts(r, 0), amounts(r, 1)], [[50], [200]]); assert.deepEqual([status(r, 0), status(r, 1)], ['proved', 'proved']);
+});
+test('a scan: recognised words go through the same reading and the same proof', () => {
+  // Tesseract's TSV: level, page, block, paragraph, line, word, left, top, width, height, confidence, text. Pixels, 3 to a point here.
+  const tsv = (lines) => ['level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext', ...lines.flatMap((ws, i) => [`4\t1\t1\t1\t${i}\t0\t100\t${200 + i * 45}\t1500\t30\t-1\t`, ...ws.map(([x, t, conf = 95], k) => `5\t1\t1\t1\t${i}\t${k}\t${x}\t${203 + i * 45}\t${t.length * 15}\t${/[a-z]/.test(t) ? 22 : 27}\t${conf}\t${t}`)])].join('\n');
+  const items = ocrItems(tsv([[[900, 'January'], [1050, '1,'], [1100, '2026'], [1200, 'through'], [1340, 'January'], [1490, '31,'], [1550, '2026']], [[120, 'Beginning'], [280, 'Balance'], [900, '$1,000.00']], [[120, 'Ending'], [240, 'Balance'], [900, '$1,1O0.00']], [[120, 'DATE'], [300, 'DESCRIPTION'], [1350, 'AMOUNT']], [[120, '01/05'], [300, 'Deposit'], [430, 'from'], [520, 'Acme'], [1350, '250.00']], [[120, '01/09'], [300, 'City'], [380, 'Water'], [1350, '-150.00'], [1500, '~', 5]]]), 3);
+  assert.ok(items.every(i => i.conf >= 20)); // the speck the reader wasn't sure of is dropped
+  const r = readStatement([{ width: 612, height: 792, items }]);
+  assert.deepEqual(amounts(r), [250, -150]); assert.equal(r.accounts[0].closing, 1100); assert.equal(status(r), 'proved'); // a letter O among digits is read as a zero
+});
+

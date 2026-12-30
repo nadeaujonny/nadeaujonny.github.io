@@ -14,14 +14,14 @@
   <section class="card" id="start">
     <h2>Turn PDF statements into a spreadsheet you can trust</h2>
     <p>Drop in one month or a whole year. Each statement is checked the way a bookkeeper would check it: opening balance, plus everything found, has to equal the closing balance the bank printed.</p>
-    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose PDF statements"><b>Drop PDF statements here</b><span>or click to choose files. Bank or credit card, several at once is fine.</span><input type="file" id="file" accept=".pdf,application/pdf" multiple hidden></div>
-    <div class="bar" style="margin-top:12px"><button class="btn primary" id="sample">Try it with sample statements</button><span class="private"><b>Private:</b> the PDFs are read on your computer and never uploaded.</span></div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose statements"><b>Drop statements here</b><span>or click to choose files. PDFs from the bank’s website, or scans and photos of paper ones. Several at once is fine.</span><input type="file" id="file" accept=".pdf,application/pdf,image/*" multiple hidden></div>
+    <div class="bar" style="margin-top:12px"><button class="btn primary" id="sample">Try it with sample statements</button><button class="btn" id="sampleScan">Try a scanned paper one</button><span class="private"><b>Private:</b> the files are read on your computer and never uploaded.</span></div>
   </section>
   <div id="busy" class="box" role="status" hidden></div>
   <div id="out" hidden>
     <section class="kpis" id="kpis" aria-live="polite"></section>
     <section class="card" id="stmts">
-      <div class="bar"><h2>Statements</h2><span class="sp"></span><button class="btn sm" id="moreBtn">Add more</button><input type="file" id="more" accept=".pdf,application/pdf" multiple hidden><button class="btn sm" id="reset">Start over</button></div>
+      <div class="bar"><h2>Statements</h2><span class="sp"></span><button class="btn sm" id="moreBtn">Add more</button><input type="file" id="more" accept=".pdf,application/pdf,image/*" multiple hidden><button class="btn sm" id="reset">Start over</button></div>
       <div id="cards"></div><div id="chain"></div>
     </section>
     <section class="card">
@@ -34,6 +34,6 @@
     </section>
   </div>
 </main>
-<footer class="foot"><p>Reads PDFs that contain text, which is what banks let you download. A scan or a photo has no text to read. Always look over the result before it goes into your books.</p><p>Built by <a href="/">Jonathan Nadeau</a> · <a href="../">How it works and how it was tested</a> · <a href="/projects/business-tools/">More small business tools</a></p></footer>
+<footer class="foot"><p>Reads the PDFs banks let you download, and scans or photos of paper statements (slower, and worth a closer look). Always look over the result before it goes into your books.</p><p>Built by <a href="/">Jonathan Nadeau</a> · <a href="../">How it works and how it was tested</a> · <a href="/projects/business-tools/">More small business tools</a></p></footer>
 <script type="module" src="app.js"></script>
 </body></html>

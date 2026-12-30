@@ -12,12 +12,15 @@ const sum = (a) => a.reduce((x, y) => x + cents(y), 0) / 100;
 
 export function toLines(page) {
   const words = [];
+  let itemNo = 0;
   for (const it of page.items) {
+    itemNo++;
     if (!it.str || !it.str.trim()) continue;
+    if ((it.h || 9) < 3 && /^[.,·'`_-]+$/.test(it.str.trim())) continue; // a speck of decoration, not a word
     // one item can hold a whole row; split it at spaces and share the width out by letters
     const s = it.str.replace(/\u00a0/g, ' ').replace(/[\u2212\u2013\u2014]/g, '-').replace(/\ufb01/g, 'fi').replace(/\ufb02/g, 'fl').replace(/[.·…_]{3,}/g, (m) => ' '.repeat(m.length));
     const per = it.w / Math.max(1, s.length);
-    for (const m of s.matchAll(/\S+/g)) if (m[0] !== '|') words.push({ t: m[0].replace(/^([-+(]?[$£€]?[\d,]+\.\d\d)\.$/, '$1'), x0: it.x + m.index * per, x1: it.x + (m.index + m[0].length) * per, y: it.y, h: it.h || 9 });
+    for (const m of s.matchAll(/\S+/g)) if (m[0] !== '|') words.push({ t: m[0].replace(/^([-+(]?[$£€]?[\d,]+\.\d\d)\.$/, '$1'), x0: it.x + m.index * per, x1: it.x + (m.index + m[0].length) * per, y: it.y, h: it.h || 9, it: itemNo, ix0: it.x, ix1: it.x + it.w });
   }
   words.sort((a, b) => a.y - b.y || a.x0 - b.x0);
   const lines = [];
@@ -27,11 +30,18 @@ export function toLines(page) {
       const l = lines[i];
       if (Math.abs(l.y - w.y) <= Math.max(2, Math.min(l.h, w.h) * 0.45)) {
         // a barcode or form number printed across the row, a little above or below it, is not part of the row
-        if (Math.abs(l.y - w.y) > 1 && l.words.some(o => Math.min(o.x1, w.x1) - Math.max(o.x0, w.x0) > Math.min(o.x1 - o.x0, w.x1 - w.x0) * 0.4)) continue;
+        if (Math.abs(l.y - w.y) > 1 && l.words.some(o => o.it !== w.it && (Math.min(o.x1, w.x1) - Math.max(o.x0, w.x0) > Math.min(o.x1 - o.x0, w.x1 - w.x0) * 0.4 || Math.abs(o.h - w.h) > 0.5 && Math.min(o.x1, w.ix1) - Math.max(o.x0, w.ix0) > 2))) continue;
         best = l; break;
       }
     }
     if (best) best.words.push(w); else lines.push({ y: w.y, h: w.h, words: [w] });
+  }
+  // the same printed row can sit a few points high or low across its columns: join neighbours that don't overlap sideways
+  lines.sort((a, b) => a.y - b.y);
+  for (let i = 0; i < lines.length - 1; i++) {
+    const a = lines[i], b = lines[i + 1];
+    if (b.y - a.y > Math.min(a.h, b.h) * 0.62 || a.words.some(x => b.words.some(y => Math.min(x.x1, y.x1) - Math.max(x.x0, y.x0) > -1))) continue;
+    b.words.push(...a.words); b.h = Math.max(a.h, b.h); lines.splice(i, 1); i--;
   }
   for (const l of lines) l.words = joinPieces(l.words.sort((a, b) => a.x0 - b.x0), l.h);
   lines.sort((a, b) => a.y - b.y);
@@ -192,7 +202,7 @@ function headerCells(line) {
 const newColumn = (a, b) => { const x = roleOf(a), y = roleOf(b); return (x === 'debit' && y === 'credit') || (x === 'credit' && y === 'debit') && !/[/&]$/.test(a); };
 // Some PDFs space letters out ("Paid o ut"), so the words are also tried with the spaces taken out.
 const roleOf = (t) => { for (const [r, re] of ROLE) if (re.test(t)) return r; const c = t.replace(/[^a-z]+/gi, '').toLowerCase(); for (const [r, re] of TIGHT) if (re.test(c)) return r; return null; };
-const TIGHT = [['balance', /balance$/], ['debit', /^(withdrawals?|withdrawn|debits?|paidout|moneyout|paymentsout)$/], ['credit', /^(deposits?|deposited|credits?|paidin|moneyin|paymentsin)$/], ['amount', /^amount$/], ['desc', /description|details$|particulars$|transactions$/], ['date', /^date/]];
+const TIGHT = [['debit', /^out$/], ['credit', /^in$/], ['balance', /balance$/], ['debit', /^(withdrawals?|withdrawn|debits?|paidout|moneyout|paymentsout)$/], ['credit', /^(deposits?|deposited|credits?|paidin|moneyin|paymentsin)$/], ['amount', /^amount$/], ['desc', /description|details$|particulars$|transactions$/], ['date', /^date/]];
 const openText = (t) => OPEN.test(t) || /(opening|beginning|previous)balance|broughtforward/i.test(t.replace(/\s+/g, ''));
 const closeText = (t) => CLOSE.test(t) || /(closing|ending|new)balance|carriedforward/i.test(t.replace(/\s+/g, ''));
 export function readHeader(lines, i) {
@@ -422,6 +432,7 @@ export function readStatement(pages, opts = {}) {
       const sec = monies.length && ws.some((w, k) => k && k < 6 && dateAt(ws, k) && ws[k].x0 - ws[k - 1].x1 > l.h) ? null : sectionOf(l);
       let startsWithDate = dateAt(ws, 0);
       if (startsWithDate && head && last) { const dc = head.cols.find(c => c.role === 'date'), sc = head.cols.find(c => c.role === 'desc'); if (dc && sc && dc.x0 < sc.x0 - 10 && ws[0].x0 > dc.x1 && Math.abs(ws[0].x0 - (last.descX ?? sc.x0)) < 12) startsWithDate = null; }
+      { const prev = last || pending; if (startsWithDate && prev && prev.dateX != null && l.y - prev.lastY < l.h * 2.2 && ws[0].x0 > prev.dateX + 30 && ws[0].x0 >= prev.descX - 8 && ws[0].x0 < prev.descX + 40 && !startsWithDate.y) startsWithDate = null; }
       if (sec && !(table && last && monies.length === 0 && sec !== 'skip' && l.y - last.lastY < l.h * 1.6 && Math.abs(ws[0].x0 - last.descX) < 6 && !isHeadingLook(lines, i))) {
         if (sec === 'end') { flush(); last = null; continue; }
         if (!(monies.length && table && sec !== 'skip' && head && !dateAt(ws, 0) && lastDate && looksLikeRow(monies, head))) {
@@ -434,6 +445,7 @@ export function readStatement(pages, opts = {}) {
           continue;
         }
       }
+      if (/^[A-Z &/-]{6,40} ACCOUNT ACTIVITY$/.test(label) && !monies.length) title = label;
       if (/account (number|no|#)|^(primary |my |your )?.*(checking|savings|chequing|current account)\b/i.test(label) && !startsWithDate && !monies.length && label.length < 90) title = label;
 
       if (section === 'skip' && !monies.length && /^(transactions?|account activity|(transaction|activity) (details?|history|summary)|purchases|checking|savings)\b.{0,30}$/i.test(l.text)) section = null;
@@ -441,9 +453,10 @@ export function readStatement(pages, opts = {}) {
 
       // a transaction line
       let di = startsWithDate ? 0 : -1, d1 = startsWithDate;
-      if (!d1) for (const k of [1, 2]) { if (ws.length > k + 1 && /^[\w*#-]{1,12}$/.test(ws[0].t) && !/[a-z]{3}/.test(ws[0].t) && !MONEY.test(ws[0].t)) { const d = dateAt(ws, k); if (d && monies.length) { d1 = d; di = k; break; } } }
+      const waiting = pending && l.y - pending.lastY < l.h * 2.4; // the line above gave the date and is waiting for its amount
+      if (!d1 && !waiting) for (const k of [1, 2]) { if (ws.length > k + 1 && /^[\w*#-]{1,12}$/.test(ws[0].t) && !/[a-z]{3}/.test(ws[0].t) && !MONEY.test(ws[0].t)) { const d = dateAt(ws, k); if (d && monies.length) { d1 = d; di = k; break; } } }
       let before = null;
-      if (!d1 && monies.length) { // the date can sit after a category, or in a column on the right
+      if (!d1 && monies.length && !waiting) { // the date can sit after a category, or in a column on the right
         const dc = head?.cols.find(c => c.role === 'date'), sc = head?.cols.find(c => c.role === 'desc');
         for (let k = 1; k < ws.length; k++) {
           const d = dateAt(ws, k); if (!d) continue;
@@ -464,13 +477,13 @@ export function readStatement(pages, opts = {}) {
         const descX = descWords[0]?.x0 ?? (head?.cols.find(c => c.role === 'desc')?.x0 ?? ws[0].x0 + 60);
         if (!monies.length) {
           if (!descWords.length && !table) continue;
-          pending = { date, date2, desc: descWords.map(w => w.t).join(' '), page: p, y: l.y, h: l.h, descX, lastY: l.y, order, section, title, lines: 1 };
+          pending = { dateX: ws[di].x0, date, date2, desc: descWords.map(w => w.t).join(' '), page: p, y: l.y, h: l.h, descX, lastY: l.y, order, section, title, lines: 1 };
           last = null; continue;
         }
         const a = (descWords.map(w => w.t).join(' ').match(SENTENCE) || []).length > 2 ? null : assign(monies, head, ws, descWords);
         if (a?.m && !a.m.v && a.balance == null) { last = null; continue; } // $0.00 fee and interest lines
         if (!a || !a.m) { unused.push({ page: p, y: l.y, text: l.text, amount: monies[0].v, date }); continue; }
-        const row = { date, date2, desc: descText(descWords, monies, a, ws, used), ...a, section, page: p, y: l.y, h: l.h, descX, lastY: l.y, order, title, headed: !!head, maybe: !head && !section || (d1.y && period.from && Math.abs(dayNo(date) - dayNo(period.to)) > 60 + dayNo(period.to) - dayNo(period.from)) ? 'loose' : undefined };
+        const row = { dateX: ws[di].x0, date, date2, desc: descText(descWords, monies, a, ws, used), ...a, section, page: p, y: l.y, h: l.h, descX, lastY: l.y, order, title, headed: !!head, maybe: !head && !section || (d1.y && period.from && Math.abs(dayNo(date) - dayNo(period.to)) > 60 + dayNo(period.to) - dayNo(period.from)) ? 'loose' : undefined };
         rows.push(row); last = row; continue;
       }
       if (monies.length) {
@@ -503,7 +516,7 @@ export function readStatement(pages, opts = {}) {
   });
 
   const accounts = splitAccounts(rows, marks, card).map(a => finish(a, card, opts));
-  const real2 = accounts.filter(a => a.txns.length || a.opening != null && a.closing != null);
+  const real1 = accounts.filter(a => a.txns.length || a.opening != null && a.closing != null), real2 = real1.some(a => a.txns.length) ? real1.filter(a => a.txns.length) : real1;
   for (const a of real2) { a.period = { ...period }; unused.push(...(a.left || [])); }
   return { ok: rows.length > 0, reason: rows.length ? null : 'none', card, dayFirst: df, period, accounts: real2.length ? real2 : accounts, unused, text };
 }
@@ -547,17 +560,24 @@ function descText(descWords, monies, a, ws, used) {
   return keep.map(w => w.t).join(' ').trim();
 }
 
+// After an opening balance: rows, then a closing balance this account has never printed, mean a second account starts here.
+function newAccountAhead(ev, q, cur) {
+  let rows = 0;
+  for (let k = q + 1; k < ev.length; k++) { const e = ev[k]; if (e.r) { rows++; continue; } if (e.m.kind === 'open') return false; return rows > 0 && !cur.closes.some(c => near(Math.abs(c.v), Math.abs(e.m.v))); }
+  return false;
+}
 function splitAccounts(rows, marks, card) {
   const ev = [...rows.filter(r => r.m).map(r => ({ o: r.order, r })), ...marks.map(m => ({ o: m.order, m }))].sort((a, b) => a.o - b.o);
   const out = []; let cur = { opens: [], closes: [], rows: [] };
-  for (const e of ev) {
+  for (const [q, e] of ev.entries()) {
     if (e.r) { cur.rows.push(e.r); continue; }
     const m = e.m;
     if (m.kind === 'open') {
       const same = cur.opens.some(o => near(Math.abs(o.v), Math.abs(m.v)));
       const lastBal = [...cur.rows].reverse().find(r => r.balance != null)?.balance;
       const carried = /forward|b\/f/i.test(m.label) && (lastBal == null || near(Math.abs(lastBal), Math.abs(m.v)) || !cur.closes.length);
-      if (cur.rows.length && !same && !carried && (cur.closes.length || cur.opens.length)) { out.push(cur); cur = { opens: [], closes: [], rows: [] }; }
+      const lastRow = cur.rows.length ? cur.rows[cur.rows.length - 1].order : -1, closedAfter = lastRow >= 0 && cur.opens.length && cur.closes.length && !/forward|b\/f/i.test(m.label) && newAccountAhead(ev, q, cur);
+      if (cur.rows.length && (!same || closedAfter) && !carried && (cur.closes.length || cur.opens.length)) { out.push(cur); cur = { opens: [], closes: [], rows: [] }; }
       if (!(cur.rows.length && carried)) cur.opens.push(m);
     } else if (!(/forward|c\/f/i.test(m.label) && cur.closes.some(c => !/forward|c\/f/i.test(c.label)) )) cur.closes.push(m);
   }
@@ -665,6 +685,9 @@ function settleByBalance(rows, amts, opening, doubtful, reverse, card) {
   if (opening == null || !doubtful.some(Boolean)) return null;
   const idx = [...rows.keys()]; if (reverse) idx.reverse();
   const out = amts.slice(), changed = new Set(); let run = cents(opening), group = [];
+  const col = (j) => Math.round((rows[j].m.w?.x1 ?? 0) / 6), votes = new Map(), open2 = [];
+  const vote = (j, sign) => { const k = col(j), v = votes.get(k) || [0, 0]; v[sign > 0 ? 0 : 1]++; votes.set(k, v); };
+  const lean = (j) => { let a = 0, b = 0; for (const d of [-1, 0, 1]) { const v = votes.get(col(j) + d); if (v) { a += v[0]; b += v[1]; } } return a > b * 3 ? 1 : b > a * 3 ? -1 : 0; };
   for (const i of idx) {
     group.push(i); const b = rows[i].balance; if (b == null) continue;
     const need = cents(b) - run, have = group.reduce((s, j) => s + cents(out[j]), 0);
@@ -672,13 +695,37 @@ function settleByBalance(rows, amts, opening, doubtful, reverse, card) {
       const free = group.filter(j => doubtful[j]);
       if (free.length && free.length <= 14) {
         const base = group.filter(j => !doubtful[j]).reduce((s, j) => s + cents(out[j]), 0); let hits = [];
-        for (let mask = 0; mask < 1 << free.length && hits.length < 2; mask++) { let s = base; free.forEach((j, k) => { s += (mask >> k & 1 ? -1 : 1) * cents(rows[j].m.v); }); if (s === need) hits.push(mask); }
+        for (let mask = 0; mask < 1 << free.length && hits.length < 40; mask++) { let s = base; free.forEach((j, k) => { s += (mask >> k & 1 ? -1 : 1) * cents(rows[j].m.v); }); if (s === need) hits.push(mask); }
         if (hits.length) free.forEach((j, k) => { const v = (hits[0] >> k & 1 ? -1 : 1) * rows[j].m.v; if (cents(v) !== cents(out[j])) { out[j] = v; changed.add(j); } });
-      }
-    }
+        if (hits.length > 1) open2.push({ free, hits }); // more than one way to make the balance: the columns decide below
+        if (hits.length === 1) free.forEach(j => vote(j, out[j]));
+      } else if (free.length > 14) open2.push({ free, hits: null });
+    } else for (const j of group) if (doubtful[j]) vote(j, out[j]);
     run = cents(b); group = [];
   }
+  for (const g of open2) {
+    if (!g.hits) continue;
+    const fit = (mask) => g.free.reduce((n, j, k) => n + (lean(j) === (mask >> k & 1 ? -1 : 1) ? 1 : 0), 0);
+    const best = g.hits.slice().sort((a, b) => fit(b) - fit(a))[0];
+    g.free.forEach((j, k) => { const v = (best >> k & 1 ? -1 : 1) * rows[j].m.v; if (cents(v) !== cents(out[j])) { out[j] = v; changed.add(j); } else if (cents(v) === cents(amts[j])) changed.delete(j); });
+  }
   return changed.size ? { amts: out, changed } : null;
+}
+
+// ---------- scans ----------
+// Text recognition hands back one line per word with its box in pixels (Tesseract's TSV). This turns it into the same
+// words-at-positions the PDF reader gives, so a scan goes through exactly the same reading and the same proof.
+export function ocrItems(tsv, pxPerPoint = 1) {
+  const k = 1 / pxPerPoint, items = []; let line = null;
+  for (const row of String(tsv).split('\n').slice(1)) {
+    const r = row.split('\t'); if (r.length < 12) continue;
+    if (r[0] === '4') line = { top: +r[7], h: +r[9] };
+    if (r[0] !== '5' || !r[11].trim() || +r[10] < 20 || !line) continue;
+    const str = r[11].trim().replace(/^[|\[\]]+|[|\[\]]+$/g, '').replace(/(\d)[oO](?=[\d.,]|$)/g, '$10').replace(/^[S§](\d)/, '$$$1');
+    if (!str) continue;
+    items.push({ str, x: +r[6] * k, y: (line.top + line.h) * k - Math.min(line.h, +r[9] * 1.6) * k * 0.12, w: +r[8] * k, h: Math.max(5, Math.min(line.h, +r[9] * 1.6) * k * 0.8), conf: +r[10] });
+  }
+  return items;
 }
 
 // ---------- the proof ----------

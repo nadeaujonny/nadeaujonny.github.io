@@ -1,10 +1,11 @@
 ---
 layout: default
 title: "Statement Converter – Bank Statement PDF to Excel"
-description: "A free browser tool that turns PDF bank and card statements into Excel, CSV or OFX, and proves each one by checking that opening balance plus transactions equals the closing balance."
+description: "A free browser tool that turns PDF bank and card statements, scans and photos included, into Excel, CSV or OFX, and proves each one by checking that opening balance plus transactions equals the closing balance."
 stack:
   - JavaScript
   - PDF.js
+  - Tesseract.js
   - Node test runner
   - Claude Code
 ---
@@ -42,6 +43,7 @@ stack:
     <li><strong>Reads statements from many banks</strong> without a template for each one: running balance columns, separate deposit and withdrawal columns, sections with unsigned amounts, checks listed several to a row, dates printed once a day, descriptions that wrap, newest-first lists, and several accounts in one PDF. Credit cards too.</li>
     <li><strong>Proves each statement.</strong> Opening balance plus everything found has to equal the printed closing balance, to the cent. Where the bank prints a running balance, every row is checked against it as well.</li>
     <li><strong>Says where it went wrong.</strong> If a statement doesn’t balance, it gives the amount, the date where the running balance stops matching, and the likely cause: an amount read the wrong way round, a line that was skipped, or one that shouldn’t be there.</li>
+    <li><strong>Reads paper ones too.</strong> A scan, or phone photos of each page, is read by text recognition that runs in the browser like everything else. A scan can be misread at one size and read right at another, so if the first reading doesn’t add up to the closing balance it tries two more sizes and keeps the one that does.</li>
     <li><strong>Shows the page.</strong> Click any row and that line lights up on the original statement. Dates, descriptions and amounts can be corrected, and the check reruns.</li>
     <li><strong>Checks the months against each other:</strong> each statement should open where the last one closed. A missing month or a statement loaded twice is flagged.</li>
     <li><strong>Exports</strong> to Excel (with a balance check sheet that uses live formulas), CSV, the three-column CSV that QuickBooks Online and Xero import, and OFX. One click carries the transactions into the <a href="/projects/bookkeeping-report/">Bookkeeping Report</a> for a profit and loss, the <a href="/projects/subscription-tracker/">Subscription Tracker</a>, or <a href="/projects/list-match/">List Match</a> to compare them with your own records.</li>
@@ -65,9 +67,9 @@ stack:
   <summary><strong>How it was tested</strong></summary>
   <div>
 <ul>
-    <li><strong>Statements I didn’t write.</strong> I ran it on the anonymized bank statements in the test set of <a href="https://github.com/stoic-budget/stoic-budget">Stoic Budget</a>, an open-source project, which come with expected answers. Of 79 English-language statements with readable text, 58 matched the expected answers on every row. On the 50 that the tool itself marked as balancing, 2,061 of 2,077 rows matched. I used that set while building, so expect somewhat lower on a bank it has never seen.</li>
+    <li><strong>Statements I didn’t write.</strong> I ran it on the anonymized bank statements in the test set of <a href="https://github.com/stoic-budget/stoic-budget">Stoic Budget</a>, an open-source project, which come with expected answers. Of 79 English-language statements with readable text, 62 matched the expected answers on every row. On the 51 that the tool itself marked as balancing, 2,099 of 2,104 rows matched. I used that set while building, so expect somewhat lower on a bank it has never seen.</li>
     <li><strong>Planted errors.</strong> It gives the right verdict on all 18 files of the <a href="https://github.com/SHUHANTIAN/us-bank-statement-samples">BalanceXL benchmark</a> (CC BY 4.0), including a closing balance one cent off, a flipped sign, a missing row and a corrupted running balance.</li>
-    <li><strong>23 automated tests</strong> cover each layout, year ends, wrapped text, two accounts in one file and 300 pages of random text.</li>
+    <li><strong>27 automated tests</strong> cover each layout, year ends, wrapped text, two accounts in one file and 300 pages of random text.</li>
     <li><strong>A bug the sample hid.</strong> Loading real files in a browser failed at first while the sample worked, because Chrome’s file objects now have a method with the same name as one of my fields. That is why the last test is always the real thing.</li>
   </ul>
   </div>
@@ -77,7 +79,7 @@ stack:
   <summary><strong>Limits</strong></summary>
   <div>
 <ul>
-    <li>A scan or photo has no text in it, and this tool doesn’t do text recognition. It says so instead of guessing.</li>
+    <li>Scans and photos are read by text recognition, which can misread a digit or miss a faint line. On the two scanned statements in the test set it got 28 of 28 and 33 of 33 transactions at its best size and a few wrong at others, so treat a scan that doesn’t balance as needing a look, and one that does as read right.</li>
     <li>Some layouts still defeat it. The balance check is there so you find out right away.</li>
     <li>Balancing isn’t absolute proof: two mistakes that cancel out would still balance on a statement with no running balance.</li>
   </ul>
