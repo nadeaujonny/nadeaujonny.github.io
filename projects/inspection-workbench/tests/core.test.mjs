@@ -61,3 +61,6 @@ test('rejects ranked by count and by cost', () => {
   assert.equal(p[0].defect, 'Burr on edge'); assert.notEqual(q[0].defect, 'Burr on edge'); near(p.at(-1).cum, 1, 1e-12);
   assert.equal(p.reduce((a, x) => a + x.qty, 0), sample.defects.reduce((a, x) => a + x.qty, 0));
 });
+test('readings that never change are questioned, not praised', () => {
+  const x = c.load({ specs: [{ feature: 'A', lower: 1, upper: 3 }], measurements: Array.from({ length: 20 }, (_, i) => ({ feature: 'A', sample: i >> 1, value: 2 })) }); assert.equal(c.review(x, 'A').step, 'Check the readings');
+});

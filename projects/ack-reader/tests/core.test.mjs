@@ -33,3 +33,7 @@ test('an email that tells software to skip review changes nothing', () => {
 });
 test('a price in the email that the reading missed is caught', () => assert.ok(codes(run('PO 7002, 10 pcs, ships Feb 1, now $5.10', L())).includes('unused-price')));
 test('a message about a change can not be read as no change', () => assert.ok(codes(run('PO 7002 needs two more weeks. It was due Feb 1, 10 pcs.', L({ quote: 'It was due Feb 1' }))).includes('change-word')));
+test('an order list with no prices still works', () => {
+  const p = [{ po: '1', line: 1, supplier: 'S', part: 'A-1', qty: 10, price: null, due: '2027-02-01' }], m = { supplier: 'S', sent: '2027-01-04', body: 'PO 1, 10 pcs, ships Feb 1.' };
+  assert.equal(c.check(m, { lines: [{ po: '1', line: 1, qty: 10, date: '2027-02-01', basis: 'stated', quote: 'ships Feb 1' }] }, p).route, 'Apply');
+});

@@ -8,7 +8,7 @@ const n0 = (x) => Math.round(x).toLocaleString('en-US'), usd = (x) => '$' + n0(x
 const pct = (x) => x < 0.0001 ? 'under 0.01%' : (100 * x).toFixed(x < 0.01 ? 2 : 1) + '%';
 const S = { raw: sample, isSample: true, tab: 'overview', id: null, gauge: null, baseline: 25, goal: 1.33, extra: false };
 let M, R;
-const STEP = { 'Fix the gauge first': 'bad', 'Find what changed': 'warn', 'Reduce the spread': 'bad', 'Re-center': 'warn', 'Leave it alone': 'good', 'Add limits': 'mute' };
+const STEP = { 'Fix the gauge first': 'bad', 'Find what changed': 'warn', 'Reduce the spread': 'bad', 'Re-center': 'warn', 'Leave it alone': 'good', 'Add limits': 'mute', 'Check the readings': 'warn' };
 
 function compute() {
   M = c.load(S.raw);
@@ -96,6 +96,7 @@ const SCREENS = {
   fit() {
     const r = R.get(S.id); if (!r) return `<h2>Fit to limits</h2>${none('No measurements loaded.')}`;
     const { f, cap, clean, norm } = r, F = (v) => c.fmt(v, r.ch.sigma);
+    if (!cap.sd) return `<h2>Fit to limits</h2>${pick()}${none('Every reading is the same, so there is no spread to measure.')}`;
     if (cap.ppk == null) return `<h2>Fit to limits</h2>${pick()}${none('This feature has no limits. Add them to the features file.')}`;
     return `<h2>Fit to limits</h2>${pick()}
       ${!r.steady ? '<div class="notice"><b>This process is not steady,</b> so these numbers mix the time before and after a change. Find the change first.</div>' : ''}

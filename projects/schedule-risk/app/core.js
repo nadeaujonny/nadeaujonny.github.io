@@ -27,7 +27,8 @@ export function build(rows, { start, holidays = [] }) {
     tasks.push(t); byId.set(id, t);
   }
   for (const t of tasks) for (const p of t.raw.split(/[;,]/).map(txt).filter(Boolean)) {
-    const m = byId.has(p) ? [p, p, 'FS', ''] : /^(.+?)\s*(FS|SS|FF)?\s*([+-]\s*\d+)?$/i.exec(p), to = m && byId.get(txt(m[1]));
+    const lag = /\s*[+-]\s*\d+$/.exec(p), bare = lag && !byId.has(p) ? p.slice(0, lag.index) : p; // an id may itself end in "SS" or "-2", so whole ids are tried first
+    const m = byId.has(bare) ? [p, bare, 'FS', bare === p ? '' : lag[0]] : /^(.+?)\s*(FS|SS|FF)?\s*([+-]\s*\d+)?$/i.exec(p), to = m && byId.get(txt(m[1]));
     if (!to) problems.push(`Task ${t.id} follows "${p}", which is not in the list`); else if (to === t) problems.push(`Task ${t.id} follows itself`); else t.links.push({ from: to, type: (m[2] || 'FS').toUpperCase(), lag: Number((m[3] || '0').replace(/\s/g, '')) });
   }
   const order = [], mark = new Map(), visit = (t, trail) => { if (mark.get(t) === 2) return; if (mark.get(t) === 1) throw new Error(`These tasks wait on each other: ${[...trail.slice(trail.indexOf(t)), t].map(x => x.id).join(' > ')}`); mark.set(t, 1); for (const l of t.links) visit(l.from, [...trail, t]); mark.set(t, 2); order.push(t); };
@@ -89,11 +90,12 @@ export function simulate(m, { asOf = null, runs = 5000, seed = 1 } = {}) {
     for (const k of seen) hits[k]++;
   }
   const sorted = [...ends].sort((a, b) => a - b), at = (q) => sorted[Math.min(runs - 1, Math.ceil(q * runs) - 1)], avg = ends.reduce((a, b) => a + b, 0) / runs;
+  const few = Math.min(runs, Math.max(200, Math.round(4e8 / (n * n * 4)))), part = ends.slice(0, few).reduce((a, b) => a + b, 0) / few; // long lists use fewer runs here, to stay quick
   const drag = m.order.map((t, k) => {
-    if (t.high === t.low || (now != null && t.af != null) || !hits[k]) return 0;
+    if (t.high === t.low || (now != null && t.af != null) || hits[k] < runs * .01) return 0;
     let s = 0; const fix = t.likely * scale[k];
-    for (let i = 0; i < runs; i++) { for (let j = 0; j < n; j++) dur[j] = draws[j][i]; dur[k] = fix; forward(m, dur, now, ES, EF); let e = 0; for (let j = 0; j < n; j++) if (EF[j] > e) e = EF[j]; s += e; }
-    return avg - s / runs;
+    for (let i = 0; i < few; i++) { for (let j = 0; j < n; j++) dur[j] = draws[j][i]; dur[k] = fix; forward(m, dur, now, ES, EF); let e = 0; for (let j = 0; j < n; j++) if (EF[j] > e) e = EF[j]; s += e; }
+    return part - s / few;
   });
   const dateOf = (e) => m.cal.date(Math.max(0, Math.ceil(e - 1e-9) - 1));
   return { runs, ends: sorted, avg, at, dateAt: (q) => dateOf(at(q)), chance: (d) => { let c = 0; const lim = m.cal.index(d + 1); for (const e of sorted) if (Math.ceil(e - 1e-9) <= lim) c++; return c / runs; }, critical: [...hits].map(h => h / runs), drag, dateOf };

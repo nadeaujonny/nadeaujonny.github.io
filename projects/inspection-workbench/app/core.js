@@ -146,7 +146,8 @@ export function review(m, id, opt = {}) {
   const first = [...ch.signals, ...ch.rangeSignals].sort((a, b) => a.at - b.at)[0];
   if (pct > 30) { step = 'Fix the gauge first'; text = `The gauge uses ${Math.round(pct)}% of the tolerance by itself, so the readings can't be trusted to judge the process.`; }
   else if (!steady) { step = 'Find what changed'; text = `The process is not steady. The first signal is at sample ${f.groups[first.at].id}. Capability numbers mean little until that is explained.`; }
-  else if (cap.ppk == null) { step = 'Add limits'; text = 'The process is steady, but there are no limits to compare it with.'; }
+  else if (!cap.sd) { step = 'Check the readings'; text = 'Every reading is the same. The gauge may be too coarse to show real differences.'; }
+  else if (f.lower == null && f.upper == null) { step = 'Add limits'; text = 'The process is steady, but there are no limits to compare it with.'; }
   else if (cap.ppk >= goal) { step = 'Leave it alone'; text = `Steady, and it fits the limits with room to spare (Ppk ${cap.ppk.toFixed(2)}).`; }
   else if (cap.pp != null && cap.pp >= goal) { step = 'Re-center'; text = `The spread fits, but the average sits off the middle by ${fmt(Math.abs(cap.mean - (f.lower + f.upper) / 2), ch.sigma)}. Moving it fixes most of the problem.`; }
   else { step = 'Reduce the spread'; text = 'Steady, but too wide for the limits. Adjusting the machine will not fix this. The process itself has to change.'; }

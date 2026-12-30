@@ -37,3 +37,7 @@ test('bad lists are explained, not guessed at', () => {
   const m = mk([row('A', 'x'), row('A', 2), row('B', 3, 'Q'), row('C', 3, '', { low: 4 }), row('D', 1, '', { actual_finish: '2027-01-05' })]); assert.equal(m.problems.length, 5);
 });
 test('the sample reads clean', () => { const m = load(sample); assert.deepEqual(m.problems, []); assert.equal(m.tasks.length, 35); });
+test('ids that look like link codes, and links with a delay', () => {
+  const m = mk([row('TFS', 3), row('TSS', 2, 'TFS'), row('X-1', 1, 'TSS+2'), row('Y', 1, 'X-1'), row('Z', 1, 'TSSSS+1')]); assert.deepEqual(m.problems, []);
+  assert.deepEqual(m.tasks.map(t => t.links.map(l => l.from.id + l.type + l.lag).join()), ['', 'TFSFS0', 'TSSFS2', 'X-1FS0', 'TSSSS1']);
+});

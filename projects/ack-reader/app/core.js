@@ -65,7 +65,7 @@ export function check(msg, reading, pos, limits = LIMITS) {
     if (r.date < msg.sent) say('doubt', 'past', `${name}: ${r.date} is before the message was sent`, r);
     const slip = dayNum(r.date) - dayNum(p.due);
     if (slip > limits.slipDays) say('decision', 'late', `${name}: ${slip} days later than needed`, r);
-    if (r.price != null && Math.abs(r.price - p.price) > .005) say('decision', 'price', `${name}: price ${r.price.toFixed(2)} against ${p.price.toFixed(2)} on the PO`, r);
+    if (r.price != null && p.price != null && Math.abs(r.price - p.price) > .005) say('decision', 'price', `${name}: price ${r.price.toFixed(2)} against ${p.price.toFixed(2)} on the PO`, r);
   }
   // 3. totals: split shipments have to add back up to the order
   const by = new Map(); for (const r of rows) if (r.p) { const k = `${r.po}-${r.line}`; by.set(k, (by.get(k) || 0) + r.qty); }

@@ -252,12 +252,14 @@ export function capacity(m, ctb, planned, asOf, weeks = 10) {
 
 /**
  * Put new supplier dates on purchase orders. Takes rows of po, line, qty and new_date (the file the Acknowledgment Reader writes).
- * Several rows for one line are a split shipment. Any quantity the supplier did not cover stays open on its old date.
+ * Several rows for one line are a split shipment. A row naming a different part than the order is refused. Any quantity the supplier did not cover stays open on its old date.
  */
 export function applyDates(raw, updates) {
-  const key = (r) => `${String(r.po).trim()}|${String(r.line ?? '').trim()}`, by = new Map(), notes = [];
+  const key = (r) => `${String(r.po).trim()}|${String(r.line ?? '').trim()}`, by = new Map(), notes = [], lines = new Map((raw.pos || []).map(r => [key(r), r]));
   for (const u of updates) {
     if (day(u.new_date) == null) { notes.push(`PO ${u.po}${u.line ? '-' + u.line : ''}: "${u.new_date}" is not a date`); continue; }
+    const line = lines.get(key(u)), name = `PO ${u.po}${u.line ? '-' + u.line : ''}`;
+    if (line && String(u.part ?? '').trim() && String(u.part).trim() !== String(line.part).trim()) { notes.push(`${name} is for ${line.part} here, not ${u.part}, so its date was left alone`); continue; }
     if (!by.has(key(u))) by.set(key(u), []); by.get(key(u)).push(u);
   }
   let applied = 0;

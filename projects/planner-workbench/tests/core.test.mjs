@@ -98,7 +98,8 @@ test('supplier dates: replaced, split, partly covered and unknown', () => {
   const raw = { pos: [{ po: 1, line: 1, part: 'A', qty_open: 10, due: '2027-01-10', promise: '' }, { po: 2, line: 1, part: 'A', qty_open: 10, due: '2027-01-10', promise: '2027-01-10' }, { po: 3, line: 1, part: 'A', qty_open: 5, due: '2027-01-10', promise: '' }] };
   const r = c.applyDates(raw, [{ po: '1', line: '1', qty: '4', new_date: '2027-01-12' }, { po: '1', line: '1', qty: '6', new_date: '2027-01-20' }, { po: '2', line: '1', qty: '7', new_date: '2027-01-15' }, { po: '9', line: '1', qty: '1', new_date: '2027-01-15' }, { po: '3', line: '1', qty: '5', new_date: 'soon' }]);
   assert.deepEqual(r.raw.pos.map(p => [p.po, p.line, p.qty_open, p.promise]), [[1, 1, 4, '2027-01-12'], [1, '1.2', 6, '2027-01-20'], [2, 1, 7, '2027-01-15'], [2, '1.2', 3, '2027-01-10'], [3, 1, 5, '']]);
-  assert.equal(r.applied, 2); assert.equal(r.notes.length, 3); assert.equal(raw.pos.length, 3);
+  assert.equal(r.applied, 2); assert.equal(r.notes.length, 3);
+  const w = c.applyDates(raw, [{ po: 1, line: 1, part: 'B', new_date: '2027-02-01' }]); assert.equal(w.applied, 0); assert.match(w.notes[0], /is for A here, not B/); assert.equal(raw.pos.length, 3);
 });
 test('Excel files read the same as CSV', async () => {
   const { readTable } = await import('../app/table.js'), f = fs.readFileSync(new URL('./fixture.xlsx', import.meta.url));
