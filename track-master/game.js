@@ -459,7 +459,7 @@ $('nextBtn').onclick = async () => {
 /* cups: four races, points for each, same seven rivals */
 const PRIZE = [10, 8, 6, 5, 4, 3, 2, 1];
 const CUPS = [
-  { id: 'sunday', name: 'Sunday League', note: 'Friendly. Mostly.', songs: ['rocknroll', 'country', 'funkedup', 'surf'] },
+  { id: 'sunday', name: 'Sunday League', note: 'Friendly. Mostly.', songs: ['rocknroll', 'country', 'dirtyshoes', 'surf'] },
   { id: 'seaside', name: 'Seaside Trophy', note: 'Sand gets everywhere.', songs: ['anarchobliss', 'gonefishin', 'actiontrack', 'rollerfever'] },
   { id: 'winter', name: 'Winter Shield', note: 'Bring gloves. Not for typing.', songs: ['snowboard', 'thechallenge', 'feast', 'punk'] },
   { id: 'big', name: 'The Big One', note: 'Loud, fast, and Colette has been training.', songs: ['megametal', 'bossfight', 'metalcircuit', 'megasong'] },
@@ -503,7 +503,7 @@ const TROPHIES = [                                            // name, how to ge
   ['All-rounder', 'Win a medal in every section', (s, m) => SETLIST.filter(g => g.songs.some(x => m.songs.has(x.id))).length, SETLIST.length],
   ['Gold rush', 'Win ten golds', (s, m) => m.gold, 10],
   ['Long haul', 'Hit 10,000 tiles in all', s => s.tiles, 10000],
-  ['Grand slam', 'Win a medal on every song', (s, m) => m.songs.size, ALL.length],
+  ['Grand slam', 'Win a medal on every song', (s, m) => ALL.filter(x => m.songs.has(x.id)).length, ALL.length],
 ];
 const stats = () => ({ done: 0, streak: 0, lap: 0, surv: 0, days: 0, tiles: 0, ...store.get('stats', {}) });
 function award() {                                            // after a run: note it down, and say if anything was won
