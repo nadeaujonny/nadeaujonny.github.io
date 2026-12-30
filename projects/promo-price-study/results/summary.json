@@ -1,0 +1,23 @@
+{
+ "rows": 106139,
+ "stores": 83,
+ "weeks": 121,
+ "products": 11,
+ "spec": "neither",
+ "validation": {
+  "month and trend": 0.6006260829902212,
+  "month only": 0.5690970134823968,
+  "neither": 0.5422079726333585
+ },
+ "beat_baseline": 10,
+ "revenue": 31848022.81130609,
+ "gross_margin": 7424333.4335354045,
+ "pays": 5,
+ "surely_pays": 0,
+ "surely_loses": 0,
+ "own_up": 11,
+ "own_surely_up": 8,
+ "looks_sure_if_stores": 11,
+ "price_cut_pays": 3,
+ "others_surely_down": 5
+}

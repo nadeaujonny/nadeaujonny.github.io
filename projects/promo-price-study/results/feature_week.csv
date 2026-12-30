@@ -1,0 +1,12 @@
+product,ad_weeks,sales_multiple,own,own_low,own_high,other_products,others_low,others_high,weeks_after,net,net_low,net_high,net_low_if_stores,net_high_if_stores,same_sign_other_versions,baseline_margin,biggest_loser,biggest_loss
+Tropicana Premium 64 oz,18,3.82,57.69,17.73,142.02,-77.45,-117.65,-23.21,0.25,-19.51,-64.35,87.16,-28.8,-10.48,True,113.78,Minute Maid 64 oz,-18.53
+Tropicana Premium 96 oz,14,1.56,5.65,-12.18,34.35,-25.64,-58.05,36.66,-12.43,-32.42,-60.6,40.76,-41.36,-24.92,True,88.59,Tropicana Premium 64 oz,-17.26
+Florida's Natural 64 oz,14,1.73,11.74,1.17,68.63,-18.42,-62.07,38.36,-6.49,-13.17,-55.09,48.94,-17.44,-7.98,False,35.08,Dominick's 64 oz,-15.25
+Tropicana 64 oz,39,3.86,75.71,20.5,127.94,-74.81,-98.62,-34.81,-24.21,-23.32,-80.68,43.89,-31.89,-14.23,True,72.67,Dominick's 64 oz,-28.88
+Minute Maid 64 oz,31,2.92,33.65,0.17,93.33,-52.77,-79.84,-22.74,-9.27,-28.38,-80.16,51.88,-35.76,-20.36,True,80.65,Dominick's 64 oz,-23.05
+Minute Maid 96 oz,24,1.25,5.85,-2.65,16.72,-2.31,-36.84,70.71,4.0,7.54,-20.29,75.8,3.99,11.06,True,44.14,Tropicana Premium 64 oz,-9.5
+Citrus Hill 64 oz,16,5.27,24.68,1.39,55.69,-48.64,-79.02,-5.17,3.44,-20.53,-62.18,42.31,-25.4,-15.63,True,25.66,Minute Maid 64 oz,-18.63
+Tree Fresh 64 oz,12,2.09,20.34,6.38,39.56,50.33,-23.07,144.87,-0.54,70.12,-0.35,165.0,61.76,78.81,True,20.97,Tropicana Premium 96 oz,-5.05
+Florida Gold 64 oz,18,3.05,22.32,11.23,48.35,-10.86,-62.23,36.23,-0.71,10.75,-35.83,61.69,7.0,15.13,True,11.58,Dominick's 64 oz,-11.27
+Dominick's 64 oz,31,2.42,72.92,31.92,148.38,-39.6,-64.36,-8.23,-4.41,28.9,-32.32,122.48,19.18,39.76,True,80.74,Minute Maid 64 oz,-24.6
+Dominick's 128 oz,19,1.74,10.5,-13.73,28.58,31.79,-11.96,78.48,2.99,45.27,-3.54,96.81,38.37,52.48,True,57.82,Minute Maid 64 oz,-12.44
