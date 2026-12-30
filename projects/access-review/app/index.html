@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Access Review: who can do what, and what should not sit with one person</title>
+<meta name="description" content="Browser tool for a user access review. Load users, roles and permissions and find rule conflicts, people who left but still have access, unused and shared accounts, then run the manager review.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239a3412'/%3E%3Cpath d='M6 19l6-6 5 5 9-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true">A</div><div><h1>Access Review</h1><small>Who can do what, and who should not</small></div></div>
+  <div class="privacy" title="Files are read in this browser. Nothing is sent to a server.">Files stay on this computer</div>
+  <a class="btn sm" href="../">About this tool</a>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" data-tab="home">Overview</button>
+  <button role="tab" data-tab="sod">Rule conflicts</button>
+  <button role="tab" data-tab="accounts">Accounts</button>
+  <button role="tab" data-tab="odd">Unusual access</button>
+  <button role="tab" data-tab="review">Manager review</button>
+  <button role="tab" data-tab="data">Data</button>
+</div></nav>
+<main class="wrap" id="view" tabindex="-1"><noscript>Access Review needs JavaScript turned on.</noscript></main>
+<footer class="foot wrap">The sample company, people and roles are made up. Built by Jonathan Nadeau.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
