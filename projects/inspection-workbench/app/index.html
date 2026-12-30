@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspection Workbench: control charts, capability and gauge studies</title>
+<meta name="description" content="Browser tool for quality teams. Load inspection readings and see whether the gauge can be trusted, whether the process is steady, whether it fits the limits, and what to do first.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236b3fa0'/%3E%3Cpath d='M6 19l6-6 5 5 9-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true">I</div><div><h1>Inspection Workbench</h1><small>Is it the gauge, the process or the part?</small></div></div>
+  <div class="privacy" title="Files are read in this browser. Nothing is sent to a server.">Files stay on this computer</div>
+  <a class="btn sm" href="../">About this tool</a>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" data-tab="overview">Overview</button>
+  <button role="tab" data-tab="chart">Control chart</button>
+  <button role="tab" data-tab="fit">Fit to limits</button>
+  <button role="tab" data-tab="gauge">Gauge study</button>
+  <button role="tab" data-tab="rejects">Rejects</button>
+  <button role="tab" data-tab="data">Data</button>
+</div></nav>
+<main class="wrap" id="view" tabindex="-1"><noscript>Inspection Workbench needs JavaScript turned on.</noscript></main>
+<footer class="foot wrap">The sample shop, its parts, people and readings are made up. Built by Jonathan Nadeau.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
