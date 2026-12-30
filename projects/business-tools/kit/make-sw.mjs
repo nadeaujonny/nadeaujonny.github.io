@@ -3,7 +3,7 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 const P = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const KIT = ['kit/kit.js', 'kit/kit.css', 'kit/xlsx-read.js'].map(f => '../../business-tools/' + f);
 const EXTRA = { 'statement-converter': ['pdf.min.mjs', 'pdf.worker.min.mjs'].map(f => '../../business-tools/vendor/pdfjs/' + f) };
-for (const app of ['statement-converter', '1099-prep', 'cash-forecast', 'sales-tax-check', 'list-match', 'bookkeeping-report', 'rental-property-tracker']) {
+for (const app of ['statement-converter', '1099-prep', 'cash-forecast', 'sales-tax-check', 'list-match', 'loan-check', 'bookkeeping-report', 'rental-property-tracker']) {
   const dir = path.join(P, app, 'app'); if (!fs.existsSync(path.join(dir, 'app.js'))) continue;
   const own = fs.readdirSync(dir, { recursive: true }).map(f => f.split(path.sep).join('/')).filter(f => f !== 'sw.js' && fs.statSync(path.join(dir, f)).isFile());
   const files = [...own, ...(own.includes('common.js') ? [] : KIT), ...(EXTRA[app] || [])], hash = crypto.createHash('sha1'); for (const f of files) hash.update(fs.readFileSync(path.join(dir, f)));

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan Check: what a business loan or cash advance really costs</title>
+<meta name="description" content="Put in a loan offer or a merchant cash advance and see the real yearly rate, the total cost in dollars and what paying it off early would save. Compare up to four offers side by side. Runs in your browser.">
+<link rel="canonical" href="https://nadeaujonny.github.io/projects/loan-check/app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4e89'/%3E%3Cpath d='M9 23L23 9M11.5 12a2 2 0 100-4 2 2 0 000 4zM20.5 24a2 2 0 100-4 2 2 0 000 4z' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../business-tools/kit/kit.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 18L18 6"/><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg></span><div><h1>Loan Check</h1><p>What a loan or a cash advance really costs</p></div><nav><a href="../">How it works</a><a class="wide" href="/projects/business-tools/">All tools</a></nav></div></header>
+<main>
+  <section class="card" id="answer" aria-live="polite"></section>
+  <section class="card noprint">
+    <div class="bar"><h2>The offers</h2><span class="sp"></span><label class="inl">Your sales in a month <small>optional</small><input id="sales" inputmode="decimal" placeholder="$" size="9"></label><button class="btn sm" id="sample">See a sample café</button><button class="btn sm" id="clear">Start over</button></div>
+    <p class="lead">Type in what the lender wrote down. A factor rate, an interest rate or just the payments will do.</p>
+    <div id="offers"></div>
+    <div class="bar" style="margin-top:12px"><button class="btn" id="add">Add another offer</button><span class="private"><b>Private:</b> nothing you type leaves this browser.</span></div>
+  </section>
+  <section class="card" id="side" hidden>
+    <div class="bar"><h2>Side by side</h2><span class="sp"></span><button class="btn sm primary noprint" id="xlsx">Excel, with the rate worked out again</button><button class="btn sm noprint" id="print">Print</button></div>
+    <div class="tw"><table id="t"></table></div>
+    <h3 style="margin-top:16px">What you’ve paid back, month by month</h3>
+    <div id="chart"></div><div class="key" id="key"></div>
+  </section>
+  <section class="card" id="whatif" hidden>
+    <h2>What if</h2>
+    <div class="fields" style="margin-top:8px;max-width:760px">
+      <label>You pay it all off after <span class="unit"><input id="early" inputmode="numeric" size="3"> months</span><small>Leave empty to skip</small></label>
+      <label>Discount on what’s left <span class="unit"><input id="disc" inputmode="decimal" size="3"> %</span><small>Only if a cash advance offers one for paying early</small></label>
+      <label>Compare with a loan at <span class="unit"><input id="yard" inputmode="decimal" size="3"> % a year</span><small>A yardstick, such as your bank’s rate</small></label>
+    </div>
+    <div id="ifs"></div>
+  </section>
+</main>
+<footer class="foot"><p>The yearly rate here is an estimate from the payments you typed in: the rate that makes them worth the cash you receive. A lender’s own disclosure is the official figure. This is arithmetic, not advice on whether to borrow.</p><p>Built by <a href="/">Jonathan Nadeau</a> · <a href="../">How it works and how it was tested</a> · <a href="/projects/business-tools/">More small business tools</a></p></footer>
+<script type="module" src="app.js"></script>
+</body></html>

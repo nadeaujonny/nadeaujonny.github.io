@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "80 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
+description: "81 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -805,9 +805,20 @@ description: "80 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 <h2 class="projects-section-heading" id="small-business-tools">Small Business Tools</h2>
 
-<p>Eleven free tools that run in the browser and never upload a file. <a href="/projects/business-tools/">See them all on one page</a>, grouped by the job they do.</p>
+<p>Twelve free tools that run in the browser and never upload a file. <a href="/projects/business-tools/">See them all on one page</a>, grouped by the job they do.</p>
 
 <div class="grid">
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #04142b 0%, #1d4e89 55%, #5b8fd1 100%);" href="/projects/loan-check/" aria-label="Open Small Business Tools project: Loan Check – What a Loan or Cash Advance Really Costs">
+      <div class="project-card-content">
+        <h2>JavaScript · Finance math · Node tests</h2>
+        <h3>Loan Check – What a Loan or Cash Advance Really Costs</h3>
+        <p>Type in a loan offer or a merchant cash advance and get the real yearly rate and the cost in dollars. A factor rate of 1.38 turns out to be about 150% a year. Compares four offers and has Excel recheck the math.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
 
   <div class="col-6">
     <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #04142b 0%, #1d4e89 55%, #3b82c4 100%);" href="/projects/statement-converter/" aria-label="Open Small Business Tools project: Statement Converter – Bank PDF to Excel">

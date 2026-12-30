@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Small Business Tools – Free, Private, No Sign-Up"
-description: "Eleven free tools for small businesses: bank statement PDF to Excel, 1099 prep, cash forecast, sales tax check, profit and loss, food cost and more. They run in the browser and never upload your files."
+description: "Twelve free tools for small businesses: bank statement PDF to Excel, 1099 prep, cash forecast, sales tax check, profit and loss, food cost and more. They run in the browser and never upload your files."
 ---
 
 <a href="/projects/#small-business-tools" class="back-to-projects btn" aria-label="Back to projects page">&larr; Back to Projects</a>
@@ -9,7 +9,7 @@ description: "Eleven free tools for small businesses: bank statement PDF to Exce
 <h1>Small Business Tools</h1>
 
 <blockquote>
-  <p>Eleven tools for the jobs that eat an owner’s evenings. They’re free, there’s nothing to install, and there’s no account to make. Your files are read by your own computer and never uploaded.</p>
+  <p>Twelve tools for the jobs that eat an owner’s evenings. They’re free, there’s nothing to install, and there’s no account to make. Your files are read by your own computer and never uploaded.</p>
 </blockquote>
 
 <h2>Get the books in order</h2>
@@ -90,6 +90,17 @@ description: "Eleven free tools for small businesses: bank statement PDF to Exce
     <h3>Freelance Ledger</h3>
     <p>Hours, invoices, mileage and what to set aside for tax.</p>
     <p class="bt-links"><a class="btn btn-primary" href="/projects/freelance-income-dashboard/app/" aria-label="Try Freelance Ledger with sample data">See it with sample data</a> <a href="/projects/freelance-income-dashboard/" aria-label="How Freelance Ledger works">How it works</a></p>
+  </div>
+</div>
+
+<h2>Before you sign or spend</h2>
+
+<div class="bt-grid">
+  <div class="bt-card">
+    <p class="bt-need">What does this loan really cost?</p>
+    <h3>Loan Check</h3>
+    <p>Any loan or cash advance offer turned into a real yearly rate and a cost in dollars, side by side.</p>
+    <p class="bt-links"><a class="btn btn-primary" href="/projects/loan-check/app/?sample" aria-label="Try Loan Check with sample data">See it with sample data</a> <a href="/projects/loan-check/" aria-label="How Loan Check works">How it works</a></p>
   </div>
 </div>
 
