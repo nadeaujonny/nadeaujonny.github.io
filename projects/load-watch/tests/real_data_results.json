@@ -1,0 +1,34 @@
+{
+ "4": {
+  "judged": 746,
+  "flagged": 122,
+  "kinds": {
+   "high": 75,
+   "new:state": 24,
+   "new:payment_type": 4,
+   "new:status": 5,
+   "missing": 30,
+   "low": 11,
+   "size:payment_value": 3,
+   "gone:status": 3
+  },
+  "middleDays": 533,
+  "middleFlagged": 37
+ },
+ "6": {
+  "judged": 746,
+  "flagged": 97,
+  "kinds": {
+   "high": 59,
+   "new:state": 24,
+   "new:payment_type": 4,
+   "new:status": 5,
+   "missing": 30,
+   "low": 1,
+   "size:payment_value": 3,
+   "gone:status": 3
+  },
+  "middleDays": 533,
+  "middleFlagged": 17
+ }
+}

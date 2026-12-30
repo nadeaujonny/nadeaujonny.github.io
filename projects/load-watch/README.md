@@ -10,5 +10,6 @@ Write-up: https://nadeaujonny.github.io/projects/load-watch/
 - `app/app.js`, `index.html`, `style.css`: the screens
 - `tests/answer_key.py`: a second build of the daily facts and checks in Python (pandas, NumPy), run on 24 random tables
 - `tests/core.test.mjs`: `node --test tests/core.test.mjs`
+- `tests/real_data.mjs`: runs the same checks on 99,441 real Olist orders (get the files with `../on-time-metric-dbt/scripts/get_data.sh`). Results are in `tests/real_data_results.json`.
 
 The sample orders are made up.

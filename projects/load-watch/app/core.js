@@ -25,18 +25,30 @@ export function profile(rows) {
 export function daily(rows, P, { dateCol = P.date, keyCol = P.key } = {}) {
   const numCols = P.cols.filter(c => c.kind === 'number' && c.name !== keyCol).map(c => c.name), labCols = P.cols.filter(c => c.kind === 'label').map(c => c.name), watch = P.cols.filter(c => c.name !== dateCol && c.kind !== 'empty').map(c => c.name);
   const by = new Map(); let undated = 0;
-  const make = (d) => ({ d, rows: 0, blank: Object.fromEntries(watch.map(c => [c, 0])), sum: Object.fromEntries(numCols.map(c => [c, 0])), sq: Object.fromEntries(numCols.map(c => [c, 0])), count: Object.fromEntries(numCols.map(c => [c, 0])), neg: Object.fromEntries(numCols.map(c => [c, 0])), labels: Object.fromEntries(labCols.map(c => [c, new Map()])), keys: new Map(), repeats: 0 });
+  const make = (d) => ({ d, rows: 0, blank: Object.fromEntries(watch.map(c => [c, 0])), sum: Object.fromEntries(numCols.map(c => [c, 0])), vals: Object.fromEntries(numCols.map(c => [c, []])), count: Object.fromEntries(numCols.map(c => [c, 0])), neg: Object.fromEntries(numCols.map(c => [c, 0])), labels: Object.fromEntries(labCols.map(c => [c, new Map()])), keys: new Map(), repeats: 0 });
   for (const r of rows) {
     const d = day(r[dateCol]); if (d == null) { undated++; continue; }
     if (!by.has(d)) by.set(d, make(d)); const x = by.get(d); x.rows++;
     for (const c of watch) if (isBlank(r[c])) x.blank[c]++;
-    for (const c of numCols) { const v = toNum(r[c]); if (v != null) { x.sum[c] += v; x.sq[c] += v * v; x.count[c]++; if (v < 0) x.neg[c]++; } }
+    for (const c of numCols) { const v = toNum(r[c]); if (v != null) { x.sum[c] += v; x.vals[c].push(v); x.count[c]++; if (v < 0) x.neg[c]++; } }
     for (const c of labCols) if (!isBlank(r[c])) { const v = txt(r[c]); x.labels[c].set(v, (x.labels[c].get(v) || 0) + 1); }
     if (keyCol && !isBlank(r[keyCol])) { const k = txt(r[keyCol]); x.keys.set(k, (x.keys.get(k) || 0) + 1); }
   }
   if (!by.size) return { days: [], numCols, labCols, watch, undated, dateCol, keyCol };
   const first = Math.min(...by.keys()), last = Math.max(...by.keys()), days = [];
-  for (let d = first; d <= last; d++) { const x = by.get(d) || make(d); x.repeats = [...x.keys.values()].reduce((a, v) => a + (v > 1 ? v - 1 : 0), 0); days.push(x); }
+  for (let d = first; d <= last; d++) {
+    const x = by.get(d) || make(d); x.repeats = [...x.keys.values()].reduce((a, v) => a + (v > 1 ? v - 1 : 0), 0);
+    // the average of the middle 80% of values, and a spread, so that a few huge values cannot move either
+    x.mid = {}; x.spread = {};
+    for (const c of numCols) {
+      const v = x.vals[c].sort((a, b) => a - b), n = v.length, k = Math.floor(n * .1);
+      if (!n) { x.mid[c] = x.spread[c] = null; continue; }
+      let sum = 0; for (let j = k; j < n - k; j++) sum += v[j]; x.mid[c] = sum / (n - 2 * k);
+      const w = v.map((y, j) => j < k ? v[k] : j >= n - k ? v[n - k - 1] : y), mean = w.reduce((a, y) => a + y, 0) / n;
+      x.spread[c] = n > 1 ? Math.sqrt(w.reduce((a, y) => a + (y - mean) ** 2, 0) / (n - 1)) : 0;
+    }
+    delete x.vals; days.push(x);
+  }
   return { days, numCols, labCols, watch, undated, dateCol, keyCol };
 }
 
@@ -72,13 +84,13 @@ export function check(D, i, { sens = 4, weeks = 8, floor = .2, nullJump = .05, i
     const worst = Math.max(...busy.map(p => p.blank[c] / p.rows));
     if (rate > Math.max(worst, u.mid + sens * u.spread) + nullJump) flag('blank', c, `${(rate * 100).toFixed(0)}% of ${c} is blank. It is usually ${(u.mid * 100).toFixed(u.mid < .1 ? 1 : 0)}%.`, { expected: u.mid, got: rate });
   }
-  // 4. the typical size of a number
+  // 4. the typical size of a number: the average of the middle 80%, so one huge order cannot set it off
   for (const c of D.numCols) {
-    if (!x.count[c]) continue; const avg = x.sum[c] / x.count[c], u = usual(busy.filter(p => p.count[c]).map(p => p.sum[c] / p.count[c])); if (!u) continue;
+    if (!x.count[c]) continue; const now = x.mid[c], had = busy.filter(p => p.count[c]), u = usual(had.map(p => p.mid[c])); if (!u) continue;
     // an average of few rows moves a lot by chance, so the allowance grows as the day's row count shrinks
-    const n = x.count[c], sd = n > 1 ? Math.sqrt(Math.max(0, (x.sq[c] - n * avg * avg) / (n - 1))) : 0, typicalSd = median(busy.filter(p => p.count[c] > 1).map(p => Math.sqrt(Math.max(0, (p.sq[c] - p.count[c] * (p.sum[c] / p.count[c]) ** 2) / (p.count[c] - 1))))) ?? sd;
-    const b = Math.max(sens * Math.sqrt(u.spread ** 2 + typicalSd ** 2 / n), floor * Math.abs(u.mid));
-    if (Math.abs(avg - u.mid) > b) { const ratio = u.mid ? avg / u.mid : 0, near = [100, 1000, .01, .001].find(m => Math.abs(ratio / m - 1) < .25); flag('size', c, `The average ${c} is ${fmt(avg)}. It is usually about ${fmt(u.mid)}.${near ? ` That is ${near > 1 ? near + ' times too big' : 1 / near + ' times too small'}, which looks like a change of units.` : ''}`, { expected: u.mid, got: avg }); }
+    const typical = median(had.filter(p => p.count[c] > 1).map(p => p.spread[c])) ?? x.spread[c] ?? 0;
+    const b = Math.max(sens * Math.sqrt(u.spread ** 2 + (typical / .8) ** 2 / x.count[c]), floor * Math.abs(u.mid));
+    if (Math.abs(now - u.mid) > b) { const ratio = u.mid ? now / u.mid : 0, near = [100, 1000, .01, .001].find(m => Math.abs(ratio / m - 1) < .25); flag('size', c, `The typical ${c} is ${fmt(now)}. It is usually about ${fmt(u.mid)}.${near ? ` That is ${near > 1 ? near + ' times too big' : 1 / near + ' times too small'}, which looks like a change of units.` : ''}`, { expected: u.mid, got: now }); }
     if (x.neg[c] > 0 && busy.every(p => p.neg[c] === 0)) flag('negative', c, `${x.neg[c]} negative value${x.neg[c] > 1 ? 's' : ''} in ${c}. There have been none before.`, { got: x.neg[c] });
   }
   // 5. labels never seen before, and usual labels gone missing
@@ -88,7 +100,7 @@ export function check(D, i, { sens = 4, weeks = 8, floor = .2, nullJump = .05, i
     if (!known.size) continue;
     for (const [v, n] of x.labels[c]) if (!known.has(v)) { const twin = [...known.keys()].find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '') === v.toLowerCase().replace(/[^a-z0-9]/g, '')); flag('new', c, `${c} has a value never seen before: "${v}" on ${n} row${n > 1 ? 's' : ''}.${twin ? ` It looks like "${twin}" typed differently.` : ''}`, { value: v, got: n, twin: twin || null }); }
     const labeled = [...x.labels[c].values()].reduce((a, n) => a + n, 0);     // a usual label is only "gone" if its absence would be very unlikely by chance
-    for (const [v, n] of known) if (!x.labels[c].has(v) && labeled > 0 && Math.pow(1 - n / total, labeled) < .001) flag('gone', c, `No rows with ${c} "${v}". It is usually ${(n / total * 100).toFixed(0)}% of the rows.`, { value: v, expected: n / total });
+    for (const [v, n] of known) if (!x.labels[c].has(v) && labeled > 0 && n / total >= .05 && Math.pow(1 - n / total, labeled) < .001) flag('gone', c, `No rows with ${c} "${v}". It is usually ${(n / total * 100).toFixed(0)}% of the rows.`, { value: v, expected: n / total });
   }
   return { d: x.d, ready: true, flags: out, rows: { mid: rowsU.mid, lo, hi } };
 }

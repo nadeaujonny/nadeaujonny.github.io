@@ -9,6 +9,8 @@ import re
 
 import numpy as np
 import pandas as pd
+from scipy import stats
+from scipy.stats.mstats import winsorize
 
 BLANK = re.compile(r"^(|null|na|n/a|nan|none|-)$", re.I)
 START = dt.date(2026, 6, 1)
@@ -59,7 +61,7 @@ def expect(rows, sens=4, weeks=8, floor=.2, null_jump=.05):
             f["labels"][c] = g.loc[~blank.loc[g.index, c], c].str.strip().value_counts().to_dict()
         for c in ("amount", "qty"):
             v = pd.to_numeric(g.loc[~blank.loc[g.index, c], c]).to_numpy(dtype=float)
-            f["num"][c] = dict(n=len(v), mean=float(v.mean()) if len(v) else None, sd=float(v.std(ddof=1)) if len(v) > 1 else 0.0, neg=int((v < 0).sum()))
+            f["num"][c] = dict(n=len(v), mid=float(stats.trim_mean(v, .1)) if len(v) else None, spread=(float(np.std(np.asarray(winsorize(v, limits=(.1, .1))), ddof=1)) if len(v) > 1 else 0.0) if len(v) else None, neg=int((v < 0).sum()))
         facts[day] = f
     out = []
     for i, day in enumerate(span):
@@ -83,11 +85,11 @@ def expect(rows, sens=4, weeks=8, floor=.2, null_jump=.05):
         for c in ("amount", "qty"):
             me = x["num"][c]
             if not me["n"]: continue
-            u = usual([p["num"][c]["mean"] for p in busy if p["num"][c]["n"]])
+            u = usual([p["num"][c]["mid"] for p in busy if p["num"][c]["n"]])
             if not u: continue
-            sds = [p["num"][c]["sd"] for p in busy if p["num"][c]["n"] > 1]
-            typical = float(np.median(sds)) if sds else me["sd"]
-            if abs(me["mean"] - u[0]) > max(sens * np.sqrt(u[1] ** 2 + typical ** 2 / me["n"]), floor * abs(u[0])): flags.append(f"size:{c}")
+            spreads = [p["num"][c]["spread"] for p in busy if p["num"][c]["n"] > 1]
+            typical = float(np.median(spreads)) if spreads else me["spread"]
+            if abs(me["mid"] - u[0]) > max(sens * np.sqrt(u[1] ** 2 + (typical / .8) ** 2 / me["n"]), floor * abs(u[0])): flags.append(f"size:{c}")
             if me["neg"] > 0 and all(p["num"][c]["neg"] == 0 for p in busy): flags.append(f"negative:{c}")
         for c in ("region", "grade"):
             known = {}
@@ -96,7 +98,7 @@ def expect(rows, sens=4, weeks=8, floor=.2, null_jump=.05):
             if not known: continue
             total, labeled = sum(known.values()), sum(x["labels"][c].values())
             flags += [f"new:{c}" for v in x["labels"][c] if v not in known]
-            flags += [f"gone:{c}" for v, n in known.items() if v not in x["labels"][c] and labeled > 0 and (1 - n / total) ** labeled < .001]
+            flags += [f"gone:{c}" for v, n in known.items() if v not in x["labels"][c] and labeled > 0 and n / total >= .05 and (1 - n / total) ** labeled < .001]
         out.append(sorted(flags))
     return dict(days=[[f["rows"], f["repeats"], f["blank"]["qty"], f["blank"]["grade"]] for f in facts.values()], flags=out)
 
