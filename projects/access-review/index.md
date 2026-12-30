@@ -39,7 +39,8 @@ stack:
     <li><strong>Roles that are the problem:</strong> a role that holds both halves of a rule can't be fixed person by person. Those are listed with how many people hold them.</li>
     <li><strong>Accounts:</strong> people who left but still have access, active accounts nobody has signed in to for 90 days, and accounts that look shared or have no manager on file. Someone who started last week is not called unused.</li>
     <li><strong>A role from another department:</strong> the one engineer with an accounts payable role, usually left over from a transfer.</li>
-    <li><strong>Manager review:</strong> each manager gets their people's roles with marks on the lines in question, chooses keep or remove, and the tool writes the list of changes to make.</li>
+    <li><strong>Accepted on purpose:</strong> a small team sometimes has to let one person hold both halves. Type what other check covers the risk and the conflict moves to a list of accepted exceptions, with the reason on file.</li>
+    <li><strong>Manager review:</strong> each manager gets their people's roles with marks on the lines in question, chooses keep or remove, and the tool writes the list of changes to make. Work can be saved to a file and opened again later.</li>
   </ul>
   </div>
 </details>
@@ -77,7 +78,7 @@ stack:
     <li>The company, people and roles are made up, and the problems were planted. That shows the tests work as built. It says nothing about how common these problems are.</li>
     <li>The rules are only as good as the list you give it. It does not know which pairs of permissions matter in your system.</li>
     <li>It reads exported files. It does not connect to an ERP or change anyone's access.</li>
-    <li>A suggested removal is where the manager's review starts. Some conflicts are accepted on purpose in a small team, with a second check somewhere else, and the tool has no place yet to record that.</li>
+    <li>A suggested removal is where the manager's review starts. It is not a decision.</li>
     <li>"Looks shared" goes by the account name, so it will miss a shared account with a person's name on it.</li>
   </ul>
   </div>

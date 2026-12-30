@@ -41,7 +41,7 @@ stack:
     <li><strong>Just under the limit:</strong> counts payments in the 5% under the limit against the 5% over, and tests whether one person has more than their share. In the sample one person has 15% of their payments there. Everyone else has 2.9%.</li>
     <li><strong>Patterns:</strong> leading digits (Benford's law), round thousands by vendor, weekend dates by person, and payments far above what a vendor usually bills.</li>
     <li><strong>Audit sample:</strong> picks payments so every dollar has the same chance, sized from the confidence you want and the misstatement you could accept. Type the correct amount for any payment that is wrong and it gives the likely overstatement and the upper limit.</li>
-    <li><strong>Review:</strong> mark each group cleared or follow up, add a note, and download the findings as a spreadsheet.</li>
+    <li><strong>Review:</strong> mark each group cleared or follow up, add a note, and download the findings as a spreadsheet. Work can be saved to a file and opened again later.</li>
   </ul>
   </div>
 </details>
