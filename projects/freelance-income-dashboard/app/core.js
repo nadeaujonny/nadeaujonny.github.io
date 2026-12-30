@@ -326,13 +326,20 @@ export function usQuarters(year) {
   ];
 }
 
-// Rough set-aside. mode 'flat': profit × pct. mode 'us': self-employment tax (15.3% on 92.35% of profit) plus
-// income tax at the user's chosen rate on profit less half the SE tax. Ignores the Social Security wage cap,
-// deductions, credits and state rules on purpose: it is a savings guide, not a tax calculation.
-export function taxSetAside(profit, settings) {
+// IRS standard mileage rate for business driving, by the date of the trip. 2026 changed partway through the year.
+const MILE_RATES = [['2027-01-01', 0.765], ['2026-07-01', 0.76], ['2026-01-01', 0.725], ['2025-01-01', 0.70], ['2024-01-01', 0.67]];
+export function irsMileRate(date) { const r = MILE_RATES.find(([from]) => String(date) >= from); return r && String(date) < '2028-01-01' ? r[1] : null; }
+
+// The most pay that Social Security tax applies to, by year (SSA)
+const SS_BASE = { 2025: 176100, 2026: 184500, 2027: 192300 };
+
+// Rough set-aside. mode 'flat': profit × pct. mode 'us': self-employment tax (15.3% on 92.35% of profit, with the
+// Social Security part stopping at the year's wage base) plus income tax at the user's chosen rate on profit less
+// half the SE tax. Ignores the extra 0.9% Medicare tax on high earners, deductions, credits and state rules on purpose: it is a savings guide, not a tax calculation.
+export function taxSetAside(profit, settings, year) {
   const p = Math.max(0, num(profit));
   if (settings.taxMode === 'us') {
-    const se = p * 0.9235 * 0.153;
+    const base = p * 0.9235, se = Math.min(base, SS_BASE[year] ?? Infinity) * 0.124 + base * 0.029;
     const income = Math.max(0, p - se / 2) * num(settings.incomeTaxPct) / 100;
     const state = p * num(settings.stateTaxPct) / 100;
     const total = se + income + state;
@@ -348,7 +355,7 @@ export function taxByQuarter(state, year, today) {
   const qs = usQuarters(year);
   return qs.map((q, k) => {
     const s = incomeSummary(state, q);
-    const t = taxSetAside(s.profit, state.settings);
+    const t = taxSetAside(s.profit, state.settings, year);
     const after = k === 0 ? usQuarters(year - 1)[3].due : qs[k - 1].due;
     const paid = (state.taxPayments || []).filter(x => x.date > after && x.date <= q.due).reduce((a, x) => a + num(x.amount), 0);
     return { ...q, profit: s.profit, setAside: t.total, paid: r2(paid), past: q.due < today, current: today >= q.from && today <= q.to };

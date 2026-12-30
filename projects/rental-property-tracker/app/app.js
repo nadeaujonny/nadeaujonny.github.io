@@ -1078,6 +1078,6 @@
   renderAll();
   save();
   const start = (location.hash || '').slice(1);
-  if (start === 'sample' && !data.properties.length) loadSample();
+  if ((start === 'sample' || new URLSearchParams(location.search).has('sample')) && !data.properties.length) loadSample();
   else showTab(['dash', 'roll', 'ledger', 'setup', 'statement', 'yearend'].includes(start) ? start : 'dash');
 })();

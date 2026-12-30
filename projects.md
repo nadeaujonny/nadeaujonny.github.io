@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "68 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
+description: "73 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -728,7 +728,64 @@ description: "68 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 <h2 class="projects-section-heading" id="small-business-tools">Small Business Tools</h2>
 
+<p>Eleven free tools that run in the browser and never upload a file. <a href="/projects/business-tools/">See them all on one page</a>, grouped by the job they do.</p>
+
 <div class="grid">
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #04142b 0%, #1d4e89 55%, #3b82c4 100%);" href="/projects/statement-converter/" aria-label="Open Small Business Tools project: Statement Converter – Bank PDF to Excel">
+      <div class="project-card-content">
+        <h2>JavaScript · PDF.js · Node tests</h2>
+        <h3>Statement Converter – Bank PDF to Excel</h3>
+        <p>PDF bank and card statements to Excel, CSV or OFX, with no template per bank. Every statement is proved: opening balance plus transactions must equal the closing balance to the cent, and if it doesn’t, the tool says where it went wrong. Tested on 79 real layouts.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #03211d 0%, #0b4f48 55%, #2a8f7f 100%);" href="/projects/cash-forecast/" aria-label="Open Small Business Tools project: Cash Forecast – 13 Weeks for a Small Business">
+      <div class="project-card-content">
+        <h2>JavaScript · SVG · Excel formulas</h2>
+        <h3>Cash Forecast – 13 Weeks for a Small Business</h3>
+        <p>Open invoices, bills and payroll in, bank balance week by week out, with each customer’s usual lateness built in. Shows the week cash runs short and the single invoice or bill that would fix it, and exports a working Excel model.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #241003 0%, #7a3b12 55%, #b8692f 100%);" href="/projects/1099-prep/" aria-label="Open Small Business Tools project: 1099 Prep – Who Needs a Form">
+      <div class="project-card-content">
+        <h2>JavaScript · Tax rules · Node tests</h2>
+        <h3>1099 Prep – Who Needs a Form</h3>
+        <p>A year of payments sorted into who needs a 1099 under the new $2,000 threshold, who still owes a W-9, and why everyone else is off the list. Leaves out card payments, catches double names and checks with no payee.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #1a0b2b 0%, #5b2a86 55%, #8e5bc0 100%);" href="/projects/sales-tax-check/" aria-label="Open Small Business Tools project: Sales Tax Check – States an Online Shop Has Reached">
+      <div class="project-card-content">
+        <h2>JavaScript · 51 rule sets · Node tests</h2>
+        <h3>Sales Tax Check – States an Online Shop Has Reached</h3>
+        <p>Shopify, Etsy and Amazon orders checked against every state’s economic nexus threshold: which are passed, on what date, and which come next, on a tile map. Rules cross-checked against three sources.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2b0614 0%, #9d174d 55%, #d1477c 100%);" href="/projects/list-match/" aria-label="Open Small Business Tools project: List Match – Compare Two Spreadsheets">
+      <div class="project-card-content">
+        <h2>JavaScript · Record matching</h2>
+        <h3>List Match – Compare Two Spreadsheets</h3>
+        <p>Bank against books, stock count against website. Finds what’s missing and what disagrees, matching through typos and late dates, and spots several payments that add up to one deposit.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
 
   <div class="col-6">
     <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2a0f04 0%, #7c2d12 55%, #c2410c 100%);" href="/projects/restaurant-food-cost/" aria-label="Open Small Business Tools project: Plate Cost restaurant food cost calculator">

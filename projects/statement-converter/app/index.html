@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statement Converter: bank statement PDF to Excel, checked against the balance</title>
+<meta name="description" content="Turn PDF bank and card statements into Excel, CSV or OFX. Every statement is checked: opening balance plus transactions must equal the closing balance. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://nadeaujonny.github.io/projects/statement-converter/app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4e89'/%3E%3Cpath d='M9 8h14M9 13h14M9 18h8M17 23l3 3 6-7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../business-tools/kit/kit.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M5 9h14M5 14h8M13 18l3 3 5-6"/></svg></span><div><h1>Statement Converter</h1><p>PDF bank and card statements to a spreadsheet, checked to the cent</p></div><nav><a href="../">How it works</a><a class="wide" href="/projects/business-tools/">All tools</a></nav></div></header>
+<main>
+  <section class="card" id="start">
+    <h2>Turn PDF statements into a spreadsheet you can trust</h2>
+    <p>Drop in one month or a whole year. Each statement is checked the way a bookkeeper would check it: opening balance, plus everything found, has to equal the closing balance the bank printed.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose PDF statements"><b>Drop PDF statements here</b><span>or click to choose files. Bank or credit card, several at once is fine.</span><input type="file" id="file" accept=".pdf,application/pdf" multiple hidden></div>
+    <div class="bar" style="margin-top:12px"><button class="btn primary" id="sample">Try it with sample statements</button><span class="private"><b>Private:</b> the PDFs are read on your computer and never uploaded.</span></div>
+  </section>
+  <div id="busy" class="box" role="status" hidden></div>
+  <div id="out" hidden>
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+    <section class="card" id="stmts">
+      <div class="bar"><h2>Statements</h2><span class="sp"></span><button class="btn sm" id="moreBtn">Add more</button><input type="file" id="more" accept=".pdf,application/pdf" multiple hidden><button class="btn sm" id="reset">Start over</button></div>
+      <div id="cards"></div><div id="chain"></div>
+    </section>
+    <section class="card">
+      <div class="bar"><h2>Transactions</h2><select id="pick" aria-label="Which statement"></select><input type="search" id="q" placeholder="Search" aria-label="Search transactions"><label class="chk"><input type="checkbox" id="only"> To check</label><span class="sp"></span>
+        <button class="btn sm primary" id="xlsx">Excel</button><button class="btn sm" id="csv">CSV</button><button class="btn sm" id="qbo" title="Date, description, amount: the layout QuickBooks Online and Xero import">QuickBooks</button><button class="btn sm" id="ofx">OFX</button><button class="btn sm" id="books" title="Categorize these transactions and get a monthly profit and loss">Make a profit and loss</button></div>
+      <p class="hint" id="tip" style="margin-top:6px">Click a row to see it on the statement. Dates, descriptions and amounts can be edited, and the check updates as you type.</p>
+      <div class="split"><div class="tw" id="tw"><table id="t"><thead><tr><th>Date</th><th>Description</th><th class="n">Amount</th><th class="n">Balance</th><th><span class="vh">Actions</span></th></tr></thead><tbody></tbody></table></div>
+      <aside id="view" aria-label="The statement page"><div class="vbar"><span id="vname"></span><span class="bar"><button class="btn sm" id="prev" aria-label="Previous page">‹</button><button class="btn sm" id="next" aria-label="Next page">›</button></span></div><div id="canvasWrap"><canvas id="cv"></canvas><div id="hl"></div></div></aside></div>
+    </section>
+  </div>
+</main>
+<footer class="foot"><p>Reads PDFs that contain text, which is what banks let you download. A scan or a photo has no text to read. Always look over the result before it goes into your books.</p><p>Built by <a href="/">Jonathan Nadeau</a> · <a href="../">How it works and how it was tested</a> · <a href="/projects/business-tools/">More small business tools</a></p></footer>
+<script type="module" src="app.js"></script>
+</body></html>

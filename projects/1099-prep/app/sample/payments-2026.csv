@@ -1,0 +1,91 @@
+Date,Vendor,Category,Payment method,Account,Check no,Amount
+01/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+01/03/2026,State Farm Insurance,Insurance,Credit card,Visa 7781,,1284
+01/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+01/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+01/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1201,640
+01/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1202,380
+02/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+02/09/2026,Bright Lane Studio,Advertising and marketing,Credit card,Visa 7781,,900
+02/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+02/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+02/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1203,640
+02/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1204,380
+03/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+03/08/2026,Priya Raman,Bookkeeping,Zelle,Checking 4417,,460
+03/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+03/11/2026,Dave Okafor Electric,Repairs and maintenance,Check,Checking 4417,1205,1450
+03/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+03/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1206,640
+03/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1207,380
+04/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+04/09/2026,Bright Lane Studio,Advertising and marketing,Credit card,Visa 7781,,900
+04/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+04/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+04/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1208,640
+04/17/2026,,Repairs and maintenance,Check,Checking 4417,1209,1275
+04/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1210,380
+05/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+05/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+05/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+05/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1211,640
+05/22/2026,Nguyen & Pratt Law Corp,Legal and professional,Check,Checking 4417,1212,1800
+05/23/2026,Theo Lindqvist,Entertainment music,Venmo,Venmo,,450
+05/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1213,380
+06/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+06/08/2026,Priya Raman,Bookkeeping,Zelle,Checking 4417,,460
+06/09/2026,Bright Lane Studio,Advertising and marketing,Credit card,Visa 7781,,900
+06/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+06/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+06/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1214,640
+06/22/2026,Nguyen & Pratt Law Corp,Legal and professional,Check,Checking 4417,1215,1200
+06/23/2026,Theo Lindqvist,Entertainment music,Venmo,Venmo,,450
+06/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1216,380
+07/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+07/03/2026,State Farm Insurance,Insurance,Credit card,Visa 7781,,1284
+07/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+07/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+07/14/2026,Sam Whitfield,Contract labor,Check,Checking 4417,1217,520
+07/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1218,640
+07/23/2026,Theo Lindqvist,Entertainment music,Venmo,Venmo,,450
+07/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1219,380
+08/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+08/06/2026,Gulf & Bay Refrigeration,Repairs and maintenance,Check,Checking 4417,1220,2365
+08/09/2026,Bright Lane Studio,Advertising and marketing,Credit card,Visa 7781,,900
+08/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+08/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+08/14/2026,Sam Whitfield,Contract labor,Check,Checking 4417,1221,610
+08/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1222,640
+08/23/2026,Theo Lindqvist,Entertainment music,Venmo,Venmo,,450
+08/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1223,380
+09/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+09/08/2026,Priya Raman,Bookkeeping,Zelle,Checking 4417,,460
+09/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+09/11/2026,Dave Okafor Electric,Repairs and maintenance,Check,Checking 4417,1224,980
+09/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+09/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1225,640
+09/23/2026,Theo Lindqvist,Entertainment music,Venmo,Venmo,,450
+09/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1226,380
+10/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+10/05/2026,,Uncategorized,Check,Checking 4417,1227,900
+10/09/2026,Bright Lane Studio,Advertising and marketing,Credit card,Visa 7781,,900
+10/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+10/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+10/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1228,640
+10/18/2026,Theo Lindqvist,Entertainment music,Cash,Checking 4417,,450
+10/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1229,380
+11/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+11/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+11/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+11/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1230,640
+11/18/2026,Theo Lindqvist,Entertainment music,Cash,Checking 4417,,450
+11/20/2026,D. Okafor Electric LLC,Repairs and maintenance,Zelle,Checking 4417,,760
+11/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1231,380
+12/01/2026,Harbor Realty Partners,Rent,ACH,Checking 4417,,3150
+12/04/2026,Bright Lane Studio,Advertising and marketing,ACH,Checking 4417,,850
+12/08/2026,Priya Raman,Bookkeeping,Zelle,Checking 4417,,460
+12/09/2026,So Cal Edison,Utilities,ACH,Checking 4417,,322.18
+12/12/2026,Sysco Los Angeles,Food purchases,ACH,Checking 4417,,2410.55
+12/15/2026,Marisol Vega,Contract labor,Check,Checking 4417,1232,640
+12/18/2026,Theo Lindqvist,Entertainment music,Cash,Checking 4417,,450
+12/28/2026,Coastline Cleaning Inc,Janitorial cleaning,Check,Checking 4417,1233,380

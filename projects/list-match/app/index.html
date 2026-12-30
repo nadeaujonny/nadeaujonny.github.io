@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List Match: compare two spreadsheets and see what’s missing or different</title>
+<meta name="description" content="Compare two lists: bank deposits against recorded payments, a stock count against your website, one customer list against another. Finds what’s missing, what doesn’t agree, and several rows that add up to one. Runs in your browser.">
+<link rel="canonical" href="https://nadeaujonny.github.io/projects/list-match/app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239d174d'/%3E%3Cpath d='M7 9h7M7 16h7M7 23h7M18 9h7M18 23h7' stroke='white' stroke-width='2.8' stroke-linecap='round'/%3E%3Ccircle cx='21.5' cy='16' r='2.4' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../business-tools/kit/kit.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h6M4 12h6M4 18h6M14 6h6M14 18h6"/><circle cx="17" cy="12" r="1.6" fill="currentColor"/></svg></span><div><h1>List Match</h1><p>Two spreadsheets in, what’s missing or different out</p></div><nav><a href="../">How it works</a><a class="wide" href="/projects/business-tools/">All tools</a></nav></div></header>
+<main>
+  <section class="card" id="load">
+    <h2>What’s in one list but not the other?</h2>
+    <p>Bank deposits against the payments you recorded. A stock count against your website. Last year’s customers against this year’s. Drop both files in and it works out how to match them.</p>
+    <div class="pair"><div class="drop" id="dA" tabindex="0" role="button" aria-label="Choose the first list"><b>First list</b><span>CSV or Excel</span><input type="file" id="fA" accept=".csv,.xlsx,.tsv,.txt" hidden></div><div class="drop" id="dB" tabindex="0" role="button" aria-label="Choose the second list"><b>Second list</b><span>CSV or Excel</span><input type="file" id="fB" accept=".csv,.xlsx,.tsv,.txt" hidden></div></div>
+    <div class="bar" style="margin-top:12px"><button class="btn primary" data-sample="bank">Sample: bank and books</button><button class="btn" data-sample="stock">Sample: stock count and website</button><span class="private"><b>Private:</b> files are read on your computer and never uploaded.</span></div>
+  </section>
+  <div id="out" hidden>
+    <section class="card" id="how"></section>
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+    <section class="card"><div class="bar"><span class="tabs" id="tabs" role="group" aria-label="Show"></span><span class="sp"></span><input type="search" id="q" placeholder="Search" aria-label="Search rows"><button class="btn sm primary" id="xlsx">Excel</button><button class="btn sm" id="reset">Start over</button></div><p class="hint" id="tip" style="margin-top:8px"></p><div id="res"></div></section>
+  </div>
+</main>
+<footer class="foot"><p>Matching by amount or name is a well-informed guess, so skim the matches before you rely on them. Matches you make or undo by hand are kept in the Excel file.</p><p>Built by <a href="/">Jonathan Nadeau</a> · <a href="../">How it works and how it was tested</a> · <a href="/projects/business-tools/">More small business tools</a></p></footer>
+<script type="module" src="app.js"></script>
+</body></html>

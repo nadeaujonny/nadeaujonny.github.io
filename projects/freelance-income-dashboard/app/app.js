@@ -154,7 +154,7 @@ function renderDashboard() {
   const ub = C.unbilled(state);
   const ubValue = ub.reduce((a, e) => a + C.entryValue(e, state.clients), 0);
   const ubHours = ub.reduce((a, e) => a + (+e.hours || 0), 0);
-  const tax = C.taxSetAside(s.profit, state.settings);
+  const tax = C.taxSetAside(s.profit, state.settings, +todayIso().slice(0, 4));
   const m = C.monthly(state, r, t);
   const bc = C.byClient(state, r);
   const dtp = C.daysToPay(state.invoices.filter(i => C.inRange(i.issueDate, r)), state.payments, t);
@@ -818,9 +818,9 @@ function renderExpenses() {
     <input type="date" name="date" value="${todayIso()}" required aria-label="Date of trip">
     <input type="number" name="miles" step="0.1" min="0.1" placeholder="Miles" required style="width:90px" aria-label="Miles">
     <input type="text" name="note" placeholder="Trip, e.g. tutoring at client's home" style="flex:1;min-width:160px" aria-label="Trip purpose">
-    <label class="small muted">at <input type="number" name="rate" step="0.001" min="0" value="${n2(state.settings.mileRate)}" placeholder="rate" style="width:80px" aria-label="Rate per mile"> per mile</label>
+    <label class="small muted">at <input type="number" name="rate" step="0.001" min="0" value="${n2(state.settings.ownMileRate ? state.settings.mileRate : C.irsMileRate(todayIso()) ?? state.settings.mileRate)}" placeholder="rate" style="width:80px" aria-label="Rate per mile"> per mile</label>
     <button class="btn" type="submit">Add trip</button>
-    <span class="muted small" style="flex-basis:100%">Use the rate your tax authority allows for the year (in the US, the IRS standard mileage rate). Freelance Ledger remembers the last rate you used.</span>
+    <span class="muted small" style="flex-basis:100%">${(state.settings.currency || "USD") === "USD" ? "The rate follows the date of the trip: the IRS business rate was 72.5¢ a mile through June 30, 2026, 76¢ from July 1, and is 76.5¢ from January 1, 2027. Type your own to use that instead; clear it to go back." : "Use the rate your tax authority allows for the year. Freelance Ledger remembers the last rate you used."}</span>
   </form>
   <div class="two" style="margin-top:14px">
     <div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="num">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
@@ -945,7 +945,7 @@ function renderTaxes() {
   const s = state.settings;
   const yr = C.periodRange('ytd', t);
   const sum = C.incomeSummary(state, yr);
-  const tax = C.taxSetAside(sum.profit, s);
+  const tax = C.taxSetAside(sum.profit, s, y);
   const qs = C.taxByQuarter(state, y, t);
   const savedYtd = (state.taxPayments || []).filter(p => p.date >= `${y}-01-01`).reduce((a, p) => a + (+p.amount || 0), 0);
   return `
@@ -958,7 +958,7 @@ function renderTaxes() {
     <label class="field">State or local tax %<input type="number" min="0" max="20" step="0.5" data-set="stateTaxPct" data-k="t-state" value="${n2(s.stateTaxPct)}"></label>` : `
     <label class="field">Share to set aside %<input type="number" min="0" max="70" step="1" data-set="taxPct" data-k="t-pct" value="${n2(s.taxPct)}"></label>`}
   </div>
-  ${s.taxMode === 'us' ? `<p class="muted small">Adds self-employment tax (15.3% on 92.35% of profit) to income tax at your chosen rate on profit less half of that, plus the state rate. It leaves out the standard deduction, the Social Security wage cap, the qualified business income deduction and credits, so for most people it errs on the high side.</p>` : `<p class="muted small">Many freelancers put aside 25 to 30% of profit. Pick what has worked for you.</p>`}
+  ${s.taxMode === 'us' ? `<p class="muted small">Adds self-employment tax (15.3% on 92.35% of profit, less once you pass the year’s Social Security limit) to income tax at your chosen rate on profit less half of that, plus the state rate. It leaves out the standard deduction, the qualified business income deduction and credits, so for most people it errs on the high side.</p>` : `<p class="muted small">Many freelancers put aside 25 to 30% of profit. Pick what has worked for you.</p>`}
   </div>
   <div class="cards" style="margin-top:14px">
     <div class="card kpi"><div class="label">${y} profit so far</div><div class="value">${money(sum.profit, 0)}</div><div class="sub">${money(sum.net, 0)} income after fees − ${money(sum.expenses, 0)} expenses</div></div>
@@ -1303,9 +1303,10 @@ view.addEventListener('submit', (e) => {
   } else if (kind === 'miles') {
     const miles = C.parseNumber(f.get('miles')), rate = C.parseNumber(f.get('rate'));
     if (!(miles > 0)) { toast('Miles not understood'); return; }
-    if (!(rate > 0)) { toast('Enter the rate per mile you use for this year'); return; }
-    state.settings.mileRate = rate;
-    state.expenses.push({ id: uid('e'), date: f.get('date'), category: 'Mileage', amount: Math.round(miles * rate * 100) / 100, miles, note: `${n2(miles)} mi${String(f.get('note')).trim() ? ' – ' + String(f.get('note')).trim() : ''}` });
+    const irs = C.irsMileRate(f.get('date')), use = rate > 0 ? rate : irs;
+    if (!(use > 0)) { toast('Enter the rate per mile you use for this year'); return; }
+    state.settings.ownMileRate = rate > 0 && rate !== irs; state.settings.mileRate = use;
+    state.expenses.push({ id: uid('e'), date: f.get('date'), category: 'Mileage', amount: Math.round(miles * use * 100) / 100, miles, note: `${n2(miles)} mi${String(f.get('note')).trim() ? ' – ' + String(f.get('note')).trim() : ''}` });
     commit(); toast(`Added ${n2(miles)} miles`);
   } else if (kind === 'taxpay') {
     const amount = C.parseNumber(f.get('amount'));
@@ -1343,4 +1344,11 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input, textarea, select, [contenteditable], dialog'))) return;
   const box = document.querySelector('#view input[type=search], main input[type=search]');
   if (box) { e.preventDefault(); box.focus(); box.select(); }
+});
+
+// The mileage rate follows the date of the trip unless you've typed your own
+document.addEventListener('change', (e) => {
+  const form = e.target.closest?.('form[data-form="miles"]');
+  if (!form || e.target.name !== 'date' || state.settings.ownMileRate || (state.settings.currency || 'USD') !== 'USD') return;
+  const r = C.irsMileRate(e.target.value); if (r) form.elements.rate.value = r;
 });

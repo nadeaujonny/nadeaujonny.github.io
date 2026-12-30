@@ -75,3 +75,4 @@ button.link-btn[data-unit] { white-space: nowrap; }
   #ledgerTable td:nth-child(5):empty { display: none; }
   #ledgerTable td:nth-child(6) { grid-area: act; white-space: normal; margin-top: 4px; }
 }
+.brand .tag { display: block; background: none; padding: 0; border-radius: 0; }

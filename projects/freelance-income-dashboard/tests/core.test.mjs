@@ -506,3 +506,14 @@ test('review fixes: billing steps and late fees', () => {
   const inv = { items: [{ qty: 1, rate: 1000 }, { desc: 'Late fee', qty: 1, rate: 16.5, lateFee: true }], salesTaxPct: 10 };
   assert.equal(C.invoiceAmount(inv), 1116.5);
 });
+
+test('the IRS mileage rate follows the date of the trip, including the change in July 2026', () => {
+  assert.equal(C.irsMileRate('2026-06-30'), 0.725); assert.equal(C.irsMileRate('2026-07-01'), 0.76); assert.equal(C.irsMileRate('2027-01-01'), 0.765); assert.equal(C.irsMileRate('2025-12-31'), 0.70);
+  assert.equal(C.irsMileRate('2028-01-01'), null); assert.equal(C.irsMileRate('2020-01-01'), null);
+});
+
+test('self-employment tax: the Social Security part stops at the year\'s limit', () => {
+  const us = { taxMode: 'us', incomeTaxPct: 0, stateTaxPct: 0 };
+  close(C.taxSetAside(10000, us, 2026).se, 1412.96); // under the limit nothing changes
+  close(C.taxSetAside(300000, us, 2026).se, Math.round((184500 * 0.124 + 300000 * 0.9235 * 0.029) * 100) / 100);
+});

@@ -96,7 +96,7 @@ stack:
   <ul>
     <li>It reports on a cash basis from what's in the files. It doesn't track invoices that haven't been paid, inventory on hand or depreciation.</li>
     <li>Not tax or accounting advice. The categories are a starting point for an owner's own records and for a conversation with an accountant.</li>
-    <li>PDF statements aren't read; nearly every bank offers a CSV download instead.</li>
+    <li>PDF statements aren't read here. The <a href="/projects/statement-converter/">Statement Converter</a> reads them, checks them against the statement's balance and passes them to this tool in one click.</li>
   </ul>
   </div>
 </details>

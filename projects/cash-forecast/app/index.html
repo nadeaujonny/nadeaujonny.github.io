@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cash Forecast: will there be enough in the bank, week by week</title>
+<meta name="description" content="A 13-week cash forecast for small businesses. Load open invoices and unpaid bills from QuickBooks, add payroll and rent, and see which week cash runs short and which single move fixes it. Runs in your browser.">
+<link rel="canonical" href="https://nadeaujonny.github.io/projects/cash-forecast/app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5f57'/%3E%3Cpath d='M6 12l6 5 5-7 9 11M6 25h20' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../business-tools/kit/kit.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l5 4 4-6 8 9M3 20h18"/></svg></span><div><h1>Cash Forecast</h1><p>What will be in the bank, week by week, for 13 weeks</p></div><nav><a href="../">How it works</a><a class="wide" href="/projects/business-tools/">All tools</a></nav></div></header>
+<main>
+  <section class="card" id="intro">
+    <h2>Will there be enough in the bank?</h2>
+    <p>Put in what’s in the account today, what customers owe you, and what you owe. You’ll see the week cash gets tight and which invoice or bill would fix it, while there is still time to act.</p>
+    <div class="bar" style="margin-top:12px"><button class="btn primary" id="sample">See it with a sample print shop</button><button class="btn" id="blank">Start my own</button><span class="private"><b>Private:</b> everything stays in this browser. Nothing is uploaded.</span></div>
+  </section>
+  <div id="out" hidden>
+    <section class="card" id="answer" aria-live="polite"></section>
+    <section class="card">
+      <div class="bar"><h2>Cash at the end of each week</h2><span class="sp"></span><button class="btn sm primary" id="xlsx">Excel, with formulas</button><button class="btn sm" id="print">Print</button></div>
+      <div id="chart"></div>
+      <fieldset id="what"><legend>What if…</legend>
+        <label>Customers pay later by <output id="lateO">0 days</output><input type="range" id="late" min="0" max="42" step="7" value="0"></label>
+        <label>New sales change by <output id="salesO">0%</output><input type="range" id="sales" min="-50" max="50" step="5" value="0"></label>
+        <label>This customer never pays<select id="without"></select></label>
+        <button class="btn sm" id="clear">Reset</button>
+      </fieldset>
+    </section>
+    <section class="card"><div class="bar"><h2>Week by week</h2><span class="hint">Click a week to see what’s in it.</span></div><div class="tw"><table id="grid"></table></div><div id="week"></div></section>
+    <section class="card" id="inputs">
+      <div class="bar"><h2>Your numbers</h2><span class="tabs" id="tabs" role="group" aria-label="Which numbers"></span><span class="sp"></span><button class="btn sm" id="save">Back up</button><button class="btn sm" id="loadB">Restore</button><input type="file" id="load" accept=".json" hidden><button class="btn sm" id="reset">Clear all</button></div>
+      <div id="pane"></div>
+    </section>
+  </div>
+</main>
+<footer class="foot"><p>A forecast is only as good as what goes into it. Update the bank balance and the open invoices once a week. This is a planning tool, not financial advice.</p><p>Built by <a href="/">Jonathan Nadeau</a> · <a href="../">How it works and how it was tested</a> · <a href="/projects/business-tools/">More small business tools</a></p></footer>
+<script type="module" src="app.js"></script>
+</body></html>

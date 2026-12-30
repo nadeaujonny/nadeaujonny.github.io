@@ -1,6 +1,6 @@
 ---
 layout: default
-description: "Jonathan Nadeau — Data analyst and AI automation developer. 68 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
+description: "Jonathan Nadeau — Data analyst and AI automation developer. 73 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
 ---
 
 <section class="home-hero">
@@ -23,7 +23,7 @@ description: "Jonathan Nadeau — Data analyst and AI automation developer. 68 p
 
 ## Portfolio Overview
 
-68 projects across nine areas, from internal tools used daily at a manufacturer to course projects and independent research.
+73 projects across nine areas, from internal tools used daily at a manufacturer to course projects and independent research.
 
 - **[Escape Communications – Professional Work](/projects/#escape-communications)** — 19 internal tools built for a defense and telecom electronics manufacturer: ERP dashboards and data-quality reports, BOM checking and live part sourcing, and engineering test and FPGA automation. Three more in progress.
 - **[Operations &amp; Business Systems](/projects/#operations-projects)** — ten projects around purchasing, planning, project schedules, quality, finance and support: an MRP and capacity tool, a schedule risk checker, control charts and gauge studies, a data migration checker, two Excel workbooks (three-way match and margin bridge), a tested on-time delivery metric in dbt, an AI email reader with a safety net, a support ticket study and a spare-parts forecasting study.
@@ -32,7 +32,7 @@ description: "Jonathan Nadeau — Data analyst and AI automation developer. 68 p
 - **[Automated Systems](/projects/#automated-systems)** — three self-running pipelines: a paper-trading bot, a news-intelligence pipeline and a weather data pipeline.
 - **[Math & Physics Research](/projects/#mathematical-research)** — found a 17-vertex counterexample to an open graph conjecture, smaller than the published one, confirmed by three programs and a Lean 4 proof; proved two partition inequalities a 2026 paper lists as open; independently reproduced the published records for the Thomson problem in a disk and showed a 2026 paper's claimed improvements were precision artifacts. New in December 2026: disproved a published remark on partition excedances (with a proof of infinitely many sign changes), found the exact least period of the Andrews–El Bachraoui functions, and raised the lower bound for the open (9, 23) case of triangle-regular graphs to 24 vertices.
 - **[Research Checks](/projects/#research-checks)** — recomputed 39,206 test results from 6,338 published psychology papers; 10.9% disagree with their own p-value, plus a confidence-interval check across 36,161 papers; one flagged error has already been confirmed by its authors, with a journal correction requested; and 205 wrong answer keys found and corrected in eight physics and science benchmarks used to grade AI models, plus more in five math benchmarks and in MMLU-Pro, where 29 of those errors were carried over and 8 new ones added in conversion; its 29-language translation, MMLU-ProX, still has 87 of the 89 problems reported. All findings are published as one [dataset](/projects/benchmark-errata/): 2,928 problems in 24 benchmarks.
-- **[Small Business Tools](/projects/#small-business-tools)** — six browser tools for sellers, landlords, restaurants and freelancers: profit, bookkeeping, rent, food cost, subscriptions and invoicing.
+- **[Small Business Tools](/projects/#small-business-tools)** — eleven free browser tools, [all on one page](/projects/business-tools/): bank statement PDFs to Excel with a balance check, a 13-week cash forecast, 1099 prep, a sales tax check, list matching, bookkeeping, food cost, seller profit, rent, subscriptions and freelance income.
 - **[Games &amp; Media](/projects/#games-media)** — Track Master, a rhythm game for phone and PC with 95 songs, and Software Breakdowns, a one hundred fifty-one-episode podcast on how software really works.
 
 **Data I've worked with**
@@ -50,7 +50,7 @@ description: "Jonathan Nadeau — Data analyst and AI automation developer. 68 p
 - **BI and spreadsheets:** Excel (Power Query, pivot tables, dashboards, financial modeling), Power BI (DAX), Tableau, Looker Studio
 - **R:** dplyr, ggplot2, regression, k-means
 - **Engineering:** Vivado, GHDL, ModelSim, XSim, Wireshark
-- **Other:** REST APIs, JavaScript, C, VBA, Lean 4, Hadoop/Spark, Ubuntu, Git and GitHub Pages
+- **Other:** REST APIs, JavaScript, PDF.js, C, VBA, Lean 4, Hadoop/Spark, Ubuntu, Git and GitHub Pages
 - **AI:** Claude, Claude Code, Claude Cowork, ChatGPT, Codex, Julius AI
 
 ## How I Build with AI

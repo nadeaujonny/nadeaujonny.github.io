@@ -32,6 +32,7 @@ async function addFiles(list) {
       } catch (e) { toast(`${f.name}: ${e.message}`); }
       continue;
     }
+    if (/\.pdf$/i.test(f.name)) { toast(`${f.name} is a PDF. The Statement Converter can turn it into a CSV: see “How do I get a CSV” below.`); continue; }
     if (/\.xls$/i.test(f.name)) { toast(`${f.name} is an old-style Excel file. Open it in Excel or Sheets and save it as .xlsx or CSV.`); continue; }
     addText(f.name, await f.text());
   }

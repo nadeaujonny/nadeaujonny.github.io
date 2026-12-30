@@ -4,7 +4,7 @@
 const CACHE = 'seller-profit-dashboard-v3';
 const FILES = ['./', 'index.html', 'app.js', 'core.js', 'xlsx.js', 'style.css', "sample/etsy-sold-order-items-sample.csv","sample/etsy-sold-orders-sample.csv","sample/etsy-statement-sample.csv","sample/product-costs-sample.csv","sample/product-costs-template.csv","sample/shopify-orders-sample.csv"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('seller-profit-dashboard-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(new URL('./', self.registration.scope).pathname)) return;

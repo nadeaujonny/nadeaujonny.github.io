@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Tax Check: which states your online sales have reached</title>
+<meta name="description" content="Load Shopify, Etsy or Amazon orders and see which states’ economic nexus thresholds your shop has passed, which are close, when you crossed, and whether tax was being collected. 2026 rules. Runs in your browser.">
+<link rel="canonical" href="https://nadeaujonny.github.io/projects/sales-tax-check/app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235b2a86'/%3E%3Cpath d='M7 7h7v7H7zM18 7h7v7h-7zM7 18h7v7H7z' fill='white'/%3E%3Cpath d='M18 18h7v7h-7z' fill='%23ffb74d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../business-tools/kit/kit.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z" opacity=".75"/><path d="M13 13h7v7h-7z"/></svg></span><div><h1>Sales Tax Check</h1><p>Which states your online sales have reached</p></div><nav><a href="../">How it works</a><a class="wide" href="/projects/business-tools/">All tools</a></nav></div></header>
+<main>
+  <section class="card" id="start">
+    <h2>Have you sold enough into another state to owe sales tax there?</h2>
+    <p>Most states can make an online shop collect sales tax once it sells $100,000 there in a year, and in some of them 200 orders is enough. Load your orders to see every state you’ve passed, the date you passed it, and which ones are next.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose order files"><b>Drop your order exports here</b><span>Shopify, Etsy “Sold Orders”, Amazon order reports, or any CSV with a date, a state and an amount. Load every place you sell, covering last year and this year.</span><input type="file" id="file" accept=".csv,.xlsx,.txt,.tsv" multiple hidden></div>
+    <div class="bar" style="margin-top:12px"><button class="btn primary" id="sample">Try it with a sample shop</button><span class="private"><b>Private:</b> orders are read on your computer and never uploaded.</span></div>
+  </section>
+  <div id="out" hidden>
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+    <div id="notes"></div>
+    <div class="two">
+      <section class="card"><div class="bar"><h2>How close each state is</h2></div><div id="map" role="group" aria-label="States"></div><div class="key" id="key"></div></section>
+      <section class="card" id="detail" aria-live="polite"></section>
+    </div>
+    <section class="card">
+      <div class="bar"><h2>State by state</h2><span class="tabs" id="filter" role="group" aria-label="Show"></span><span class="sp"></span><button class="btn sm primary" id="xlsx">Excel</button><button class="btn sm" id="print">Print</button></div>
+      <div class="tw"><table id="t"><thead><tr><th>State</th><th>Result</th><th>How close</th><th class="n">Counted sales</th><th class="n">Counted orders</th><th>Threshold</th><th class="n">Tax collected, 12 months</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="card"><div class="bar"><h2>Files</h2><span class="sp"></span><button class="btn sm" id="moreBtn">Add a file</button><input type="file" id="more" accept=".csv,.xlsx,.txt,.tsv" multiple hidden><button class="btn sm" id="reset">Start over</button></div><div id="files"></div></section>
+  </div>
+</main>
+<footer class="foot"><p>State rules were last checked on <span id="checked"></span> against three published tables. States change them, so confirm with the state’s revenue department before you register or decide not to. This isn’t tax or legal advice.</p><p>Built by <a href="/">Jonathan Nadeau</a> · <a href="../">How it works and how it was tested</a> · <a href="/projects/business-tools/">More small business tools</a></p></footer>
+<script type="module" src="app.js"></script>
+</body></html>

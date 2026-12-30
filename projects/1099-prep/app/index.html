@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1099 Prep: who needs a 1099, and whose W-9 is missing</title>
+<meta name="description" content="Load a year of payments from QuickBooks or your bank and see which contractors need a 1099-NEC or 1099-MISC under the $2,000 rule for 2026, who still owes you a W-9, and why everyone else is off the list. Runs in your browser.">
+<link rel="canonical" href="https://nadeaujonny.github.io/projects/1099-prep/app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a3b12'/%3E%3Cpath d='M9 7h10l4 4v14H9zM13 15h6M13 19h6' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../business-tools/kit/kit.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg></span><div><h1>1099 Prep</h1><p>Who needs a form, who still owes you a W-9, and why</p></div><nav><a href="../">How it works</a><a class="wide" href="/projects/business-tools/">All tools</a></nav></div></header>
+<main>
+  <section class="card" id="start">
+    <h2>Find out who needs a 1099 before February 1</h2>
+    <p>For payments made in 2026 the threshold rose from $600 to $2,000. Load the year’s payments and each person is totalled, card and PayPal payments are taken out, and everyone lands on one of three lists: ready to file, needs a W-9, or no form needed.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose payment files"><b>Drop your payments export here</b><span>CSV or Excel: a QuickBooks “Transaction List by Vendor” report, or a bank download. You can add a vendor list too.</span><input type="file" id="file" accept=".csv,.xlsx,.txt,.tsv" multiple hidden></div>
+    <div class="bar" style="margin-top:12px"><button class="btn primary" id="sample">Try it with a sample café</button><span class="private"><b>Private:</b> files are read on your computer and never uploaded. Tax IDs are never saved, even in this browser.</span></div>
+    <details style="margin-top:14px"><summary>Getting the file out of QuickBooks Online</summary><ol class="hint" style="font-size:.9rem"><li>Reports, then search for <b>Transaction List by Vendor</b>.</li><li>Set the dates to January 1 through December 31.</li><li>Export to Excel, and drop that file here.</li><li>For tax IDs already on file, also export the <b>Vendor Contact List</b> with the tax ID column added.</li></ol></details>
+  </section>
+  <div id="out" hidden>
+    <div class="bar"><span class="tabs" id="years" role="group" aria-label="Tax year"></span><span class="hint" id="due"></span><span class="sp"></span><button class="btn sm" id="moreBtn">Add a file</button><input type="file" id="more" accept=".csv,.xlsx,.txt,.tsv" multiple hidden><button class="btn sm" id="reset">Start over</button></div>
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+    <div id="notes"></div>
+    <section class="card">
+      <div class="bar"><h2>Everyone you paid</h2><span class="tabs" id="filter" role="group" aria-label="Show"></span><span class="sp"></span><input type="search" id="q" placeholder="Search" aria-label="Search names"></div>
+      <div class="tw"><table id="t"><thead><tr><th>Paid to</th><th class="n">Paid</th><th class="n">Counts</th><th>What it was for</th><th>How they’re taxed</th><th>Tax ID</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="card">
+      <h2>Take it with you</h2>
+      <div class="bar" style="margin-top:8px"><button class="btn primary" id="xlsx">Excel workbook</button><button class="btn" id="csv">Filing list (CSV)</button><button class="btn" id="print">Print</button><label class="chk"><input type="checkbox" id="full"> Put full tax IDs in the files</label></div>
+      <p class="hint" style="margin-top:6px">The workbook has the filing list, the W-9 list, everyone else with the reason, and every payment behind the totals. Tax IDs show only the last four digits unless you tick the box.</p>
+    </section>
+  </div>
+</main>
+<dialog class="ask" id="mail" aria-labelledby="mailT"><h2 id="mailT">Ask for a W-9</h2><p id="mailTo"></p><label>Your business name<input id="biz" style="width:100%"></label><textarea id="mailBody" rows="14" aria-label="Message" style="width:100%;margin-top:10px"></textarea><menu><button class="btn" id="mailX">Close</button><button class="btn primary" id="mailC">Copy message</button></menu></dialog>
+<footer class="foot"><p>Rules come from the IRS instructions for Forms 1099-NEC and 1099-MISC. This sorts your records; it isn’t tax advice and it doesn’t file anything. Some states want their own copy. Check the list with your tax preparer.</p><p>Built by <a href="/">Jonathan Nadeau</a> · <a href="../">How it works and how it was tested</a> · <a href="/projects/business-tools/">More small business tools</a></p></footer>
+<script type="module" src="app.js"></script>
+</body></html>

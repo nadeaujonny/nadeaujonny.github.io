@@ -180,6 +180,7 @@
     let added = 0;
     for (const file of fileList) {
       if (file.size > 25 * 1024 * 1024) { toast(file.name + ' is over 25 MB; split it into smaller date ranges.'); continue; }
+      if (/\.pdf$/i.test(file.name)) { toast(file.name + ' is a PDF. Turn it into a spreadsheet with the Statement Converter first; there is a link on this page.'); continue; }
       let text;
       if (/\.xls[xm]$/i.test(file.name)) {
         try { text = C.rowsToPlainCSV(await C.readXLSX(await C.readFileBuffer(file))); }
@@ -190,7 +191,6 @@
       } else text = await C.readFileText(file);
       const fmt = B.sniffFormat(text);
       if (fmt === 'csv' && !C.parseCSV(text).length) { toast(file.name + " doesn't look like a CSV."); continue; }
-      if (fmt === 'csv' && /\.pdf$/i.test(file.name)) { toast(file.name + ' is a PDF. Download the CSV version of the statement from your bank.'); continue; }
       const base = file.name.replace(/\.(csv|txt|tsv|ofx|qfx|qbo|qif|xlsx|xlsm|xls)$/i, '').replace(/[_\-]+/g, ' ').trim();
       const nf = { id: C.uid(), name: file.name, account: uniqueAccount(base || 'Account'), text };
       const known = state.formats[headerSig(text)];
@@ -945,6 +945,9 @@
   wire();
   rebuild();
   const start = (location.hash || '').slice(1);
-  if (start === 'sample' && !state.files.length) loadSample();
+  // Statements read by the Statement Converter arrive here through this tab's own session storage
+  let handed = null; try { if (start === 'converted') { handed = JSON.parse(sessionStorage.getItem('converted-statements')); sessionStorage.removeItem('converted-statements'); history.replaceState(null, '', location.pathname); } } catch (e) { handed = null; }
+  if (Array.isArray(handed) && handed.length) addFiles(handed.map(f => new File([String(f.text)], String(f.name).replace(/[\\/]/g, ' ') + '.csv', { type: 'text/csv' })));
+  else if ((start === 'sample' || new URLSearchParams(location.search).has('sample')) && !state.files.length) loadSample();
   else showTab(['import', 'txns', 'rules', 'pl', 'cash', 'summary'].includes(start) ? start : (txns.length ? 'pl' : 'import'));
 })();

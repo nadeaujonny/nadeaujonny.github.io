@@ -1,0 +1,6 @@
+Vendor name,Tax ID,Tax classification,W-9 on file,Email,Address,City,State,Zip
+Marisol Vega,900-70-4417,Individual,Yes,marisol@example.com,12 Sample Ave,Torrance,CA,90505
+Harbor Realty Partners,00-0001234,Partnership,Yes,office@example.com,400 Pier Ave,Hermosa Beach,CA,90254
+Nguyen & Pratt Law Corp,00-0005678,S corporation,Yes,billing@example.com,88 Sample Blvd,Torrance,CA,90503
+Priya Raman,,Individual,No,priya@example.com,,,,
+Dave Okafor Electric,,,No,dave@example.com,,,,
