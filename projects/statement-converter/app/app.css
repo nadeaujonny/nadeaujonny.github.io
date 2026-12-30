@@ -21,3 +21,5 @@ main,.top>div,.foot{max-width:1340px}
 #t td{padding:1px 4px}#t input{padding:3px 4px;min-height:30px;font-size:.86rem}#t th{padding:7px 8px}
 @media (min-width:641px){#t td.b{padding-right:8px;font-size:.84rem}}
 #q{width:150px}#pick{max-width:200px}
+
+.next{margin-top:8px;gap:8px}.next .hint{margin:0}

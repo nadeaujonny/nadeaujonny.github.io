@@ -3,10 +3,10 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 const P = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const KIT = ['kit/kit.js', 'kit/kit.css', 'kit/xlsx-read.js'].map(f => '../../business-tools/' + f);
 const EXTRA = { 'statement-converter': ['pdf.min.mjs', 'pdf.worker.min.mjs'].map(f => '../../business-tools/vendor/pdfjs/' + f) };
-for (const app of ['statement-converter', '1099-prep', 'cash-forecast', 'sales-tax-check', 'list-match']) {
+for (const app of ['statement-converter', '1099-prep', 'cash-forecast', 'sales-tax-check', 'list-match', 'bookkeeping-report', 'rental-property-tracker']) {
   const dir = path.join(P, app, 'app'); if (!fs.existsSync(path.join(dir, 'app.js'))) continue;
   const own = fs.readdirSync(dir, { recursive: true }).map(f => f.split(path.sep).join('/')).filter(f => f !== 'sw.js' && fs.statSync(path.join(dir, f)).isFile());
-  const files = [...own, ...KIT, ...(EXTRA[app] || [])], hash = crypto.createHash('sha1'); for (const f of files) hash.update(fs.readFileSync(path.join(dir, f)));
+  const files = [...own, ...(own.includes('common.js') ? [] : KIT), ...(EXTRA[app] || [])], hash = crypto.createHash('sha1'); for (const f of files) hash.update(fs.readFileSync(path.join(dir, f)));
   fs.writeFileSync(path.join(dir, 'sw.js'), `// Written by business-tools/kit/make-sw.mjs. Keeps this tool's own code so it opens without a connection.
 // Files you open in the tool are read in the page and never pass through here.
 const CACHE = '${app}-${hash.digest('hex').slice(0, 10)}';

@@ -172,4 +172,10 @@ export function askColumns({ rows, headRow, cols, fields, title = 'Which column 
     $('form', d).addEventListener('submit', e => { if (e.submitter?.value !== 'ok') return; const miss = fields.filter(f => f.need && $(`[name=${f.key}]`, d).value === ''); if (miss.length) { e.preventDefault(); $('.err', d).textContent = 'Still needed: ' + miss.map(m => m.label.toLowerCase()).join(', ') + '.'; } });
   });
 }
+// Transactions passed on by the Statement Converter, through this browser tab only
+export function handedOver() {
+  if (location.hash !== '#converted') return null;
+  let f = null; try { f = JSON.parse(sessionStorage.getItem('converted-statements')); sessionStorage.removeItem('converted-statements'); } catch { }
+  history.replaceState(null, '', location.pathname); return Array.isArray(f) && f.length ? f : null;
+}
 export function offline() { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); }

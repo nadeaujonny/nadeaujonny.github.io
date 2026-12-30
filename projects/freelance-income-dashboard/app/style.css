@@ -37,7 +37,7 @@ nav.tabs button { background: none; border: 0; padding: 12px 14px; border-bottom
 nav.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
 nav.tabs button:hover { color: var(--text); }
 
-main { padding: 18px 0 60px; }
+main.wrap { padding-top: 18px; padding-bottom: 60px; }
 h2 { font-size: 20px; margin: 4px 0 12px; }
 h3 { font-size: 16px; margin: 18px 0 8px; }
 .muted { color: var(--muted); }
@@ -170,6 +170,8 @@ footer.foot { color: var(--muted); font-size: 12.5px; padding: 20px 0 40px; bord
 .hbar .track { background: var(--panel2); border-radius: 6px; height: 12px; overflow: hidden; }
 .hbar .fill { height: 100%; border-radius: 6px; }
 .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+.two > .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.next-up > h3:first-child { margin-top: 0; }
 .aging { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0 12px; }
 .aging div { background: var(--panel2); border-radius: 8px; padding: 6px 8px; font-size: 12px; color: var(--muted); }
 .aging div b { display: block; color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -179,7 +181,7 @@ footer.foot { color: var(--muted); font-size: 12.5px; padding: 20px 0 40px; bord
 .inv-doc h1 { font-size: 28px; margin: 0 0 4px; }
 .inv-doc table th { background: #f2f2f2; color: #333; }
 .inv-doc .tot td { font-weight: 700; }
-@media (max-width: 900px) { .quick { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } .aging { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .quick { grid-template-columns: 1fr 1fr !important; } .two { grid-template-columns: 1fr; } .aging { grid-template-columns: repeat(3, 1fr); } }
 @media print {
   body.printing-invoice > *:not(#print-area) { display: none !important; }
   body.printing-invoice #print-area { display: block; }
@@ -201,3 +203,8 @@ table.week td:first-child { white-space: nowrap; }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* buttons in a table's last column: keep the cell a cell, so the row lines stay whole */
+td.row { display: table-cell; white-space: nowrap; }
+td.row > * + * { margin-left: 4px; }
+.table-wrap { position: relative; }
+#view:focus { outline: none; }

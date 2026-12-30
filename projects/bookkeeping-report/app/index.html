@@ -6,7 +6,7 @@
 <title>Bookkeeping Report: bank or QuickBooks CSV to monthly P&amp;L and cash flow</title>
 <meta name="description" content="Drop in a bank, credit card or QuickBooks CSV export and get a categorized monthly profit and loss, cash flow view, charts and a printable summary. Runs in your browser; files never leave your computer.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229s">
+<link rel="stylesheet" href="app.css?v=20261229t">
 </head>
 <body>
 <header class="top">
@@ -38,6 +38,7 @@
 <main id="main">
   <!-- IMPORT -->
   <section class="panel" id="tab-import" role="tabpanel">
+    <h2 class="sr-h">Import</h2>
     <div id="drop" class="drop" tabindex="0">
       <p class="drop-big">Drop bank files here</p>
       <p>or <label class="link-btn">choose files<input id="fileInput" type="file" accept=".csv,.txt,.tsv,.ofx,.qfx,.qbo,.qif,.xlsx,.xlsm,.xls,text/csv" multiple hidden></label></p>
@@ -61,6 +62,7 @@
 
   <!-- TRANSACTIONS -->
   <section class="panel" id="tab-txns" role="tabpanel" hidden>
+    <h2 class="sr-h">Transactions</h2>
     <div class="toolbar">
       <input type="search" id="fSearch" placeholder="Search text, or an amount: >500, 12.99, 100-250" aria-label="Search by text or amount" title="Type words to search descriptions and memos, or an amount: >500, <20, =12.99, 100-250">
       <select id="fCat" aria-label="Category filter"></select>
@@ -88,6 +90,7 @@
 
   <!-- RULES -->
   <section class="panel" id="tab-rules" role="tabpanel" hidden>
+    <h2 class="sr-h">Rules</h2>
     <p>Rules decide the category of each transaction. Yours run first, top to bottom; then the category column in your file (for QuickBooks exports, the account); then the built-in rules. A category you pick by hand on the Transactions tab always wins.</p>
     <div class="toolbar">
       <button class="btn primary" id="btnAddRule" type="button">Add a rule</button>
@@ -112,6 +115,7 @@
 
   <!-- P&L -->
   <section class="panel" id="tab-pl" role="tabpanel" hidden>
+    <h2 class="sr-h">Profit &amp; loss</h2>
     <div class="toolbar period">
       <label>From <select id="pFrom"></select></label>
       <label>To <select id="pTo"></select></label>
@@ -138,6 +142,7 @@
 
   <!-- CASH -->
   <section class="panel" id="tab-cash" role="tabpanel" hidden>
+    <h2 class="sr-h">Cash flow</h2>
     <div class="toolbar period">
       <label>Opening cash balance <input type="number" id="opening" step="0.01" inputmode="decimal" placeholder="0.00"></label>
       <span class="muted small">Cash in the selected accounts on the first day of the period, minus anything owed on included credit cards. Uses the same period and accounts as the P&amp;L tab.</span>
@@ -151,6 +156,7 @@
 
   <!-- SUMMARY -->
   <section class="panel" id="tab-summary" role="tabpanel" hidden>
+    <h2 class="sr-h">Summary</h2>
     <div class="toolbar noprint">
       <label>Business name <input id="bizName" placeholder="Your business"></label>
       <button class="btn primary" id="btnPrint" type="button">Print or save as PDF</button>
@@ -209,9 +215,10 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229s"></script>
-<script src="books-core.js?v=20261229s"></script>
-<script src="samples.js?v=20261229s"></script>
-<script src="app.js?v=20261229s"></script>
+<script src="common.js?v=20261229t"></script>
+<script src="books-core.js?v=20261229t"></script>
+<script src="samples.js?v=20261229t"></script>
+<script src="app.js?v=20261229t"></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 </body>
 </html>

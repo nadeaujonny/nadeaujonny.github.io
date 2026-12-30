@@ -157,11 +157,13 @@ $('#qbo').onclick = () => { const o = out(); if (new Set(o.map(accountKey)).size
 $('#ofx').onclick = () => { const o = out(); if (new Set(o.map(accountKey)).size > 1) return say('These look like different accounts. Pick one statement first, because an OFX file holds one account.', true); const l = o.at(-1); download(fname() + '.ofx', toOFX(o.flatMap(a => a.acct.txns).filter(t => t.date), { card: l.acct.card, account: accountKey(l).replace(/\D/g, '') || '0000', closing: l.acct.closing || 0, asOf: l.period?.to }), 'application/x-ofx'); };
 
 // one file per account, passed inside this browser tab only
-$('#books').onclick = () => {
+const pass = (to) => {
   const by = new Map(); for (const a of out()) { const k = accountKey(a) || a.name; (by.get(k) || by.set(k, []).get(k)).push(a); }
   const fs = [...by.values()].map(l => ({ name: l.length > 1 ? `${l[0].acct.card ? 'Card' : 'Bank'} ${accountKey(l[0]).replace(/\D/g, '')}` : l[0].name, text: toCSV([['Date', 'Description', 'Amount'], ...l.flatMap(a => a.acct.txns.map(t => [t.date, t.desc, t.amount]))]) }));
-  try { sessionStorage.setItem('converted-statements', JSON.stringify(fs)); location.href = '../../bookkeeping-report/app/#converted'; } catch { say('That’s too much to pass along at once. Save the CSV and load it there instead.', true); }
+  try { sessionStorage.setItem('converted-statements', JSON.stringify(fs)); location.href = `../../${to}/app/#converted`; } catch { say('That’s too much to pass along at once. Save the CSV and load it there instead.', true); }
 };
+$('#books').onclick = () => pass('bookkeeping-report'); $('#subs').onclick = () => pass('subscription-tracker');
+$('#match').onclick = () => { if (new Set(out().map(accountKey)).size > 1) say('These look like different accounts. Pick one statement first, so it can be matched with one list.', true); else pass('list-match'); };
 async function sample() {
   const names = ['Harbor Bank checking Oct 2026.pdf', 'Harbor Bank checking Nov 2026.pdf', 'Business card Nov 2026.pdf'];
   try { const got = await Promise.all(names.map(async n => { const r = await fetch('sample/' + encodeURIComponent(n)); if (!r.ok) throw 0; return { name: n, data: new Uint8Array(await r.arrayBuffer()) }; })); await add(got); } catch { say('The sample couldn’t be loaded. Check your connection.', true); }

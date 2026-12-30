@@ -44,7 +44,7 @@ stack:
     <li><strong>Says where it went wrong.</strong> If a statement doesn’t balance, it gives the amount, the date where the running balance stops matching, and the likely cause: an amount read the wrong way round, a line that was skipped, or one that shouldn’t be there.</li>
     <li><strong>Shows the page.</strong> Click any row and that line lights up on the original statement. Dates, descriptions and amounts can be corrected, and the check reruns.</li>
     <li><strong>Checks the months against each other:</strong> each statement should open where the last one closed. A missing month or a statement loaded twice is flagged.</li>
-    <li><strong>Exports</strong> to Excel (with a balance check sheet that uses live formulas), CSV, the three-column CSV that QuickBooks Online and Xero import, and OFX. One button sends everything to the <a href="/projects/bookkeeping-report/">Bookkeeping Report</a> for a profit and loss.</li>
+    <li><strong>Exports</strong> to Excel (with a balance check sheet that uses live formulas), CSV, the three-column CSV that QuickBooks Online and Xero import, and OFX. One click carries the transactions into the <a href="/projects/bookkeeping-report/">Bookkeeping Report</a> for a profit and loss, the <a href="/projects/subscription-tracker/">Subscription Tracker</a>, or <a href="/projects/list-match/">List Match</a> to compare them with your own records.</li>
   </ul>
   </div>
 </details>

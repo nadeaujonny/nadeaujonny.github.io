@@ -305,3 +305,4 @@ tr.tot .spark polyline, tr.key .spark polyline, tr.grand .spark polyline { strok
 a.plain-link { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); }
 a.plain-link:hover { color: var(--link); }
 @media print { a.plain-link { border: 0; } }
+.sr-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}

@@ -1,5 +1,5 @@
 import { toTable, suggest, pairs, match, finish, lookAlikes } from './core.js';
-import { $, $$, esc, usd, plural, money, dropZone, readFile, readRows, saveXlsx, say, offline, total } from '../../business-tools/kit/kit.js';
+import { $, $$, esc, usd, plural, money, dropZone, readFile, readRows, saveXlsx, say, offline, total, handedOver } from '../../business-tools/kit/kit.js';
 
 let A = null, B = null, nA = '', nB = '', opt = null, res = null, tab = 'diff', selA = new Set(), selB = new Set(), hand = { join: [], split: [] }, limit = 300;
 const MODES = { id: ['The same ID, code or email', 'Exact, ignoring capitals, spaces, dashes and leading zeros.'], money: ['Amount and date', 'For money: the same amount within a few days, including several rows that add up to one.'], name: ['Names', 'Forgives typos, word order, and Inc or LLC.'] };
@@ -63,3 +63,5 @@ $('#xlsx').onclick = () => {
 for (const s of ['A', 'B']) dropZone($('#d' + s), $('#f' + s), async fs => { if (fs.length > 1 && !A && !B) { await take('A', fs[0]); await take('B', fs[1]); } else await take(s, fs[0]); });
 async function sample(k) { const [a, b] = k === 'stock' ? ['stock-count.csv', 'website-export.csv'] : ['bank-deposits.csv', 'payments-recorded.csv']; try { const g = async (n) => ({ name: n, rows: await readRows(new Uint8Array(await (await fetch('sample/' + n)).arrayBuffer())) }); const x = await g(a), y = await g(b); A = B = null; await take('A', x); await take('B', y); say('Sample loaded. Every row is made up.'); } catch { say('The sample couldn’t be loaded. Check your connection.', true); } }
 $$('[data-sample]').forEach(b => { b.onclick = () => sample(b.dataset.sample); }); const P = new URLSearchParams(location.search); if (P.has('sample')) sample(P.get('sample') || 'bank'); offline();
+const got = handedOver();
+if (got) { await take('A', { name: got[0].name, rows: await readRows(new TextEncoder().encode(got[0].text)) }); if (A) say('The statement is in. Now add your own list of payments or deposits as the second file.'); }

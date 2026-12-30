@@ -318,3 +318,9 @@ document.addEventListener('pointermove', e => {
   tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
 });
 if (new URLSearchParams(location.search).has('sample')) loadSample();
+// Statements read by the Statement Converter arrive through this browser tab only
+if (location.hash === '#converted') {
+  let got = null; try { got = JSON.parse(sessionStorage.getItem('converted-statements')); sessionStorage.removeItem('converted-statements'); } catch { }
+  history.replaceState(null, '', location.pathname);
+  if (Array.isArray(got)) for (const f of got) addText(String(f.name), String(f.text), { polarity: 'negative' });
+}

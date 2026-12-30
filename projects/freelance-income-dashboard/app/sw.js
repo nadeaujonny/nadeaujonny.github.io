@@ -1,6 +1,6 @@
 // Keeps the app working offline. Pages and files come from the network when it is there (so updates show
 // straight away) and from this cache when it is not. Nothing you enter passes through here: it lives in localStorage.
-const CACHE = 'freelance-income-dashboard-v1';
+const CACHE = 'freelance-income-dashboard-v2';
 const FILES = ['./', './index.html', './style.css', './app.js', './core.js', './sample.js', './icon.svg', './manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('freelance-income-dashboard-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
