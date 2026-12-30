@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Scheduler: what runs next on every machine</title>
+<meta name="description" content="Browser tool for production schedulers. Load jobs, routings and work centers, pick a dispatch rule, and see the schedule, the late jobs, what overtime would buy and when a new order could ship.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2334518f'/%3E%3Cpath d='M6 19l6-6 5 5 9-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true">S</div><div><h1>Shop Scheduler</h1><small>What runs next on every machine</small></div></div>
+  <div class="privacy" title="Files are read in this browser. Nothing is sent to a server.">Files stay on this computer</div>
+  <a class="btn sm" href="../">About this tool</a>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" data-tab="board">Schedule</button>
+  <button role="tab" data-tab="jobs">Jobs</button>
+  <button role="tab" data-tab="rules">Rules</button>
+  <button role="tab" data-tab="cap">Capacity</button>
+  <button role="tab" data-tab="new">New order</button>
+  <button role="tab" data-tab="data">Data</button>
+</div></nav>
+<main class="wrap" id="view" tabindex="-1"><noscript>Shop Scheduler needs JavaScript turned on.</noscript></main>
+<footer class="foot wrap">The sample shop, its jobs and customers are made up. Built by Jonathan Nadeau.</footer>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
