@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "79 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
+description: "80 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -401,6 +401,17 @@ description: "79 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <h2>JavaScript · Access control · ERP</h2>
         <h3>Access Review – Who Can Do What</h3>
         <p>19 people in the sample company can do something that should take two, like set up a vendor and pay it. Finds all 25 conflicts, the fewest role removals that clear them, and the accounts of people who left. Matches Python on 60 test companies.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #06231e 0%, #0f6a5b 55%, #2a9a86 100%);" href="/projects/load-watch/" aria-label="Open Operations and Business Systems project: Load Watch">
+      <div class="project-card-content">
+        <h2>JavaScript · pandas · Data quality</h2>
+        <h3>Load Watch – Is Today’s Data Right?</h3>
+        <p>Checks each day of a table against its own history. Caught seven of eight planted problems, from a file loaded twice to amounts arriving in cents, and raised a false alarm on 25 of 2,700 clean days it had never seen.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>

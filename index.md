@@ -1,6 +1,6 @@
 ---
 layout: default
-description: "Jonathan Nadeau — Data analyst and AI automation developer. 79 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
+description: "Jonathan Nadeau — Data analyst and AI automation developer. 80 projects: internal ERP, BOM and test tools for a manufacturer, plus SQL, Python, R, Excel, Tableau, Power BI and ML analyses."
 ---
 
 <section class="home-hero">
@@ -23,10 +23,10 @@ description: "Jonathan Nadeau — Data analyst and AI automation developer. 79 p
 
 ## Portfolio Overview
 
-79 projects across nine areas, from internal tools used daily at a manufacturer to course projects and independent research.
+80 projects across nine areas, from internal tools used daily at a manufacturer to course projects and independent research.
 
 - **[Escape Communications – Professional Work](/projects/#escape-communications)** — 19 internal tools built for a defense and telecom electronics manufacturer: ERP dashboards and data-quality reports, BOM checking and live part sourcing, and engineering test and FPGA automation. Three more in progress.
-- **[Operations &amp; Business Systems](/projects/#operations-projects)** — sixteen projects around purchasing, planning, scheduling, quality, finance, audit, pricing, system access and support: an MRP and capacity tool, a quote comparison that finds the cheapest award, a shop scheduler, a schedule risk checker, control charts and gauge studies, a payables audit tool, a user access review tool, a data migration checker, three Excel workbooks (three-way match, margin bridge and a 13-week cash forecast), a tested on-time delivery metric in dbt, an AI email reader with a safety net, a support ticket study, a grocery promotion study and a spare-parts forecasting study.
+- **[Operations &amp; Business Systems](/projects/#operations-projects)** — seventeen projects around purchasing, planning, scheduling, quality, finance, audit, pricing, system access, data quality and support: an MRP and capacity tool, a quote comparison that finds the cheapest award, a shop scheduler, a schedule risk checker, control charts and gauge studies, a payables audit tool, a user access review tool, a data migration checker, three Excel workbooks (three-way match, margin bridge and a 13-week cash forecast), a tested on-time delivery metric in dbt, a daily data load checker, an AI email reader with a safety net, a support ticket study, a grocery promotion study and a spare-parts forecasting study.
 - **[Games &amp; Media](/projects/#games-media)** — Track Master, a rhythm game for phone and PC with 64 songs, and Software Breakdowns, a one hundred fifty-one-episode podcast on how software really works.
 
 **Data I've worked with**
