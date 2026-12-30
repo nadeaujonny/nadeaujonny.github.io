@@ -6,8 +6,8 @@
 <title>Rental Property Tracker: rent roll, cash flow per unit and year-end summary</title>
 <meta name="description" content="Track rent, expenses and cash flow per unit and property, see occupancy and unpaid rent, and get a year-end summary grouped the way landlords report it. Runs in your browser; data stays on your device.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="app.css?v=20261229t">
-<link rel="stylesheet" href="rental.css?v=20261229t">
+<link rel="stylesheet" href="app.css?v=20261229v">
+<link rel="stylesheet" href="rental.css?v=20261229v">
 </head>
 <body>
 <header class="top">
@@ -42,8 +42,9 @@
 
 <main id="main">
   <section class="panel" id="tab-dash" role="tabpanel">
+    <h2 class="sr-h">Dashboard</h2>
     <div id="welcome" class="welcome" hidden>
-      <h2>Start in a minute</h2>
+      <h3>Start in a minute</h3>
       <ol>
         <li>Add your properties and units on <a href="#setup" data-go="setup">Properties &amp; leases</a>, and a lease for each rented unit.</li>
         <li>Record rent and bills on <a href="#ledger" data-go="ledger">Income &amp; expenses</a>, one at a time, a whole month of rent at once, or from a bank CSV.</li>
@@ -178,10 +179,10 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="common.js?v=20261229t"></script>
-<script src="rental-core.js?v=20261229t"></script>
-<script src="samples.js?v=20261229t"></script>
-<script src="app.js?v=20261229t"></script>
+<script src="common.js?v=20261229v"></script>
+<script src="rental-core.js?v=20261229v"></script>
+<script src="samples.js?v=20261229v"></script>
+<script src="app.js?v=20261229v"></script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 </body>
 </html>

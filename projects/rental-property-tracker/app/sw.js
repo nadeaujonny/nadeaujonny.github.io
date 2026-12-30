@@ -1,6 +1,6 @@
 // Written by business-tools/kit/make-sw.mjs. Keeps this tool's own code so it opens without a connection.
 // Files you open in the tool are read in the page and never pass through here.
-const CACHE = 'rental-property-tracker-98cc47d011';
+const CACHE = 'rental-property-tracker-a3fc63a688';
 const FILES = ["./","app.css","app.js","common.js","index.html","rental-core.js","rental.css","samples.js","samples/sample-rent-roll.csv","samples/sample-rental-bank.csv","samples/sample-rental-ledger.csv"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('rental-property-tracker-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
