@@ -107,7 +107,7 @@
     debit: ['debit', 'debits', 'withdrawal', 'withdrawals', 'money out', 'paid out', 'spent', 'payment', 'charges', 'debit amount', 'outflow'],
     credit: ['credit', 'credits', 'deposit', 'deposits', 'money in', 'paid in', 'received', 'credit amount', 'inflow'],
     category: ['category', 'split', 'account', 'account name', 'class', 'expense category', 'type of expense'],
-    type: ['type', 'transaction type', 'details', 'credit/debit', 'dr/cr'],
+    type: ['credit debit indicator', 'debit credit indicator', 'credit/debit', 'debit/credit', 'dr/cr', 'cr/dr', 'type', 'transaction type', 'details'],
     // payment processor exports (PayPal, Stripe, Square): the sale amount and the fee taken from it
     // Square's Total Collected includes the tax and tips the payout is built from, so it beats Gross Sales
     gross: ['total collected', 'gross', 'gross amount', 'gross sales', 'amount gross'],
@@ -181,6 +181,8 @@
       const bad = ai >= 0 && /debit|credit|withdraw|deposit|date|balance/.test(C.normHeader(headers[ai]));
       if (ai >= 0 && !bad) { cols.amount = ai; used.add(ai); } else cols.amount = -1;
     }
+    // Mercury and others list failed and cancelled payments among the real ones
+    if (cols.status < 0) { const nh = headers.map(C.normHeader); const si = nh.findIndex((h, k) => !used.has(k) && H.status.map(C.normHeader).includes(h)); if (si >= 0) { cols.status = si; used.add(si); } }
     cols.debit = cols.amount >= 0 ? -1 : take(H.debit);
     cols.credit = cols.amount >= 0 ? -1 : take(H.credit);
     cols.desc = take(H.desc);
@@ -248,14 +250,15 @@
     const hasBalance = /(^|\|)(running )?bal(ance)?\b|\bbalance(\||$)/.test(hl);
     const typeSets = typeVals.length && typeVals.filter(v => /^(debit|dr|credit|cr|withdrawal|deposit|sale|purchase)$/.test(v)).length > typeVals.length / 2;
     if (!qb && !flip && cols.amount >= 0 && cols.fee < 0 && !hasBalance && !typeSets) {
-      let pos = 0, neg = 0, payNeg = 0, payPos = 0;
+      let pos = 0, neg = 0, payNeg = 0, payPos = 0, thanksNeg = 0, thanksPos = 0;
       for (const r of body.slice(0, 400)) {
         const v = C.parseAmount(r[cols.amount], decimalComma); if (v == null) continue;
         if (v > 0) pos++; else if (v < 0) neg++;
         const d = (r[cols.desc] || '').toLowerCase();
         if (/payment|thank you|autopay/.test(d)) { if (v < 0) payNeg++; else payPos++; }
+        if (/payment.{0,12}thank you|autopay payment|payment received/.test(d)) { if (v < 0) thanksNeg++; else thanksPos++; }
       }
-      if (pos > neg * 3 && payNeg > payPos && payNeg > 0) { flip = true; kind = 'Credit card CSV (charges positive)'; }
+      if (pos > neg * 3 && payNeg > payPos && payNeg > 0 || pos > neg && thanksNeg && !thanksPos) { flip = true; kind = 'Credit card CSV (charges positive)'; }
     }
     const dateOrder = C.guessDateOrder(body.slice(0, 300).map(r => r[cols.date]));
     return { headerRow, headers, cols, kind, flip, dateOrder, qb, feeFlip, mainCur, decimalComma };

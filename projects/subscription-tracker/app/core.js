@@ -213,7 +213,13 @@ const pickCol = (headers, names) => {
   for (const n of names) { const k = lower.findIndex(h => h.includes(n)); if (k !== -1) return headers[k]; }
   return null;
 };
-export function detectBankColumns(headers) {
+// "Debit/Credit" or "Credit Debit Indicator" says which way the money went; it doesn't hold an amount
+const WHICH_WAY = /indicator|^(debit|dr)\s*(\/|or)\s*(credit|cr)$|^(credit|cr)\s*(\/|or)\s*(debit|dr)$/i;
+export function detectBankColumns(all) {
+  const way = all.find(h => WHICH_WAY.test(h.trim())), headers = all.filter(h => h !== way);
+  const c = bankColumns(headers); if (way) c.type = way; return c;
+}
+function bankColumns(headers) {
   return {
     date: pickCol(headers, ['transaction date', 'trans. date', 'trans date', 'date', 'posting date', 'posted date', 'post date', 'booking date', 'value date', 'buchungstag', 'datum', 'fecha', 'date opération', 'date de l\'opération', 'data']),
     desc: pickCol(headers, ['description', 'transaction description', 'original description', 'payee', 'name', 'details', 'narrative', 'memo', 'description 1', 'verwendungszweck', 'beschreibung', 'buchungstext', 'libellé', 'libelle', 'concepto', 'omschrijving', 'descrizione']),
@@ -297,6 +303,10 @@ export function readBankFile(text, fileName, override = {}) {
     return { txns: [], cols, headers, warnings: [`Couldn't find the date, description and amount columns in ${fileName}. Pick them below.`], needsMapping: true };
   }
   const polarity = override.polarity || detectPolarity(records, cols);
+  // every amount without a minus, and a column that says debit or credit
+  const wayOf = (r) => { const t = String(cols.type ? r[cols.type] : '').trim(); return /^(debit|dr|d|withdrawal|expense|money out|out)$/i.test(t) ? 1 : /^(credit|cr|c|deposit|income|money in|in)$/i.test(t) ? -1 : 0; };
+  const withAmt = cols.amount ? records.filter(r => parseMoney(r[cols.amount])) : [];
+  const byType = !override.polarity && withAmt.length > 0 && withAmt.every(r => parseMoney(r[cols.amount]) > 0 && wayOf(r)) && withAmt.some(r => wayOf(r) > 0);
   const txns = [];
   let bad = 0;
   const order = override.dateOrder || detectDateOrder(records.map(r => r[cols.date]));
@@ -310,7 +320,7 @@ export function readBankFile(text, fileName, override = {}) {
     let out;
     if (cols.debit && (r[cols.debit] || '').trim() !== '') out = Math.abs(parseMoney(r[cols.debit]));
     else if (cols.credit && (r[cols.credit] || '').trim() !== '' && !(cols.amount && r[cols.amount])) out = -Math.abs(parseMoney(r[cols.credit]));
-    else if (cols.amount) { const a = parseMoney(r[cols.amount]); out = polarity === 'negative' ? -a : a; }
+    else if (cols.amount) { const a = parseMoney(r[cols.amount]); out = byType ? wayOf(r) * a : polarity === 'negative' ? -a : a; }
     else continue;
     const desc = (r[cols.desc] || '').trim();
     const merch = cols.merchant ? (r[cols.merchant] || '').trim() : '';

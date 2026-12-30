@@ -302,3 +302,8 @@ test('a file with charges in several currencies says so', () => {
   const f = C.readBankFile(rows.join('\n'), 'multi.csv');
   assert.ok(f.warnings.some(w => /more than one currency \(GBP, EUR\)/.test(w)));
 });
+test('amounts with no minus and a column that says debit or credit', () => {
+  const out = (t) => C.readBankFile(t, 'x.csv').txns.map(x => x.amount);
+  assert.deepEqual(out('Date,Description,Amount,Transaction Type\n12/01/2026,NETFLIX.COM,17.99,debit\n12/02/2026,SQUARE INC,700.00,credit'), [17.99, -700]);
+  assert.deepEqual(out('Posting Date,Amount,Credit Debit Indicator,type,Description\n12/01/2026,17.99,Debit,Debit Card,NETFLIX.COM\n12/02/2026,700.00,Credit,ACH,SQUARE INC'), [17.99, -700]);
+});

@@ -711,3 +711,10 @@ test('built-in rules: new ones keep the old ids, and a narrower rule wins over a
   B.categorize(t, r, B.DEFAULT_CATEGORIES);
   assert.deepEqual(t.map(x => x.category), ['Payroll taxes', 'Payroll & wages', 'Software & subscriptions']);
 });
+test('the way each bank says money went out', () => {
+  const amounts = (t) => { const rows = C.parseCSV(t); return B.normalize(rows, B.detectMapping(rows, 'x.csv'), { source: 'x' }).txns.map(x => x.amount); };
+  assert.deepStrictEqual(amounts('Trans. Date,Post Date,Description,Amount,Category\n12/01/2026,12/01/2026,NETFLIX.COM,17.99,Services\n12/03/2026,12/03/2026,UBER,30.00,Travel\n12/05/2026,12/05/2026,INTERNET PAYMENT - THANK YOU,-500.00,Payments and Credits'), [-17.99, -30, 500]);
+  assert.deepStrictEqual(amounts('Posting Date,Transaction Date,Amount,Credit Debit Indicator,type,Description\n12/01/2026,12/01/2026,17.99,Debit,Debit Card,NETFLIX.COM\n12/02/2026,12/02/2026,700.00,Credit,ACH,SQUARE INC'), [-17.99, 700]);
+  assert.deepStrictEqual(amounts('Date,Description,Amount,Debit/Credit\n12/01/2026,NETFLIX.COM,17.99,DR\n12/02/2026,UBER,12.00,DR'), [-17.99, -12]);
+  assert.deepStrictEqual(amounts('Date (UTC),Description,Amount,Status\n12-01-2026,Netflix,-17.99,Sent\n12-03-2026,Bad Co,-90.00,Failed'), [-17.99]);
+});

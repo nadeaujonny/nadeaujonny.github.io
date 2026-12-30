@@ -1,7 +1,7 @@
 // Keeps this page's own files so it opens without a connection after the first visit.
 // It only ever stores the app's code and sample files; your own files are read in the
 // page and never fetched, so they are never stored here.
-const CACHE = 'subscription-tracker-v2';
+const CACHE = 'subscription-tracker-v3';
 const FILES = ['./', 'index.html', 'app.js', 'core.js', 'xlsx.js', 'style.css', "sample/sample-card-positive-charges.csv","sample/sample-checking.csv"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('subscription-tracker-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
