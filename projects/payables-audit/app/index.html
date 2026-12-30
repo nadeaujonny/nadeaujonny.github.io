@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payables Audit: double payments, split purchases and an audit sample</title>
+<meta name="description" content="Browser tool for accounts payable and audit. Load a payments ledger and find possible double payments, split purchases, amounts just under the approval limit and odd patterns, then pull an audit sample.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3f8f'/%3E%3Cpath d='M6 19l6-6 5 5 9-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true">P</div><div><h1>Payables Audit</h1><small>What to check in a payments ledger</small></div></div>
+  <div class="privacy" title="Files are read in this browser. Nothing is sent to a server.">Files stay on this computer</div>
+  <a class="btn sm" href="../">About this tool</a>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button role="tab" data-tab="home">Findings</button>
+  <button role="tab" data-tab="dup">Double payments</button>
+  <button role="tab" data-tab="limit">Approval limit</button>
+  <button role="tab" data-tab="pattern">Patterns</button>
+  <button role="tab" data-tab="sample">Audit sample</button>
+  <button role="tab" data-tab="data">Data</button>
+</div></nav>
+<main class="wrap" id="view" tabindex="-1"><noscript>Payables Audit needs JavaScript turned on.</noscript></main>
+<footer class="foot wrap">The sample vendors, people and payments are made up. Built by Jonathan Nadeau.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
