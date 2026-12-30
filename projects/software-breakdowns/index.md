@@ -260,6 +260,16 @@ stack:
 
 
 
+
+
+
+
+
+
+
+
+
+
 <details >
   <summary><strong>Episode 11: Linux, part 2</strong> · 71 min</summary>
 
@@ -357,7 +367,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 17: Macs and macOS</strong> · 50 min</summary>
+  <summary><strong>Episode 17: Macs and macOS</strong> · 49 min</summary>
 
   <div>
   <p>Double-click an old Intel app on a new Mac and it pauses for a moment the first time, while the Mac rewrites the program for a different processor. Maya and Theo take apart macOS: its family tree from NeXT, Mach and BSD to Mac OS X in 2001, and the XNU kernel underneath. How a Mac boots and keeps working: launchd, apps split into helper processes with XPC, the APFS file system with clones and snapshots, compressed memory and memory pressure, WindowServer, AppKit and Metal, and the Unix command line with its switch to zsh. The walls: Gatekeeper, quarantine, Developer ID and notarization, XProtect, System Integrity Protection, the sealed system volume, privacy prompts, and drivers moving out of the kernel. Then the three processor transitions, how Apple prepared each one, how Rosetta 2 translates Intel code ahead of time, what Apple silicon changed, and Apple&#x27;s own notice that macOS 27 is the last release with full Rosetta. The traced action follows one double-click on an Intel app all the way to a running window.</p>
@@ -481,7 +491,7 @@ stack:
   <p><a href="episodes/ep24-classroom-boards.mp3">Download the MP3</a></p>
   <p><strong>Short clips</strong></p>
   <ul class="podcast-clips">
-    <li><span>&quot;Two fingers, four answers&quot;</span><audio controls preload="none" src="clips/ep24-clip1-two-fingers-four-answers.mp3"></audio></li>
+    <li><span>&quot;&quot;&quot;Two fingers, four answers&quot;&quot;&quot;</span><audio controls preload="none" src="clips/ep24-clip1-two-fingers-four-answers.mp3"></audio></li>
     <li><span>Why the shared screen lags</span><audio controls preload="none" src="clips/ep24-clip2-why-the-shared-screen-lags.mp3"></audio></li>
     <li><span>The back row can&#x27;t see 4K</span><audio controls preload="none" src="clips/ep24-clip3-the-back-row-cant-see-4k.mp3"></audio></li>
   </ul>
@@ -664,7 +674,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 111: Printers</strong> · 58 min</summary>
+  <summary><strong>Episode 111: Printers</strong> · 57 min</summary>
 
   <div>
   <p>Maya and Theo take apart printers: the path from your screen to paper through the spooler, CUPS and the printer&#x27;s own computer, page description languages from PostScript and PCL to PDF and raster formats, driverless printing with multicast DNS discovery and the Internet Printing Protocol, rasterizing a page into tens of millions of dots, font outlines and hints, halftoning with ordered dithering and Floyd and Steinberg error diffusion worked step by step, subtractive color, black ink and color profiles, the laser printer&#x27;s drum, spinning mirror and fuser with the timing worked out, thermal and piezoelectric inkjet heads and picoliter droplets, why cartridges have chips and how ink levels are estimated, thermal receipt and label printers, how a printer detects a jam, printer security and the hidden yellow dots, pull printing at the office, three D printing from mesh to slicer to G code, stepper motors and thermal runaway protection, resin printers that expose a whole layer at once, and one morning traced from tapping Print on a phone to a boarding pass in hand.</p>
@@ -875,7 +885,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 41: Messaging and WhatsApp</strong> · 56 min</summary>
+  <summary><strong>Episode 41: Messaging and WhatsApp</strong> · 55 min</summary>
 
   <div>
   <p>You text &quot;running late, ten minutes&quot; and watch two gray ticks turn blue. Maya and Theo start with the plain text message: Friedhelm Hillebrand&#x27;s 160 characters, the spare room in the phone network&#x27;s signaling channel, and store-and-forward message centers. Then they follow a WhatsApp message: an always-open encrypted line to servers built on Erlang, the three ticks, and the Signal Protocol, with keys made in advance, four Diffie-Hellman handshakes, and two ratchets that give every message its own key. Plus photos, sender keys for groups, multiple devices, the 60-digit security code, key transparency, what encryption doesn&#x27;t hide, Signal&#x27;s post-quantum triple ratchet, and end-to-end encrypted RCS between iPhone and Android. Discoveries: the emoji that costs ninety characters, two million phones on one computer, why four handshakes, the thief in the middle of a conversation, the price of leaving a big group, and whether the security code is fair.</p>
@@ -923,7 +933,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 62: Email, part 2</strong> · 44 min</summary>
+  <summary><strong>Episode 62: Email, part 2</strong> · 43 min</summary>
 
   <div>
   <p>A reply to your job application lands on your phone, and by the time you sit down it&#x27;s already marked read on your laptop. Maya and Theo go back inside email for everything part one skipped. What a message looks like byte by byte: headers, a tree of MIME parts held apart by a random boundary, quoted-printable and the &quot;=3D&quot; you sometimes see, encoded subjects, the single-dot line that ends a message and the 2023 SMTP smuggling bug. A DKIM check done for real, with canonicalization, a body hash and a textbook RSA signature you can verify on paper. Reading the trail of Received lines, bounce codes, retries and greylisting, and backscatter. How IMAP keeps devices in sync with numbers that only go up, push, JMAP, and why Gmail labels aren&#x27;t folders. Meeting invites as email, searching ten years of mail with posting lists, tracking pixels, the unsubscribe link that clicked itself, the reply-all storm, and what spam filters weigh besides words.</p>
@@ -966,7 +976,7 @@ stack:
   <ul class="podcast-clips">
     <li><span>&quot;One typo, one block&quot;</span><audio controls preload="none" src="clips/ep107-clip1-one-typo-one-block.mp3"></audio></li>
     <li><span>Sync is not a backup</span><audio controls preload="none" src="clips/ep107-clip2-sync-is-not-a-backup.mp3"></audio></li>
-    <li><span>&quot;Lose three disks, keep your data&quot;</span><audio controls preload="none" src="clips/ep107-clip3-lose-three-disks-keep-your-data.mp3"></audio></li>
+    <li><span>&quot;&quot;&quot;Lose three disks, keep your data&quot;&quot;&quot;</span><audio controls preload="none" src="clips/ep107-clip3-lose-three-disks-keep-your-data.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -1246,7 +1256,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 102: Live sports</strong> · 58 min</summary>
+  <summary><strong>Episode 102: Live sports</strong> · 57 min</summary>
 
   <div>
   <p>Your phone buzzes, your neighbors cheer, and half a minute later your stream shows the goal. Maya and Theo take apart live sports: the production truck and the vision switcher, SDI and SMPTE 2110, precision time and the 59.94 frame rate, drop frame timecode, replay servers and slow motion worked frame by frame, the yellow first down line, player tracking and a speed worked from positions, Hawk-Eye, contribution links and remote production, why streams lag worked as a delay budget, Low Latency HLS, adaptive quality ladders, sixty five million concurrent streams worked in terabits, server side ad insertion with SCTE-35, blackouts, betting data feeds and the vig worked from minus 110 odds, A/B watermarking against pirate streams, stadium video boards and Wi-Fi, the official clock feed, automatic highlights, semi-automated offside, audio sync and live captions, the Heidi Game, and one goal traced from the net to every screen.</p>
@@ -1310,7 +1320,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 123: Music production software</strong> · 60 min</summary>
+  <summary><strong>Episode 123: Music production software</strong> · 59 min</summary>
 
   <div>
   <p>Maya and Theo break down how a laptop records, edits and mixes a song: sampling rates, bit depth and aliasing worked out, the audio buffer and round trip latency, driver stacks from ASIO and Core Audio to Jack and PipeWire, the strict rules of the real time audio thread with lock free ring buffers and priority inversion, the mixer and decibel math, constant power panning, plugin formats from VST to CLAP and delay compensation, equalizers as biquad formulas with a one pole filter worked step by step, a compressor&#x27;s gain curve worked out, convolution and algorithmic reverb, MIDI down to the bytes with note numbers and timing, sampled instruments that stream from disk, synthesizer aliasing and band limited oscillators, pitch detection by autocorrelation and how Auto-Tune and Melodyne change pitch, time stretching with the phase vocoder, loudness measured in LUFS and streaming normalization, mastering limiters, true peak and dither, neural stem separation, the processor budget for a hundred track session, and one vocal take traced from microphone to master.</p>
@@ -2101,7 +2111,7 @@ stack:
   <ul class="podcast-clips">
     <li><span>No national patient ID</span><audio controls preload="none" src="clips/ep91-clip1-no-national-patient-id.mp3"></audio></li>
     <li><span>A slipped zero</span><audio controls preload="none" src="clips/ep91-clip2-a-slipped-zero.mp3"></audio></li>
-    <li><span>&quot;Three bills, one visit&quot;</span><audio controls preload="none" src="clips/ep91-clip3-three-bills-one-visit.mp3"></audio></li>
+    <li><span>&quot;&quot;&quot;Three bills, one visit&quot;&quot;&quot;</span><audio controls preload="none" src="clips/ep91-clip3-three-bills-one-visit.mp3"></audio></li>
   </ul>
   </div>
 </details>
@@ -2467,7 +2477,7 @@ stack:
   </div>
 </details>
 <details >
-  <summary><strong>Episode 160: CPUs up close: what happens when your code runs</strong> · 63 min</summary>
+  <summary><strong>Episode 160: CPUs up close: what happens when your code runs</strong> · 62 min</summary>
 
   <div>
   <p>Maya and Theo follow one small loop, a sum over an array, all the way through a modern processor core: the eleven bytes a compiler emits, decoded by hand from opcodes, the REX prefix and the ModRM byte, the end branch landing marker, variable length x86 encoding and parallel pre-decode, micro operations, micro fusion and macro fusion, the microcode sequencer and the micro op cache, the loop worked cycle by cycle through a five stage pipeline with forwarding, load use and branch bubbles, a two bit counter defeated by an alternating branch and rescued by history, gshare and TAGE with its geometric history lengths, loop predictors, branch target buffers and the return stack, out of order execution with register renaming and a reorder buffer worked by hand, reorder buffer sizes and superscalar width on Golden Cove, Zen 4, Zen 5 and Apple M1, prefetchers and Little&#x27;s law worked out for one core, DDR5 bandwidth worked out, AVX2 vector code and an eight lane reduction by hand, AVX-512, Neon and SVE, MESI worked line by line plus MESIF and MOESI, false sharing and padding, the store buffer and the store buffering litmus test, lost updates, lock prefixes and compare and swap, the C++ memory model, simultaneous multithreading and Linux core scheduling, hardware controlled performance states and the energy performance preference, the power arithmetic of turbo, performance counters, perf, sampling, PEBS, last branch records and top down analysis worked out, Spectre variants 1 and 2 explained conceptually with the software mitigations (barriers, index masking, speculative load hardening, retpoline, IBRS, IBPB, STIBP, browser timer changes), and one budget app total traced from keypress to pixels.</p>
