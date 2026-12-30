@@ -26,6 +26,7 @@ stack:
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0 0 1.5em">
   <a href="/projects/statement-converter/app/?sample"><img src="/projects/statement-converter/screenshot-overview.jpg" alt="Three statements that each balance to the cent, above a table of transactions beside the statement page with the selected line highlighted" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px;border:1px solid #e3e7e4"></a>
   <a href="/projects/statement-converter/app/?sample"><img src="/projects/statement-converter/screenshot-fix.jpg" alt="One statement that does not balance: the tool names the date where the running balance stops matching and offers to flip the amount that would explain it" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px;border:1px solid #e3e7e4"></a>
+  <a href="/projects/statement-converter/app/?sample"><img src="/projects/statement-converter/screenshot-scan.jpg" alt="A tilted scan of a paper statement, read by text recognition: 36 transactions that add up to the closing balance to the cent" width="1280" height="800" loading="lazy" style="width:100%;height:auto;border-radius:6px;border:1px solid #e3e7e4"></a>
 </div>
 <p><small>All sample data is made up.</small></p>
 
