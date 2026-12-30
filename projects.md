@@ -2,7 +2,7 @@
 layout: default
 title: Projects
 permalink: /projects/
-description: "78 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
+description: "79 projects by Jonathan Nadeau: internal ERP, BOM and engineering test tools built at Escape Communications, purchasing, planning and ERP data tools, small business tools, UCLA data science coursework, automated pipelines, math and physics research, published-research checks, analytics in SQL, Python, R, Excel, Tableau and Power BI, a browser game and a podcast."
 ---
 
 <a href="/" class="back-to-projects btn" aria-label="Back to homepage">&larr; Back to Homepage</a>
@@ -225,7 +225,7 @@ description: "78 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
 
 <h2 class="projects-section-heading" id="operations-projects">Operations &amp; Business Systems</h2>
 
-<p class="escape-intro">Personal projects built around everyday work in purchasing, planning, scheduling, quality, finance, audit, pricing, support and reporting. They use public or made-up data and are separate from my work at Escape.</p>
+<p class="escape-intro">Personal projects built around everyday work in purchasing, planning, scheduling, quality, finance, audit, pricing, system access, support and reporting. They use public or made-up data and are separate from my work at Escape.</p>
 
 <div class="grid">
 
@@ -390,6 +390,17 @@ description: "78 projects by Jonathan Nadeau: internal ERP, BOM and engineering 
         <h2>Python · Regression · Bootstrap</h2>
         <h3>Feature Ads and Price Cuts – Who Pays for a Promotion</h3>
         <p>106,139 store-weeks of real grocery scanner data. An ad multiplies a product’s sales up to five times, the other products lose much of it back, and the net effect can’t be told from zero. Counting rows would have hidden that.</p>
+        <div class="project-card-cta">Open project →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-6">
+    <a class="project-card-link system-card" style="--system-card-gradient: linear-gradient(135deg, #2a1206 0%, #9a3412 55%, #c2571f 100%);" href="/projects/access-review/" aria-label="Open Operations and Business Systems project: Access Review">
+      <div class="project-card-content">
+        <h2>JavaScript · Access control · ERP</h2>
+        <h3>Access Review – Who Can Do What</h3>
+        <p>19 people in the sample company can do something that should take two, like set up a vendor and pay it. Finds all 25 conflicts, the fewest role removals that clear them, and the accounts of people who left. Matches Python on 60 test companies.</p>
         <div class="project-card-cta">Open project →</div>
       </div>
     </a>
