@@ -17,7 +17,7 @@ export function toLines(page) {
     // one item can hold a whole row; split it at spaces and share the width out by letters
     const s = it.str.replace(/\u00a0/g, ' ').replace(/[\u2212\u2013\u2014]/g, '-').replace(/\ufb01/g, 'fi').replace(/\ufb02/g, 'fl').replace(/[.·…_]{3,}/g, (m) => ' '.repeat(m.length));
     const per = it.w / Math.max(1, s.length);
-    for (const m of s.matchAll(/\S+/g)) words.push({ t: m[0].replace(/^([-+(]?[$£€]?[\d,]+\.\d\d)\.$/, '$1'), x0: it.x + m.index * per, x1: it.x + (m.index + m[0].length) * per, y: it.y, h: it.h || 9 });
+    for (const m of s.matchAll(/\S+/g)) if (m[0] !== '|') words.push({ t: m[0].replace(/^([-+(]?[$£€]?[\d,]+\.\d\d)\.$/, '$1'), x0: it.x + m.index * per, x1: it.x + (m.index + m[0].length) * per, y: it.y, h: it.h || 9 });
   }
   words.sort((a, b) => a.y - b.y || a.x0 - b.x0);
   const lines = [];
@@ -25,7 +25,11 @@ export function toLines(page) {
     let best = null;
     for (let i = lines.length - 1; i >= 0 && i > lines.length - 6; i--) {
       const l = lines[i];
-      if (Math.abs(l.y - w.y) <= Math.max(2, Math.min(l.h, w.h) * 0.45)) { best = l; break; }
+      if (Math.abs(l.y - w.y) <= Math.max(2, Math.min(l.h, w.h) * 0.45)) {
+        // a barcode or form number printed across the row, a little above or below it, is not part of the row
+        if (Math.abs(l.y - w.y) > 1 && l.words.some(o => Math.min(o.x1, w.x1) - Math.max(o.x0, w.x0) > Math.min(o.x1 - o.x0, w.x1 - w.x0) * 0.4)) continue;
+        best = l; break;
+      }
     }
     if (best) best.words.push(w); else lines.push({ y: w.y, h: w.h, words: [w] });
   }
@@ -44,6 +48,11 @@ function joinPieces(ws, h) {
     if (p && w.x0 - p.x1 < h * 0.12 && !(MONEY.test(p.t) && MONEY.test(w.t))) { p.t += w.t; p.x1 = Math.max(p.x1, w.x1); } else out.push({ ...w });
   }
   for (const w of out) if (/\d\.\d\d\.$/.test(w.t)) w.t = w.t.slice(0, -1);
+  // "$ 3 . 2 2 -": one character at a time, with real gaps between them
+  for (let i = 0; i < out.length - 4; i++) {
+    let j = i; while (j < out.length && /^[$\d.,-]$/.test(out[j].t) && (j === i || out[j].x0 - out[j - 1].x1 < h * 0.8)) j++;
+    const t = out.slice(i, j).map(w => w.t).join(''); if (j - i >= 4 && MONEY.test(t)) out.splice(i, j - i, { ...out[i], t, x1: out[j - 1].x1 });
+  }
   // "- $200.26", "$ 45.00", "45.00 -", "(45.00 )"
   const res = [];
   for (let i = 0; i < out.length; i++) {
@@ -205,7 +214,7 @@ export function readHeader(lines, i) {
   const money = ['debit', 'credit', 'amount', 'balance'].filter(r => roles.has(r));
   if (!money.length && cols.filter(c => c.role === 'date').length > 1 && cells.length <= 6) return { cols: cols.filter(c => c.role !== 'date').concat(cols.find(c => c.role === 'date')), roles, onlyBalances: false, loose: true };
   if (!money.length || roles.size < 2 || words > 6) return null;
-  if (!roles.has('date') && !roles.has('desc')) return null;
+  if (!roles.has('date') && !roles.has('desc') && !(roles.has('debit') && roles.has('credit') && roles.has('balance') && !words)) return null;
   if (cells.some(c => c.t.length > 60)) return null;
   // a table of only dates and balances is the daily balance list, not transactions
   const onlyBalances = !roles.has('desc') && !roles.has('amount') && !roles.has('debit') && !roles.has('credit');
@@ -214,7 +223,25 @@ export function readHeader(lines, i) {
   return { cols: first, roles, onlyBalances, side: cols.filter(c => c.role === 'date').length > 1 };
 }
 
-const SKIP = /daily (ledger |ending |closing |account )?balances?|balance summary|daily balance|ending daily balance|interest (rate|charge) (summary|calculation)|fees? summary|year[- ]to[- ]date|annual percentage|overdraft and returned|rewards? summary|cash ?back (bonus )?(summary|balance)|monthly service fee summary|how to balance|balance (your )?(checkbook|account)|account summary|items paid|important information|minimum payment|average (daily|ledger) balance/i;
+// "Beginning Balance | Deposits | Closing Balance" with the figures on the line below
+function boxBalances(lines, i) {
+  const l = lines[i]; if (l.words.some(w => MONEY.test(w.t)) || dateAt(l.words, 0) || l.words.length > 24) return null;
+  let cells = headerCells(l).map(c => ({ ...c }));
+  const kinds = () => cells.map(c => { const o = openText(c.t), k = closeText(c.t); return o && !k ? 'open' : k && !o ? 'close' : null; });
+  let j = i + 1; const n = lines[j];
+  if (n && !(kinds().includes('open') && kinds().includes('close')) && n.y - l.y < l.h * 2 && !n.words.some(w => MONEY.test(w.t))) {
+    for (const c of headerCells(n)) { const hit = cells.find(k => c.x0 < k.x1 && c.x1 > k.x0); if (hit) hit.t += ' ' + c.t; } j++;
+  }
+  const kk = kinds(), v = lines[j];
+  if (!kk.includes('open') || !kk.includes('close') || !v || v.y - lines[j - 1].y > l.h * 2.5 || dateAt(v.words, 0)) return null;
+  const ms = v.words.filter(w => MONEY.test(w.t)); if (ms.length < 2) return null;
+  const after = lines[j + 1]; if (after && after.y - v.y < l.h * 2.5 && after.words.filter(w => MONEY.test(w.t)).length > 1) return null; // one line per account
+  const found = [];
+  cells.forEach((c, q) => { if (!kk[q] || found.some(f => f.kind === kk[q])) return; const b = ms.map(w => ({ w, d: colDist(w, c) })).sort((a, b) => a.d - b.d)[0]; if (b.d < 30) found.push({ kind: kk[q], m: parseMoney(b.w.t), t: c.t }); });
+  return found.length === 2 ? { found, at: j } : null;
+}
+
+const SKIP = /^reverted from\b|^pending transactions\b|daily (ledger |ending |closing |account )?balances?|balance summary|daily balance|ending daily balance|interest (rate|charge) (summary|calculation)|fees? summary|year[- ]to[- ]date|annual percentage|overdraft and returned|rewards? summary|cash ?back (bonus )?(summary|balance)|monthly service fee summary|how to balance|balance (your )?(checkbook|account)|account summary|items paid|important information|minimum payment|average (daily|ledger) balance/i;
 const CREDIT_HEAD = /^(total )?((electronic|other|atm|regular|direct|mobile|counter|account|teller|purchase|customer) )*(deposits?|credits?|additions?)\b|^(payments?|credits?)\s*(,|and|&)\s*(other )?(credits?|payments?|adjustments?)|^interest (paid|earned|credited)$|^money in|^payments? received|^returned checks|^payments$/i;
 const DEBIT_HEAD = /^(((atm|electronic|other|card|debit card|online|cash|automatic|preauthorized|bank|banking|service|pos|point of sale|recurring|visa|regular|account|teller|digital|and|&|,)\s*)*)(withdrawals?|subtractions?|debits?|purchases?|payments? (made|out)|fees?|charges?|deductions?|transfers? out|cash advances?|interest charged|bill pay(ments)?)\b|^checks?\b|^cheques?\b|^money out|^balance transfers|^(electronic|online|bill|automatic|other) payments?\b/i;
 const OPEN = /\b((beginning|opening|previous|starting|prior|last statement|start) (statement |account |daily |ledger |available )?balance|balance (last statement|brought forward|b\/f|from last statement|at start|forward)|brought forward|last month'?s balance|balance on last statement|your previous balance)\b/i;
@@ -251,6 +278,7 @@ export function parseChecks(line, inChecks) {
     const m = parseMoney(ws[i].t); if (m) { k.push({ k: 'M', m, w: ws[i] }); continue; }
     if (/^#?\d{1,10}[*^]?$/.test(ws[i].t)) { k.push({ k: 'N', n: ws[i].t.replace(/\D/g, '') }); continue; }
     if (/^(check|chk)$/i.test(ws[i].t)) continue;
+    if (inChecks && k.length >= 3 && ws[i].x0 - ws[i - 1].x1 > line.h * 8) break; // a totals box to the right of the list
     return null;
   }
   const s = k.map(x => x.k).join('');
@@ -273,10 +301,36 @@ function dateMoneyList(line) {
 function dateRange(ws) { const a = dateAt(ws, 0); return !!a && /^(to|through|thru|-)$/i.test(ws[a.used]?.t || '') && !!dateAt(ws, a.used + 1); }
 const SENTENCE = /\b(the|please|your|you|is|are|will|refer|if|may|any|our|this|that|be)\b/gi;
 
+// Two lists printed next to each other, and a box printed to the right of the list, become lines of their own.
+export function sideBySide(lines) {
+  const out = []; let right = null, box = [];
+  const done = () => { out.push(...box); box = []; };
+  const cut = (l, k) => [l.words.slice(0, k), l.words.slice(k)].map(w => ({ ...l, words: w, text: w.map(x => x.t).join(' ') }));
+  lines.forEach((l, i) => {
+    const ws = l.words;
+    // "09-23 TELLER DEPOSIT 19,800.00   09-27 TELLER DEPOSIT 9,900.00"
+    if (ws.length > 5 && dateAt(ws, 0)) {
+      const m = ws.findIndex(w => MONEY.test(w.t)), k = m + 1;
+      if (m > 1 && k < ws.length - 2 && dateAt(ws, k) && ws[k].x0 - ws[m].x1 > l.h * 1.5 && MONEY.test(ws[ws.length - 1].t) && [ws.slice(1, m), ws.slice(k + 1, -1)].every(p => /[a-z]{3}/i.test(p.slice(dateAt(p, 0)?.used || 0).map(w => w.t).join(' ')))) { const [a, b] = cut(l, k); out.push(a); box.push(b); return; }
+    }
+    const h = !dateAt(ws, 0) && readHeader(lines, i);
+    if (h) { done(); const c = h.cols.filter(c => c.role !== 'desc' && c.role !== 'date'), d = Math.max(...h.cols.map(c => c.x1)); right = !h.side && c.length && Math.max(...c.map(c => c.x1)) === d ? d : null; if (right === false) right = null; }
+    else if (right != null) {
+      const k = ws.findIndex((w, q) => w.x0 > right + l.h * 3 && (!q || w.x0 - ws[q - 1].x1 > l.h * 2.5));
+      if (k === 0 && ws.some(w => /[a-z]{2}/i.test(w.t))) { box.push(l); return; }
+      if (k > 0 && !dateAt(ws, k) && ws.slice(k).some(w => /[a-z]{2}/i.test(w.t))) { const [a, b] = cut(l, k); out.push(a); box.push(b); return; }
+    }
+    if (box.length && box.every(b => dateAt(b.words, 0)) && !(dateAt(ws, 0))) done();
+    out.push(l);
+  });
+  done();
+  return out;
+}
+
 // ---------- reading the statement ----------
 
 export function readStatement(pages, opts = {}) {
-  const pl = pages.map(toLines);
+  const pl = pages.map(p => sideBySide(toLines(p)));
   const text = pl.map(ls => ls.map(l => l.text).join('\n')).join('\n');
   const nWords = pl.reduce((n, ls) => n + ls.reduce((m, l) => m + l.words.length, 0), 0);
   if (nWords < 15) return { ok: false, reason: 'scan', accounts: [], skipped: [], period: {} };
@@ -293,7 +347,7 @@ export function readStatement(pages, opts = {}) {
   const left = Math.min(Infinity, ...paid.map(l => l.words[0].x0)), dWith = paid.length, dWithout = starts.filter(l => !paid.includes(l) && l.words[0].x0 < left + 14).length;
   const textFirst = dWithout > dWith * 0.6 && dWithout >= 2;
   const rows = [], marks = [], unused = [];
-  let head = null, section = null, table = false, last = null, pending = null, lastDate = null, order = 0, title = null, carry = '', dmPrev = false;
+  let undone = false, onDate = null, head = null, section = null, table = false, last = null, pending = null, lastDate = null, order = 0, title = null, carry = '', dmPrev = false;
   const flush = () => { pending = null; carry = ''; };
   pl.forEach((lines, p) => {
     last = null;
@@ -301,11 +355,15 @@ export function readStatement(pages, opts = {}) {
     for (let i = 0; i < lines.length; i++) {
       const l = lines[i]; order++;
       const ws = l.words;
+      if (undone && !monies0(ws) && (sectionOf(l) || /^(account )?(transactions|activity)\b/i.test(l.text)) && !SKIP.test(l.text)) undone = false;
+      const bb = boxBalances(lines, i);
+      if (bb) { for (const b of bb.found) marks.push({ kind: b.kind, v: signed(b.m), sign: b.m.sign, order, inTable: false, page: p, label: b.t, title, only: true }); i = bb.at; flush(); last = null; continue; }
       const h = readHeader(lines, i);
       if (h && !dateAt(ws, 0)) {
         hadHeader = true; flush(); last = null;
         if (h.onlyBalances) { section = 'skip'; table = false; head = null; continue; }
         head = h; table = true;
+        if (undone) { section = 'skip'; continue; } // payments that were reversed or have not gone through yet
         if (section === 'skip' || section === 'end') section = section === 'skip' ? null : section;
         if (h.roles.has('balance') || h.roles.has('debit') || h.roles.has('credit')) section = null;
         // a section title often sits just above the header
@@ -317,7 +375,7 @@ export function readStatement(pages, opts = {}) {
       const label = ws.filter(w => !MONEY.test(w.t)).map(w => w.t).join(' ');
 
       // opening and closing balances
-      if (!monies.length && SKIP.test(label) && ws.length < 9) { section = 'skip'; table = false; head = null; flush(); last = null; continue; }
+      if (!monies.length && SKIP.test(label) && ws.length < 14) { section = 'skip'; undone = /^(reverted|pending)/i.test(label); table = false; head = null; flush(); last = null; continue; }
       let isOpen = openText(label), isClose = closeText(label);
       if (isOpen && isClose && monies.length === 2 && !startsDate(ws)) { // "Previous Balance $1,746.46   New Balance $1,863.76"
         monies.forEach((m, q) => { const part = ws.slice(q ? monies[0].k + 1 : 0, m.k).map(w => w.t).join(' '); const k = openText(part) ? 'open' : closeText(part) ? 'close' : null; if (k) marks.push({ kind: k, v: signed(m), sign: m.sign, order, inTable: false, page: p, label: part, title, only: true }); });
@@ -325,6 +383,10 @@ export function readStatement(pages, opts = {}) {
       }
       const on = !isOpen && !isClose && monies.length && label.match(/\bbalance (on|as of|at) (?=[\dA-Z])/i);
       if (on && period.from) { const k = ws.findIndex(w => /^balance$/i.test(w.t)); for (let q = k + 2; q < ws.length; q++) { const d = dateAt(ws, q); if (d) { const x = dayNo(mkDate(d) || period.to); if (x <= dayNo(period.from) + 1) isOpen = true; else if (x >= dayNo(period.to) - 1) isClose = true; break; } } }
+      if (on && !period.from && !isOpen && !isClose) { // no period printed: the earlier of two dated balances is the opening one
+        const k = ws.findIndex(w => /^balance$/i.test(w.t)); let d = null; for (let q = k + 1; q < Math.min(ws.length, k + 4) && !d; q++) d = dateAt(ws, q);
+        const x = d && mkDate(d); if (x) { if (!onDate) { onDate = x; isOpen = !period.to || dayNo(x) < dayNo(period.to) - 5; } else if (dayNo(x) > dayNo(onDate)) isClose = true; }
+      }
       if ((isOpen || isClose) && label.length < 90 && !(isOpen && isClose)) {
         if (monies.length) {
           const m = on ? monies[monies.length - 1] : pickBalance(monies, head, table, isOpen);
@@ -363,6 +425,7 @@ export function readStatement(pages, opts = {}) {
       if (sec && !(table && last && monies.length === 0 && sec !== 'skip' && l.y - last.lastY < l.h * 1.6 && Math.abs(ws[0].x0 - last.descX) < 6 && !isHeadingLook(lines, i))) {
         if (sec === 'end') { flush(); last = null; continue; }
         if (!(monies.length && table && sec !== 'skip' && head && !dateAt(ws, 0) && lastDate && looksLikeRow(monies, head))) {
+          if (sec === 'skip' && monies.length && table && head) { flush(); last = null; continue; } // one figure on its own, such as the minimum payment
           if (sec === 'skip') { section = 'skip'; table = false; head = null; }
           else if (sec !== 'mixed') section = sec; else section = null;
           if (section !== 'skip') table = true;
@@ -454,6 +517,7 @@ function pickBalance(monies, head, table, isOpen) {
   if (bc) return monies.slice().sort((a, b) => colDist(a.w, bc) - colDist(b.w, bc))[0];
   return monies[0];
 }
+const monies0 = (ws) => ws.some(w => MONEY.test(w.t));
 const startsDate = (ws) => !!dateAt(ws, 0);
 // decide which number on the line is the amount and which is the balance
 function assign(monies, head, ws, descWords) {
@@ -517,7 +581,7 @@ function finish(seg, card, opts) {
   let best = null;
   for (let mask = 0; mask < 1 << kinds.length; mask++) {
     const drop = new Set(kinds.filter((_, i) => mask >> i & 1));
-    const kept = seg.rows.filter(r => !drop.has(r.maybe));
+    const kept = seg.rows.filter(r => !drop.has(r.maybe) && !/^(sub-?)?total:?$/i.test(r.desc.trim()));
     const f = finishWith({ ...seg, rows: kept }, card, opts);
     const score = f.score - drop.size * 0.5 - (drop.has('list') ? 0 : 0.2) + (drop.has('after') ? 0.7 : 0);
     if (!best || score > best.s) best = { s: score, f, left: seg.rows.filter(r => drop.has(r.maybe)) };
@@ -539,7 +603,7 @@ function finishWith(seg, card, opts) {
     if (r.m.sign) return card ? -r.m.sign : r.m.sign;
     return 0;
   };
-  const byWords = (r) => (card ? CARD_IN : IN_WORDS).test(r.desc) ? 1 : -1;
+  const byWords = (r) => (card ? CARD_IN : IN_WORDS).test(r.desc.replace(/\bcredit (one|card|karma|union|acceptance|corp)\b/gi, '')) ? 1 : -1;
   const bySection = (r) => r.section === 'credit' ? 1 : r.section === 'debit' || r.section === 'checks' ? -1 : 0;
   const readings = {
     section: (r) => sure(r) || bySection(r) || (anyNeg && !card ? 1 : anyPos && !card ? -1 : card ? -1 : crMarks ? -1 : byWords(r)),

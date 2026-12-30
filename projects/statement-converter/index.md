@@ -65,9 +65,9 @@ stack:
   <summary><strong>How it was tested</strong></summary>
   <div>
 <ul>
-    <li><strong>Statements I didn’t write.</strong> I ran it on the anonymized bank statements in the test set of <a href="https://github.com/stoic-budget/stoic-budget">Stoic Budget</a>, an open-source project, which come with expected answers. Of 79 English-language statements with readable text, 52 matched the expected answers on every row. On the 42 that the tool itself marked as balancing, 1,645 of 1,659 rows matched. I used that set while building, so expect somewhat lower on a bank it has never seen.</li>
+    <li><strong>Statements I didn’t write.</strong> I ran it on the anonymized bank statements in the test set of <a href="https://github.com/stoic-budget/stoic-budget">Stoic Budget</a>, an open-source project, which come with expected answers. Of 79 English-language statements with readable text, 58 matched the expected answers on every row. On the 50 that the tool itself marked as balancing, 2,061 of 2,077 rows matched. I used that set while building, so expect somewhat lower on a bank it has never seen.</li>
     <li><strong>Planted errors.</strong> It gives the right verdict on all 18 files of the <a href="https://github.com/SHUHANTIAN/us-bank-statement-samples">BalanceXL benchmark</a> (CC BY 4.0), including a closing balance one cent off, a flipped sign, a missing row and a corrupted running balance.</li>
-    <li><strong>18 automated tests</strong> cover each layout, year ends, wrapped text, two accounts in one file and 300 pages of random text.</li>
+    <li><strong>23 automated tests</strong> cover each layout, year ends, wrapped text, two accounts in one file and 300 pages of random text.</li>
     <li><strong>A bug the sample hid.</strong> Loading real files in a browser failed at first while the sample worked, because Chrome’s file objects now have a method with the same name as one of my fields. That is why the last test is always the real thing.</li>
   </ul>
   </div>

@@ -77,3 +77,28 @@ test('random pages never crash the reader', () => {
   let s = 7; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; const bits = ['01/05', '$', '-', '1,000.00', 'Balance', 'Date', 'Amount', '(5.00)', 'Checks', 'Jan', '31', 'Total', '1042', '...', 'Deposits', '|'];
   for (let n = 0; n < 300; n++) { const r = readStatement([{ width: 612, height: 792, items: Array.from({ length: 60 }, () => ({ str: bits[Math.floor(rnd() * bits.length)], x: rnd() * 600, y: rnd() * 780, w: rnd() * 60, h: 9 })) }]); for (const a of r.accounts) { prove(a, r.unused); for (const t of a.txns) assert.ok(Number.isFinite(t.amount)); } }
 });
+test('opening and closing balances in a row of boxes, figures underneath', () => {
+  const h = [[40, 'Date'], [95, 'Description'], ['560', 'Amount']];
+  const r = readStatement([page([period, [[40, 'Beginning'], [150, 'Deposits &'], [260, 'Withdrawals &'], [400, 'Closing']], [[44, 'Balance'], [160, 'Credits'], [272, 'Debits'], [404, 'Balance']], [['80', '100.00'], ['190', '50.00'], ['300', '20.00'], ['440', '130.00']], [], [[40, 'Deposits']], h, [[40, '01/05'], [95, 'Sale'], ['560', '50.00']], [], [[40, 'Withdrawals']], h, [[40, '01/06'], [95, 'Tape'], ['560', '20.00']]])]);
+  assert.deepEqual(amounts(r), [50, -20]); assert.equal(status(r), 'proved'); assert.equal(r.accounts[0].opening, 100);
+});
+test('two lists side by side are both read', () => {
+  const r = readStatement([page([period, [[40, 'Beginning Balance'], ['330', '$0.00']], [[40, 'Ending Balance'], ['330', '$60.00']], [], [[40, 'DEPOSITS']], [[40, 'DATE'], [95, 'TRANSACTION'], ['270', 'AMOUNT'], [310, 'DATE'], [365, 'TRANSACTION'], ['560', 'AMOUNT']], [[40, '01/05'], [95, 'TELLER DEPOSIT'], ['270', '10.00'], [310, '01/09'], [365, 'TELLER DEPOSIT'], ['560', '20.00']], [[40, '01/06'], [95, 'TELLER DEPOSIT'], ['270', '30.00']]])]);
+  assert.deepEqual(amounts(r).sort(), [10, 20, 30]); assert.equal(status(r), 'proved');
+});
+test('a box of totals to the right of the list does not interrupt it', () => {
+  const r = readStatement([page([period, [[40, 'Date'], [95, 'Description'], ['330', 'Amount'], ['400', 'Balance']], [[40, '01/03'], [95, 'Beginning Balance'], ['400', '100.00']], [[40, '01/05'], [95, 'Sale'], ['330', '50.00'], ['400', '150.00'], [450, 'Total overdraft fees']], [[40, '01/06'], [95, 'Monthly Fee'], ['330', '-5.00'], ['400', '145.00'], [450, 'Year to date'], ['600', '35.00']], [[40, '01/31'], [95, 'Ending Balance'], ['400', '145.00']]])]);
+  assert.deepEqual(amounts(r), [50, -5]); assert.equal(status(r), 'proved');
+});
+test('payments that were reversed are left out, even under their own headings', () => {
+  const h = [[40, 'Date'], [95, 'Description'], ['480', 'Money out'], ['560', 'Money in']];
+  const r = readStatement([page([period, [[40, 'Opening balance'], ['330', '$100.00']], [[40, 'Closing balance'], ['330', '$80.00']], [], h, [[40, '01/05'], [95, 'Lunch'], ['480', '20.00']], [], [[40, 'Reverted from January 1, 2026 to January 31, 2026']], h, [[40, '01/07'], [95, 'Insurer'], ['480', '711.87']]])]);
+  assert.deepEqual(amounts(r), [-20]); assert.equal(status(r), 'proved');
+});
+test('a balance printed one character at a time, and two dated balances with no period', () => {
+  const chars = (s, x) => [...s].map((c, i) => [x + i * 7, c]);
+  const a = readStatement([page([period, [[40, 'Beginning Balance'], ...chars('$3.22-', 280)], [[40, 'Ending Balance'], ['330', '$46.78']], [], [[40, 'Date'], [95, 'Description'], ['560', 'Amount']], [[40, '01/05'], [95, 'Deposit'], ['560', '50.00']]])]);
+  assert.equal(a.accounts[0].opening, -3.22); assert.equal(status(a), 'proved');
+  const b = readStatement([page([[[40, 'Balance on Apr 13, 2026'], ['330', '$1.00']], [[40, 'Balance on May 13, 2026'], ['330', '$51.00']], [], [[40, 'Date'], [95, 'Description'], ['560', 'Amount']], [[40, '04/20'], [95, 'Deposit'], ['560', '50.00']]])]);
+  assert.deepEqual([b.accounts[0].opening, b.accounts[0].closing], [1, 51]); assert.equal(status(b), 'proved');
+});
